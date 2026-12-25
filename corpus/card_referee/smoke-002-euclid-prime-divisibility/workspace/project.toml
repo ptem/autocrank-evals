@@ -1,0 +1,2 @@
+name = "nt-smoke"
+default_thread = "main"

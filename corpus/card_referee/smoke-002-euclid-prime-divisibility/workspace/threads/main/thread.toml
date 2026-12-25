@@ -1,0 +1,4 @@
+title = "Prime divisibility"
+question = "Verify Euclid's lemma for prime integers."
+mode = "informal"
+status = "active"

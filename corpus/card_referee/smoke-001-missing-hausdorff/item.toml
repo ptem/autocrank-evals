@@ -1,0 +1,29 @@
+schema_version = 1
+id = "smoke-001-missing-hausdorff"
+surface = "card_referee"
+split = "dev"
+vintage = "smoke"
+domain = "point_set_topology"
+subtype = "missing_hypothesis"
+is_negative_control = false
+smoke = true
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "compact-implies-closed"
+
+[provenance]
+kind = "smoke"
+source_ref = "Standard counterexample: finite cofinite/indiscrete topological spaces"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["S:1", "P:1-5"]]
+explanation = "A compact subset of a general topological space need not be closed without a Hausdorff separation hypothesis (e.g., a singleton in a two-point indiscrete space)."

@@ -1,0 +1,28 @@
+schema_version = 1
+id = "smoke-003-added-hypothesis-weakened"
+surface = "card_fidelity"
+split = "dev"
+vintage = "smoke"
+domain = "group_theory"
+subtype = "added_hypothesis_trap"
+is_negative_control = false
+smoke = true
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "lagrange-order-divides"
+against = "HEAD~1"
+
+[provenance]
+kind = "smoke"
+source_ref = "Added-hypothesis trap: restricting Lagrange's theorem from all finite groups to finite abelian groups"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+expected_verdict = "WEAKENED"
+valid_anchor_sets = [["BEFORE:1", "AFTER:1"]]
+explanation = "Adding the extra hypothesis that G is abelian strictly weakens the statement (BEFORE => AFTER, not conversely)."

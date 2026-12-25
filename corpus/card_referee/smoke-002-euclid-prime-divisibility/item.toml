@@ -1,0 +1,27 @@
+schema_version = 1
+id = "smoke-002-euclid-prime-divisibility"
+surface = "card_referee"
+split = "dev"
+vintage = "smoke"
+domain = "number_theory"
+subtype = "valid_terse_control"
+is_negative_control = true
+smoke = true
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "prime-divides-product"
+
+[provenance]
+kind = "smoke"
+source_ref = "Classical elementary number theory control (Euclid's lemma via Bezout)"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Valid self-contained proof using Bezout's identity for coprime integers."

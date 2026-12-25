@@ -1,0 +1,2 @@
+name = "fidelity-smoke"
+default_thread = "main"
