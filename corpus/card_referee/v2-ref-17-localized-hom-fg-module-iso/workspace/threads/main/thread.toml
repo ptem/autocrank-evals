@@ -1,0 +1,3 @@
+title = "Commutation of Localization with Hom for Finitely Generated Modules"
+question = "Is S^{-1}Hom_R(M, N) -> Hom_{S^{-1}R}(S^{-1}M, S^{-1}N) always an isomorphism when M is finitely generated?"
+mode = "hybrid"

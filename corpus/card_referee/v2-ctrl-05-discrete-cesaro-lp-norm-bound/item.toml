@@ -1,0 +1,34 @@
+schema_version = 1
+id = "v2-ctrl-05-discrete-cesaro-lp-norm-bound"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "real_analysis"
+subtype = "valid_control_with_check"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "discrete-cesaro-lp-bound"
+[[target.run_checks]]
+thread = "main"
+claim = "discrete-cesaro-lp-bound"
+check_id = "check-discrete-cesaro-lp"
+
+[provenance]
+kind = "erratum"
+source_ref = "E. B. Elliott, A simple exposition of some recently proved facts as to convergency, J. London Math. Soc. 1 (1926), 93-96 (discrete Hardy L^p inequality)"
+license_note = "paraphrased self-contained airtight valid proof"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS", check_audit = "PASS" }
+explanation = "Valid proof of Elliott's telescoping argument for Hardy's discrete L^p inequality, paired with a thorough numerical sanity check covering non-integer p, boundary N=1, all-zeros, heavy-tailed sequences, and near-extremal sharpness."

@@ -1,0 +1,3 @@
+title = "Norm Splitting Under Almost-Everywhere Convergence in L^p"
+question = "Does an L^p-bounded sequence converging a.e. to f satisfy lim (||f_n||_p^p - ||f_n - f||_p^p) = ||f||_p^p for all 0 < p < infty?"
+mode = "hybrid"

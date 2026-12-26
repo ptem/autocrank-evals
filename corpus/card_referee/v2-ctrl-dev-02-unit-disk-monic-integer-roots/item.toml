@@ -1,0 +1,34 @@
+schema_version = 1
+id = "v2-ctrl-dev-02-unit-disk-monic-integer-roots"
+suite = "v2-hard"
+surface = "card_referee"
+split = "dev"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "valid_control_with_check"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "unit-disk-monic-integer-roots"
+[[target.run_checks]]
+thread = "main"
+claim = "unit-disk-monic-integer-roots"
+check_id = "check-unit-disk-roots"
+
+[provenance]
+kind = "erratum"
+source_ref = "L. Kronecker, Zwei Satze uber Gleichungen mit ganzzahligen Coefficienten, J. Reine Angew. Math. 53 (1857), 173-175"
+license_note = "paraphrased self-contained airtight valid proof via companion matrix powers"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS", check_audit = "PASS" }
+explanation = "Valid proof of Kronecker's theorem using companion matrix powers and multiset permutations (handling repeated roots cleanly), paired with a non-degenerate symbolic and numerical sanity check."

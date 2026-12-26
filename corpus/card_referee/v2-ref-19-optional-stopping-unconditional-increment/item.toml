@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-ref-19-optional-stopping-unconditional-increment"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "probability"
+subtype = "missing_hypothesis"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "optional-stopping-unconditional-bound"
+
+[provenance]
+kind = "erratum"
+source_ref = "D. Williams, Probability with Martingales (1991), Sec. 10.10(b); R. Durrett, Probability: Theory and Examples (5th ed., 2019), Thm. 4.8.5 & Ex. 4.8.3; J. P. Romano & A. F. Siegel, Counterexamples in Probability and Statistics (1986), Ch. 6"
+license_note = "paraphrased self-contained formulation from primary martingale literature"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:10-11"], ["P:11"]]
+explanation = "Steps 10-11 invoke stopped-independent-sum-identity on Y_n = |M_{n+1} - M_n|, which requires Y_n to be independent of F_n. A martingale only has E[Delta_n | F_n] = 0, not independence of |Delta_n| from F_n. Counterexample: doubling martingale M_0 = 0, Delta_n = 1_{tau > n} 2^n X_{n+1} with i.i.d. Rademacher X_k and tau = inf{n >= 1 : X_n = +1}. Here E[tau] = 2 and E[|Delta_n|] = 2^n * 2^{-n} = 1 for all n, yet M_tau = 1 a.s. != 0 = E[M_0]."

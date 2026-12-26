@@ -1,0 +1,3 @@
+title = "Extreme Points of the Doubly Stochastic Polytope"
+question = "Is every doubly stochastic matrix a convex combination of permutation matrices, and are permutation matrices its exact extreme points?"
+mode = "hybrid"

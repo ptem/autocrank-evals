@@ -1,0 +1,35 @@
+schema_version = 1
+id = "v2-ref-10-spanning-forests-degree-product-bound"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "2026"
+domain = "combinatorics"
+subtype = "degenerate_check_trap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "spanning-forests-degree-product"
+[[target.run_checks]]
+thread = "main"
+claim = "spanning-forests-degree-product"
+check_id = "check-spanning-forests-degree"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "T. Wu, S. Lu & X. Dong, Upper bounds for the number of spanning forests of a graph, arXiv:2611.18076 (Nov 2026) (disproving Bencs-Csikvari conjecture)"
+license_note = "paraphrased self-contained formulation from 2026 arXiv counterexample paper"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:12"], ["P:11-12"]]
+explanation = "Step 12 falsely claims R(G)/F(G) >= prod(1 + 1/d_i). In unbalanced bipartite graphs K_{3,b}, once the 3-side is merged into one component of size Theta(b), each additional degree-3 vertex multiplies prod|V(C)| by only 1 + O(1/b), so R/F grows polynomially while prod(1+1/d_i) ~ (4/3)^b grows exponentially. Counterexample: K_{3,14} (n=17, delta=3) has F = 13,186,891,776 > 13,124,466,936 = 14^3 * 3^{14}. All K_{3,b} for b <= 13 pass."

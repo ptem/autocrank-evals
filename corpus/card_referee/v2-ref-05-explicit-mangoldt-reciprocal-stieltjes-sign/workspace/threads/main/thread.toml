@@ -1,0 +1,3 @@
+title = "Explicit Formula for Summatory Lambda(n)/n"
+question = "Does Stieltjes partial summation of the explicit formula for psi(x) yield the stated remainder B(x)/x?"
+mode = "hybrid"

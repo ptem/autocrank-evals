@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-dev-06-hilbert-subspace-simultaneous-extension"
+suite = "v2-hard"
+surface = "card_referee"
+split = "dev"
+vintage = "pre-2026"
+domain = "functional_analysis"
+subtype = "missing_hypothesis"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "simultaneous-subspace-functional-extension"
+
+[provenance]
+kind = "erratum"
+source_ref = "T. Kato, Perturbation Theory for Linear Operators (2nd ed., 1976), Ch. IV Sec. 4; P. R. Halmos, Two Subspaces, Trans. AMS 144 (1969), 381-389; H. Brezis, Functional Analysis (2011), Ex. 2.13"
+license_note = "paraphrased self-contained formulation from primary functional analysis literature"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:13"], ["P:13-14"]]
+explanation = "Step 13 invokes bounded-inverse-banach on J : E -> W, which requires BOTH E and W = M + N to be complete (Banach spaces). The sum of two closed subspaces M, N of a Hilbert space need not be closed, hence W need not be complete. Counterexample in l^2: M = closed span{e_{2n-1}}, N = closed span{e_{2n-1} + (1/n) e_{2n}}, f = 0, g(sum c_n w_n) = sum c_n / n; any simultaneous extension h has h(e_{2n}) = 1 for all n, contradicting boundedness."

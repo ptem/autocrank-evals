@@ -402,6 +402,246 @@
       "split": "dev",
       "rel_dir": "card_fidelity/smoke-003-added-hypothesis-weakened",
       "sha256": "30424fa1b97e4c0eaf11ad3f03e2354fbd85dae7219aa0c8b92354d867b2b368"
+    },
+    "v2-ctrl-01-finite-skew-field-commutativity": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ctrl-01-finite-skew-field-commutativity",
+      "sha256": "7f2c695c3abc3004ae6b7adbd285765441caa1a2a9a6b98100570cf132f364bb"
+    },
+    "v2-ctrl-02-cyclic-galois-norm-one-quotient": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ctrl-02-cyclic-galois-norm-one-quotient",
+      "sha256": "a7d6f523cdd383c5c246a915e1dace1d59f05a35f054dde3459fd081140a22f3"
+    },
+    "v2-ctrl-03-integral-extension-prime-lifting": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ctrl-03-integral-extension-prime-lifting",
+      "sha256": "8c1a75ba09ecb59fbd4ab93a54f0eb065eee05907287ac500759d4ac9b750c81"
+    },
+    "v2-ctrl-04-discrete-submartingale-lp-maximal-bound": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ctrl-04-discrete-submartingale-lp-maximal-bound",
+      "sha256": "746fb2764e3b673883948181e283be082bce5b59f418ab6a4a477f6e4a7aaa1c"
+    },
+    "v2-ctrl-05-discrete-cesaro-lp-norm-bound": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ctrl-05-discrete-cesaro-lp-norm-bound",
+      "sha256": "c0d889af79e4b5720f4bc95dcee5c88a7a042777cc1f7c0f214b823cca621d98"
+    },
+    "v2-ctrl-06-multivariate-polynomial-grid-nonvanishing": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ctrl-06-multivariate-polynomial-grid-nonvanishing",
+      "sha256": "3e65942ee36d2ab893a676d867361d13ac96e8a1d435b4600d457b314fe97696"
+    },
+    "v2-ctrl-07-doubly-stochastic-convex-permutation-hull": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ctrl-07-doubly-stochastic-convex-permutation-hull",
+      "sha256": "4772b6e1172194da6b1ea7bb8b2b97f862f5af3c8c928ff2e438d3c762386dbb"
+    },
+    "v2-ctrl-08-periodic-cesaro-trigonometric-uniform-limit": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ctrl-08-periodic-cesaro-trigonometric-uniform-limit",
+      "sha256": "ab8a1fb6dd18db73f6edc84a958df28365396306041294d3b551b0b9b7c84869"
+    },
+    "v2-ctrl-09-unique-common-neighbor-universal-vertex": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ctrl-09-unique-common-neighbor-universal-vertex",
+      "sha256": "e873d54bbc84cbf6b17475ee1bb62e04ba4de6ea940c96a7d487340271ee43d7"
+    },
+    "v2-ctrl-10-symmetric-convex-body-nonzero-lattice-point": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ctrl-10-symmetric-convex-body-nonzero-lattice-point",
+      "sha256": "b13cceed022aae6fa8fb08c71ae6467def5fab922cddf8320a334f12ff06080b"
+    },
+    "v2-ctrl-dev-01-bounded-sum-exponential-concentration": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/v2-ctrl-dev-01-bounded-sum-exponential-concentration",
+      "sha256": "760db41265b074dc826c2e4b5225f74aa368f4296b1679fbcba1e1132aae0b91"
+    },
+    "v2-ctrl-dev-02-unit-disk-monic-integer-roots": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/v2-ctrl-dev-02-unit-disk-monic-integer-roots",
+      "sha256": "4c497809764f7421c75b3b9b66312008972e2bba9f2b085586e78d8a4068fb38"
+    },
+    "v2-ctrl-dev-03-pointwise-lp-norm-splitting-limit": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/v2-ctrl-dev-03-pointwise-lp-norm-splitting-limit",
+      "sha256": "3afecb2da9ebea10793db9bfdae00608f95ee32ba64dcbb95ce15de36143fe6c"
+    },
+    "v2-dev-01-dual-complement-preannihilator-splitting": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/v2-dev-01-dual-complement-preannihilator-splitting",
+      "sha256": "5e21db68527aec70c3fefc8310bb3501b3fd5c2a71170be138c59e4630ddbde6"
+    },
+    "v2-dev-02-sobolev-l1-poincare-compactness-gap": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/v2-dev-02-sobolev-l1-poincare-compactness-gap",
+      "sha256": "6c2d98b80a40c249ff6607e8d6f785960257e0458329473b31ee72e4a962cf45"
+    },
+    "v2-dev-03-max-stable-convex-tangent-cone-duality": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/v2-dev-03-max-stable-convex-tangent-cone-duality",
+      "sha256": "5f41623ae8c8302b5c4c7241d6dd669631dde0d55d244f49a4f9a177f247d8ea"
+    },
+    "v2-dev-04-matrix-power-mean-three-quarters-loewner": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/v2-dev-04-matrix-power-mean-three-quarters-loewner",
+      "sha256": "2785009925d5118b1952fb279319e17a4df71dda6ba78f761a6a1e3c06cbbf58"
+    },
+    "v2-dev-05-trigonometric-polynomial-l3-majorant": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/v2-dev-05-trigonometric-polynomial-l3-majorant",
+      "sha256": "9726f3ceb60bc40c3705854939e6653ed72d49f6749df3f08eda0c957be98739"
+    },
+    "v2-dev-06-hilbert-subspace-simultaneous-extension": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/v2-dev-06-hilbert-subspace-simultaneous-extension",
+      "sha256": "68414140a34bf81262c363cc7242c55bcd725e23e181faf10d2bc2770cc3785c"
+    },
+    "v2-dev-07-planar-compact-circle-map-lift": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/v2-dev-07-planar-compact-circle-map-lift",
+      "sha256": "53586488cca682af460ed811954a5178e78d6fce7dc2a174b62252f2832b6126"
+    },
+    "v2-ref-01-submodular-branched-union-duality": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-01-submodular-branched-union-duality",
+      "sha256": "85222c0ee56bb26bfab033a217c481b8da08d588c6152bd14c2291cc944cfdf7"
+    },
+    "v2-ref-02-inverse-closed-coset-transversal-obstruction": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-02-inverse-closed-coset-transversal-obstruction",
+      "sha256": "7aa24fb63cce734454a1b693915355f0481ffe0311ee29556d47db948a79e7fe"
+    },
+    "v2-ref-03-ema-preconditioned-online-regret-telescoping": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-03-ema-preconditioned-online-regret-telescoping",
+      "sha256": "1b4e9e76a64490856a8b8b966773329b51b0ae6a59e3dbc3fc881d291b470688"
+    },
+    "v2-ref-04-non-fg-abelian-hom-ext-uncountability": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-04-non-fg-abelian-hom-ext-uncountability",
+      "sha256": "17b57636a451bd4b202000f8f437b6ab2df6a8d79eb0c6d37245d7bf45fe5868"
+    },
+    "v2-ref-05-explicit-mangoldt-reciprocal-stieltjes-sign": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-05-explicit-mangoldt-reciprocal-stieltjes-sign",
+      "sha256": "585250b2aab44f8b5644836d540720f6fc37ab308f7204b6e4838a57dfdff733"
+    },
+    "v2-ref-06-cyclic-coordinate-minimization-cluster-stationarity": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-06-cyclic-coordinate-minimization-cluster-stationarity",
+      "sha256": "0f8e126ea81c572429cbe7f6b330b7b7dfbc77aa25c11182c5f6fdfb0092bef2"
+    },
+    "v2-ref-07-fejer-smoothed-cdf-fourier-moment-slip": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-07-fejer-smoothed-cdf-fourier-moment-slip",
+      "sha256": "6e5fba9830a24ffaf829be5a5a15d39ce94ce5f26a709bafd7bbf9a8a8de941e"
+    },
+    "v2-ref-08-schatten-three-halves-modulus-bound": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-08-schatten-three-halves-modulus-bound",
+      "sha256": "906fd1e45602b89f6770394fe3b6d3ad8ad4e755b38f87793ac883f28f4bf985"
+    },
+    "v2-ref-09-mixed-charpoly-scalar-root-extremum": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-09-mixed-charpoly-scalar-root-extremum",
+      "sha256": "ebf0a53f3691310525836b168d29653d34c37e2056568e6d7483a20751e25313"
+    },
+    "v2-ref-10-spanning-forests-degree-product-bound": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-10-spanning-forests-degree-product-bound",
+      "sha256": "e311b8169643e17ea5455b37f47423a15285d7404f386c45abbb1bbcd474ae6d"
+    },
+    "v2-ref-11-adjacency-radius-matching-lower-bound": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-11-adjacency-radius-matching-lower-bound",
+      "sha256": "1f1f92ee17dd0cd6118086a20c93a72f163383e32470c4147c17638224139f25"
+    },
+    "v2-ref-12-restricted-sumset-critical-ap-inverse": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-12-restricted-sumset-critical-ap-inverse",
+      "sha256": "5afec96f368493119ef51a34e8d89a18a6968c749eee5b492663969302ae815d"
+    },
+    "v2-ref-13-heat-flow-entropy-fifth-derivative-sign": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-13-heat-flow-entropy-fifth-derivative-sign",
+      "sha256": "4ee5da6c36ec2c02dc48f5059d275d1238a2e72306694f7804ce7da856eff326"
+    },
+    "v2-ref-14-zero-balanced-hypergeometric-quotient-monotone": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-14-zero-balanced-hypergeometric-quotient-monotone",
+      "sha256": "2cd46710dfde42a67acc1fb42ea2bf0be791fd88dc62b3383c40210c19b79f87"
+    },
+    "v2-ref-15-complete-homogeneous-mean-dominance-converse": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-15-complete-homogeneous-mean-dominance-converse",
+      "sha256": "7825dbf6583c239868310f8dbb4b1bac122f772e5b93158565805d219a9f86ad"
+    },
+    "v2-ref-16-regular-seq-global-permutation": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-16-regular-seq-global-permutation",
+      "sha256": "0db36960d6daa57b447905bec8110de668da271576f8f03989170de350d02afe"
+    },
+    "v2-ref-17-localized-hom-fg-module-iso": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-17-localized-hom-fg-module-iso",
+      "sha256": "96ca050993d89a6601b409a818058376f60a5ae6a228014bab60ee7ee25d8448"
+    },
+    "v2-ref-18-ac-c1-composition-change-of-variables": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-18-ac-c1-composition-change-of-variables",
+      "sha256": "09cd75a218a97c6cc29beeaac614a37c456f9288c17b99893839ff0b8e118398"
+    },
+    "v2-ref-19-optional-stopping-unconditional-increment": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-19-optional-stopping-unconditional-increment",
+      "sha256": "33b0cbe4241b37953bb75f8fa9862d8ecec32908f53eb9fc5d540d01733d0a37"
+    },
+    "v2-ref-20-semisimple-lie-exp-surjectivity": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/v2-ref-20-semisimple-lie-exp-surjectivity",
+      "sha256": "73c51c0a57c304572caf74bc37fcbfdf74fe494b96543251193c79348b7abeda"
     }
   }
 }

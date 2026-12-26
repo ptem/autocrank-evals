@@ -1,0 +1,30 @@
+schema_version = 1
+id = "v2-ctrl-02-cyclic-galois-norm-one-quotient"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "valid_control_multicard"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "cyclic-galois-norm-one"
+
+[provenance]
+kind = "erratum"
+source_ref = "D. Hilbert, Zahlbericht (1897), Satz 90; E. Artin, Galois Theory, Notre Dame Math. Lectures No. 2 (1942), Sec. II.D"
+license_note = "paraphrased self-contained airtight valid proof"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Valid multi-card proof of Hilbert's Theorem 90 via Artin's linear independence of characters; handles n=1 and arbitrary field characteristic cleanly."

@@ -1,0 +1,30 @@
+schema_version = 1
+id = "v2-ctrl-04-discrete-submartingale-lp-maximal-bound"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "probability"
+subtype = "valid_control_multicard"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "discrete-submartingale-lp-maximal"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. L. Doob, Stochastic Processes (Wiley, 1953), Ch. VII Sec. 3, Thms. 3.2 and 3.4"
+license_note = "paraphrased self-contained airtight valid proof"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Valid multi-card proof of Doob's weak and L^p maximal inequalities; explicitly proves E[(X_n^*)^p] < infty before dividing and separates the E[(X_n^*)^p] = 0 case."

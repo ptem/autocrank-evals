@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-ref-20-semisimple-lie-exp-surjectivity"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "differential_geometry"
+subtype = "missing_hypothesis"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "semisimple-lie-exp-surjective"
+
+[provenance]
+kind = "erratum"
+source_ref = "B. O'Neill, Semi-Riemannian Geometry (1983), Ch. 5 & Ch. 11; S. Helgason, Differential Geometry, Lie Groups, and Symmetric Spaces (1978), Ch. II Sec. 6 & Ex. A.5"
+license_note = "paraphrased self-contained formulation from primary differential geometry literature"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:16"], ["P:15-16"]]
+explanation = "Step 16 invokes complete-riemannian-exp-surjective (Hopf-Rinow), which strictly requires g to be Riemannian (positive-definite). However, bi-invariant-metric-tensor-def and killing-bi-invariant-geodesics only give a nondegenerate (semi-Riemannian) metric: the negative Killing form is positive-definite iff G is compact. Counterexample: G = SL(2, R) is connected and semisimple, yet every exp(X) for X in sl(2, R) satisfies tr(exp(X)) >= -2, so diag(-2, -1/2) is not in the image of exp."

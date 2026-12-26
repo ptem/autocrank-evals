@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-ref-07-fejer-smoothed-cdf-fourier-moment-slip"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "probability"
+subtype = "hidden_uniformity_swap"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "cdf-fourier-smoothing-inequality"
+
+[provenance]
+kind = "erratum"
+source_ref = "R. Durrett, Probability: Theory and Examples (5th ed., Cambridge Univ. Press, 2019), Lemma 3.4.19; Official Errata (services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf, noted by C. Leuridan)"
+license_note = "paraphrased self-contained formulation from official textbook errata"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:12-14"], ["P:12"], ["P:13"], ["P:14"]]
+explanation = "Statement is true, but steps 12-14 (and step 16) fail: the Fejer-Polya density h_T(x) = (1 - cos(Tx))/(pi T x^2) has infinite first moment (int |x| h_T(x) dx = +infty), so F*H_T and G*H_T do not have finite first moments and hat{h}_T(t) = (1 - |t|/T)_+ is not differentiable at t = 0. Repair: Delta * H_T in L^1 follows directly from Young's convolution inequality ||Delta * h_T||_1 <= ||Delta||_1 ||h_T||_1 < infty, and step 16 only needs continuity hat{h}_T(0) = 1."

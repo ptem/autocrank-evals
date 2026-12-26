@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-ref-16-regular-seq-global-permutation"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "missing_hypothesis"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "global-regular-sequence-permutation"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 00LH (Example 10.68.3) & Tag 00LM (Lemma 10.68.5); H. Matsumura, Commutative Ring Theory (1986), Sec. 16 p. 127"
+license_note = "paraphrased self-contained formulation from Stacks Project and Matsumura"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:17-19"], ["P:17-18"], ["P:18-19"]]
+explanation = "Steps 17-19 falsely claim that deleting units from (a_1/1, ..., a_r/1) in R_m leaves an M_m-regular subsequence (a_{i_1}/1, ..., a_{i_s}/1) so that local-regular-seq-permutation applies. Once an earlier unit a_m in U kills the quotient M_m/(a_1,...,a_{i_t-1})M_m = 0, regularity of later a_{i_t}/1 was only vacuous. Counterexample: R = Q[x,y,z], M = R, (x, y(1-x), z(1-x)) is R-regular, but (y(1-x), z(1-x), x) is not since z(1-x) annihilates y bar in R/(y(1-x))."

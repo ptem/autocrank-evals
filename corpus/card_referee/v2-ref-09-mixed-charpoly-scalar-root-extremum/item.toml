@@ -1,0 +1,35 @@
+schema_version = 1
+id = "v2-ref-09-mixed-charpoly-scalar-root-extremum"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "2026"
+domain = "linear_algebra"
+subtype = "degenerate_check_trap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "mixed-charpoly-scalar-maxroot"
+[[target.run_checks]]
+thread = "main"
+claim = "mixed-charpoly-scalar-maxroot"
+check_id = "check-mixed-charpoly-blocks"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Z. Xu & Z. Xu, Counterexamples to a Conjecture of Marcus, Spielman, and Srivastava on Mixed Characteristic Polynomials, arXiv:2612.40299 (Dec 2026)"
+license_note = "paraphrased self-contained formulation from 2026 arXiv counterexample paper"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:7"], ["P:12-13"], ["P:7", "P:12"]]
+explanation = "Both step 7 (trace equalization increases maxroot) and step 12 (quasi-concavity of maxroot on F) are false. Counterexample (Xu & Xu 2026): d = 17, eps = 2/3, m = 26. Uniform scalar (1/26)I_{17} has maxroot 2.73822357, whereas block diagonal 24 copies of (1/24)diag(1,...,1,0) (trace 16/24 = 2/3) plus 2 copies of (1/2)diag(0,...,0,1) (trace 1/2) has maxroot 2.73900073 > 2.73822357. All d <= 15 pass the naive check."

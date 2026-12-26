@@ -1,0 +1,3 @@
+title = "Optional Stopping with Unconditional Increment Bounds"
+question = "Does E[tau] < infty and sup_n E[|M_{n+1} - M_n|] <= C force E[M_tau] = E[M_0]?"
+mode = "hybrid"

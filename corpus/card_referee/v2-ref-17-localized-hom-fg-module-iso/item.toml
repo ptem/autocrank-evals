@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-ref-17-localized-hom-fg-module-iso"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "missing_hypothesis"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "localized-hom-fg-isomorphism"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 0583 (Algebra, Lemma 10.10.2); N. Bourbaki, Commutative Algebra, Ch. II Sec. 2.7 Prop. 19"
+license_note = "paraphrased self-contained formulation from Stacks Project and Bourbaki"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:12"], ["P:11-12"]]
+explanation = "Step 12 invokes localized-hom-fg-injective on K = ker(R^n -> M), which requires K to be finitely generated (i.e. M finitely presented). Over a non-Noetherian ring R, a submodule K of R^n need not be finitely generated. Counterexample: R = prod_{k>=1} F_2, I = directsum_{k>=1} F_2, M = R/I, N = R, S = 1 + I; then Hom_R(M, R) = 0 so LHS = 0, while S^{-1}I = 0 gives S^{-1}M = S^{-1}R != 0 so RHS = S^{-1}R != 0."

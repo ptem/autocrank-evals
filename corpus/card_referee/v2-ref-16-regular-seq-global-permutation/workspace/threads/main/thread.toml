@@ -1,0 +1,3 @@
+title = "Permutation Invariance of Regular Sequences"
+question = "Does every permutation of an M-regular sequence over a Noetherian ring remain M-regular?"
+mode = "hybrid"

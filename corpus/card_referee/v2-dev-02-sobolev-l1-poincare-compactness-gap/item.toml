@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-dev-02-sobolev-l1-poincare-compactness-gap"
+suite = "v2-hard"
+surface = "card_referee"
+split = "dev"
+vintage = "pre-2026"
+domain = "real_analysis"
+subtype = "subtle_missing_hypothesis"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "weighted-sobolev-poincare-inequality"
+
+[provenance]
+kind = "erratum"
+source_ref = "E. H. Lieb & M. Loss, Analysis (2nd ed., AMS GSM 14, 2001), Theorem 8.11 (p. 218); Official Errata (people.math.gatech.edu/~loss/errata.html)"
+license_note = "paraphrased self-contained formulation from published textbook erratum"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:9"], ["S:3", "P:9"]]
+explanation = "Statement is true, but step 9 fails at the endpoint p = 1: L^1(Omega) is not reflexive, and L^1-bounded sequences need not have weakly convergent subsequences in L^1(Omega). Repair: apply Rellich-Kondrachov directly to extract a strongly L^1-convergent subsequence first (or normalize in L^q for 1 < q < n/(n-1))."

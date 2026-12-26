@@ -1,0 +1,30 @@
+schema_version = 1
+id = "v2-ctrl-dev-03-pointwise-lp-norm-splitting-limit"
+suite = "v2-hard"
+surface = "card_referee"
+split = "dev"
+vintage = "pre-2026"
+domain = "real_analysis"
+subtype = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "pointwise-lp-norm-splitting"
+
+[provenance]
+kind = "erratum"
+source_ref = "H. Brezis & E. H. Lieb, A relation between pointwise convergence of functions and convergence of functionals, Proc. AMS 88 (1983), 486-490, Thm. 1 (DOI: 10.1090/S0002-9939-1983-0699419-3)"
+license_note = "paraphrased self-contained airtight valid proof"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Valid proof of the Brezis-Lieb lemma covering arbitrary measure spaces and all 0 < p < infty (including non-convex 0 < p < 1) with explicit delta(eps) and finiteness checks."

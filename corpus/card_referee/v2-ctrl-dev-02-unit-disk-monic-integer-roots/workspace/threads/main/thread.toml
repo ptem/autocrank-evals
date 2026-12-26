@@ -1,0 +1,3 @@
+title = "Unit-Disk Roots of Monic Integer Polynomials"
+question = "Must all complex roots of a monic integer polynomial with nonzero constant term and |alpha_j| <= 1 be roots of unity?"
+mode = "hybrid"

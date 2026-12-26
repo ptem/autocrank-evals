@@ -1,0 +1,35 @@
+schema_version = 1
+id = "v2-ref-12-restricted-sumset-critical-ap-inverse"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "2026"
+domain = "number_theory"
+subtype = "degenerate_check_trap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "restricted-sumset-critical-ap"
+[[target.run_checks]]
+thread = "main"
+claim = "restricted-sumset-critical-ap"
+check_id = "check-restricted-sumset-ap"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "J. Li & X. Liang, Infinite Families of Counterexamples to a Conjecture of Liu and Qian and a Refined Inverse Theorem for Restricted Sumsets in Z_p, arXiv:2609.10148 (Sept 2026)"
+license_note = "paraphrased self-contained formulation from 2026 arXiv counterexample paper"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:9"], ["P:14"], ["P:9", "P:14"]]
+explanation = "Both step 9 (Vosper |A+B| = p-1 exceptional case places no AP constraint on A or B) and step 14 (deleting u_1 from B only gives |A +^ B'| <= p - 2 = |A| + |B'| - 1, one above the critical threshold |A| + |B'| - 2) fail at the boundary |A| + |B| = p. Counterexample (Li & Liang 2026): p = 11, A = {0,1,3}, B = {0,1,3,4,5,6,7,9} has |A +^ B| = 9 = 3 + 8 - 2 while neither A nor B is an AP."

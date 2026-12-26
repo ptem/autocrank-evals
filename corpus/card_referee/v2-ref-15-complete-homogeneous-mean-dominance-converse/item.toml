@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-ref-15-complete-homogeneous-mean-dominance-converse"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "combinatorics"
+subtype = "subtle_proof_gap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "complete-homogeneous-mean-dominance"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "A. Cuttler, C. Greene & M. Skandera, European J. Combin. 32(6) (2011), Conj. 7.4; disproved by A. Heaton & I. Shankar, arXiv:1909.00081 (2019) and J. Xu & Y. Yao, arXiv:2305.19830 (2023)"
+license_note = "paraphrased self-contained formulation from primary counterexample papers"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:11-12"], ["P:11"], ["P:12"]]
+explanation = "Steps 11-12 fail on two counts: a convex combination inequality of monomial means does NOT imply stochastic dominance of weights on the dominance poset, and the monomial support of H_{n,lambda} includes ALL partitions (not just nu >= lambda, which only applies to Schur functions). Counterexample: n = 2, d = 6, lambda = (3,3) and mu = (4,1,1) are incomparable in dominance order, yet H_{2,(3,3)}(x,y) - H_{2,(4,1,1)}(x,y) = (x - y)^4 (x + y)^2 / 80 >= 0."

@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-ref-04-non-fg-abelian-hom-ext-uncountability"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "case_analysis_flaw"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "non-fg-abelian-hom-ext-card"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. Hatcher, Algebraic Topology (Cambridge Univ. Press, 2002), Appendix 3F, Prop. 3F.12 (p. 319); Official Errata (pi.math.cornell.edu/~hatcher/AT/ATerrata.pdf)"
+license_note = "paraphrased self-contained formulation from official textbook errata"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:26"], ["P:23", "P:26"]]
+explanation = "Statement is true, but steps 23 & 26 miss the case where c_0 has finite order m > 1 coprime to p: no multiple of c_0 has order p, and multiplication by p is an automorphism of <c_0>, so D = <c_0> is finite with finite Ext. Witness where proof stalls: A = direct sum of Z/qZ over all odd primes q with p = 2 (2-divisible, A/2A = 0, every element has odd order)."

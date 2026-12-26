@@ -1,0 +1,3 @@
+title = "Fourier Smoothing Inequality for Distribution Functions"
+question = "Does convolution with the Fejer-Polya kernel establish the uniform CDF error bound via finite-first-moment inversion?"
+mode = "hybrid"

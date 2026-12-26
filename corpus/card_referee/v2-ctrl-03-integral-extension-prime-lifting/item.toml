@@ -1,0 +1,30 @@
+schema_version = 1
+id = "v2-ctrl-03-integral-extension-prime-lifting"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "valid_control_multicard"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "integral-extension-prime-lifting"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project, Ch. 10 Sec. 10.36, Lemma 10.36.19 (Tag 00GS) and Lemma 10.36.22 (Tag 00GU)"
+license_note = "paraphrased self-contained airtight valid proof"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Valid multi-card proof of Lying-Over and Going-Up for integral ring extensions with injectivity of localization and zero-ring exclusion explicitly verified."

@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-ref-18-ac-c1-composition-change-of-variables"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "real_analysis"
+subtype = "missing_hypothesis"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "ac-c1-composite-change-of-variables"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. Serrin & D. E. Varberg, A General Chain Rule for Derivatives and the Change of Variables Formula for the Lebesgue Integral, Amer. Math. Monthly 76(5) (1969), 514-520; B. R. Gelbaum & J. M. H. Olmsted, Counterexamples in Analysis (1964), Ch. 8 Ex. 14"
+license_note = "paraphrased self-contained formulation from primary real analysis literature"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:11"], ["P:10-12"]]
+explanation = "Step 11 applies absolutely-continuous-def for f to the image intervals {(c_k, d_k)}, which need NOT be pairwise disjoint because g in C^1([0,1]) is not monotone. Counterexample: f(y) = y^{1/4} (AC on [0,1]) and g(x) = x^3 sin^4(pi/x) with g(0) = 0 (C^1 on [0,1]); then f'(g(x))g'(x) has non-integrable term -pi x^{-5/4} sgn(sin(pi/x)) cos(pi/x), which is not in L^1([0,1])."

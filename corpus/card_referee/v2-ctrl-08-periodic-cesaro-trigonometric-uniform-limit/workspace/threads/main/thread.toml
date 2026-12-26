@@ -1,0 +1,3 @@
+title = "Uniform Convergence of Trigonometric Cesaro Means"
+question = "Do the Cesaro means of Fourier partial sums converge uniformly to f for every continuous 2pi-periodic function?"
+mode = "hybrid"

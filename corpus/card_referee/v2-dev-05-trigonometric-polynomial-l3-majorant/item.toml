@@ -1,0 +1,35 @@
+schema_version = 1
+id = "v2-dev-05-trigonometric-polynomial-l3-majorant"
+suite = "v2-hard"
+surface = "card_referee"
+split = "dev"
+vintage = "2026"
+domain = "harmonic_analysis"
+subtype = "degenerate_check_trap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "trig-poly-l3-majorant"
+[[target.run_checks]]
+thread = "main"
+claim = "trig-poly-l3-majorant"
+check_id = "check-trig-l3-majorant"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "G. F. Bachelis, Quart. J. Math. Oxford 24 (1973), 119-128; G. Pan, C. You, H. Wang, J. Zhou & Y. Chen, Mockenhaupt's Three-Term Hardy-Littlewood Majorant Conjecture, arXiv:2609.09740 (Sept 2026)"
+license_note = "paraphrased self-contained formulation from primary literature"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:14"], ["P:8", "P:14"]]
+explanation = "Step 14 falsely applies the L^4 contraction bound ||T_omega g||_4 <= ||g||_4 to g_{1+iy} = |g|^{3/4} sgn(g), which does not belong to the nonnegative-Fourier cone P_Lambda^+ where step 4 holds. Counterexample: f(x) = 1 + e^{2pi i x} - e^{6pi i x} has ||f||_3 = 1.867176 > 1.856063 = ||f#||_3. The bound check only tests even exponents and 3-term arithmetic progressions {0,1,2} at p=3."

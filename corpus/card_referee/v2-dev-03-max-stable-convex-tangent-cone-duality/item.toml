@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-dev-03-max-stable-convex-tangent-cone-duality"
+suite = "v2-hard"
+surface = "card_referee"
+split = "dev"
+vintage = "pre-2026"
+domain = "convex_analysis"
+subtype = "buried_algebraic_error"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "max-stable-convex-cone-closure"
+
+[provenance]
+kind = "erratum"
+source_ref = "K. J. Ciosmak, Applications of Strassen's theorem and Choquet theory to optimal transport problems..., Nonlinear Anal. 232 (2023), Prop. 2.4; Corrigendum, Nonlinear Anal. 244 (2024), arXiv:2404.10797"
+license_note = "paraphrased self-contained formulation from published corrigendum"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:20"], ["P:19-20"]]
+explanation = "Step 20 flips min and max when pulling out the minus sign: max(f - g1, f - g2) = f - min(g1, g2), NOT f - max(g1, g2). Counterexample: X = [-1,1], K = continuous convex functions, f = 0; then F = concave functions, x and -x lie in F, but max(x, -x) = |x| is not concave."

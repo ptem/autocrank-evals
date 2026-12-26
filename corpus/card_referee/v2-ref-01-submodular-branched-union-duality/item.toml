@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-ref-01-submodular-branched-union-duality"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "combinatorics"
+subtype = "deep_subtle_gap"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "submodular-tangle-branching-duality"
+
+[provenance]
+kind = "erratum"
+source_ref = "S. Oum & P. Seymour, Testing branch-width, J. Combin. Theory Ser. B 97 (2007), 385-393, Theorem 5; Corrigendum (2009, gap noted by D. Kral)"
+license_note = "paraphrased self-contained formulation from published corrigendum"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:28"], ["P:27-29"]]
+explanation = "Statement is true, but step 28 fails: the union of two disjoint k-branched sets Z and B\\Z is only k-branched if f(A union B) <= k, which can fail (e.g., opposite vertices of a 4-cycle at k=2 have f=2 each, but union has f=4). Repair: choose W minimizing f(W) with C subset W subset A union B, so f(W) <= f(C) <= k, and intersect Z and B\\Z with W."

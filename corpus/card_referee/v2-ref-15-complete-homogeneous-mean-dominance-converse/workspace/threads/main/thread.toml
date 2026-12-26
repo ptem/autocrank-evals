@@ -1,0 +1,3 @@
+title = "Dominance Order and Complete Homogeneous Symmetric Means"
+question = "Does H_{n,lambda}(x) >= H_{n,mu}(x) on R_{>=0}^n force partition dominance lambda >= mu?"
+mode = "hybrid"

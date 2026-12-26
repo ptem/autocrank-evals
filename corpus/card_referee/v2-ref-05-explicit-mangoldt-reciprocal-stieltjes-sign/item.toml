@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-ref-05-explicit-mangoldt-reciprocal-stieltjes-sign"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "buried_algebraic_error"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "mangoldt-reciprocal-explicit-remainder"
+
+[provenance]
+kind = "erratum"
+source_ref = "O. Ramare, Explicit estimates for the summatory function of Lambda(n)/n from the one of Lambda(n), Acta Arith. 159 (2013), 113-122, Lemmas 2.1-2.2; Corrigendum, Acta Arith. 211 (2023), 93-96 (DOI: 10.4064/aa221114-27-3)"
+license_note = "paraphrased self-contained formulation from published corrigendum"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:5"], ["P:5-7"]]
+explanation = "Step 5 flips the sign of zeta'(0)/zeta(0): (-1/2 log(2pi))/(-1/2) = +log(2pi), NOT -log(2pi). The x -> infty matching in step 18 hides the constant offset inside C_0 = -gamma, leaving B(x) wrong by -2*log(2pi) for all x > 1 (true B(x) has +log(2pi))."

@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-ref-14-zero-balanced-hypergeometric-quotient-monotone"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "real_analysis"
+subtype = "subtle_proof_gap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "zero-balanced-hypergeom-monotone"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "A. Baricz, J. Math. Anal. Appl. 327(2) (2007), 1202-1213; disproved by S.-L. Qiu, X.-Y. Ma & X.-Y. Xiang, Turan-Type Inequalities for Gaussian Hypergeometric Functions, and Baricz's Conjecture, arXiv:2408.15723 (Aug 2024)"
+license_note = "paraphrased self-contained formulation from 2024 arXiv counterexample paper"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:14-15"], ["P:14"]]
+explanation = "Steps 14-15 falsely claim K_{m,n}(b) < 0 for all m < n and a, b > 0. As n -> infty with m = 0, r_n'(b) ~ -n/b^2 while (r_n(b) - 1) L_n(b) ~ ((a+b)/(ab)) n * (psi(a+b) - psi(b)), which beats n/b^2 when a is small and b is moderate/large. Counterexample: a = 1/4, x = 1/2 gives Q(1) = 1.87190099 < 1.89539953 = Q(2) with dQ/db(1) = +0.022434 > 0."

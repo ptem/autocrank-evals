@@ -1,0 +1,3 @@
+title = "Loewner Ordering of Matrix Power Means"
+question = "Does the matrix power mean satisfy M_{1/2}(A, B) <= M_{3/4}(A, B) in Loewner order for all positive definite A, B?"
+mode = "hybrid"

@@ -1,0 +1,3 @@
+title = "Fifth Time Derivative of Entropy Under Gaussian Smoothing"
+question = "Is the fifth time derivative of h(X + sqrt(t) Z) nonnegative for every compactly supported random variable X?"
+mode = "hybrid"

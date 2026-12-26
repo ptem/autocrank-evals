@@ -1,0 +1,30 @@
+schema_version = 1
+id = "v2-ctrl-dev-01-bounded-sum-exponential-concentration"
+suite = "v2-hard"
+surface = "card_referee"
+split = "dev"
+vintage = "pre-2026"
+domain = "probability"
+subtype = "valid_control_multicard"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "bounded-sum-tail-concentration"
+
+[provenance]
+kind = "erratum"
+source_ref = "W. Hoeffding, Probability inequalities for sums of bounded random variables, J. Amer. Statist. Assoc. 58 (1963), 13-30, Lemma 1 & Thm. 2 (DOI: 10.1080/01621459.1963.10500830)"
+license_note = "paraphrased self-contained airtight valid proof"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Valid multi-card proof of Hoeffding's lemma and concentration inequality; all boundary cases (a = b in helper, V > 0 in main claim, eps = 0, t < 0, DCT justification) are rigorously verified."

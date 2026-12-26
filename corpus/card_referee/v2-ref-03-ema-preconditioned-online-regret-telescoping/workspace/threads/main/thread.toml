@@ -1,0 +1,3 @@
+title = "Regret Analysis of EMA-Preconditioned Online Convex Optimization"
+question = "Does exponentially weighted second-moment preconditioning guarantee O(sqrt(T)) regret on bounded convex domains?"
+mode = "hybrid"

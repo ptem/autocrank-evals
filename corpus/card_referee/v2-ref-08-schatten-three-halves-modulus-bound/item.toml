@@ -1,0 +1,35 @@
+schema_version = 1
+id = "v2-ref-08-schatten-three-halves-modulus-bound"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "2026"
+domain = "linear_algebra"
+subtype = "degenerate_check_trap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "schatten-three-halves-modulus"
+[[target.run_checks]]
+thread = "main"
+claim = "schatten-three-halves-modulus"
+check_id = "check-schatten-32-bound"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Q. Tang & S. Zhang, Linear Algebra Appl. (2026); disproved by Z. Zeng, H. Liu & K. Ratnavelu, arXiv:2608.15558 (Aug 2026) and Z. Pang, arXiv:2608.18112 (Aug 2026)"
+license_note = "paraphrased self-contained formulation from 2026 arXiv counterexample papers"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:7"], ["P:7-8"]]
+explanation = "Step 7 falsely claims the maximum of ||A_1 + A_2||_{3/2} / |||A_1| + |A_2|||_{3/2} is attained on common-left rank-1 matrices. Because t -> t^{3/4} is strictly concave for p = 3/2 < 2, tilting the left singular vectors apart to split singular value mass across rank 2 strictly increases the ratio. Counterexample: u1=(1,0), v1=(1,0), u2=(40,9)/41, v2=(3,4)/5 gives ratio 1.03622858 > C_{3/2} = 1.03465395."

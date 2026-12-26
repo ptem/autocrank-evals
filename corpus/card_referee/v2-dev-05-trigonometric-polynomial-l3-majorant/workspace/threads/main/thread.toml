@@ -1,0 +1,3 @@
+title = "L^3 Majorant Property for Trigonometric Polynomials"
+question = "Does replacing all Fourier coefficients of a trigonometric polynomial by their moduli always increase or preserve the L^3 norm?"
+mode = "hybrid"

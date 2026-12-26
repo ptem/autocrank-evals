@@ -1,0 +1,3 @@
+title = "Integer Lattice Points in Centrally Symmetric Convex Sets"
+question = "Does every centrally symmetric convex set in R^n of Lebesgue measure > 2^n (or compact with measure >= 2^n) contain a nonzero integer point?"
+mode = "hybrid"

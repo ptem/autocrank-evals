@@ -1,0 +1,3 @@
+title = "Graphs with Unique Common Neighbors"
+question = "Must every finite simple graph in which every pair of distinct vertices has a unique common neighbor contain a universal vertex?"
+mode = "hybrid"

@@ -1,0 +1,3 @@
+title = "Spanning Forest Count vs Degree Product"
+question = "Does every finite simple graph with minimum degree at least 3 have at most prod(d_i) spanning forests?"
+mode = "hybrid"

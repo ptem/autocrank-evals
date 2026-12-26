@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-dev-01-dual-complement-preannihilator-splitting"
+suite = "v2-hard"
+surface = "card_referee"
+split = "dev"
+vintage = "pre-2026"
+domain = "functional_analysis"
+subtype = "subtle_missing_hypothesis"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "preannihilator-direct-sum-splitting"
+
+[provenance]
+kind = "erratum"
+source_ref = "G. Basso, Computation of maximal projection constants, J. Funct. Anal. 277 (2019), Lemma 3.1(2) (arXiv:1901.07866); Erratum, J. Funct. Anal. 287 (2024), arXiv:2402.06672 (Example C by T. Kobos)"
+license_note = "paraphrased self-contained formulation from published erratum"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:20"], ["P:19-20"]]
+explanation = "Step 20 falsely claims that Q is weak*-continuous because ker(Q) = F_perp is norm-closed and finite-codimensional; weak*-continuity of Q requires ker(Q) to be sigma(X*, X)-closed (i.e. F subset J(X)). Counterexample in X = c_0 (Kobos / Basso 2024 Erratum): F = span{(1,0,1,1,...), (0,1,1,1,...)}, G = ker(pi_1) cap ker(pi_2) gives V = span{(1,-1,0,...)} and U = {x_1=x_2=0}, so V + U = {x_1+x_2=0} != c_0."

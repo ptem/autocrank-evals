@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-dev-04-matrix-power-mean-three-quarters-loewner"
+suite = "v2-hard"
+surface = "card_referee"
+split = "dev"
+vintage = "pre-2026"
+domain = "linear_algebra"
+subtype = "subtle_proof_gap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "matrix-power-mean-three-quarters"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "K. M. R. Audenaert & F. Hiai, On matrix inequalities between the power means: counterexamples, Linear Algebra Appl. 439(5) (2013), 1590-1604 (arXiv:1302.7040)"
+license_note = "paraphrased self-contained formulation from primary counterexample paper"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:14"], ["P:14-15"]]
+explanation = "Step 14 falsely asserts that P_s > 0 and dot{P}_s <= 0 imply P_s dot{P}_s + dot{P}_s P_s <= 0; noncommuting matrices can violate this because t -> t^2 is not operator monotone. Counterexample: A = diag(1, 9), B = [[1,1],[1,2]] gives lambda_min(M_{3/4}(A,B) - M_{1/2}(A,B)) = -0.0042897 < 0."

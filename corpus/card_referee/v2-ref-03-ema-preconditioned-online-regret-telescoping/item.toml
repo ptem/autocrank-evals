@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-ref-03-ema-preconditioned-online-regret-telescoping"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "optimization"
+subtype = "buried_algebraic_error"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "ema-preconditioned-regret-bound"
+
+[provenance]
+kind = "erratum"
+source_ref = "D. P. Kingma & J. Ba, Adam: A Method for Stochastic Optimization, ICLR 2015 (arXiv:1412.6980), Thm. 4.1; S. J. Reddi, S. Kale & S. Kumar, On the Convergence of Adam and Beyond, ICLR 2018 (arXiv:1904.09237), Thm. 1"
+license_note = "paraphrased self-contained formulation from published refutation"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:21-22"], ["P:21"], ["P:22"]]
+explanation = "Steps 21-22 replace (x_{t,i} - x*_i)^2 by D_infty^2 inside sum (x_{t,i} - x*_i)^2 (v_{t,i}^{1/2}/alpha_t - v_{t-1,i}^{1/2}/alpha_{t-1}), which reverses the inequality whenever v_{t,i}^{1/2}/alpha_t < v_{t-1,i}^{1/2}/alpha_{t-1}. Because v_t is an EMA rather than a monotone sum, this difference can be negative when small gradients follow a spike. Counterexample (Reddi-Kale-Kumar Thm 1): periodic 1D linear losses with f_t(x) = Cx on t = 1 mod C and -x otherwise incur Omega(T) regret."

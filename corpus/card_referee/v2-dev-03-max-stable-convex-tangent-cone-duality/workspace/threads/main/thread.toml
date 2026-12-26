@@ -1,0 +1,3 @@
+title = "Lattice Stability of Radial Cones in C(X)"
+question = "Does F = {lambda(f - g) : g in K, lambda >= 0} inherit pointwise max-stability from K?"
+mode = "hybrid"

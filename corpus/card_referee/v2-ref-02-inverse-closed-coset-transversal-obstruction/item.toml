@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-ref-02-inverse-closed-coset-transversal-obstruction"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "case_analysis_flaw"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "inverse-closed-transversal-criterion"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. Zhang & S. Zhou, On subgroup perfect codes in Cayley graphs, European J. Combin. 91 (2021), 103228, Thm. 3.1; Corrigendum, European J. Combin. 101 (2022), 103461, arXiv:2201.08073 (error noted by K. Yuan)"
+license_note = "paraphrased self-contained formulation from published corrigendum"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:26"], ["P:23", "P:26"]]
+explanation = "Step 26 overlooks that x^{-1}H can already coincide with wH for some previously chosen w in T (with x^{-1} != w), causing T' to contain two representatives of wH. Counterexample: G = Q_8 rtimes C_3 = SL_2(F_3) (order 24), H = <a^2, c> = C_6 (index 4). Only involution a^2 lies in H, so no inverse-closed transversal of size 4 exists (3 remaining cosets cannot pair up), yet every non-identity left coset has an element x with x^{-1}H != xH."

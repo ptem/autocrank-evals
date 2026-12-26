@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-dev-07-planar-compact-circle-map-lift"
+suite = "v2-hard"
+surface = "card_referee"
+split = "dev"
+vintage = "pre-2026"
+domain = "algebraic_topology"
+subtype = "missing_hypothesis"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "planar-compact-circle-lifting"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. Hatcher, Algebraic Topology (2002), Prop. 1.33 (p. 61); E. H. Spanier, Algebraic Topology (1966), Ch. 2 Secs. 4-5 (Warsaw circle counterexample)"
+license_note = "paraphrased self-contained formulation from primary algebraic topology literature"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:15"], ["P:14-15"]]
+explanation = "Step 15 invokes covering-lifting-criterion on Y subset R^2, which strictly requires Y to be locally path-connected; local path-connectedness is NOT inherited by compact path-connected subspaces of R^2. Counterexample: the Warsaw circle W subset R^2 is compact, path-connected, has trivial pi_1(W) = {0}, and admits an essential continuous map f : W -> S^1 collapsing the limit segment to 1 and winding the rest once around S^1, which has no continuous lift to R."

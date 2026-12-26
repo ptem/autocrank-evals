@@ -1,0 +1,3 @@
+title = "Monotonicity of Zero-Balanced Hypergeometric Shift Ratios"
+question = "Is Q_{a,x}(b) = 2F1(a+1,b+1;a+b+1;x) / 2F1(a,b;a+b;x) strictly decreasing in b > 0?"
+mode = "hybrid"

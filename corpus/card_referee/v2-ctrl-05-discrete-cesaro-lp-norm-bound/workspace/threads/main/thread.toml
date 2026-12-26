@@ -1,0 +1,3 @@
+title = "Discrete Cesaro Average L^p Inequality"
+question = "Does the sum of p-th powers of running averages satisfy sum A_n^p <= (p/(p-1))^p sum a_n^p for all p > 1?"
+mode = "hybrid"

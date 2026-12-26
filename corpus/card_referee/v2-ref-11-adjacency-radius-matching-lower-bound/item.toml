@@ -1,0 +1,35 @@
+schema_version = 1
+id = "v2-ref-11-adjacency-radius-matching-lower-bound"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "combinatorics"
+subtype = "degenerate_check_trap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "spectral-radius-matching-bound"
+[[target.run_checks]]
+thread = "main"
+claim = "spectral-radius-matching-bound"
+check_id = "check-radius-matching-trees"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "A. Z. Wagner, Constructions in combinatorics via neural networks, arXiv:2104.14516 (2021), Section 2.2 (disproving Aouchiche-Hansen AutoGraphiX conjecture)"
+license_note = "paraphrased self-contained formulation from primary counterexample paper"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:14"], ["P:12", "P:14"]]
+explanation = "Step 14 is false for large n: at mu = 2, g(2) = sqrt((n-2)/2) + 5/2 grows as sqrt(n/2), strictly slower than sqrt(n-1) + 1. Counterexample (Wagner 2021): 19-vertex tree formed by joining two K_{1,8} stars via a single degree-2 bridge vertex has mu = 2 and lambda_1 = sqrt(10), giving sqrt(10) + 2 = 5.1623 < 5.2426 = sqrt(18) + 1."

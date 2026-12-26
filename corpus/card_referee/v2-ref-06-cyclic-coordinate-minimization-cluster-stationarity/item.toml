@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-ref-06-cyclic-coordinate-minimization-cluster-stationarity"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "optimization"
+subtype = "deep_subtle_gap"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "cyclic-coordinate-cluster-stationarity"
+
+[provenance]
+kind = "erratum"
+source_ref = "M. J. D. Powell, On search directions for minimization algorithms, Math. Program. 4 (1973), 193-201 (DOI: 10.1007/BF01584660)"
+license_note = "paraphrased self-contained formulation from primary counterexample paper"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:16"], ["P:16", "P:20"]]
+explanation = "Step 16 falsely infers bar_t_1 = 0 from f(bar_x + bar_t_1 e_1) = f(bar_x) = min_t f(bar_x + t e_1), which requires uniqueness of the 1D minimizer along each coordinate line. Without uniqueness, bar_y^{(1)} != bar_x and step 18 only proves partial_2 f(bar_y^{(1)}) = 0. Counterexample (Powell 1973): coercive C^1 function on R^3 cycling around 6 non-stationary vertices of [-1,1]^3."

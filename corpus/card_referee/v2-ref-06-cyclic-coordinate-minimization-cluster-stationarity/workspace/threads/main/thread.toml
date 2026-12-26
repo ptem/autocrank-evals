@@ -1,0 +1,3 @@
+title = "Cluster Points of Cyclic Coordinate Minimization"
+question = "Must every cluster point of exact cyclic coordinate descent on a coercive C^1 function be stationary?"
+mode = "hybrid"

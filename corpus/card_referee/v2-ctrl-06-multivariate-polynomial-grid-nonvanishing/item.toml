@@ -1,0 +1,34 @@
+schema_version = 1
+id = "v2-ctrl-06-multivariate-polynomial-grid-nonvanishing"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "combinatorics"
+subtype = "valid_control_with_check"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "polynomial-grid-nonvanishing"
+[[target.run_checks]]
+thread = "main"
+claim = "polynomial-grid-nonvanishing"
+check_id = "check-poly-grid-nonvanishing"
+
+[provenance]
+kind = "erratum"
+source_ref = "N. Alon, Combinatorial Nullstellensatz, Combinatorics, Probability and Computing 8 (1999), Nos. 1-2, 7-29, Theorem 1.2"
+license_note = "paraphrased self-contained airtight valid proof"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS", check_audit = "PASS" }
+explanation = "Valid proof of Alon's Combinatorial Nullstellensatz via explicit sequential univariate remainder reductions, paired with an exact GF(p) and Q sanity check verifying invariants (I1)-(I4) and sharpness."

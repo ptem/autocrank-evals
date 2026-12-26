@@ -1,0 +1,3 @@
+title = "Composition of Absolutely Continuous and C^1 Functions"
+question = "Is f o g always absolutely continuous (with the Lebesgue change-of-variables formula) when f is AC and g is C^1?"
+mode = "hybrid"

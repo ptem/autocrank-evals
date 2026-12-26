@@ -1,0 +1,31 @@
+schema_version = 1
+id = "v2-ref-13-heat-flow-entropy-fifth-derivative-sign"
+suite = "v2-hard"
+surface = "card_referee"
+split = "holdout"
+vintage = "2026"
+domain = "probability"
+subtype = "subtle_proof_gap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "heat-flow-entropy-fifth-deriv"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Y. Gu & M. Sellke, A Counterexample to the Gaussian Completely Monotone Conjecture, arXiv:2605.11656 (May 2026)"
+license_note = "paraphrased self-contained formulation from 2026 arXiv counterexample paper"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:14-15"], ["P:15"]]
+explanation = "Steps 1-12 are algebraically exact (verified symbolically in SymPy), but steps 14-15 falsely claim h^(5)(t) equals a nonnegative sum of squares plus 24(-v_2)^5 modulo IBP (both the algebraic identity fails—e.g. (-v_2)^5 has weight 10 while (v_2 v_4)^2 has weight 12!—and v_2 = (log p_t)'' is NOT nonpositive for multimodal densities). Counterexample (Gu & Sellke 2026): symmetric 17-point atomic mixture gives h^(5)(0.66) = -0.01338731 < 0."

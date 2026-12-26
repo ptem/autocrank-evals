@@ -1,0 +1,3 @@
+title = "Spectral Radius and Matching Number Trade-off"
+question = "Does every connected graph on n >= 2 vertices satisfy lambda_1(G) + mu(G) >= sqrt(n - 1) + 1?"
+mode = "hybrid"
