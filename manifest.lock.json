@@ -29,7 +29,7 @@
       "surface": "card_referee",
       "split": "holdout",
       "rel_dir": "card_referee/ctrl-05-smallest-prime-index-subgroup-normality",
-      "sha256": "0b71679b6daa41decd3a0964055ba8a8839956f1eabac7569f9da5007bd84213"
+      "sha256": "75b8859f507ad923d0be7c6398950ebdb3feae2fc39e58707408662db8af504a"
     },
     "ctrl-06-finite-group-proper-subgroup-conjugate-union": {
       "surface": "card_referee",

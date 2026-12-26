@@ -6,7 +6,7 @@ kind = "claim"
 id = "check-min-prime-index"
 kind = "sanity"
 path = "checks/check-min-prime-index.py"
-description = "Check normality of smallest-prime-index subgroups in S_3, S_4, A_4, and D_10"
+description = "Check normality of smallest-prime-index subgroups in S_4, D_10, C_7 x| C_3 (p=3), and C_11 x| C_5 (p=5), plus non-normal larger-prime-index witnesses"
 +++
 
 ## Statement
