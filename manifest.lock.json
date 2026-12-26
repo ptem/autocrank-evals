@@ -419,13 +419,13 @@
       "surface": "card_referee",
       "split": "holdout",
       "rel_dir": "card_referee/v2-ctrl-03-integral-extension-prime-lifting",
-      "sha256": "8c1a75ba09ecb59fbd4ab93a54f0eb065eee05907287ac500759d4ac9b750c81"
+      "sha256": "5e935073d16b1ee8a00aa7b014028c2bb03e1ec66703dca403d078a447923cd4"
     },
     "v2-ctrl-04-discrete-submartingale-lp-maximal-bound": {
       "surface": "card_referee",
       "split": "holdout",
       "rel_dir": "card_referee/v2-ctrl-04-discrete-submartingale-lp-maximal-bound",
-      "sha256": "746fb2764e3b673883948181e283be082bce5b59f418ab6a4a477f6e4a7aaa1c"
+      "sha256": "843d331aa025f11f8a69fe72efe79b01da965f444f788efe897b96f8eb38c80d"
     },
     "v2-ctrl-05-discrete-cesaro-lp-norm-bound": {
       "surface": "card_referee",
