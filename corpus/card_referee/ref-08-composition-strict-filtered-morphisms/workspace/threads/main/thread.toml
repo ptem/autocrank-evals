@@ -1,0 +1,3 @@
+title = "Composition of Strict Filtered Linear Maps"
+question = "Is the composite of two strict morphisms of filtered vector spaces always strict?"
+mode = "informal"

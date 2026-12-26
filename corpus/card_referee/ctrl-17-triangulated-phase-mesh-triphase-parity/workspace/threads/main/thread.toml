@@ -1,0 +1,3 @@
+title = "Tri-Phase Cell Parity in Simplicial Meshes"
+question = "Is the number of tri-phase elementary triangles in a boundary-constrained mesh always odd?"
+mode = "hybrid"

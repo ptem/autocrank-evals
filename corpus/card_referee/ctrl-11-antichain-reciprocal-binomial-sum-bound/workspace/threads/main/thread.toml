@@ -1,0 +1,3 @@
+title = "Reciprocal Binomial Sum Over Subset Antichains"
+question = "Does the sum of 1/C(n, |A|) over an antichain of subsets of an n-set stay at most 1?"
+mode = "informal"

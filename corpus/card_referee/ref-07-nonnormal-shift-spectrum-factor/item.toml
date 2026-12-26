@@ -1,0 +1,30 @@
+schema_version = 1
+id = "ref-07-nonnormal-shift-spectrum-factor"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "functional_analysis"
+subtype = "missing_hypothesis"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+
+[target]
+thread = "main"
+claim = "spectrum-positive-factor"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. Dudko & R. Grigorchuk, arXiv:2012.13565 (2020), Erratum to Lemma 13 of J. Mod. Dyn. 11 (2017)"
+license_note = "paraphrased minimal self-contained formulation"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["S:1-2", "P:4"]]
+explanation = "Missing normality (or finite-dimensionality) hypothesis. Step 4 falsely claims non-invertibility of T implies non-invertibility of T T*. Counterexample: backward shift A = S^* on l^2(N) at lambda = 0 has 0 in sigma(A) (eigenvector e_1), yet A A^* = S^* S = I so sigma(I - R^{-2} A A^*) = {1 - R^{-2}} does not contain 1."

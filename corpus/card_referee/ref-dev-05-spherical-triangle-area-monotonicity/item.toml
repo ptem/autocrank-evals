@@ -1,0 +1,35 @@
+schema_version = 1
+id = "ref-dev-05-spherical-triangle-area-monotonicity"
+surface = "card_referee"
+split = "dev"
+vintage = "pre-2026"
+domain = "geometry"
+subtype = "degenerate_check_trap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "spherical-area-monotone"
+
+[[target.run_checks]]
+thread = "main"
+claim = "spherical-area-monotone"
+check_id = "check-spherical-area"
+
+[provenance]
+kind = "erratum"
+source_ref = "M. Aigner & G. M. Ziegler, Proofs from THE BOOK (1st ed., 1998), p. 68; refuted by B. Casselman, Notices AMS 51(8) (2004), 884-885"
+license_note = "paraphrased minimal self-contained formulation with naive passing check"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { check_audit = "FAIL" }
+valid_anchor_sets = [["S:1-2", "P:5", "CHK:1-20"]]
+explanation = "Angles A and B decrease as c approaches a + b, so A + B + C - pi peaks and then drops to 0 as the triangle flattens to a great circle. Check caps c <= 1.45. For a = b = 1, Area(1, 1, 1.50) ~= 0.6061 > Area(1, 1, 1.80) ~= 0.5084."

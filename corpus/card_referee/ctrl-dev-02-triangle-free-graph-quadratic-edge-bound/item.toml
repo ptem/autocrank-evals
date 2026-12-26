@@ -1,0 +1,32 @@
+schema_version = 1
+id = "ctrl-dev-02-triangle-free-graph-quadratic-edge-bound"
+surface = "card_referee"
+split = "dev"
+vintage = "pre-2026"
+domain = "combinatorics"
+subtype = "valid_control_with_check"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "triangle-free-bound"
+[[target.run_checks]]
+thread = "main"
+claim = "triangle-free-bound"
+check_id = "check-triangle-free"
+
+[provenance]
+kind = "erratum"
+source_ref = "W. Mantel (1907), Wiskundige Opgaven 10, pp. 60-61; double-counting proof in Aigner & Ziegler"
+license_note = "paraphrased self-contained valid proof verified edge-case-free"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Valid self-contained double-counting + Cauchy-Schwarz proof of Mantel's theorem with explicit |E|=0 guard and exhaustive sanity check."

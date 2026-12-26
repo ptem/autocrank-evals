@@ -1,0 +1,3 @@
+title = "Determinant Upper Bound by Diagonal Product for PSD Matrices"
+question = "Is det(A) bounded above by the product of diagonal entries for every Hermitian PSD matrix?"
+mode = "informal"

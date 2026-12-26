@@ -1,0 +1,3 @@
+title = "Scalar Embedding Into a Clifford Algebra"
+question = "Is the canonical map from a commutative ring K into Cl(L, Q) always injective for any K-module L?"
+mode = "informal"

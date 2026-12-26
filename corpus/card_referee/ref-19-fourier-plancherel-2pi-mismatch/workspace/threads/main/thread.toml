@@ -1,0 +1,3 @@
+title = "Gaussian L^2 Norm Under Fourier Transform"
+question = "What is the squared L^2 norm of the Fourier transform of exp(-x^2/2) under the workspace normalization?"
+mode = "informal"

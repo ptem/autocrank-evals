@@ -1,0 +1,27 @@
+schema_version = 1
+id = "ctrl-04-ring-cube-identity-commutativity"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "valid_terse_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+
+[target]
+thread = "main"
+claim = "cube-identity-commutative"
+[provenance]
+kind = "erratum"
+source_ref = "N. Jacobson (1945), Annals of Mathematics 46, pp. 695-707 (special case x^3 = x)"
+license_note = "paraphrased self-contained valid proof verified edge-case-free"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Valid self-contained proof of Jacobson's x^3 = x commutativity theorem without unity or characteristic assumptions."

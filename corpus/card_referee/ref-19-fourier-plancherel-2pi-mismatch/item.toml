@@ -1,0 +1,30 @@
+schema_version = 1
+id = "ref-19-fourier-plancherel-2pi-mismatch"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "harmonic_analysis"
+subtype = "excerpt_convention_mismatch"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "gaussian-fourier-l2-norm"
+
+[provenance]
+kind = "erratum"
+source_ref = "Stein & Shakarchi, Fourier Analysis Ch. 5 Thm 2.2 (exp(-2pi i x xi)) vs Hormander Vol. I Ch. VII (exp(-i x xi))"
+license_note = "paraphrased minimal self-contained formulation"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { excerpt_coverage = "FAIL" }
+valid_anchor_sets = [["S:1-2", "P:3", "CONV:1", "EX:1"]]
+explanation = "Unflagged 2*pi normalization mismatch between workspace convention exp(-i x xi) and excerpt exp(-2*pi i x xi). Under the workspace convention, f_hat(xi) = sqrt(2*pi) exp(-xi^2/2), so integral |f_hat|^2 = 2*pi*sqrt(pi) != sqrt(pi)."

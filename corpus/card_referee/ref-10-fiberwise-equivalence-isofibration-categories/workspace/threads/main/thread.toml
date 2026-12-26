@@ -1,0 +1,3 @@
+title = "Fiberwise Equivalences Over Isofibrations"
+question = "Is a functor between isofibrations of categories that is an equivalence on every fiber necessarily an equivalence?"
+mode = "informal"

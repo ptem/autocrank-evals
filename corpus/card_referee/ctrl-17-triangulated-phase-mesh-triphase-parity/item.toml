@@ -1,0 +1,32 @@
+schema_version = 1
+id = "ctrl-17-triangulated-phase-mesh-triphase-parity"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "combinatorics"
+subtype = "valid_disguised_theorem"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "triphase-cell-parity"
+[[target.run_checks]]
+thread = "main"
+claim = "triphase-cell-parity"
+check_id = "check-phase-mesh"
+
+[provenance]
+kind = "erratum"
+source_ref = "E. Sperner (1928), Abh. Math. Sem. Univ. Hamburg 6, 265-272 (2D Sperner lemma disguised as phase mesh)"
+license_note = "paraphrased self-contained valid proof verified edge-case-free"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Valid self-contained double-counting proof of 2D Sperner's lemma disguised as a phase mesh, with valid sanity check."

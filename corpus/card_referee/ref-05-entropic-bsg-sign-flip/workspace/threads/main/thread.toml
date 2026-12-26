@@ -1,0 +1,3 @@
+title = "Entropic Submodularity Difference Bound"
+question = "Does the submodularity chain bound H[A_1 - B_2] by 2 I[A:B] + H[Z]?"
+mode = "informal"

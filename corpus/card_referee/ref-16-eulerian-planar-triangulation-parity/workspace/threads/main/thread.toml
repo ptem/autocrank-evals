@@ -1,0 +1,3 @@
+title = "Vertex Parity of Eulerian Planar Triangulations"
+question = "Must every simple Eulerian planar triangulation other than K_3 have an even number of vertices?"
+mode = "hybrid"

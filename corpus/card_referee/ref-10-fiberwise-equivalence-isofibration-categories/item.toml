@@ -1,0 +1,30 @@
+schema_version = 1
+id = "ref-10-fiberwise-equivalence-isofibration-categories"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "category_theory"
+subtype = "subtle_proof_gap"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "isofibration-fiberwise-equiv"
+
+[provenance]
+kind = "kerodon_commit"
+source_ref = "Kerodon Tag 01HL (Warning 4.5.3.32, contrasting Prop. 3.2.8.1 and Cor. 4.5.3.31)"
+license_note = "paraphrased minimal self-contained formulation"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["S:2-3", "P:4"]]
+explanation = "An isofibration only lifts isomorphisms, not arbitrary morphisms beta: s_0 -> s_1. Counterexample: S = C = [1] (0 -> 1) with q = id, C' = {0, 1} discrete with inclusion q'; both are isofibrations and every fiber map is an isomorphism, yet F: {0,1} -> [1] is not full."

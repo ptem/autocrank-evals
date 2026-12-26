@@ -1,0 +1,3 @@
+title = "Positive-Operator Characterization of the Spectrum"
+question = "Does the spectrum of a bounded Hilbert space operator match the 1-spectrum of I - R^{-2}(A - lambda I)(A - lambda I)^*?"
+mode = "informal"

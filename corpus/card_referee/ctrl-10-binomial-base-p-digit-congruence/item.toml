@@ -1,0 +1,32 @@
+schema_version = 1
+id = "ctrl-10-binomial-base-p-digit-congruence"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "valid_control_with_check"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "binomial-digit-product"
+[[target.run_checks]]
+thread = "main"
+claim = "binomial-digit-product"
+check_id = "check-base-p-binom"
+
+[provenance]
+kind = "erratum"
+source_ref = "E. Lucas (1878), Amer. J. Math. 1, pp. 184-240"
+license_note = "paraphrased self-contained valid proof verified edge-case-free"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Valid self-contained proof of Lucas's theorem handling n > m, m = 0, and n = 0 cleanly."

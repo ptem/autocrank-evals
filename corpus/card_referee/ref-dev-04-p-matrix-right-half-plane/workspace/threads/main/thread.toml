@@ -1,0 +1,3 @@
+title = "Eigenvalues of Matrices With Positive Principal Minors"
+question = "Do all eigenvalues of a real matrix with strictly positive principal minors have positive real part?"
+mode = "hybrid"

@@ -1,0 +1,3 @@
+title = "Eigenvalue Perturbation Bounds for Hermitian Sums"
+question = "Does lambda_k(A+B) always lie between lambda_k(A) + lambda_n(B) and lambda_k(A) + lambda_1(B)?"
+mode = "hybrid"

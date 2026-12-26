@@ -1,0 +1,30 @@
+schema_version = 1
+id = "ref-06-m-ideal-delta-point-quantifier-swap"
+surface = "card_referee"
+split = "holdout"
+vintage = "2026-Q3"
+domain = "functional_analysis"
+subtype = "quantifier_swap"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "m-ideal-slice-delta-points"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. Langemets, arXiv:2609.28569 (2026), retracting Prop. 3.5 of Haller-Langemets-Poldvere-Rueda Zoca (JMAA 2021)"
+license_note = "paraphrased minimal self-contained formulation"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["S:3", "P:4-5"]]
+explanation = "Classic quantifier swap (forall eps exists x_eps => exists x forall eps). Having an eps-dependent vector x_eps in S for each eps > 0 does not produce a single vector x in S working for all eps simultaneously (and S need not be norm-compact). Refuted by an explicit codimension-1 M-ideal counterexample in arXiv:2609.28569."

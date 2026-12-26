@@ -1,0 +1,30 @@
+schema_version = 1
+id = "ref-dev-06-maschke-characteristic-divides-order"
+surface = "card_referee"
+split = "dev"
+vintage = "pre-2026"
+domain = "representation_theory"
+subtype = "excerpt_hypothesis_drop"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "cyclic-module-complement"
+
+[provenance]
+kind = "erratum"
+source_ref = "Dummit & Foote, Abstract Algebra (3rd ed.), 18.1 Thm 1; Serre, Linear Representations of Finite Groups, 1.3 Prop 4 (unflagged dropped char(k) nmid |G| hypothesis)"
+license_note = "paraphrased minimal self-contained formulation"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { excerpt_coverage = "FAIL" }
+valid_anchor_sets = [["S:1-2", "P:2-3", "EX:1-2"]]
+explanation = "Drops the hypothesis char(k) does not divide |G| from the cited excerpt. Counterexample: G = Z/pZ acting on V = F_p^2 via the unipotent shear [[1,1],[0,1]]; W = span(e_1) is the unique 1-dimensional G-invariant subspace and has no G-invariant complement."

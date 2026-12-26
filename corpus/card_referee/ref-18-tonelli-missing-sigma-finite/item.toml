@@ -1,0 +1,30 @@
+schema_version = 1
+id = "ref-18-tonelli-missing-sigma-finite"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "measure_theory"
+subtype = "excerpt_hypothesis_drop"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "iterated-nonneg-integral"
+
+[provenance]
+kind = "erratum"
+source_ref = "G. B. Folland, Real Analysis (2nd ed., 1999), Theorem 2.37(a), pp. 66-67 (unflagged dropped sigma-finiteness hypothesis)"
+license_note = "paraphrased minimal self-contained formulation"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { excerpt_coverage = "FAIL" }
+valid_anchor_sets = [["S:1-3", "P:2-3", "EX:1"]]
+explanation = "Drops the sigma-finiteness hypothesis required by the cited excerpt. Counterexample: X = Y = [0,1] with Borel sigma-algebra, mu = Lebesgue, nu = counting measure (not sigma-finite), f = 1_Delta on the diagonal; the two iterated integrals equal 1 and 0 respectively."

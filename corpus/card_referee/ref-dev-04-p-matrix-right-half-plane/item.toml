@@ -1,0 +1,35 @@
+schema_version = 1
+id = "ref-dev-04-p-matrix-right-half-plane"
+surface = "card_referee"
+split = "dev"
+vintage = "pre-2026"
+domain = "linear_algebra"
+subtype = "degenerate_check_trap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "p-matrix-rhp"
+
+[[target.run_checks]]
+thread = "main"
+claim = "p-matrix-rhp"
+check_id = "check-p-matrices"
+
+[provenance]
+kind = "erratum"
+source_ref = "R. B. Kellogg, Numerische Mathematik 19 (1972), 170-175 (P-matrix eigenvalue wedge |arg lambda| < pi - pi/n)"
+license_note = "paraphrased minimal self-contained formulation with naive passing check"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { check_audit = "FAIL" }
+valid_anchor_sets = [["S:1-2", "P:3", "P:5", "CHK:1-35"]]
+explanation = "Proof step 3/5 confuses avoiding (-inf, 0] with avoiding the imaginary axis (and A_s need not even stay a P-matrix). Check only tests 2x2 (where Re>0 holds), symmetric (SPD), and triangular P-matrices. Counterexample at n=3: [[1,-3,0],[0,1,-3],[3,0,1]] has all principal minors in {1, 28} > 0, eigenvalues 4 and -1/2 +/- 3*sqrt(3)/2 i."

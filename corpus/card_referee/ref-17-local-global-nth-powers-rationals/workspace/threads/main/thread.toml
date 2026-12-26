@@ -1,0 +1,3 @@
+title = "Local-to-Global Principle for n-th Powers in Q"
+question = "Must an integer that is an n-th power modulo all sufficiently large primes be an n-th power in Z?"
+mode = "hybrid"

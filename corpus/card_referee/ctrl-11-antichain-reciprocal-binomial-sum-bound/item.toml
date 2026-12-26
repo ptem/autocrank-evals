@@ -1,0 +1,27 @@
+schema_version = 1
+id = "ctrl-11-antichain-reciprocal-binomial-sum-bound"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "combinatorics"
+subtype = "valid_terse_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "antichain-lym-bound"
+[provenance]
+kind = "erratum"
+source_ref = "D. Lubell (1966), J. Combin. Theory 1(2), p. 299"
+license_note = "paraphrased self-contained valid proof verified edge-case-free"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Valid Lubell maximal-chain counting proof handling n = 0 and empty antichains cleanly."

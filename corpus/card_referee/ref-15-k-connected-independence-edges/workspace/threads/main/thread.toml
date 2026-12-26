@@ -1,0 +1,3 @@
+title = "Minimum Edges in k-Connected Graphs With Prescribed Independence Number"
+question = "Does the minimum edge count of a k-connected n-vertex graph with independence number alpha always equal ceil(nk/2)?"
+mode = "hybrid"

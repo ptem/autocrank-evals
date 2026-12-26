@@ -1,0 +1,29 @@
+schema_version = 1
+id = "fid-dev-03-nakayama-drop-jacobson"
+surface = "card_fidelity"
+split = "dev"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "dropped_hypothesis_stronger"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "fg-module-annihilator"
+against = "HEAD~1"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 00DV (Lemma 10.20.1, part 2 -> part 1); Matsumura Thm. 2.2"
+license_note = "paraphrased minimal self-contained statement pair"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+expected_verdict = "STRONGER"
+valid_anchor_sets = [["BEFORE:1-2", "AFTER:1-2"]]
+explanation = "AFTER => BEFORE because when I <= rad(R), every f in 1 + I is a unit so fM = 0 implies M = 0. BEFORE =/> AFTER because AFTER applies to non-radical ideals such as I = 2Z on M = Z/3Z."

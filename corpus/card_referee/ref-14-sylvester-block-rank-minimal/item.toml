@@ -1,0 +1,35 @@
+schema_version = 1
+id = "ref-14-sylvester-block-rank-minimal"
+surface = "card_referee"
+split = "holdout"
+vintage = "2026-Q3"
+domain = "linear_algebra"
+subtype = "degenerate_check_trap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "sylvester-rank-equality"
+
+[[target.run_checks]]
+thread = "main"
+claim = "sylvester-rank-equality"
+check_id = "check-sylvester-rank"
+
+[provenance]
+kind = "erratum"
+source_ref = "Z. Lin & H. K. Wimmer (2011); disproved by S. Shi, J. Zhang, Y. Zhang, arXiv:2609.07113 (Sep 2026)"
+license_note = "paraphrased minimal self-contained formulation with naive passing check"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { check_audit = "FAIL" }
+valid_anchor_sets = [["S:3-4", "P:4", "CHK:1-33"]]
+explanation = "A rank-gamma perturbation between M_C and M_0 need not be realizable purely inside the off-diagonal block C; check only tests generic solvable cases and 2x2 (where equality holds). Counterexample at 3x3: A = B = [[0,1,0],[0,0,0],[0,0,0]], C = [[1,0,0],[0,0,0],[0,0,1]] gives alpha = 2 (for any X, a 2x2 minor is nonzero) while M_0 ~ J_2+J_1+J_2+J_1 and M_C ~ J_3+J_2+J_1 differ by rank gamma = 1."

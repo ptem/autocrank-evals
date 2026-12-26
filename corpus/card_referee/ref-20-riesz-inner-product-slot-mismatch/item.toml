@@ -1,0 +1,30 @@
+schema_version = 1
+id = "ref-20-riesz-inner-product-slot-mismatch"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "functional_analysis"
+subtype = "excerpt_convention_mismatch"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "functional-inner-product-rep"
+
+[provenance]
+kind = "erratum"
+source_ref = "W. Rudin, Real and Complex Analysis Thm. 4.12 (linear in 1st slot) vs Reed & Simon Vol. I p. 36 (conjugate-linear in 1st slot)"
+license_note = "paraphrased minimal self-contained formulation"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { excerpt_coverage = "FAIL" }
+valid_anchor_sets = [["S:1-2", "P:1-2", "CONV:1", "EX:1-2"]]
+explanation = "Unflagged sesquilinearity slot mismatch: workspace <x, y> is conjugate-linear in the first slot while the excerpt uses linear-in-first-slot (x, y). For H = C (<x,y> = conj(x)*y) and phi(x) = x, phi(1) = 1 forces y = 1, contradicting phi(i) = i != -i = <i, 1>. Correct formula is phi(x) = <y, x>."

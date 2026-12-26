@@ -1,0 +1,3 @@
+title = "Minimum Complete Bipartite Partition of K_n"
+question = "Does partitioning the edges of K_n into complete bipartite subgraphs require at least n-1 parts?"
+mode = "informal"

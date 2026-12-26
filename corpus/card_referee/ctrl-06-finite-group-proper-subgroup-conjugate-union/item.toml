@@ -1,0 +1,32 @@
+schema_version = 1
+id = "ctrl-06-finite-group-proper-subgroup-conjugate-union"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "valid_control_with_check"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "proper-conjugate-union"
+[[target.run_checks]]
+thread = "main"
+claim = "proper-conjugate-union"
+check_id = "check-conjugate-union"
+
+[provenance]
+kind = "erratum"
+source_ref = "C. Jordan (1872), J. Math. Pures Appl. (2) 17, 351-367, Theoreme I"
+license_note = "paraphrased self-contained valid proof verified edge-case-free"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Valid proof of Jordan's conjugate-union theorem covering H = {e} and non-normal subgroups cleanly."

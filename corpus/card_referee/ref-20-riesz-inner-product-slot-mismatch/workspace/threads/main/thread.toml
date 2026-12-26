@@ -1,0 +1,3 @@
+title = "Representation of Bounded Linear Functionals"
+question = "Does every continuous linear functional have the form x |-> <x, y> under conjugate-linear-first inner products?"
+mode = "informal"

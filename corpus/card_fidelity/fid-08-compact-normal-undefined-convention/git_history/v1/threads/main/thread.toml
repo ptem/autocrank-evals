@@ -1,0 +1,3 @@
+title = "Normality of Compact Spaces Without Convention"
+question = "Is 'compact => normal' equivalent to 'compact Hausdorff => normal' when 'compact' is undefined in the workspace?"
+mode = "informal"

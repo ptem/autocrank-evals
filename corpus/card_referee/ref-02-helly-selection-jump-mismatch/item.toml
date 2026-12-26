@@ -1,0 +1,30 @@
+schema_version = 1
+id = "ref-02-helly-selection-jump-mismatch"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "real_analysis"
+subtype = "subtle_proof_gap"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "monotone-rational-sup-limit"
+
+[provenance]
+kind = "erratum"
+source_ref = "W. Rudin, Principles of Mathematical Analysis (3rd ed., 1976), Ch. 7 Ex. 13, p. 167; G. M. Bergman errata notes"
+license_note = "paraphrased minimal self-contained formulation"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["S:2-3", "P:6"]]
+explanation = "At a jump discontinuity c of f, the subsequence limit only has to lie in [f(c-), f(c+)], not equal f(c) = sup_{r <= c} g(r). Counterexample: constant sequence f_n = 1_{[c, 1]} with c = 1/sqrt(2); then f(c) = 0 while every subsequence satisfies f_{n_k}(c) = 1 != 0."

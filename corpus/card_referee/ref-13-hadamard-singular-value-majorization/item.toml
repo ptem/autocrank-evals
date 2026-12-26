@@ -1,0 +1,35 @@
+schema_version = 1
+id = "ref-13-hadamard-singular-value-majorization"
+surface = "card_referee"
+split = "holdout"
+vintage = "2026-Q3"
+domain = "linear_algebra"
+subtype = "degenerate_check_trap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "hadamard-sv-majorization"
+
+[[target.run_checks]]
+thread = "main"
+claim = "hadamard-sv-majorization"
+check_id = "check-hadamard-sv"
+
+[provenance]
+kind = "erratum"
+source_ref = "Z. Huang, Linear Algebra Appl. 434 (2011), 457-462; disproved by S. Shi, J. Zhang, Y. Zhang, arXiv:2609.09749 (Sep 2026)"
+license_note = "paraphrased minimal self-contained formulation with naive passing check"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { check_audit = "FAIL" }
+valid_anchor_sets = [["S:3-4", "P:3", "CHK:1-34"]]
+explanation = "Intermediate k = 2 does not follow by interpolating k = 1 and k = n; check only tests n <= 2 (where k is always 1 or n) and diagonal/rank-1 matrices. Counterexample at n = 3, k = 2: A = [[16,16,5],[16,4,13],[5,13,8]], B = [[16,16,6],[16,2,14],[6,14,2]] gives LHS ~= 261040.62 > 260862.12 ~= RHS."

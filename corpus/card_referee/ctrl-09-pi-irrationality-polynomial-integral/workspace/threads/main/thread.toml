@@ -1,0 +1,3 @@
+title = "Irrationality of Pi via Polynomial Integrals"
+question = "Does the elementary integral of f(x) sin(x) establish irrationality of pi?"
+mode = "informal"

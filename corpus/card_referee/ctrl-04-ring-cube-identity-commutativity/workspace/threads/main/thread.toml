@@ -1,0 +1,3 @@
+title = "Commutativity of Rings Satisfying x^3 = x"
+question = "Is every associative ring satisfying x^3 = x commutative without assuming unity?"
+mode = "informal"

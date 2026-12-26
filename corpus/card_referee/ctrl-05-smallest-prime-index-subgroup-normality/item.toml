@@ -1,0 +1,32 @@
+schema_version = 1
+id = "ctrl-05-smallest-prime-index-subgroup-normality"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "valid_control_with_check"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "min-prime-index-normal"
+[[target.run_checks]]
+thread = "main"
+claim = "min-prime-index-normal"
+check_id = "check-min-prime-index"
+
+[provenance]
+kind = "mathlib_pr"
+source_ref = "Mathlib Subgroup.normal_of_index_eq_minFac_card (Mathlib.GroupTheory.IndexNormal); Dummit & Foote 4.2 Cor. 5"
+license_note = "paraphrased self-contained valid proof verified edge-case-free"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Valid proof via coset permutation action with concrete group sanity check."

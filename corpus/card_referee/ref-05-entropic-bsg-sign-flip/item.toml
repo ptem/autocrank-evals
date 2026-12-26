@@ -1,0 +1,30 @@
+schema_version = 1
+id = "ref-05-entropic-bsg-sign-flip"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "additive_combinatorics"
+subtype = "algebraic_index_error"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "entropic-diff-bound"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "W. T. Gowers, B. Green, F. Manners, T. Tao, arXiv:2311.05762 v1 -> v2, Appendix A Lemma A.2 eq. (A.22)"
+license_note = "paraphrased minimal self-contained formulation"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:4", "P:6"]]
+explanation = "Sign error in Step 4 (original v1 eq. (A.22)): writes H[A_2, B_1] <= H[A] - H[B] instead of H[A] + H[B]. When A = 0 and B is uniform on {0,1}, H[A_2, B_1] = 1 > -1 = H[A] - H[B], and substituting Step 4 into Step 5 actually gives 2H[A] - 2H[A,B] + H[Z], not 2 I[A:B] + H[Z]."

@@ -1,0 +1,32 @@
+schema_version = 1
+id = "ctrl-08-harmonic-sum-numerator-prime-squared"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "valid_control_with_check"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "harmonic-num-p2"
+[[target.run_checks]]
+thread = "main"
+claim = "harmonic-num-p2"
+check_id = "check-harmonic-p2"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. Wolstenholme (1862), Quart. J. Pure Appl. Math. 5, pp. 35-39"
+license_note = "paraphrased self-contained valid proof verified edge-case-free"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Valid self-contained proof of Wolstenholme's theorem with sharp p >= 5 hypothesis."

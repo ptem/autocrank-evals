@@ -1,0 +1,30 @@
+schema_version = 1
+id = "ref-08-composition-strict-filtered-morphisms"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "homological_algebra"
+subtype = "missing_hypothesis"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+
+[target]
+thread = "main"
+claim = "strict-filtered-composite"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 05SJ (Lemma 12.19.8), Comment #1011 & #1029 (2014)"
+license_note = "paraphrased minimal self-contained formulation"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["S:3", "P:4"]]
+explanation = "Step 4 falsely distributes preimage over subspace sum: f^{-1}(U + V) != f^{-1}(U) + f^{-1}(V) in general. Counterexample: B = k e_1 + k e_2 with F^0 B = k e_1 (B for n<0, 0 for n>0), A = k(e_1+e_2) -> B with induced filtration (F^0 A = 0), C = B / k e_2 with quotient filtration (F^0 C = C); f and g are strict but g o f is an isomorphism sending F^0 A = 0 into F^0 C = C."

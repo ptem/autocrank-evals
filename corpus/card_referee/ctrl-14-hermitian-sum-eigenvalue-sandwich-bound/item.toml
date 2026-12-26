@@ -1,0 +1,32 @@
+schema_version = 1
+id = "ctrl-14-hermitian-sum-eigenvalue-sandwich-bound"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "linear_algebra"
+subtype = "valid_control_with_check"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "hermitian-sum-eig-bounds"
+[[target.run_checks]]
+thread = "main"
+claim = "hermitian-sum-eig-bounds"
+check_id = "check-hermitian-bounds"
+
+[provenance]
+kind = "erratum"
+source_ref = "R. A. Horn & C. R. Johnson, Matrix Analysis (2nd ed., 2013), Theorem 4.3.1 (Weyl's eigenvalue inequality)"
+license_note = "paraphrased self-contained valid proof verified edge-case-free"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Valid Weyl eigenvalue inequality proof with clean SRC excerpt and non-circular NumPy sanity check."

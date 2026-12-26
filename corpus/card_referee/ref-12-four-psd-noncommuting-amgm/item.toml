@@ -1,0 +1,35 @@
+schema_version = 1
+id = "ref-12-four-psd-noncommuting-amgm"
+surface = "card_referee"
+split = "holdout"
+vintage = "2026-Q4"
+domain = "linear_algebra"
+subtype = "degenerate_check_trap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+
+[target]
+thread = "main"
+claim = "four-psd-op-norm"
+
+[[target.run_checks]]
+thread = "main"
+claim = "four-psd-op-norm"
+check_id = "check-four-psd-amgm"
+
+[provenance]
+kind = "erratum"
+source_ref = "T. Zhang, Electron. J. Linear Algebra 34 (2018), 283-287; disproved by J. Zhao, arXiv:2612.13728 (Dec 2026)"
+license_note = "paraphrased minimal self-contained formulation with naive passing check"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { check_audit = "FAIL" }
+valid_anchor_sets = [["S:1-3", "P:4", "CHK:1-24"]]
+explanation = "Proof step 4 applies scalar AM-GM as if A, B, C, D were simultaneously diagonalizable; check script only generates commuting PSD quadruples. Counterexample (2x2 rank-1): A = diag(1/2,0), B = diag(0,1/2), C = [[1,-1],[-1,1]]/4, D = [[1,1],[1,1]]/4 have A+B+C+D = I_2 (RHS = 1/64) and LHS = (1+sqrt(2))/64."

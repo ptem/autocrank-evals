@@ -1,0 +1,3 @@
+title = "Uniform Convergence of Monotone Continuous Sequences on Compact Spaces"
+question = "Does a decreasing sequence of continuous real functions on a (possibly non-Hausdorff) compact space converge uniformly to a continuous limit?"
+mode = "informal"

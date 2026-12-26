@@ -1,0 +1,3 @@
+[symbols.IP]
+symbol = "\\langle \\cdot, \\cdot \\rangle"
+definition = "On a complex Hilbert space H, the inner product <x, y> is conjugate-linear in the first slot (<a x, y> = conj(a) <x, y>) and linear in the second slot (<x, a y> = a <x, y>)."

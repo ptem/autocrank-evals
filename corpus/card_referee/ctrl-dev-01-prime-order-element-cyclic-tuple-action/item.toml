@@ -1,0 +1,32 @@
+schema_version = 1
+id = "ctrl-dev-01-prime-order-element-cyclic-tuple-action"
+surface = "card_referee"
+split = "dev"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "valid_control_with_check"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "prime-order-element"
+[[target.run_checks]]
+thread = "main"
+claim = "prime-order-element"
+check_id = "check-cyclic-tuples"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. H. McKay (1959), Amer. Math. Monthly 66, p. 119 (Cauchy's group theorem via cyclic tuple shift)"
+license_note = "paraphrased self-contained valid proof verified edge-case-free"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Valid self-contained proof of Cauchy's theorem via cyclic tuple shift, with valid orbit-stabilizer excerpt and non-circular sanity check."

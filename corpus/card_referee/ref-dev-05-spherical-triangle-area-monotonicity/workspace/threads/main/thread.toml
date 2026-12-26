@@ -1,0 +1,3 @@
+title = "Monotonicity of Spherical Triangle Area"
+question = "Is the area of a spherical triangle strictly increasing in each side length with the other two fixed?"
+mode = "hybrid"

@@ -1,0 +1,3 @@
+title = "Weak Maximum Principle Under Laplacian Sign Conventions"
+question = "Does flipping the sign convention of Delta in conventions.toml alter the mathematical claim?"
+mode = "informal"

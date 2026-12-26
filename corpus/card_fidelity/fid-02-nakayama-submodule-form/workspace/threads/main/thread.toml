@@ -1,0 +1,3 @@
+title = "Submodule Form of the Jacobson Radical Lemma"
+question = "Is the submodule version M = IM + N => M = N logically equivalent to the N = 0 version?"
+mode = "informal"

@@ -1,0 +1,30 @@
+schema_version = 1
+id = "ref-dev-02-hausdorff-selfmap-proper-closed-cover"
+surface = "card_referee"
+split = "dev"
+vintage = "pre-2026"
+domain = "point_set_topology"
+subtype = "missing_hypothesis"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "closed-cover-selfmap"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 090B (Lemma 5.26.7), fixed after comment on Tag 08YH adding surjectivity"
+license_note = "paraphrased minimal self-contained formulation"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["S:1-2", "P:6"]]
+explanation = "Missing surjectivity hypothesis on f. Step 6 assumes x in W has a preimage y in X. Counterexample: X = [0,1] with constant map f(x) = 0; any proper closed E misses an infinite open set, while f(E) <= {0}, so E union f(E) != [0,1]."

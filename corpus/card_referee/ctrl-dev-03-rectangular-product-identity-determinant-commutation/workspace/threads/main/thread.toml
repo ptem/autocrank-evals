@@ -1,0 +1,3 @@
+title = "Determinant Commutation Over Arbitrary Commutative Rings"
+question = "Does det(I_m + AB) = det(I_n + BA) hold over any commutative ring with zero divisors?"
+mode = "informal"

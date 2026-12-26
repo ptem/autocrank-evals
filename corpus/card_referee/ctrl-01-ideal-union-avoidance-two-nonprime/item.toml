@@ -1,0 +1,27 @@
+schema_version = 1
+id = "ctrl-01-ideal-union-avoidance-two-nonprime"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "valid_terse_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+
+[target]
+thread = "main"
+claim = "ideal-union-avoidance"
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 00DS (Lemma 10.15.2, Prime Avoidance with at most two non-prime ideals)"
+license_note = "paraphrased self-contained valid proof verified edge-case-free"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Valid self-contained proof of prime avoidance allowing up to two non-prime ideals."

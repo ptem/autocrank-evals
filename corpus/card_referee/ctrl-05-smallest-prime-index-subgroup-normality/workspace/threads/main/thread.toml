@@ -1,0 +1,3 @@
+title = "Normality of Subgroups of Smallest Prime Index"
+question = "Is a subgroup whose index equals the smallest prime factor of |G| always normal?"
+mode = "hybrid"

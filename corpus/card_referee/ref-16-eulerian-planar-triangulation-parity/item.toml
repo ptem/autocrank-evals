@@ -1,0 +1,35 @@
+schema_version = 1
+id = "ref-16-eulerian-planar-triangulation-parity"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "graph_theory"
+subtype = "degenerate_check_trap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "eulerian-triangulation-even-n"
+
+[[target.run_checks]]
+thread = "main"
+claim = "eulerian-triangulation-even-n"
+check_id = "check-eulerian-tri"
+
+[provenance]
+kind = "erratum"
+source_ref = "D. B. West, Introduction to Graph Theory (2nd ed., 2001), Ch. 7 Ex. 7.3.6, p. 283; official UIUC errata"
+license_note = "paraphrased minimal self-contained formulation with naive passing check"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { check_audit = "FAIL" }
+valid_anchor_sets = [["S:1-2", "P:3-4", "CHK:1-60"]]
+explanation = "Reduction step 3 fails in general and the check stops at n = 8. First odd counterexample occurs at n = 9: three nested triangles (0,1,2), (3,4,5), (6,7,8) linked by two antiprism strips has 9 vertices, 21 edges, planar triangulation, and all-even degrees (4,4,4,6,6,6,4,4,4)."

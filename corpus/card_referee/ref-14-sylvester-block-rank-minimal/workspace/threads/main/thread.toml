@@ -1,0 +1,3 @@
+title = "Minimal Rank Perturbation for Block Upper-Triangular Similarity"
+question = "Does min_X rank(AX - XB - C) always equal min_P rank(P M_C - M_0 P)?"
+mode = "hybrid"

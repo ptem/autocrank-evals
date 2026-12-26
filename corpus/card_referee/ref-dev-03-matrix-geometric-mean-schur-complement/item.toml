@@ -1,0 +1,30 @@
+schema_version = 1
+id = "ref-dev-03-matrix-geometric-mean-schur-complement"
+surface = "card_referee"
+split = "dev"
+vintage = "pre-2026"
+domain = "linear_algebra"
+subtype = "subtle_proof_gap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "geom-mean-block-psd"
+
+[provenance]
+kind = "erratum"
+source_ref = "H. Fawzi & J. Saunderson, Linear Algebra Appl. 513 (2017), Lemma 4; Corrigendum (2020), DOI:10.1016/j.laa.2016.10.012"
+license_note = "paraphrased minimal self-contained formulation"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["S:1-2", "P:5"]]
+explanation = "Operator squaring X -> X^2 is not operator monotone for non-commuting symmetric PD matrices. Counterexample: B = I_2, T = diag(2,1), A^{1/2} = [[3,2],[2,5]], A = [[13,16],[16,29]]. Then A^{1/2} - T = [[1,2],[2,4]] >= 0, yet det(A - T^2) = det([[9,16],[16,28]]) = -4 < 0."

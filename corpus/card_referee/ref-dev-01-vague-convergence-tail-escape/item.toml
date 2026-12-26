@@ -1,0 +1,30 @@
+schema_version = 1
+id = "ref-dev-01-vague-convergence-tail-escape"
+surface = "card_referee"
+split = "dev"
+vintage = "pre-2026"
+domain = "real_analysis"
+subtype = "quantifier_swap"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "vague-limit-cdf"
+
+[provenance]
+kind = "erratum"
+source_ref = "G. B. Folland, Real Analysis (2nd ed., 1999), Prop. 7.19(b), p. 224; official UW errata (reals.pdf)"
+license_note = "paraphrased minimal self-contained formulation"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["S:1-2", "P:3-4", "P:7"]]
+explanation = "Quantifier swap on tail tightness: finite mass of each mu_n gives lim_{N->inf} mu_n((-inf,-N]) = 0 pointwise in n, not uniformly in n. Counterexample: mu_n = delta_{-n} converges vaguely to mu = 0 with sup mu_n(R) = 1, yet F_n(x) = 1 -> 1 != 0 = F(x)."

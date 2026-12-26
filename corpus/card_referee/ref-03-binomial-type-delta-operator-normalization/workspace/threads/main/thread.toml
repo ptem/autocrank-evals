@@ -1,0 +1,3 @@
+title = "Shift-Invariant Operators and Binomial Type"
+question = "Does the lowering identity Q p_n = n p_{n-1} alone force a polynomial sequence to be of binomial type?"
+mode = "informal"

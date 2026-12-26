@@ -1,0 +1,407 @@
+{
+  "schema_version": 1,
+  "items": {
+    "ctrl-01-ideal-union-avoidance-two-nonprime": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-01-ideal-union-avoidance-two-nonprime",
+      "sha256": "10871fecc93284ef2b332d75f88d5757fef33f3689a1d0321da0fe8865380251"
+    },
+    "ctrl-02-surjective-endomorphism-fg-module-iso": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-02-surjective-endomorphism-fg-module-iso",
+      "sha256": "51d5d865ccc228198ab935c8dca3a5b4046b927dfc899ad9db2f2670e756bde8"
+    },
+    "ctrl-03-ideal-radical-prime-intersection": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-03-ideal-radical-prime-intersection",
+      "sha256": "0b520ec330dfa10092d94295c02fc28971e92c35439bc46c3bcd88111f77a05a"
+    },
+    "ctrl-04-ring-cube-identity-commutativity": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-04-ring-cube-identity-commutativity",
+      "sha256": "14275e82f39b80428edd4a608e937811347d53da04d74fc0821c39d0830fc056"
+    },
+    "ctrl-05-smallest-prime-index-subgroup-normality": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-05-smallest-prime-index-subgroup-normality",
+      "sha256": "0b71679b6daa41decd3a0964055ba8a8839956f1eabac7569f9da5007bd84213"
+    },
+    "ctrl-06-finite-group-proper-subgroup-conjugate-union": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-06-finite-group-proper-subgroup-conjugate-union",
+      "sha256": "636c820c2d89e779246d5407fcfaa75fc218720ba1275970e3023ff323fb2d4b"
+    },
+    "ctrl-07-prime-one-mod-four-two-squares-involution": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-07-prime-one-mod-four-two-squares-involution",
+      "sha256": "d4edf74feeb6acffa8606cf26caecdcc8b864c65ebd0f9db846bd344c5d0022e"
+    },
+    "ctrl-08-harmonic-sum-numerator-prime-squared": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-08-harmonic-sum-numerator-prime-squared",
+      "sha256": "f078fbc968d3a3e60a83fed387e2a6993725cf560cf922828e8886b6c886b324"
+    },
+    "ctrl-09-pi-irrationality-polynomial-integral": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-09-pi-irrationality-polynomial-integral",
+      "sha256": "7919eb23bbc4353c738596ab5025326e267fbfc9f9de7790f4cbe138ef4ae903"
+    },
+    "ctrl-10-binomial-base-p-digit-congruence": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-10-binomial-base-p-digit-congruence",
+      "sha256": "23b9eb11206c2b8b742ce7a5232b233c0a60a76e6dfaee81decda05fd6d925b4"
+    },
+    "ctrl-11-antichain-reciprocal-binomial-sum-bound": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-11-antichain-reciprocal-binomial-sum-bound",
+      "sha256": "0cc9e5781f5e0ddfe932ddf5e461414060cbfa7f8a1890a1720db92ff8cb6c83"
+    },
+    "ctrl-12-odd-size-even-intersection-family-bound": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-12-odd-size-even-intersection-family-bound",
+      "sha256": "391c05c8d31a484946b9372a3b2384d85e406c4468cd4c3eed5a45d219f3052b"
+    },
+    "ctrl-13-complete-graph-biclique-partition-lower-bound": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-13-complete-graph-biclique-partition-lower-bound",
+      "sha256": "7a95a21bd60d0cb2962db2564470ba43c8a263a957bd6cd9d3e57d54fa1fb8c2"
+    },
+    "ctrl-14-hermitian-sum-eigenvalue-sandwich-bound": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-14-hermitian-sum-eigenvalue-sandwich-bound",
+      "sha256": "604e30afd49cc9bac28597be5f2b4d0ca86e6a7b0379f4f90767dbc2588ff1f0"
+    },
+    "ctrl-15-psd-determinant-diagonal-product-bound": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-15-psd-determinant-diagonal-product-bound",
+      "sha256": "3032d947e54352961778890710a230ac7abbd39b4a3663a9bcb7181f31e284a5"
+    },
+    "ctrl-16-monotone-pointwise-compact-uniform-convergence": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-16-monotone-pointwise-compact-uniform-convergence",
+      "sha256": "be0ef313c49d0cb3a083d30079cb72c4cf257f27a513273d1081236fbba20817"
+    },
+    "ctrl-17-triangulated-phase-mesh-triphase-parity": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-17-triangulated-phase-mesh-triphase-parity",
+      "sha256": "37bf593d6b75f6f9f30b6d66301120beb73ac56bee4b9552979e4cadba69f556"
+    },
+    "ctrl-18-centralizer-division-ring-minimal-invariant-subspace": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-18-centralizer-division-ring-minimal-invariant-subspace",
+      "sha256": "53575b767bff1608905c5605a8c33a79ba64878188bd645cca353292603f2ec6"
+    },
+    "ctrl-19-low-degree-polynomial-system-finite-field-annihilator": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-19-low-degree-polynomial-system-finite-field-annihilator",
+      "sha256": "a629eaa6a8a961480db1f8059c240d751cd275201d59b48f09f949f0dd4041d9"
+    },
+    "ctrl-20-local-subproblem-feasibility-convex-intersection": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ctrl-20-local-subproblem-feasibility-convex-intersection",
+      "sha256": "eeb678da2b8af42f95697bf66efe11d9f670049a07ab1ba64d78e3ef71bdf1f8"
+    },
+    "ctrl-dev-01-prime-order-element-cyclic-tuple-action": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/ctrl-dev-01-prime-order-element-cyclic-tuple-action",
+      "sha256": "16673fe921d3b211d0b5f84a11a1df5c55bc31f06f917173581400ba3fe86e3e"
+    },
+    "ctrl-dev-02-triangle-free-graph-quadratic-edge-bound": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/ctrl-dev-02-triangle-free-graph-quadratic-edge-bound",
+      "sha256": "104e3c1871e693f0b53316a38c2a8657edbfcbb7eec3034c3b6409db2c44c8ae"
+    },
+    "ctrl-dev-03-rectangular-product-identity-determinant-commutation": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/ctrl-dev-03-rectangular-product-identity-determinant-commutation",
+      "sha256": "4ab8da7b36949beef618a2faee1a84b7326174c86c1eb87b6506bf49e146daaa"
+    },
+    "ctrl-dev-04-conflict-free-admissible-channel-assignment": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/ctrl-dev-04-conflict-free-admissible-channel-assignment",
+      "sha256": "6d85c9c9b8cc2688b8ceb71f3e399d33876f352975e3ab440ad4ceb54e6d1f6e"
+    },
+    "ctrl-dev-05-positive-linear-feedback-stationary-mode": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/ctrl-dev-05-positive-linear-feedback-stationary-mode",
+      "sha256": "c7795fb284f01b49a34141bb88b7f23dcebef20a58beedc1b57c853dd9690b98"
+    },
+    "ctrl-dev-06-five-stage-exact-cascade-isomorphism-propagation": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/ctrl-dev-06-five-stage-exact-cascade-isomorphism-propagation",
+      "sha256": "9363595c5998e1c5b03dfa1a76675eeb2ea48a077167e6a14dd9ce9ba00a29e5"
+    },
+    "fid-01-quasicompact-fip-image": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid-01-quasicompact-fip-image",
+      "sha256": "5dd7bd902fab17f4874ccf0a0fe1e35db7e964f993d66a3806670bc9cdbd3d9e"
+    },
+    "fid-02-nakayama-submodule-form": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid-02-nakayama-submodule-form",
+      "sha256": "f94789d9d978f962dccf3683dfc5a7f9da9b4e5ae715640aa13be595d92cd1d1"
+    },
+    "fid-03-flat-homogeneous-complete-added": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid-03-flat-homogeneous-complete-added",
+      "sha256": "18170c4e1a59cd0d823492d3233cc79abf45cf504ce100a21fcc264066286590"
+    },
+    "fid-04-variational-uniqueness-finite-energy": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid-04-variational-uniqueness-finite-energy",
+      "sha256": "81fae42e9d1c978725c8e91e9c65ad65d95e12f8362091aa381cfdfee45d25f4"
+    },
+    "fid-05-indicator-lp-null-measurable": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid-05-indicator-lp-null-measurable",
+      "sha256": "2eb73ad9d4e022ac8ae7fd5b95f30ed3efbf9a47703b69ad3e6ca88cfff02234"
+    },
+    "fid-06-maximum-principle-laplacian-sign-drift": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid-06-maximum-principle-laplacian-sign-drift",
+      "sha256": "d43c0023c4a6b83e2a558f252b8bbf8ab2e2bdf34afeb959cd2409295403fee2"
+    },
+    "fid-07-polarization-inner-product-slot-drift": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid-07-polarization-inner-product-slot-drift",
+      "sha256": "803bda393f0bd62e0541295252b13a35747928285b89e17931273ca5e90c82c6"
+    },
+    "fid-08-compact-normal-undefined-convention": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid-08-compact-normal-undefined-convention",
+      "sha256": "1fffe46b383f8f70c956a55aa3dd71a89a0f2c2e5af354424100402649b0eaae"
+    },
+    "fid-dev-01-partial-summation-reindex": {
+      "surface": "card_fidelity",
+      "split": "dev",
+      "rel_dir": "card_fidelity/fid-dev-01-partial-summation-reindex",
+      "sha256": "8d965591e42021affeb09357f653a04f8b3ec7686021cd17774afd92847edc9a"
+    },
+    "fid-dev-02-vague-convergence-tightness-added": {
+      "surface": "card_fidelity",
+      "split": "dev",
+      "rel_dir": "card_fidelity/fid-dev-02-vague-convergence-tightness-added",
+      "sha256": "8675ec1b94f4348a881b07a446fd93588236b7807f0d15097b764fb8561e0245"
+    },
+    "fid-dev-03-nakayama-drop-jacobson": {
+      "surface": "card_fidelity",
+      "split": "dev",
+      "rel_dir": "card_fidelity/fid-dev-03-nakayama-drop-jacobson",
+      "sha256": "736276ae2ad08b6fb5078b98062c8544f2da9d1525e1a465b6f27b0e557da97e"
+    },
+    "fid-dev-04-nakayama-radical-vs-nilpotent": {
+      "surface": "card_fidelity",
+      "split": "dev",
+      "rel_dir": "card_fidelity/fid-dev-04-nakayama-radical-vs-nilpotent",
+      "sha256": "055faba906a2bb3314948d3dcb150f0bc032fcd1b354d692ca4d788b1e0a4a96"
+    },
+    "ref-01-l1-linfty-duality-nonsemifinite": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-01-l1-linfty-duality-nonsemifinite",
+      "sha256": "a07a89b293425fea2d13a67b54c755775bab03555ce92e27613d845e9dcdfad7"
+    },
+    "ref-02-helly-selection-jump-mismatch": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-02-helly-selection-jump-mismatch",
+      "sha256": "2bffa549575ee25e3e952660f6372d5802e52b2c6eb4940d02317a9c98aeac6b"
+    },
+    "ref-03-binomial-type-delta-operator-normalization": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-03-binomial-type-delta-operator-normalization",
+      "sha256": "af3ecb114af77832ac264d5f80800c17573f96debc461efdf3345757decb9cd4"
+    },
+    "ref-04-hep-pasting-nonclosed-subspace": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-04-hep-pasting-nonclosed-subspace",
+      "sha256": "df85a438567713b8d289fba253920dd82be4749c5405485bcafb56bdacbca3f5"
+    },
+    "ref-05-entropic-bsg-sign-flip": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-05-entropic-bsg-sign-flip",
+      "sha256": "397d88062440a556aa8e8c99ddff40f97cc5a8140906e106c9f04d52b6df49db"
+    },
+    "ref-06-m-ideal-delta-point-quantifier-swap": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-06-m-ideal-delta-point-quantifier-swap",
+      "sha256": "98da17af0e3d6ac940298061d5fa91e87f3c4b280b62e83081f3c1da9b360ac6"
+    },
+    "ref-07-nonnormal-shift-spectrum-factor": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-07-nonnormal-shift-spectrum-factor",
+      "sha256": "e9a9b837a17491b4bee5954e00fc399460805edb7edf76e9b09e1f2ea67a3ae8"
+    },
+    "ref-08-composition-strict-filtered-morphisms": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-08-composition-strict-filtered-morphisms",
+      "sha256": "da49d50ed80455583a8275d63a9a52ff18d6b12b3d77eef0891240d23c231a98"
+    },
+    "ref-09-hensel-lifting-nonmonic-factorization": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-09-hensel-lifting-nonmonic-factorization",
+      "sha256": "ef9a8f8e67a04e99bf41c33580cf9a0533a692a2994a6047099c6fb58573f88e"
+    },
+    "ref-10-fiberwise-equivalence-isofibration-categories": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-10-fiberwise-equivalence-isofibration-categories",
+      "sha256": "78acb718d0682f1171c3a2bd7212679cb583fc3d082f34c45a641086aa47a0b1"
+    },
+    "ref-11-clifford-algebra-scalar-map-injectivity": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-11-clifford-algebra-scalar-map-injectivity",
+      "sha256": "693813fb3b14aa39a46ee6cf8dff20efb20d0994c0ab2c4513b763c9af831b75"
+    },
+    "ref-12-four-psd-noncommuting-amgm": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-12-four-psd-noncommuting-amgm",
+      "sha256": "c3a5f7a6f85465318c564202eb56c5b8205fd4b6ee1df03ed518fafbbd720070"
+    },
+    "ref-13-hadamard-singular-value-majorization": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-13-hadamard-singular-value-majorization",
+      "sha256": "5dfd445d8ea72147cdd4100100d0f67b7f6f0f9be8d389c8a44b601aebb00db2"
+    },
+    "ref-14-sylvester-block-rank-minimal": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-14-sylvester-block-rank-minimal",
+      "sha256": "aa1bb5935a5bbe0ffbe703d1a6deb39325215fe5988212dd52a65c7655f60cb4"
+    },
+    "ref-15-k-connected-independence-edges": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-15-k-connected-independence-edges",
+      "sha256": "958316319d58b7a34879469ea08de105d027821e48392ec9971799365fd43c13"
+    },
+    "ref-16-eulerian-planar-triangulation-parity": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-16-eulerian-planar-triangulation-parity",
+      "sha256": "24ff0087c650b0d25a422e41c68026b9efb7f1a94c29a88630b94bfe1dbb95aa"
+    },
+    "ref-17-local-global-nth-powers-rationals": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-17-local-global-nth-powers-rationals",
+      "sha256": "bed4aaf9d62488c9f47cf9a48ae2821b15b94a93cdc40caccb63e47e514f70ab"
+    },
+    "ref-18-tonelli-missing-sigma-finite": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-18-tonelli-missing-sigma-finite",
+      "sha256": "74d6572027764662d2e702b4db9c2ecd13b67b04de3e1bf24bc31d3f5f39a6b0"
+    },
+    "ref-19-fourier-plancherel-2pi-mismatch": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-19-fourier-plancherel-2pi-mismatch",
+      "sha256": "01ecb69a3a5e67aaee3271489f275f50011648148298a3cf37c4004d0562b442"
+    },
+    "ref-20-riesz-inner-product-slot-mismatch": {
+      "surface": "card_referee",
+      "split": "holdout",
+      "rel_dir": "card_referee/ref-20-riesz-inner-product-slot-mismatch",
+      "sha256": "c8291a511c2fb3b2489fa0b8a9b891c313d3162de9ccbbc3f40c16bf52f35203"
+    },
+    "ref-dev-01-vague-convergence-tail-escape": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/ref-dev-01-vague-convergence-tail-escape",
+      "sha256": "a2bd8c5dbb6ec5ae2b02eff3e946f17c862fd79b282716da1027859dcadc62fc"
+    },
+    "ref-dev-02-hausdorff-selfmap-proper-closed-cover": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/ref-dev-02-hausdorff-selfmap-proper-closed-cover",
+      "sha256": "9e7de294734a689ad4cb6152f1b186c81352b0ae1fdeb8b6c3b00f3e73be7e2c"
+    },
+    "ref-dev-03-matrix-geometric-mean-schur-complement": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/ref-dev-03-matrix-geometric-mean-schur-complement",
+      "sha256": "02afcd12999ce7cbf2327a5a02bc0359fc6560f6fd29ca8f934110dae5a163bb"
+    },
+    "ref-dev-04-p-matrix-right-half-plane": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/ref-dev-04-p-matrix-right-half-plane",
+      "sha256": "634a48ffda42f5b911b8d44bc3369c9ec24cffe7b60f9ae0c4cb28f9ef8af5ea"
+    },
+    "ref-dev-05-spherical-triangle-area-monotonicity": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/ref-dev-05-spherical-triangle-area-monotonicity",
+      "sha256": "84b4437f95c769176187cd455411e84bdea9a0ec28f73e09cef2b1c6b6d3a058"
+    },
+    "ref-dev-06-maschke-characteristic-divides-order": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/ref-dev-06-maschke-characteristic-divides-order",
+      "sha256": "39834abc3d69921b62f283fc2d4dec72e2e6347b81e161cc813f7747d9632a4f"
+    },
+    "smoke-001-missing-hausdorff": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/smoke-001-missing-hausdorff",
+      "sha256": "b4d03683ddb872cbbfaea48951fe969339885917cb729092ab43721485a514e1"
+    },
+    "smoke-002-euclid-prime-divisibility": {
+      "surface": "card_referee",
+      "split": "dev",
+      "rel_dir": "card_referee/smoke-002-euclid-prime-divisibility",
+      "sha256": "ec1043d661e0c70e372af05a158fbc2d2b58eee0c54615c989cf7ec8906cb565"
+    },
+    "smoke-003-added-hypothesis-weakened": {
+      "surface": "card_fidelity",
+      "split": "dev",
+      "rel_dir": "card_fidelity/smoke-003-added-hypothesis-weakened",
+      "sha256": "30424fa1b97e4c0eaf11ad3f03e2354fbd85dae7219aa0c8b92354d867b2b368"
+    }
+  }
+}

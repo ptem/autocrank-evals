@@ -1,0 +1,30 @@
+schema_version = 1
+id = "ref-04-hep-pasting-nonclosed-subspace"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "point_set_topology"
+subtype = "missing_hypothesis"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "cylinder-union-continuity"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. Hatcher, Algebraic Topology (2002), Ch. 0, p. 14; official Cornell errata ATcor.pdf"
+license_note = "paraphrased minimal self-contained formulation"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["S:1-3", "P:5"]]
+explanation = "Missing hypothesis that A is closed in X. Step 5 falsely claims A x I is closed in Z for arbitrary A. Counterexample: X = [0,1], A = (0,1], Y = R, F(x,0) = 0, F(x,t) = t/x on A x I; both restrictions are continuous, but F(1/n, 1/n) = 1 does not converge to F(0,0) = 0."

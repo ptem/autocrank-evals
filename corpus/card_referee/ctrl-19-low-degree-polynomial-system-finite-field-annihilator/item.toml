@@ -1,0 +1,27 @@
+schema_version = 1
+id = "ctrl-19-low-degree-polynomial-system-finite-field-annihilator"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "valid_disguised_theorem"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "low-deg-zero-count"
+[provenance]
+kind = "erratum"
+source_ref = "C. Chevalley (1935) & E. Warning (1935), Abh. Math. Sem. Univ. Hamburg 11, 73-83 (disguised as low-degree system annihilator)"
+license_note = "paraphrased self-contained valid proof verified edge-case-free"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Valid self-contained proof of Chevalley-Warning disguised as low-degree polynomial annihilator."

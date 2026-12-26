@@ -1,0 +1,3 @@
+[symbols.Lap]
+symbol = "\\Delta"
+definition = "Euclidean Laplacian defined with geometer positive sign: \\Delta u := -\\sum_{i=1}^n \\partial_i^2 u."

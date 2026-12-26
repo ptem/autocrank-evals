@@ -1,0 +1,3 @@
+title = "Harmonic Sum Numerator Divisibility by p^2"
+question = "Does p^2 divide the reduced numerator of sum_{k=1}^{p-1} 1/k for every prime p >= 5?"
+mode = "hybrid"

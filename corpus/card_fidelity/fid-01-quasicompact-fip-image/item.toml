@@ -1,0 +1,29 @@
+schema_version = 1
+id = "fid-01-quasicompact-fip-image"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "point_set_topology"
+subtype = "equivalent_characterization"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "continuous-image-compact"
+against = "HEAD~1"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 005A & Tag 005D (open-cover vs finite intersection property)"
+license_note = "paraphrased minimal self-contained statement pair"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+expected_verdict = "EQUIVALENT"
+valid_anchor_sets = []
+explanation = "By De Morgan's laws (valid in any topological space without separation axioms), the open-cover finite-subcover property is equivalent to the closed finite-intersection property."

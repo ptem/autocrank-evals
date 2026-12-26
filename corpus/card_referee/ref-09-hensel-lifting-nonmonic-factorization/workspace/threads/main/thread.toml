@@ -1,0 +1,3 @@
+title = "Lifting Coprime Polynomial Factorizations Over Complete Rings"
+question = "Does every coprime factorization mod I lift to A[x] over an I-adically complete ring without a monic hypothesis?"
+mode = "informal"

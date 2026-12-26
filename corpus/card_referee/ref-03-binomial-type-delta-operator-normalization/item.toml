@@ -1,0 +1,30 @@
+schema_version = 1
+id = "ref-03-binomial-type-delta-operator-normalization"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "combinatorics"
+subtype = "missing_hypothesis"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+
+[target]
+thread = "main"
+claim = "delta-operator-binomial-type"
+
+[provenance]
+kind = "erratum"
+source_ref = "R. P. Stanley, Enumerative Combinatorics Vol. 2 (1999), Ch. 5 Ex. 5.37(a)(iv) & eq. (5.111), p. 87; MIT errata ec2corr.pdf"
+license_note = "paraphrased minimal self-contained formulation"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["S:1-3", "P:5"]]
+explanation = "Missing normalization hypothesis p_m(0) = 0 for m >= 1. Evaluating at x = 0 does not kill the k > j terms unless p_{k-j}(0) = 0. Counterexample: Q = d/dx and p_n(x) = (1 + x)^n satisfies (a)-(c), yet p_1(x+y) = 1+x+y != 2+x+y = p_0(x)p_1(y) + p_1(x)p_0(y)."

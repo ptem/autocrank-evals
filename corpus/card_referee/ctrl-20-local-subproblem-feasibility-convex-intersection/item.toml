@@ -1,0 +1,27 @@
+schema_version = 1
+id = "ctrl-20-local-subproblem-feasibility-convex-intersection"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "geometry"
+subtype = "valid_disguised_theorem"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "convex-subproblem-feasible"
+[provenance]
+kind = "erratum"
+source_ref = "E. Helly (1923), Jahresber. DMV 32, 175-176 (via Radon's lemma; disguised as constraint feasibility)"
+license_note = "paraphrased self-contained valid proof verified edge-case-free"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Valid self-contained Radon-based proof of Helly's Theorem disguised as convex constraint feasibility."

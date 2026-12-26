@@ -1,0 +1,32 @@
+schema_version = 1
+id = "ctrl-07-prime-one-mod-four-two-squares-involution"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "valid_control_with_check"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "prime-two-squares"
+[[target.run_checks]]
+thread = "main"
+claim = "prime-two-squares"
+check_id = "check-two-squares"
+
+[provenance]
+kind = "erratum"
+source_ref = "D. Zagier (1990), Amer. Math. Monthly 97(2), p. 144"
+license_note = "paraphrased self-contained valid proof verified edge-case-free"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Valid self-contained Zagier involution proof verified across all p = 1 mod 4 < 500."

@@ -1,0 +1,3 @@
+title = "Four-Matrix Symmetrized AM-GM Operator Norm Bound"
+question = "Does the symmetrized four-matrix PSD product satisfy the scalar AM-GM operator norm constant 1/64?"
+mode = "hybrid"

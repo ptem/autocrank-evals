@@ -1,0 +1,35 @@
+schema_version = 1
+id = "ref-15-k-connected-independence-edges"
+surface = "card_referee"
+split = "holdout"
+vintage = "2026-Q3"
+domain = "graph_theory"
+subtype = "degenerate_check_trap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "k-conn-alpha-min-edges"
+
+[[target.run_checks]]
+thread = "main"
+claim = "k-conn-alpha-min-edges"
+check_id = "check-kconn-edges"
+
+[provenance]
+kind = "erratum"
+source_ref = "N. Bougard & G. Joret, Discrete Math. (2008); disproved by J. Das & S. Gupta, arXiv:2608.18828 (Aug 2026)"
+license_note = "paraphrased minimal self-contained formulation with naive passing check"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { check_audit = "FAIL" }
+valid_anchor_sets = [["S:2-3", "P:2-3", "CHK:1-54"]]
+explanation = "Fails at (n, alpha, k) = (7, 3, 4): ceil(7*4/2) = 14, so any achieving graph is 4-regular, making its complement 2-regular on 7 vertices (C_7 or C_3 + C_4). Only C_3 + C_4 has clique number alpha = 3, giving G = K_3-bar join 2 K_2, which is disconnected by deleting K_3-bar (not 4-connected). True minimum is 15."

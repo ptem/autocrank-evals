@@ -1,0 +1,35 @@
+schema_version = 1
+id = "ref-17-local-global-nth-powers-rationals"
+surface = "card_referee"
+split = "holdout"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "degenerate_check_trap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "local-global-nth-power"
+
+[[target.run_checks]]
+thread = "main"
+claim = "local-global-nth-power"
+check_id = "check-nth-powers"
+
+[provenance]
+kind = "erratum"
+source_ref = "W. Grunwald (1933) / G. Whaples (1942); counterexample by S. Wang, Annals of Mathematics 49(4) (1948), 1008-1009"
+license_note = "paraphrased minimal self-contained formulation with naive passing check"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { check_audit = "FAIL" }
+valid_anchor_sets = [["S:1-2", "P:4", "CHK:1-32"]]
+explanation = "H^1(Gal(Q(zeta_n)/Q), mu_n) does not vanish when 8 | n because (Z/8Z)^x = Z/2 x Z/2 is non-cyclic; check stops at n = 7. Counterexample: n = 8, a = 16; X^8 - 16 = (X^2-2)(X^2+2)(X^2-2X+2)(X^2+2X+2) has a root mod every odd prime p (since one of -1, 2, -2 is a square mod p), yet 16 is not an 8th power."

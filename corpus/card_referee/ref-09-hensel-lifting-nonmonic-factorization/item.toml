@@ -1,0 +1,30 @@
+schema_version = 1
+id = "ref-09-hensel-lifting-nonmonic-factorization"
+surface = "card_referee"
+split = "holdout"
+vintage = "2025-Q3"
+domain = "commutative_algebra"
+subtype = "missing_hypothesis"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "complete-ring-poly-lift"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 07M2 (Example 15.9.7), Comment #10053 & #10557 (2025-07-22 replacing flawed lemma)"
+license_note = "paraphrased minimal self-contained formulation"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["S:2-3", "P:4-5"]]
+explanation = "Missing hypothesis that g_bar (or h_bar) is monic / has unit leading coefficient. Without degree reduction via Euclidean division, deg(g_n) and deg(h_n) grow unboundedly so the limit lies in A[[x]], not A[x]. Counterexample: A = Z_2, I = 4 Z_2, f = 1, g_bar = h_bar = 2x^2 + 2x + 1 mod 4; any lift g in Z_2[x] has deg(g) >= 2 so cannot divide 1 in Z_2[x]."

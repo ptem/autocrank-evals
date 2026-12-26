@@ -1,0 +1,29 @@
+schema_version = 1
+id = "fid-04-variational-uniqueness-finite-energy"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "pde"
+subtype = "added_hypothesis_trap"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "strict-convex-minimizer"
+against = "HEAD~1"
+
+[provenance]
+kind = "erratum"
+source_ref = "L. C. Evans, Partial Differential Equations (2nd ed., 2010), Ch. 8 8.2.2 Thm 3 & official Errata p. 473"
+license_note = "paraphrased minimal self-contained statement pair"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+expected_verdict = "WEAKENED"
+valid_anchor_sets = [["BEFORE:2", "AFTER:2"]]
+explanation = "Adding the finite-energy condition inf I[w] < infinity restricts the antecedent while leaving the conclusion unchanged, strictly weakening the statement."

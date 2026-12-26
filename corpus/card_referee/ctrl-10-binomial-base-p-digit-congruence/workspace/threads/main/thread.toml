@@ -1,0 +1,3 @@
+title = "Base-p Digit Product Formula for Binomial Coefficients"
+question = "Does C(m, n) mod p equal the product of C(m_i, n_i) over base-p digits?"
+mode = "hybrid"

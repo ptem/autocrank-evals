@@ -1,0 +1,3 @@
+title = "Global Feasibility From Local Convex Subproblems"
+question = "Does (d+1)-wise feasibility of N convex constraint sets in R^d guarantee global feasibility?"
+mode = "informal"

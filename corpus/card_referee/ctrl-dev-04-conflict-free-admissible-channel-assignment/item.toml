@@ -1,0 +1,27 @@
+schema_version = 1
+id = "ctrl-dev-04-conflict-free-admissible-channel-assignment"
+surface = "card_referee"
+split = "dev"
+vintage = "pre-2026"
+domain = "combinatorics"
+subtype = "valid_disguised_theorem"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "admissible-channel-map"
+[provenance]
+kind = "erratum"
+source_ref = "P. Hall (1935), J. London Math. Soc. 10, 26-30; Halmos-Vaughan (1950) proof (disguised as transmitter-channel assignment)"
+license_note = "paraphrased self-contained valid proof verified edge-case-free"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Valid self-contained Halmos-Vaughan proof of Hall's Marriage Theorem disguised as transmitter channel assignment."

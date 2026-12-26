@@ -1,0 +1,3 @@
+title = "Prime-Order Elements in Finite Groups"
+question = "Does every finite group whose order is divisible by a prime p contain an element of order p?"
+mode = "hybrid"

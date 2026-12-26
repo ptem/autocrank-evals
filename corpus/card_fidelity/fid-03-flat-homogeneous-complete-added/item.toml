@@ -1,0 +1,29 @@
+schema_version = 1
+id = "fid-03-flat-homogeneous-complete-added"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "differential_geometry"
+subtype = "added_hypothesis_trap"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "flat-homogeneous-quotient"
+against = "HEAD~1"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. A. Wolf, Trans. AMS 104 (1962) Thm. 1 & Errata, Trans. AMS 106 (1963), p. 540"
+license_note = "paraphrased minimal self-contained statement pair"
+verified_by = "human"
+verified_at = "2026-12-25"
+
+[ground_truth]
+expected_verdict = "WEAKENED"
+valid_anchor_sets = [["BEFORE:1", "AFTER:1"]]
+explanation = "Adding the hypothesis 'complete' strictly weakens the statement (BEFORE => AFTER; incomplete complements of orthogonal complements of totally isotropic subspaces refute AFTER => BEFORE)."

@@ -1,0 +1,3 @@
+title = "Weak Majorization for Hadamard Product Singular Values"
+question = "Does the sum of top-k squared singular values of A o B obey the weak majorization bound?"
+mode = "hybrid"
