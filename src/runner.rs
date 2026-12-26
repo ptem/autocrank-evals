@@ -171,6 +171,76 @@ pub struct RunSummary {
     pub per_item: BTreeMap<String, PerItemSummary>,
 }
 
+/// Check `agy` settings JSON for BYOK API-key `modelProvider` overrides (e.g. `"gemini"`).
+pub fn check_agy_settings_json(raw: &str, path_label: &str) -> Result<()> {
+    let val: Value = serde_json::from_str(raw)
+        .with_context(|| format!("failed to parse {path_label} as JSON"))?;
+    if let Some(provider) = val
+        .get("modelProvider")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        bail!(
+            "refusing to run `agy-cli` while {path_label} sets `\"modelProvider\": \"{provider}\"` (this routes requests to BYOK API billing instead of Antigravity account quota). Remove `modelProvider` from {path_label} to use subscription quota, or pass --allow-api-billing explicitly."
+        );
+    }
+    Ok(())
+}
+
+#[must_use]
+pub fn is_explicit_api_driver(driver: &str) -> bool {
+    let low = driver.trim().to_ascii_lowercase();
+    low.ends_with("-api") || matches!(low.as_str(), "anthropic" | "openai" | "gemini")
+}
+
+/// Fail-closed preflight preventing accidental API-key billing when `--allow-api-billing` is false.
+pub fn check_quota_billing_preflight(driver: &str, allow_api_billing: bool) -> Result<()> {
+    if allow_api_billing {
+        return Ok(());
+    }
+    if is_explicit_api_driver(driver) {
+        bail!(
+            "driver `{driver}` bills a pay-per-token API key directly; pass --allow-api-billing explicitly to opt in."
+        );
+    }
+    let low = driver.trim().to_ascii_lowercase();
+    if low == "agy-cli" || low == "agy" {
+        if let Some(home) = std::env::var_os("HOME") {
+            let settings_path = PathBuf::from(home)
+                .join(".gemini")
+                .join("antigravity-cli")
+                .join("settings.json");
+            if settings_path.is_file() {
+                let raw = fs::read_to_string(&settings_path)
+                    .with_context(|| format!("read {}", settings_path.display()))?;
+                check_agy_settings_json(&raw, &settings_path.display().to_string())?;
+            }
+        }
+        let mut probe_env: BTreeMap<String, String> = std::env::vars().collect();
+        probe_env.remove("GEMINI_API_KEY");
+        probe_env.remove("GOOGLE_API_KEY");
+        probe_env.remove("GOOGLE_GEMINI_BASE_URL");
+        if let Ok(out) = run_command_capture(
+            Path::new("agy"),
+            &["usage".to_owned()],
+            None,
+            Some(&probe_env),
+            Some(Duration::from_secs(15)),
+        ) {
+            let combined = format!("{}\n{}", out.stdout, out.stderr).to_ascii_lowercase();
+            if combined.contains("not available with a gemini api key")
+                || combined.contains("with a gemini api key")
+            {
+                bail!(
+                    "`agy usage` reports BYOK Gemini API key mode; refusing to run without --allow-api-billing."
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Fail-loud probe matching `autocrank`'s Linux `bwrap` sandbox check.
 #[must_use]
 pub fn check_bwrap_preflight() -> (bool, String) {
@@ -763,6 +833,7 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
     if opts.k == 0 {
         bail!("--k must be >= 1");
     }
+    check_quota_billing_preflight(&opts.driver, opts.allow_api_billing)?;
     let autocrank_bin = fs::canonicalize(&opts.autocrank_bin).with_context(|| {
         format!(
             "autocrank binary not found: {}",
@@ -973,4 +1044,29 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
         summary.overall_majority.format_pct()
     );
     Ok(summary)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn agy_settings_guard_blocks_byok_provider_and_allows_quota_defaults() {
+        assert!(check_agy_settings_json("{}", "settings.json").is_ok());
+        assert!(check_agy_settings_json(r#"{"modelProvider": ""}"#, "settings.json").is_ok());
+        assert!(check_agy_settings_json(r#"{"modelProvider": null}"#, "settings.json").is_ok());
+        let err = check_agy_settings_json(r#"{"modelProvider": "gemini"}"#, "settings.json")
+            .expect_err("must reject BYOK modelProvider");
+        assert!(err.to_string().contains("--allow-api-billing"));
+    }
+
+    #[test]
+    fn explicit_api_driver_detection_is_accurate() {
+        assert!(is_explicit_api_driver("gemini-api"));
+        assert!(is_explicit_api_driver("anthropic-api"));
+        assert!(is_explicit_api_driver("openai-api"));
+        assert!(!is_explicit_api_driver("agy-cli"));
+        assert!(!is_explicit_api_driver("claude-code"));
+        assert!(!is_explicit_api_driver("mock-ok"));
+    }
 }

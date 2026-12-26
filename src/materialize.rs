@@ -60,6 +60,10 @@ pub fn build_isolated_env(
     env_map.remove("AUTOCRANK_COOK_WORKER");
     if !allow_api_billing {
         env_map.remove("ANTHROPIC_API_KEY");
+        env_map.remove("GEMINI_API_KEY");
+        env_map.remove("GOOGLE_API_KEY");
+        env_map.remove("GOOGLE_GEMINI_BASE_URL");
+        env_map.remove("OPENAI_API_KEY");
     }
     env_map
 }
