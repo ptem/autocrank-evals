@@ -1,9 +1,11 @@
 //! Trial execution, JSON/ledger ingestion, and suite summary aggregation.
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::fs::{self, File};
-use std::io::{BufWriter, Write};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::fs::{self, File, OpenOptions};
+use std::io::{BufRead, BufReader, BufWriter, Write};
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::thread;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, anyhow, bail};
@@ -60,6 +62,8 @@ pub struct RunOptions {
     pub allow_api_billing: bool,
     pub allow_no_sandbox: bool,
     pub timeout_secs: u64,
+    pub jobs: usize,
+    pub resume: bool,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -686,7 +690,8 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
     let mut overall_n = 0usize;
     let mut per_item = BTreeMap::new();
 
-    for (item_id, item_recs) in by_item {
+    for (item_id, mut item_recs) in by_item {
+        item_recs.sort_by_key(|r| r.trial);
         let sample = item_recs[0];
         let successes: Vec<bool> = item_recs.iter().map(|r| r.score.primary_correct).collect();
         let agg = summarize_item_trials(&successes);
@@ -817,32 +822,118 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
         format!("{}\n", serde_json::to_string_pretty(&meta)?),
     )?;
 
-    let results_file = File::create(out_dir.join("results.jsonl"))?;
-    let mut writer = BufWriter::new(results_file);
-    let mut records = Vec::with_capacity(items.len() * opts.k);
-
-    for item in &items {
-        for t in 1..=opts.k {
-            let rec = run_single_trial(item, t, &effective_opts, drivers_toml_text.as_deref())?;
-            writeln!(writer, "{}", serde_json::to_string(&rec)?)?;
-            writer.flush()?;
-            let ok_tag = if rec.score.primary_correct {
-                "OK"
-            } else {
-                "MISS"
-            };
-            println!(
-                "[{ok_tag}] {} (trial {t}/{}): status={} verdict={} wall={}ms",
-                item.id,
-                opts.k,
-                rec.status,
-                rec.verdict.as_deref().unwrap_or("None"),
-                rec.wall_ms
-            );
-            records.push(rec);
+    let results_path = out_dir.join("results.jsonl");
+    let mut prior_by_key: BTreeMap<(String, usize), TrialRecord> = BTreeMap::new();
+    if opts.resume && results_path.is_file() {
+        let existing = File::open(&results_path)
+            .with_context(|| format!("open existing {}", results_path.display()))?;
+        for line in BufReader::new(existing).lines() {
+            let line = line?;
+            let trimmed = line.trim();
+            if trimmed.is_empty() {
+                continue;
+            }
+            if let Ok(rec) = serde_json::from_str::<TrialRecord>(trimmed) {
+                prior_by_key.insert((rec.item_id.clone(), rec.trial), rec);
+            }
         }
     }
 
+    let mut pending: VecDeque<(usize, usize)> = VecDeque::new();
+    for (idx, item) in items.iter().enumerate() {
+        for t in 1..=opts.k {
+            if let Some(prev) = prior_by_key.get(&(item.id.clone(), t))
+                && matches!(prev.status.as_str(), "ok" | "precheck_blocked")
+            {
+                continue;
+            }
+            pending.push_back((idx, t));
+        }
+    }
+
+    if !opts.resume {
+        prior_by_key.clear();
+    }
+
+    let results_file = if opts.resume && results_path.is_file() {
+        OpenOptions::new().append(true).open(&results_path)?
+    } else {
+        File::create(&results_path)?
+    };
+    let writer = Mutex::new(BufWriter::new(results_file));
+    let queue = Mutex::new(pending);
+    let collected: Mutex<BTreeMap<(String, usize), TrialRecord>> = Mutex::new(prior_by_key);
+    let first_err: Mutex<Option<anyhow::Error>> = Mutex::new(None);
+    let worker_count = opts.jobs.max(1).min(items.len() * opts.k).max(1);
+
+    thread::scope(|s| {
+        for _ in 0..worker_count {
+            s.spawn(|| {
+                loop {
+                    if first_err.lock().map(|g| g.is_some()).unwrap_or(true) {
+                        break;
+                    }
+                    let next = queue.lock().ok().and_then(|mut q| q.pop_front());
+                    let Some((idx, t)) = next else {
+                        break;
+                    };
+                    let item = &items[idx];
+                    match run_single_trial(item, t, &effective_opts, drivers_toml_text.as_deref()) {
+                        Ok(rec) => {
+                            let line = match serde_json::to_string(&rec) {
+                                Ok(s) => s,
+                                Err(e) => {
+                                    if let Ok(mut err_slot) = first_err.lock() {
+                                        err_slot.get_or_insert_with(|| e.into());
+                                    }
+                                    break;
+                                }
+                            };
+                            let ok_tag = if rec.score.primary_correct {
+                                "OK"
+                            } else {
+                                "MISS"
+                            };
+                            if let Ok(mut w) = writer.lock() {
+                                if let Err(e) = writeln!(w, "{line}").and_then(|()| w.flush())
+                                    && let Ok(mut err_slot) = first_err.lock()
+                                {
+                                    err_slot.get_or_insert_with(|| e.into());
+                                    break;
+                                }
+                                println!(
+                                    "[{ok_tag}] {} (trial {t}/{}): status={} verdict={} wall={}ms",
+                                    item.id,
+                                    opts.k,
+                                    rec.status,
+                                    rec.verdict.as_deref().unwrap_or("None"),
+                                    rec.wall_ms
+                                );
+                            }
+                            if let Ok(mut map) = collected.lock() {
+                                map.insert((rec.item_id.clone(), rec.trial), rec);
+                            }
+                        }
+                        Err(e) => {
+                            if let Ok(mut err_slot) = first_err.lock() {
+                                err_slot.get_or_insert(e);
+                            }
+                            break;
+                        }
+                    }
+                }
+            });
+        }
+    });
+
+    if let Some(err) = first_err.into_inner().ok().flatten() {
+        return Err(err);
+    }
+
+    let final_map = collected
+        .into_inner()
+        .map_err(|_| anyhow!("trial collector mutex poisoned"))?;
+    let records: Vec<TrialRecord> = final_map.into_values().collect();
     let summary = summarize_results(&records);
     fs::write(
         out_dir.join("summary.json"),

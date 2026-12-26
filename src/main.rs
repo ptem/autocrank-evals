@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use anyhow::{Context, Result, bail};
-use clap::{Parser, Subcommand, ValueEnum};
+use clap::{Args, Parser, Subcommand, ValueEnum};
 
 use autocrank_evals::compare::format_comparison;
 use autocrank_evals::materialize::{MaterializeOptions, materialize_item};
@@ -56,6 +56,60 @@ impl From<CliEvalMode> for EvalMode {
     }
 }
 
+#[derive(Debug, Args)]
+struct RunArgs {
+    #[arg(long, default_value = "corpus")]
+    corpus: PathBuf,
+    #[arg(long)]
+    autocrank_bin: PathBuf,
+    /// Output directory under runs/.
+    #[arg(long)]
+    out: PathBuf,
+    /// Filter by split (dev | holdout | private); repeatable.
+    #[arg(long)]
+    split: Vec<String>,
+    /// Filter by surface; repeatable.
+    #[arg(long)]
+    surface: Vec<String>,
+    /// Filter by exact item id; repeatable.
+    #[arg(long)]
+    id: Vec<String>,
+    #[arg(long)]
+    include_smoke: bool,
+    #[arg(long, value_enum, default_value_t = CliVariant::Canonical)]
+    variant: CliVariant,
+    #[arg(long, default_value_t = 1)]
+    k: usize,
+    #[arg(long)]
+    driver: String,
+    #[arg(long)]
+    model: Option<String>,
+    #[arg(long, default_value = "high")]
+    effort: String,
+    #[arg(long, value_enum, default_value_t = CliEvalMode::Auto)]
+    eval_mode: CliEvalMode,
+    #[arg(long, default_value_t = 3)]
+    max_eval_rounds: u32,
+    /// Optional custom drivers.toml for isolated config.
+    #[arg(long)]
+    drivers_toml: Option<PathBuf>,
+    #[arg(long)]
+    skip_prechecks: bool,
+    #[arg(long)]
+    allow_api_billing: bool,
+    /// Do not fail upfront if bwrap preflight fails.
+    #[arg(long)]
+    allow_no_sandbox: bool,
+    #[arg(long, default_value_t = 960)]
+    timeout_secs: u64,
+    /// Number of concurrent trial worker threads.
+    #[arg(long, short = 'j', default_value_t = 1)]
+    jobs: usize,
+    /// Resume an interrupted run directory by skipping completed ok/precheck_blocked trials.
+    #[arg(long)]
+    resume: bool,
+}
+
 #[derive(Debug, Subcommand)]
 enum Commands {
     /// Validate item.toml schemas, anonymization lint, materialization, prechecks, and manifest.
@@ -77,52 +131,7 @@ enum Commands {
         check_manifest: bool,
     },
     /// Run a benchmark suite against a compiled autocrank binary.
-    Run {
-        #[arg(long, default_value = "corpus")]
-        corpus: PathBuf,
-        #[arg(long)]
-        autocrank_bin: PathBuf,
-        /// Output directory under runs/.
-        #[arg(long)]
-        out: PathBuf,
-        /// Filter by split (dev | holdout | private); repeatable.
-        #[arg(long)]
-        split: Vec<String>,
-        /// Filter by surface; repeatable.
-        #[arg(long)]
-        surface: Vec<String>,
-        /// Filter by exact item id; repeatable.
-        #[arg(long)]
-        id: Vec<String>,
-        #[arg(long)]
-        include_smoke: bool,
-        #[arg(long, value_enum, default_value_t = CliVariant::Canonical)]
-        variant: CliVariant,
-        #[arg(long, default_value_t = 1)]
-        k: usize,
-        #[arg(long)]
-        driver: String,
-        #[arg(long)]
-        model: Option<String>,
-        #[arg(long, default_value = "high")]
-        effort: String,
-        #[arg(long, value_enum, default_value_t = CliEvalMode::Auto)]
-        eval_mode: CliEvalMode,
-        #[arg(long, default_value_t = 3)]
-        max_eval_rounds: u32,
-        /// Optional custom drivers.toml for isolated config.
-        #[arg(long)]
-        drivers_toml: Option<PathBuf>,
-        #[arg(long)]
-        skip_prechecks: bool,
-        #[arg(long)]
-        allow_api_billing: bool,
-        /// Do not fail upfront if bwrap preflight fails.
-        #[arg(long)]
-        allow_no_sandbox: bool,
-        #[arg(long, default_value_t = 960)]
-        timeout_secs: u64,
-    },
+    Run(Box<RunArgs>),
     /// Compare two run directories with exact Wilson CIs, paired bootstrap, and exact McNemar.
     Compare {
         /// Baseline run directory.
@@ -282,27 +291,30 @@ fn run_cli() -> Result<()> {
             write_manifest,
             check_manifest,
         ),
-        Commands::Run {
-            corpus,
-            autocrank_bin,
-            out,
-            split,
-            surface,
-            id,
-            include_smoke,
-            variant,
-            k,
-            driver,
-            model,
-            effort,
-            eval_mode,
-            max_eval_rounds,
-            drivers_toml,
-            skip_prechecks,
-            allow_api_billing,
-            allow_no_sandbox,
-            timeout_secs,
-        } => {
+        Commands::Run(args) => {
+            let RunArgs {
+                corpus,
+                autocrank_bin,
+                out,
+                split,
+                surface,
+                id,
+                include_smoke,
+                variant,
+                k,
+                driver,
+                model,
+                effort,
+                eval_mode,
+                max_eval_rounds,
+                drivers_toml,
+                skip_prechecks,
+                allow_api_billing,
+                allow_no_sandbox,
+                timeout_secs,
+                jobs,
+                resume,
+            } = *args;
             let splits = if split.is_empty() {
                 None
             } else {
@@ -346,6 +358,8 @@ fn run_cli() -> Result<()> {
                 allow_api_billing,
                 allow_no_sandbox,
                 timeout_secs,
+                jobs,
+                resume,
             })?;
             Ok(())
         }

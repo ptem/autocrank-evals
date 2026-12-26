@@ -100,6 +100,12 @@ esac
                 &autocrank_bin.to_string_lossy(),
                 "--split",
                 "dev",
+                "--id",
+                "smoke-001-missing-hausdorff",
+                "--id",
+                "smoke-002-euclid-prime-divisibility",
+                "--id",
+                "smoke-003-added-hypothesis-weakened",
                 "--include-smoke",
                 "--k",
                 "1",
@@ -109,6 +115,8 @@ esac
                 &drivers_toml.to_string_lossy(),
                 "--eval-mode",
                 "off",
+                "--jobs",
+                "2",
                 "--out",
                 &out_dir.to_string_lossy(),
             ])
@@ -127,6 +135,50 @@ esac
         assert_eq!(summary.items, 3);
         assert_eq!(summary.overall_majority.k, 3);
     }
+
+    // Verify --resume skips completed trials cleanly without duplicating count
+    let resume_res = Command::new(evals_bin)
+        .args([
+            "run",
+            "--corpus",
+            &corpus_dir.to_string_lossy(),
+            "--autocrank-bin",
+            &autocrank_bin.to_string_lossy(),
+            "--split",
+            "dev",
+            "--id",
+            "smoke-001-missing-hausdorff",
+            "--id",
+            "smoke-002-euclid-prime-divisibility",
+            "--id",
+            "smoke-003-added-hypothesis-weakened",
+            "--include-smoke",
+            "--k",
+            "1",
+            "--driver",
+            "mock-ref",
+            "--drivers-toml",
+            &drivers_toml.to_string_lossy(),
+            "--eval-mode",
+            "off",
+            "--resume",
+            "--out",
+            &run_a.to_string_lossy(),
+        ])
+        .output()
+        .expect("resume suite");
+    assert!(
+        resume_res.status.success(),
+        "resume failed:\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&resume_res.stdout),
+        String::from_utf8_lossy(&resume_res.stderr)
+    );
+    let resumed_summary: RunSummary = serde_json::from_str(
+        &fs::read_to_string(run_a.join("summary.json")).expect("read resumed summary.json"),
+    )
+    .expect("parse resumed summary.json");
+    assert_eq!(resumed_summary.items, 3);
+    assert_eq!(resumed_summary.trials, 3);
 
     let cmp = Command::new(evals_bin)
         .args([

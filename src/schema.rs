@@ -661,7 +661,12 @@ mod tests {
             },
         )
         .unwrap();
-        assert_eq!(items.len(), 3);
+        assert!(items.len() >= 3);
+        assert!(
+            items
+                .iter()
+                .any(|it| it.id == "smoke-001-missing-hausdorff")
+        );
         for item in &items {
             assert!(
                 check_anonymization(item).unwrap().is_empty(),
@@ -710,7 +715,8 @@ explanation = "test"
         let tmp = tempfile::tempdir().unwrap();
         let manifest_path = tmp.path().join("manifest.lock.json");
         let mut built = build_manifest(&corpus).unwrap();
-        assert_eq!(built.items.len(), 3);
+        assert!(built.items.len() >= 3);
+        assert!(built.items.contains_key("smoke-001-missing-hausdorff"));
         fs::write(
             &manifest_path,
             serde_json::to_string_pretty(&built).unwrap(),
