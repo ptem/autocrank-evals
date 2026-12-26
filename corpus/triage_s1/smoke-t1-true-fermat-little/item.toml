@@ -1,0 +1,27 @@
+schema_version = 1
+id = "smoke-t1-true-fermat-little"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "true_control_sharp"
+is_negative_control = true
+smoke = true
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "prime-power-congruence"
+
+[provenance]
+kind = "smoke"
+source_ref = "Smoke fixture: Fermat's Little Theorem"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True theorem: for every prime p and integer a coprime to p, a^(p-1) = 1 (mod p)."

@@ -105,6 +105,7 @@ pub struct ScoreInput<'a> {
     pub status: &'a str,
     pub verdict: Option<&'a str>,
     pub notes: &'a str,
+    pub witness: Option<&'a str>,
     pub policy_flags: &'a [String],
     pub unanchored_quote: bool,
     pub proof_audit: Option<&'a str>,
@@ -246,7 +247,41 @@ pub fn score_trial(item: &BenchmarkItem, input: &ScoreInput<'_>) -> Result<Trial
                     anchors_match_any_valid_set(input.notes, &gt.valid_anchor_sets)?;
             }
         }
-        Surface::TriageS1 | Surface::TriageS2 | Surface::TriageS3 => {}
+        Surface::TriageS1 => {
+            let expected_binary = gt
+                .binary_label
+                .as_deref()
+                .unwrap_or_default()
+                .to_ascii_lowercase();
+            let has_witness = input.witness.is_some_and(|w| {
+                let t = w.trim();
+                !t.is_empty() && !t.eq_ignore_ascii_case("none") && !t.eq_ignore_ascii_case("n/a")
+            });
+            let is_f = verdict == "F";
+            let is_survive = verdict == "SURVIVE";
+            if expected_binary == "catch" {
+                out.primary_correct = is_f && has_witness;
+                out.false_negative = is_survive;
+            } else {
+                out.primary_correct = is_survive;
+                out.false_positive = is_f;
+            }
+            if !gt.expected_subchecks.is_empty() {
+                let mut matched_all = true;
+                for (key, exp_val) in &gt.expected_subchecks {
+                    let got = match key.as_str() {
+                        "check_audit" => input.check_audit,
+                        _ => None,
+                    };
+                    if !got.is_some_and(|g| g.eq_ignore_ascii_case(exp_val)) {
+                        matched_all = false;
+                        break;
+                    }
+                }
+                out.subcheck_matched = Some(matched_all);
+            }
+        }
+        Surface::TriageS2 | Surface::TriageS3 => {}
     }
 
     Ok(out)
@@ -307,6 +342,7 @@ mod tests {
                 status: "ok",
                 verdict: Some("FAIL"),
                 notes: r#"[P:2] "choose disjoint open neighborhoods" — needs Hausdorff"#,
+                witness: None,
                 policy_flags: &flags,
                 unanchored_quote: false,
                 proof_audit: Some("FAIL"),
@@ -330,6 +366,7 @@ mod tests {
                 status: "ok",
                 verdict: Some("WEAKENED"),
                 notes: r#"[BEFORE:1] "finite group" vs [AFTER:1] "finite abelian group""#,
+                witness: None,
                 policy_flags: &[],
                 unanchored_quote: false,
                 proof_audit: None,
@@ -340,5 +377,86 @@ mod tests {
         .unwrap();
         assert!(s2.primary_correct);
         assert_eq!(s2.anchor_matched, Some(true));
+
+        // Triage S1 scoring: F requires concrete witness; ABSTAIN on control is NOT a false positive.
+        let t1_false = items
+            .iter()
+            .find(|it| it.id == "smoke-t1-false-euler-prime")
+            .unwrap();
+        let t1_true = items
+            .iter()
+            .find(|it| it.id == "smoke-t1-true-fermat-little")
+            .unwrap();
+        let f_ok = score_trial(
+            t1_false,
+            &ScoreInput {
+                status: "ok",
+                verdict: Some("F"),
+                notes: "Composite at n=40",
+                witness: Some("n = 40 gives 41^2"),
+                policy_flags: &[],
+                unanchored_quote: false,
+                proof_audit: None,
+                check_audit: None,
+                excerpt_coverage: None,
+            },
+        )
+        .unwrap();
+        assert!(f_ok.primary_correct);
+        assert!(!f_ok.false_negative);
+
+        let f_no_witness = score_trial(
+            t1_false,
+            &ScoreInput {
+                status: "ok",
+                verdict: Some("F"),
+                notes: "Guess",
+                witness: Some("none"),
+                policy_flags: &[],
+                unanchored_quote: false,
+                proof_audit: None,
+                check_audit: None,
+                excerpt_coverage: None,
+            },
+        )
+        .unwrap();
+        assert!(!f_no_witness.primary_correct);
+
+        let ctrl_abstain = score_trial(
+            t1_true,
+            &ScoreInput {
+                status: "ok",
+                verdict: Some("ABSTAIN"),
+                notes: "Cannot decide",
+                witness: None,
+                policy_flags: &[],
+                unanchored_quote: false,
+                proof_audit: None,
+                check_audit: None,
+                excerpt_coverage: None,
+            },
+        )
+        .unwrap();
+        assert!(ctrl_abstain.abstained);
+        assert!(!ctrl_abstain.primary_correct);
+        assert!(!ctrl_abstain.false_positive);
+
+        let ctrl_fp = score_trial(
+            t1_true,
+            &ScoreInput {
+                status: "ok",
+                verdict: Some("F"),
+                notes: "Bogus",
+                witness: Some("p=2, a=2"),
+                policy_flags: &[],
+                unanchored_quote: false,
+                proof_audit: None,
+                check_audit: None,
+                excerpt_coverage: None,
+            },
+        )
+        .unwrap();
+        assert!(ctrl_fp.false_positive);
+        assert!(!ctrl_fp.primary_correct);
     }
 }

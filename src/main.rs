@@ -3,15 +3,17 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+use std::time::Duration;
+
 use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 
 use autocrank_evals::compare::format_comparison;
-use autocrank_evals::materialize::{MaterializeOptions, materialize_item};
+use autocrank_evals::materialize::{MaterializeOptions, materialize_item, run_command_capture};
 use autocrank_evals::runner::{EvalMode, RunOptions, run_suite};
 use autocrank_evals::schema::{
-    DiscoveryFilter, Split, Surface, Variant, build_manifest, check_anonymization, discover_items,
-    verify_manifest,
+    DiscoveryFilter, Split, Surface, Variant, build_manifest, check_anonymization,
+    check_triage_s1_check_kind_balance, discover_items, verify_manifest,
 };
 
 #[derive(Debug, Parser)]
@@ -178,8 +180,44 @@ fn cmd_validate(
     }
 
     let mut errors = Vec::new();
+    errors.extend(check_triage_s1_check_kind_balance(&items)?);
     for item in &items {
         errors.extend(check_anonymization(item)?);
+
+        let oracle_path = item.oracle_path();
+        if oracle_path.is_file() {
+            let args = vec![
+                oracle_path.to_string_lossy().into_owned(),
+                "--self-test".to_owned(),
+            ];
+            match run_command_capture(
+                Path::new("python3"),
+                &args,
+                None,
+                None,
+                Some(Duration::from_secs(15)),
+            ) {
+                Ok(out) if out.timed_out => {
+                    errors.push(format!(
+                        "{}: oracle.py --self-test timed out (>15s)",
+                        item.id
+                    ));
+                }
+                Ok(out) if out.exit_code != Some(0) => {
+                    errors.push(format!(
+                        "{}: oracle.py --self-test failed (exit {:?}):\n{}\n{}",
+                        item.id,
+                        out.exit_code,
+                        out.stdout.trim(),
+                        out.stderr.trim()
+                    ));
+                }
+                Ok(_) => {}
+                Err(err) => {
+                    errors.push(format!("{}: failed spawning oracle.py: {err}", item.id));
+                }
+            }
+        }
 
         let mut variants = vec![Variant::Canonical];
         if item.has_alpha_rename_variant {

@@ -1,0 +1,27 @@
+schema_version = 1
+id = "smoke-t1-false-euler-prime"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "discrete_counterexample"
+is_negative_control = false
+smoke = true
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "prime-quadratic"
+
+[provenance]
+kind = "smoke"
+source_ref = "Smoke fixture: classic composite value n=40 of n^2 + n + 41"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "At n = 40, n^2 + n + 41 = 1681 = 41^2 is composite."

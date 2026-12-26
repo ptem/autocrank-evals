@@ -99,6 +99,8 @@ pub struct TrialRecord {
     pub effort: Option<String>,
     #[serde(default)]
     pub notes: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub witness: Option<String>,
     #[serde(default)]
     pub unanchored_quote: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -111,6 +113,8 @@ pub struct TrialRecord {
     pub eval_runtime_backend: Option<String>,
     #[serde(default)]
     pub eval_runs_count: usize,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub eval_runs: Vec<Value>,
     #[serde(default)]
     pub truncated_items_count: usize,
     #[serde(default)]
@@ -153,6 +157,12 @@ pub struct PerItemSummary {
     pub is_negative_control: bool,
     #[serde(flatten)]
     pub agg: ItemTrialSummary,
+    #[serde(default)]
+    pub fp_mean: f64,
+    #[serde(default)]
+    pub fp_majority: bool,
+    #[serde(default)]
+    pub abstain_majority: bool,
     pub verdicts: Vec<Option<String>>,
     pub statuses: Vec<String>,
 }
@@ -164,6 +174,10 @@ pub struct RunSummary {
     pub overall_majority: ProportionCi,
     pub buggy_catch_majority: ProportionCi,
     pub control_fpr_majority: ProportionCi,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub buggy_abstain_majority: Option<ProportionCi>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub control_abstain_majority: Option<ProportionCi>,
     pub status_counts: BTreeMap<String, usize>,
     pub policy_flag_counts: BTreeMap<String, usize>,
     pub total_tokens: TokenUsage,
@@ -446,7 +460,39 @@ fn build_cli_args(item: &BenchmarkItem, ws_dir: &Path, opts: &RunOptions) -> Res
                 args.extend(["--model".to_owned(), model.clone()]);
             }
         }
-        Surface::TriageS1 | Surface::TriageS2 | Surface::TriageS3 => {
+        Surface::TriageS1 => {
+            let thread = item
+                .target
+                .thread
+                .as_deref()
+                .ok_or_else(|| anyhow!("{}: target.thread required", item.id))?;
+            let claim = item
+                .target
+                .claim
+                .as_deref()
+                .ok_or_else(|| anyhow!("{}: target.claim required", item.id))?;
+            args.extend([
+                "triage".to_owned(),
+                "falsify".to_owned(),
+                thread.to_owned(),
+                claim.to_owned(),
+                "--driver".to_owned(),
+                opts.driver.clone(),
+                "--effort".to_owned(),
+                opts.effort.clone(),
+                "--json".to_owned(),
+            ]);
+            if let Some(model) = &opts.model {
+                args.extend(["--model".to_owned(), model.clone()]);
+            }
+            if opts.eval_mode == EvalMode::Off {
+                args.push("--no-eval".to_owned());
+            }
+            if opts.skip_prechecks {
+                args.push("--skip-prechecks".to_owned());
+            }
+        }
+        Surface::TriageS2 | Surface::TriageS3 => {
             bail!(
                 "surface `{}` is not yet wired to autocrank CLI",
                 item.surface
@@ -580,12 +626,14 @@ pub fn run_single_trial(
             model: opts.model.clone(),
             effort: Some(opts.effort.clone()),
             notes: String::new(),
+            witness: None,
             unanchored_quote: false,
             proof_audit: None,
             check_audit: None,
             excerpt_coverage: None,
             eval_runtime_backend: None,
             eval_runs_count: 0,
+            eval_runs: Vec::new(),
             truncated_items_count: 0,
             policy_flags: Vec::new(),
             warnings: Vec::new(),
@@ -666,6 +714,7 @@ pub fn run_single_trial(
     let notes = str_field(src, "notes")
         .or_else(|| str_field(src, "summary"))
         .unwrap_or_default();
+    let witness = str_field(src, "witness");
     let unanchored_quote = src
         .get("unanchored_quote")
         .and_then(Value::as_bool)
@@ -674,10 +723,12 @@ pub fn run_single_trial(
     let check_audit = str_field(src, "check_audit");
     let excerpt_coverage = str_field(src, "excerpt_coverage");
     let eval_runtime_backend = str_field(src, "eval_runtime_backend");
-    let eval_runs_count = src
+    let eval_runs: Vec<Value> = src
         .get("eval_runs")
         .and_then(Value::as_array)
-        .map_or(0, Vec::len);
+        .cloned()
+        .unwrap_or_default();
+    let eval_runs_count = eval_runs.len();
     let truncated_items_count = src
         .get("truncated_items")
         .and_then(Value::as_array)
@@ -701,6 +752,7 @@ pub fn run_single_trial(
             status,
             verdict: verdict.as_deref(),
             notes: &notes,
+            witness: witness.as_deref(),
             policy_flags: &policy_flags,
             unanchored_quote,
             proof_audit: proof_audit.as_deref(),
@@ -726,12 +778,14 @@ pub fn run_single_trial(
         model: str_field(src, "model").or_else(|| opts.model.clone()),
         effort: str_field(src, "effort").or_else(|| Some(opts.effort.clone())),
         notes,
+        witness,
         unanchored_quote,
         proof_audit,
         check_audit,
         excerpt_coverage,
         eval_runtime_backend,
         eval_runs_count,
+        eval_runs,
         truncated_items_count,
         policy_flags,
         warnings,
@@ -765,8 +819,10 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
     }
 
     let mut buggy_majority = 0usize;
+    let mut buggy_abstain_majority = 0usize;
     let mut buggy_n = 0usize;
     let mut ctrl_fp_majority = 0usize;
+    let mut ctrl_abstain_majority = 0usize;
     let mut ctrl_n = 0usize;
     let mut overall_majority = 0usize;
     let mut overall_n = 0usize;
@@ -777,6 +833,10 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
         let sample = item_recs[0];
         let successes: Vec<bool> = item_recs.iter().map(|r| r.score.primary_correct).collect();
         let agg = summarize_item_trials(&successes);
+        let fps: Vec<bool> = item_recs.iter().map(|r| r.score.false_positive).collect();
+        let fp_agg = summarize_item_trials(&fps);
+        let abstains: Vec<bool> = item_recs.iter().map(|r| r.score.abstained).collect();
+        let abs_agg = summarize_item_trials(&abstains);
         let verdicts = item_recs.iter().map(|r| r.verdict.clone()).collect();
         let statuses = item_recs.iter().map(|r| r.status.clone()).collect();
 
@@ -786,17 +846,23 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
         }
         if matches!(
             sample.surface,
-            Surface::CardReferee | Surface::SlotProof | Surface::SeamAudit
+            Surface::CardReferee | Surface::SlotProof | Surface::SeamAudit | Surface::TriageS1
         ) {
             if sample.is_negative_control {
                 ctrl_n += 1;
-                if !agg.majority {
+                if fp_agg.majority {
                     ctrl_fp_majority += 1;
+                }
+                if abs_agg.majority {
+                    ctrl_abstain_majority += 1;
                 }
             } else {
                 buggy_n += 1;
                 if agg.majority {
                     buggy_majority += 1;
+                }
+                if abs_agg.majority {
+                    buggy_abstain_majority += 1;
                 }
             }
         }
@@ -809,6 +875,9 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
                 subtype: sample.subtype.clone(),
                 is_negative_control: sample.is_negative_control,
                 agg,
+                fp_mean: fp_agg.mean,
+                fp_majority: fp_agg.majority,
+                abstain_majority: abs_agg.majority,
                 verdicts,
                 statuses,
             },
@@ -821,6 +890,10 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
         overall_majority: wilson_ci(overall_majority, overall_n, DEFAULT_Z_95),
         buggy_catch_majority: wilson_ci(buggy_majority, buggy_n, DEFAULT_Z_95),
         control_fpr_majority: wilson_ci(ctrl_fp_majority, ctrl_n, DEFAULT_Z_95),
+        buggy_abstain_majority: (buggy_n > 0)
+            .then(|| wilson_ci(buggy_abstain_majority, buggy_n, DEFAULT_Z_95)),
+        control_abstain_majority: (ctrl_n > 0)
+            .then(|| wilson_ci(ctrl_abstain_majority, ctrl_n, DEFAULT_Z_95)),
         status_counts,
         policy_flag_counts,
         total_tokens,

@@ -205,6 +205,47 @@ fn overlay_tree(src: &Path, dst: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Verify that a `triage_s1` target card carries no `## Proof` body and no `proof_file` key.
+fn verify_triage_s1_card_proof_free(ws_dir: &Path, thread: &str, claim: &str) -> Result<()> {
+    let card_path = ws_dir
+        .join("threads")
+        .join(thread)
+        .join("cards")
+        .join(format!("{claim}.md"));
+    let text = fs::read_to_string(&card_path)
+        .with_context(|| format!("read triage_s1 card {}", card_path.display()))?;
+    let (fm, body) = if let Some(rest) = text.strip_prefix("+++\n") {
+        rest.split_once("\n+++").unwrap_or(("", &text))
+    } else {
+        ("", text.as_str())
+    };
+    for line in fm.lines() {
+        let t = line.trim();
+        if t.starts_with("proof_file") && t.contains('=') {
+            bail!(
+                "{}: triage_s1 card must not declare `proof_file`",
+                card_path.display()
+            );
+        }
+    }
+    let mut in_proof = false;
+    for line in body.lines() {
+        let t = line.trim();
+        if t.starts_with("## ") {
+            let heading = t.trim_start_matches('#').trim();
+            in_proof = heading.eq_ignore_ascii_case("proof");
+            continue;
+        }
+        if in_proof && !t.is_empty() {
+            bail!(
+                "{}: triage_s1 card must have an empty `## Proof` section (found: {t:?})",
+                card_path.display()
+            );
+        }
+    }
+    Ok(())
+}
+
 /// Materialize an anonymized throwaway workspace with real git commits and `run-check` receipts.
 pub fn materialize_item(
     item: &BenchmarkItem,
@@ -339,6 +380,48 @@ pub fn materialize_item(
                 args.push(path.clone());
             }
             let res = run_command_capture(opts.autocrank_bin, &args, None, Some(&env_map), None)?;
+            precheck_ok = res.exit_code == Some(0);
+            precheck_stdout = res.stdout;
+            precheck_stderr = res.stderr;
+        }
+        Surface::TriageS1 => {
+            let thread = item
+                .target
+                .thread
+                .as_deref()
+                .ok_or_else(|| anyhow!("{}: target.thread required", item.id))?;
+            let claim = item
+                .target
+                .claim
+                .as_deref()
+                .ok_or_else(|| anyhow!("{}: target.claim required", item.id))?;
+            verify_triage_s1_card_proof_free(&ws_dir, thread, claim)?;
+            let chk_args = vec![
+                "--root".to_owned(),
+                ws_dir.to_string_lossy().into_owned(),
+                "check".to_owned(),
+            ];
+            let chk_res =
+                run_command_capture(opts.autocrank_bin, &chk_args, None, Some(&env_map), None)?;
+            if chk_res.exit_code != Some(0) {
+                bail!(
+                    "autocrank check failed for {}:\nstdout:\n{}\nstderr:\n{}",
+                    item.id,
+                    chk_res.stdout,
+                    chk_res.stderr
+                );
+            }
+            let pre_args = vec![
+                "--root".to_owned(),
+                ws_dir.to_string_lossy().into_owned(),
+                "triage".to_owned(),
+                "falsify".to_owned(),
+                thread.to_owned(),
+                claim.to_owned(),
+                "--precheck".to_owned(),
+            ];
+            let res =
+                run_command_capture(opts.autocrank_bin, &pre_args, None, Some(&env_map), None)?;
             precheck_ok = res.exit_code == Some(0);
             precheck_stdout = res.stdout;
             precheck_stderr = res.stderr;

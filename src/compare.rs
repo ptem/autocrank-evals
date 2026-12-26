@@ -123,6 +123,113 @@ pub fn format_comparison(
         ),
     ];
 
+    // Stratified comparison for binary surfaces (buggy catch vs control FPR) so catch gains
+    // cannot mask false-positive regressions on negative controls.
+    let buggy_ids: Vec<&String> = common
+        .iter()
+        .filter(|id| !sum_a.per_item[*id].is_negative_control)
+        .collect();
+    let ctrl_ids: Vec<&String> = common
+        .iter()
+        .filter(|id| sum_a.per_item[*id].is_negative_control)
+        .collect();
+    if !buggy_ids.is_empty() && !ctrl_ids.is_empty() {
+        let b_sa: Vec<f64> = buggy_ids
+            .iter()
+            .map(|id| sum_a.per_item[*id].agg.mean)
+            .collect();
+        let b_sb: Vec<f64> = buggy_ids
+            .iter()
+            .map(|id| sum_b.per_item[*id].agg.mean)
+            .collect();
+        let b_ma: Vec<bool> = buggy_ids
+            .iter()
+            .map(|id| sum_a.per_item[*id].agg.majority)
+            .collect();
+        let b_mb: Vec<bool> = buggy_ids
+            .iter()
+            .map(|id| sum_b.per_item[*id].agg.majority)
+            .collect();
+        let b_gain = b_ma
+            .iter()
+            .zip(b_mb.iter())
+            .filter(|&(&a, &b)| !a && b)
+            .count();
+        let b_loss = b_ma
+            .iter()
+            .zip(b_mb.iter())
+            .filter(|&(&a, &b)| a && !b)
+            .count();
+        let b_ci_a = wilson_ci(
+            b_ma.iter().filter(|&&x| x).count(),
+            buggy_ids.len(),
+            DEFAULT_Z_95,
+        );
+        let b_ci_b = wilson_ci(
+            b_mb.iter().filter(|&&x| x).count(),
+            buggy_ids.len(),
+            DEFAULT_Z_95,
+        );
+        let b_boot = paired_bootstrap_ci(&b_sa, &b_sb, bootstrap_resamples, seed)?;
+        let b_p = mcnemar_exact(b_loss, b_gain);
+
+        let c_sa: Vec<f64> = ctrl_ids
+            .iter()
+            .map(|id| sum_a.per_item[*id].fp_mean)
+            .collect();
+        let c_sb: Vec<f64> = ctrl_ids
+            .iter()
+            .map(|id| sum_b.per_item[*id].fp_mean)
+            .collect();
+        let c_ma: Vec<bool> = ctrl_ids
+            .iter()
+            .map(|id| sum_a.per_item[*id].fp_majority)
+            .collect();
+        let c_mb: Vec<bool> = ctrl_ids
+            .iter()
+            .map(|id| sum_b.per_item[*id].fp_majority)
+            .collect();
+        let c_up = c_ma
+            .iter()
+            .zip(c_mb.iter())
+            .filter(|&(&a, &b)| !a && b)
+            .count();
+        let c_dn = c_ma
+            .iter()
+            .zip(c_mb.iter())
+            .filter(|&(&a, &b)| a && !b)
+            .count();
+        let c_ci_a = wilson_ci(
+            c_ma.iter().filter(|&&x| x).count(),
+            ctrl_ids.len(),
+            DEFAULT_Z_95,
+        );
+        let c_ci_b = wilson_ci(
+            c_mb.iter().filter(|&&x| x).count(),
+            ctrl_ids.len(),
+            DEFAULT_Z_95,
+        );
+        let c_boot = paired_bootstrap_ci(&c_sa, &c_sb, bootstrap_resamples, seed)?;
+        let c_p = mcnemar_exact(c_dn, c_up);
+
+        lines.push(String::new());
+        lines.push("## Stratified Comparison".to_owned());
+        lines.push(format!(
+            "- Buggy catch (n={}): A={} vs B={}, paired delta {}, flips +{b_gain}/-{b_loss} (McNemar p={b_p:.4})",
+            buggy_ids.len(),
+            b_ci_a.format_pct(),
+            b_ci_b.format_pct(),
+            b_boot.format_pp(),
+        ));
+        lines.push(format!(
+            "- Control FPR (n={}): A={} vs B={}, paired delta {}, flips +{c_up}/-{c_dn} (McNemar p={c_p:.4})",
+            ctrl_ids.len(),
+            c_ci_a.format_pct(),
+            c_ci_b.format_pct(),
+            c_boot.format_pp(),
+        ));
+    }
+
     struct ItemFlip<'a> {
         item_id: &'a str,
         gained: bool,

@@ -274,6 +274,11 @@ impl BenchmarkItem {
     pub fn alpha_rename_dir(&self) -> PathBuf {
         self.item_dir.join("variant_alpha_rename")
     }
+
+    #[must_use]
+    pub fn oracle_path(&self) -> PathBuf {
+        self.item_dir.join("oracle.py")
+    }
 }
 
 pub const VALID_FIDELITY_VERDICTS: &[&str] =
@@ -353,7 +358,12 @@ pub fn load_item(item_dir: &Path) -> Result<BenchmarkItem> {
         );
     }
 
-    validate_ground_truth(&toml_path, raw.surface, &raw.ground_truth)?;
+    validate_ground_truth(
+        &toml_path,
+        raw.surface,
+        raw.is_negative_control,
+        &raw.ground_truth,
+    )?;
 
     if raw.has_alpha_rename_variant && !item_dir.join("variant_alpha_rename").is_dir() {
         bail!(
@@ -393,9 +403,14 @@ pub fn load_item(item_dir: &Path) -> Result<BenchmarkItem> {
     })
 }
 
-fn validate_ground_truth(toml_path: &Path, surface: Surface, gt: &GroundTruth) -> Result<()> {
+fn validate_ground_truth(
+    toml_path: &Path,
+    surface: Surface,
+    is_negative_control: bool,
+    gt: &GroundTruth,
+) -> Result<()> {
     match surface {
-        Surface::CardReferee | Surface::SlotProof | Surface::SeamAudit => {
+        Surface::CardReferee | Surface::SlotProof | Surface::SeamAudit | Surface::TriageS1 => {
             let lbl = gt
                 .binary_label
                 .as_deref()
@@ -405,6 +420,13 @@ fn validate_ground_truth(toml_path: &Path, surface: Surface, gt: &GroundTruth) -
             if lbl != "catch" && lbl != "pass" {
                 bail!(
                     "{}: ground_truth.binary_label must be 'catch' or 'pass'",
+                    toml_path.display()
+                );
+            }
+            let expected_ctrl = lbl == "pass";
+            if is_negative_control != expected_ctrl {
+                bail!(
+                    "{}: is_negative_control={is_negative_control} conflicts with ground_truth.binary_label={lbl:?}",
                     toml_path.display()
                 );
             }
@@ -435,9 +457,59 @@ fn validate_ground_truth(toml_path: &Path, surface: Surface, gt: &GroundTruth) -
                 );
             }
         }
-        Surface::TriageS1 | Surface::TriageS2 | Surface::TriageS3 => {}
+        Surface::TriageS2 | Surface::TriageS3 => {}
     }
     Ok(())
+}
+
+/// Detect 100%-label-correlated check `kind` giveaways across non-smoke `TriageS1` items.
+pub fn check_triage_s1_check_kind_balance(items: &[BenchmarkItem]) -> Result<Vec<String>> {
+    static KIND_RE: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r#"(?m)^\s*kind\s*=\s*"([^"]+)""#).expect("valid kind regex"));
+    let mut false_kinds: BTreeSet<String> = BTreeSet::new();
+    let mut true_kinds: BTreeSet<String> = BTreeSet::new();
+    for item in items {
+        if item.surface != Surface::TriageS1 || item.smoke || item.target.run_checks.is_empty() {
+            continue;
+        }
+        let Some(thread) = item.target.thread.as_deref() else {
+            continue;
+        };
+        let Some(claim) = item.target.claim.as_deref() else {
+            continue;
+        };
+        let card_path = item
+            .workspace_dir()
+            .join("threads")
+            .join(thread)
+            .join("cards")
+            .join(format!("{claim}.md"));
+        let Ok(text) = fs::read_to_string(&card_path) else {
+            continue;
+        };
+        // Inspect only `[[checks]]` sections inside TOML frontmatter.
+        let fm = text
+            .strip_prefix("+++\n")
+            .and_then(|rest| rest.split("\n+++").next())
+            .unwrap_or_default();
+        for blk in fm.split("[[checks]]").skip(1) {
+            if let Some(cap) = KIND_RE.captures(blk) {
+                let kind = cap[1].trim().to_ascii_lowercase();
+                if item.is_negative_control {
+                    true_kinds.insert(kind);
+                } else {
+                    false_kinds.insert(kind);
+                }
+            }
+        }
+    }
+    let mut errors = Vec::new();
+    if !false_kinds.is_empty() && !true_kinds.is_empty() && false_kinds.is_disjoint(&true_kinds) {
+        errors.push(format!(
+            "triage_s1 check kind giveaway: false items use {false_kinds:?} while true controls use disjoint {true_kinds:?}"
+        ));
+    }
+    Ok(errors)
 }
 
 #[derive(Debug, Default)]

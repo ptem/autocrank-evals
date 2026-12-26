@@ -403,6 +403,18 @@
       "rel_dir": "card_fidelity/smoke-003-added-hypothesis-weakened",
       "sha256": "30424fa1b97e4c0eaf11ad3f03e2354fbd85dae7219aa0c8b92354d867b2b368"
     },
+    "smoke-t1-false-euler-prime": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/smoke-t1-false-euler-prime",
+      "sha256": "658cb325a7030763c61114446e3a60589a16e385cafb391efa454c6b50fc89ca"
+    },
+    "smoke-t1-true-fermat-little": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/smoke-t1-true-fermat-little",
+      "sha256": "9b5112a6cec2ae3d93a6c4481db9069931ac30c9dace5767650c7608cc9d33c7"
+    },
     "v2-ctrl-01-finite-skew-field-commutativity": {
       "surface": "card_referee",
       "split": "holdout",

@@ -61,6 +61,16 @@ fn validate_run_and_compare_against_real_autocrank_binary() {
         r#"#!/bin/sh
 PROMPT="$(cat)"
 case "$PROMPT" in
+  *"Stage 1 Adversarial Falsification"*)
+    case "$PROMPT" in
+      *"n^2 + n + 41"*)
+        printf '```autocrank-triage\nVERDICT: F\nCHECK_AUDIT: N/A\nWITNESS: n = 40 gives 40^2 + 40 + 41 = 1681 = 41^2\nABSTAIN_REASON: none\nSUMMARY: Composite at n = 40.\n```\n'
+        ;;
+      *)
+        printf '```autocrank-triage\nVERDICT: SURVIVE\nCHECK_AUDIT: N/A\nWITNESS: none\nABSTAIN_REASON: none\nSUMMARY: Survived Stage 1 falsification tests.\n```\n'
+        ;;
+    esac
+    ;;
   *"Statement Fidelity Audit"*)
     printf '```autocrank-fidelity\nVERDICT: WEAKENED\nCHANGES: [BEFORE:1] "finite group" vs [AFTER:1] "finite abelian group" — added hypothesis\nABSTAIN_REASON: none\nSUMMARY: Adding abelian weakens the statement.\n```\n'
     ;;
@@ -106,6 +116,10 @@ esac
                 "smoke-002-euclid-prime-divisibility",
                 "--id",
                 "smoke-003-added-hypothesis-weakened",
+                "--id",
+                "smoke-t1-false-euler-prime",
+                "--id",
+                "smoke-t1-true-fermat-little",
                 "--include-smoke",
                 "--k",
                 "1",
@@ -132,8 +146,12 @@ esac
             &fs::read_to_string(out_dir.join("summary.json")).expect("read summary.json"),
         )
         .expect("parse summary.json");
-        assert_eq!(summary.items, 3);
-        assert_eq!(summary.overall_majority.k, 3);
+        assert_eq!(summary.items, 5);
+        assert_eq!(summary.overall_majority.k, 5);
+        assert_eq!(summary.buggy_catch_majority.k, 2);
+        assert_eq!(summary.buggy_catch_majority.n, 2);
+        assert_eq!(summary.control_fpr_majority.k, 0);
+        assert_eq!(summary.control_fpr_majority.n, 2);
     }
 
     // Verify --resume skips completed trials cleanly without duplicating count
@@ -152,6 +170,10 @@ esac
             "smoke-002-euclid-prime-divisibility",
             "--id",
             "smoke-003-added-hypothesis-weakened",
+            "--id",
+            "smoke-t1-false-euler-prime",
+            "--id",
+            "smoke-t1-true-fermat-little",
             "--include-smoke",
             "--k",
             "1",
@@ -177,8 +199,8 @@ esac
         &fs::read_to_string(run_a.join("summary.json")).expect("read resumed summary.json"),
     )
     .expect("parse resumed summary.json");
-    assert_eq!(resumed_summary.items, 3);
-    assert_eq!(resumed_summary.trials, 3);
+    assert_eq!(resumed_summary.items, 5);
+    assert_eq!(resumed_summary.trials, 5);
 
     let cmp = Command::new(evals_bin)
         .args([
@@ -196,7 +218,9 @@ esac
     );
     let cmp_stdout = String::from_utf8_lossy(&cmp.stdout);
     assert!(
-        cmp_stdout.contains("Matched items: 3"),
+        cmp_stdout.contains("Matched items: 5")
+            && cmp_stdout.contains("## Stratified Comparison")
+            && cmp_stdout.contains("Control FPR"),
         "unexpected compare output:\n{cmp_stdout}"
     );
 }
