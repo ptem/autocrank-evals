@@ -1,0 +1,34 @@
+schema_version = 1
+id = "t1-ctrl-01-matrix-commutator-l2-bound"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "matrix_analysis"
+subtype = "true_control_check"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+
+[target]
+thread = "main"
+claim = "matrix-commutator-l2-bound"
+
+[[target.run_checks]]
+thread = "main"
+claim = "matrix-commutator-l2-bound"
+check_id = "check-commutator-l2"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. Bottcher and D. Wenzel, The Frobenius norm and the commutator, Linear Algebra Appl. 429(8-9) (2008), 1864-1885, Theorem 1.1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { check_audit = "PASS" }
+explanation = "True sharp theorem (Bottcher-Wenzel 2008): exact equality holds on unitarily rotated 2x2 Pauli pairs."

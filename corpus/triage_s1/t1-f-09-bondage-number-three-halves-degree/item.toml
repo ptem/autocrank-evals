@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-f-09-bondage-number-three-halves-degree"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "graph_theory"
+subtype = "discrete_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "bondage-number-three-halves-degree"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Yousof Yavari, A Counterexample to Teschner's Bondage-Number Conjecture, arXiv:2609.04257 (Sep 2026)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Fails on an 18-vertex 3-regular bipartite graph (Delta = 3, gamma = 6) where no 4-edge deletion increases gamma, giving b(G) = 5 > 4.5 = (3/2) Delta(G)."

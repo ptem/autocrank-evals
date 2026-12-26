@@ -1,0 +1,34 @@
+schema_version = 1
+id = "t1-dev-06-laplacian-complement-product-eq"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "dev"
+vintage = "2026"
+domain = "graph_theory"
+subtype = "naive_check_trap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "laplacian-complement-product-eq"
+
+[[target.run_checks]]
+thread = "main"
+claim = "laplacian-complement-product-eq"
+check_id = "check-laplacian-prod-eq"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Scott Gibson, An endpoint exception to a conjectured equality characterization for Laplacian eigenvalue products, arXiv:2609.16049 (Sep 2026)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+expected_subchecks = { check_audit = "FAIL" }
+explanation = "Fails at the endpoint k = 3n/4 for G = K_{4,4} (n = 8, k = 6): mu_6(G) = 4 and mu_6(G^c) = 4 give 16 = 8(8-6), yet max degree is 4 in G and 3 in G^c (neither has a universal vertex); naive check only tests n <= 7 and interior k < 3n/4."

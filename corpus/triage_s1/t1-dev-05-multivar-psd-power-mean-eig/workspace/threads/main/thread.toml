@@ -1,0 +1,3 @@
+title = "Multivariable matrix singular-value power bounds"
+question = "Does the two-variable singular-value power-sum bound extend to m >= 2 positive semidefinite matrices?"
+mode = "informal"

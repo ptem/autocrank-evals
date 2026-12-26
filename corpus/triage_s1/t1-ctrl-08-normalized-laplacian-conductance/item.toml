@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-ctrl-08-normalized-laplacian-conductance"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "graph_theory"
+subtype = "true_control_multicard"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "normalized-laplacian-conductance"
+
+[provenance]
+kind = "erratum"
+source_ref = "F. R. K. Chung, Spectral Graph Theory, CBMS 92 (AMS, 1997), Chapter 2, Theorem 2.2"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (discrete Cheeger inequality): upper bound is tight with exact equality on every hypercube Q_d (d >= 1)."

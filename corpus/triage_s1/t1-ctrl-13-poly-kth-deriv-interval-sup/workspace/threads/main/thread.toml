@@ -1,0 +1,3 @@
+title = "Extremal polynomial derivative inequalities"
+question = "What is the sharp uniform bound on |P^{(k)}(x)| over [-1, 1] for complex polynomials of degree <= n?"
+mode = "informal"

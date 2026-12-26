@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-f-05-exterior-convex-map-combination"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "complex_analysis"
+subtype = "continuous_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "exterior-convex-map-combination"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Yuankai Guo and Xiaozhe Hu, A Counterexample to a Problem of Pommerenke on Convex Functions in the Class Sigma, arXiv:2609.04279 (Sep 2026)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Fails for convex combinations of two rotated 3-vertex exterior Schwarz-Christoffel triangle maps (Re(1 + z H''/H') drops below -0.19 at |z| > 1)."

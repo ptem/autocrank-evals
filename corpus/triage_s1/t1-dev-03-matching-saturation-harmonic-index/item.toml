@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-dev-03-matching-saturation-harmonic-index"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "dev"
+vintage = "2026"
+domain = "graph_theory"
+subtype = "discrete_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "matching-saturation-harmonic-index"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Chakshu Gupta, Sharp bounds between the saturation number and the harmonic index, arXiv:2606.15761 (Jun 2026), documenting Biyikoglu's refutation of a 2023 TxGraffiti conjecture"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Fails at n = 9 on the 4-triangle windmill graph (4 triangles sharing one central vertex): mu* = 4 > 18/5 = 3.6 = H(G)."

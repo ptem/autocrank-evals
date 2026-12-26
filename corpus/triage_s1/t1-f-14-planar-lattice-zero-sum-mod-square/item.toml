@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-f-14-planar-lattice-zero-sum-mod-square"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "number_theory"
+subtype = "discrete_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "planar-lattice-zero-sum-mod-square"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Yang Li, San Ling, Zhonghua Sun, and Shixin Zhu, Proofs and disproofs of some conjectures on zero-sum problems of new types, arXiv:2610.19965 (Oct 2026)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Fails at n = 4 (4n+1 = 17): repeating each of the 6 vectors (+-1,0), (0,+-1), +-(1,1) three times gives 18 vectors with zero valid 4-term subsequences."

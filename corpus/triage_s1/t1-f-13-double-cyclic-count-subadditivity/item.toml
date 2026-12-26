@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-f-13-double-cyclic-count-subadditivity"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "number_theory"
+subtype = "discrete_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "double-cyclic-count-subadditivity"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Josue Alexander Ibarra, A counterexample to a subadditivity conjecture of Cohen for Sophie Germain cyclic numbers, arXiv:2607.09793 (Jul 2026)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Minimal counterexample is m = 31, n = 3928: C(3959) = 697 > 696 = 10 + 686 = C(31) + C(3928)."

@@ -1,0 +1,3 @@
+title = "Confidence intervals for weighted sums of Poisson counts"
+question = "Is the moment-matched gamma confidence interval for weighted sums of independent Poisson counts always conservative?"
+mode = "informal"

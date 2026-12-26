@@ -1,0 +1,3 @@
+title = "Laplacian permanents of trees"
+question = "Does the Laplacian permanent divided by the degree product obey pi(T) <= 2*(3/2)^((n-3)/2) for all odd trees?"
+mode = "informal"

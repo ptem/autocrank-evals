@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-ctrl-11-cross-intersecting-set-pairs"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "combinatorics"
+subtype = "true_control_sharp"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "cross-intersecting-set-pairs"
+
+[provenance]
+kind = "erratum"
+source_ref = "B. Bollobas, On generalized graphs, Acta Math. Acad. Sci. Hungar. 16(3-4) (1965), 447-452, Theorem 2"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Bollobas two-families theorem): exact equality holds on all complementary pairs (A, X\\A) of fixed sizes a and b."

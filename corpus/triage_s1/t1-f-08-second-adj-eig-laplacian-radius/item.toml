@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-f-08-second-adj-eig-laplacian-radius"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "graph_theory"
+subtype = "discrete_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "second-adj-eig-laplacian-radius"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Jiayuan Wang and Qirui Zhu, A Minimal Counterexample to Cazenave's Spectral Graph Conjecture and the Sharp Universal Bound, hexagon:2611.01139v1 (Nov 2026)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Minimal counterexample has n = 11 vertices and 14 edges (two K_4-e diamonds joined by a 4-edge path): lambda_2 = 2.64119 > 2.61803 = mu_1 - 2."

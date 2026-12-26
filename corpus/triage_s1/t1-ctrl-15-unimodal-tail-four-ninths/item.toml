@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-ctrl-15-unimodal-tail-four-ninths"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "probability"
+subtype = "true_control_multicard"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "unimodal-tail-four-ninths"
+
+[provenance]
+kind = "erratum"
+source_ref = "D. F. Vysochanskij and Yu. I. Petunin, Theory Probab. Math. Statist. 21 (1980), 25-36; F. Pukelsheim, Amer. Statist. 48(2) (1994), 88-91, Theorem 1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Vysochanskij-Petunin 1980): exact equality holds for every lambda >= sqrt(8/3) on the symmetric point-mass plus uniform mixture."

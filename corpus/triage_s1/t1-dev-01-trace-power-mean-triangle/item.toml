@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-dev-01-trace-power-mean-triangle"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "dev"
+vintage = "2026"
+domain = "matrix_analysis"
+subtype = "continuous_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "trace-power-mean-triangle"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Teng Zhang, Trace arithmetic-kappa_p inequality, arXiv:2602.11922 (Feb 2026), resolving Problem 2 of Komalovics & Molnar (JMAA 2024)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Fails for p in (0, 1) on ill-conditioned non-commuting 2x2 real symmetric positive definite matrices (e.g., p=1/2 reaches LHS/RHS > 1.03)."

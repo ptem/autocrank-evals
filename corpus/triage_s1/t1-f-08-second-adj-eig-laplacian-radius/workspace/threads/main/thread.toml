@@ -1,0 +1,3 @@
+title = "Adjacency and Laplacian spectral comparisons"
+question = "Does the second largest adjacency eigenvalue of a connected graph always satisfy lambda_2(G) <= mu_1(G) - 2?"
+mode = "informal"

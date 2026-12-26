@@ -1,0 +1,2 @@
+name = "t1-ctrl-16-smooth-convex-grad-quad-lower"
+default_thread = "main"

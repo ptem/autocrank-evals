@@ -1,0 +1,3 @@
+title = "Submodular entropy inequalities"
+question = "Does (n-1) H(X_1,...,X_n) <= sum_i H(X_{\\i}) hold for every finite-valued random vector?"
+mode = "informal"

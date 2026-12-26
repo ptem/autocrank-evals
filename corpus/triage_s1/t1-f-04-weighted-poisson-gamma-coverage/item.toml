@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-f-04-weighted-poisson-gamma-coverage"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "probability"
+subtype = "continuous_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "weighted-poisson-gamma-coverage"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Yuta Nonomiya, The Fay-Feuer gamma interval for weighted sums of Poisson counts is not always conservative, arXiv:2612.07978 (Dec 2026)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Fails for k = 2 asymmetric weights/means: e.g. weights (100, 1) and means (3.5, 500) give upper coverage 0.97186 < 0.975, and weights (1, 1e-5) with means (3.04, 1e7) drop two-sided coverage to 0.9487 < 0.95."

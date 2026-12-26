@@ -1,0 +1,3 @@
+title = "Adjacency spectral radius bounds"
+question = "What is the sharp upper bound on the largest adjacency eigenvalue in terms of edge count?"
+mode = "informal"

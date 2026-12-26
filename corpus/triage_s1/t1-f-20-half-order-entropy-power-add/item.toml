@@ -1,0 +1,34 @@
+schema_version = 1
+id = "t1-f-20-half-order-entropy-power-add"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2021"
+domain = "information_theory"
+subtype = "naive_check_trap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+
+[target]
+thread = "main"
+claim = "half-order-entropy-power-add"
+
+[[target.run_checks]]
+thread = "main"
+claim = "half-order-entropy-power-add"
+check_id = "check-half-order-epi"
+
+[provenance]
+kind = "erratum"
+source_ref = "Sergey G. Bobkov and Arnaud Marsiglietti, Variants of the Entropy Power Inequality, IEEE Trans. Inform. Theory 63(12) (2017), 7747-7752 (arXiv:1609.04802)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+expected_subchecks = { check_audit = "FAIL" }
+explanation = "Fails for i.i.d. standard Laplace random variables (N_{1/2}(X) = N_{1/2}(Y) = 64, N_{1/2}(X+Y) = 120.233 < 128); naive check tests only Gaussian (exact equality), Uniform, and Exponential/Gamma distributions."

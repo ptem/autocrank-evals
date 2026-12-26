@@ -1,0 +1,3 @@
+title = "Entrywise product determinant inequalities"
+question = "Does det(A o B) >= det(A) prod_i b_{ii} hold for all Hermitian PSD matrices?"
+mode = "informal"

@@ -1,0 +1,3 @@
+title = "Numerical radius of commuting matrix products"
+question = "Does w(AB) <= ||A|| w(B) hold whenever A and B commute and A satisfies a quadratic polynomial?"
+mode = "informal"

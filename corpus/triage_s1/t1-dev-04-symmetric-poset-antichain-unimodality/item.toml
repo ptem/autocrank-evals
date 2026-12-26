@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-dev-04-symmetric-poset-antichain-unimodality"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "dev"
+vintage = "2026"
+domain = "combinatorics"
+subtype = "discrete_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "symmetric-poset-antichain-unimodality"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Xi Chen, Yuxiang Dong, and Sihao Tang, Antichain polynomials of products of chains and minuscule posets, arXiv:2609.28983 (Sep 2026)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Fails on the 16-element ordinal sum C_5 (+) A_6 (+) C_5, whose antichain polynomial is 1 + 16x + 15x^2 + 20x^3 + 15x^4 + 6x^5 + x^6 (a_1 = 16 > a_2 = 15 < a_3 = 20)."

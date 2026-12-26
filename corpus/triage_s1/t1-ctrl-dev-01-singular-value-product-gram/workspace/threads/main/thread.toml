@@ -1,0 +1,3 @@
+title = "Singular-value inequalities for matrix products"
+question = "Does 2 s_j(A B^*) <= s_j(A^* A + B^* B) hold for all complex square matrices?"
+mode = "informal"

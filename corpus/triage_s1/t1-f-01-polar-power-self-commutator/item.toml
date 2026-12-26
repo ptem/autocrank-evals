@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-f-01-polar-power-self-commutator"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "matrix_analysis"
+subtype = "continuous_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "polar-power-self-commutator"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Teng Zhang, On a conjecture of lambda-Aluthge transforms and Hilbert-Schmidt self-commutators, arXiv:2603.04655 (Mar 2026)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Fails for n >= 3 non-normal weighted shifts (e.g., n = 4 shift with weights (10, 14, 10) at lambda = 0.9 gives ratio 1.150 > 1)."

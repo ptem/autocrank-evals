@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-f-06-commuting-quadratic-num-radius"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "matrix_analysis"
+subtype = "continuous_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+
+[target]
+thread = "main"
+claim = "commuting-quadratic-num-radius"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Tyler B. Hughes, A 4x4 Counterexample to Holbrook's Commuting-Product Inequality for Quadratic Operators, hexagon:2612.04182v1 (Dec 2026)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Fails at n = 4 for commuting block upper-triangular matrices with (A - 5I)^2 = 0 (w(AB) / (||A|| w(B)) > 1.0038)."

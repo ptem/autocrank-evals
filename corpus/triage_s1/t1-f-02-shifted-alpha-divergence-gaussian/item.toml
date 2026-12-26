@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-f-02-shifted-alpha-divergence-gaussian"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "information_theory"
+subtype = "continuous_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "shifted-alpha-divergence-gaussian"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Anay Aggarwal, Resolution of a Conjecture on Shifted Renyi Divergence, arXiv:2608.07842 (Aug 2026), disproving Conjecture B.1 of Altschuler & Chewi (FOCS 2023)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "For every q > 1, shrinking variance via a monotone affine coupling strictly beats deterministic mean shift under the sub-Gaussian Orlicz constraint (e.g., d=1, sigma=1, x=2, w=1, q=5 drops D_5 from 3.407 to 1.601)."

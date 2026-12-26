@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-dev-02-doubly-stochastic-l2-contraction"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "dev"
+vintage = "2026"
+domain = "information_theory"
+subtype = "continuous_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "doubly-stochastic-l2-contraction"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Domingos S. P. Salazar, A minimal qutrit counterexample to Conjecture 4.9 of Lesniewski and Ruskai, arXiv:2608.15464 (Aug 2026)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Fails at n = 3: K = 0.5 * [[1,1,0],[1,0,1],[0,1,1]] has lambda_2(K^T K) = 1/4, while p = (1/10, 1/10, 4/5) and v = (1, 1, -2) achieve ratio 4/9 > 1/4."

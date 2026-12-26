@@ -1,0 +1,3 @@
+title = "Distribution of cyclic numbers"
+question = "Is the counting function of positive integers k with both k and 2k+1 cyclic subadditive?"
+mode = "informal"

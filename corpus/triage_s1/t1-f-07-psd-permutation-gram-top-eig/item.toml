@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-f-07-psd-permutation-gram-top-eig"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2021-2023"
+domain = "matrix_analysis"
+subtype = "continuous_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+
+[target]
+thread = "main"
+claim = "psd-permutation-gram-top-eig"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Tran Hoang Anh, A simple counterexample for the permanent-on-top conjecture, arXiv:2101.03428 (Jan 2021); original disproof by Shchesnovich (JMP 2016)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Fails at n = 5 for rank-2 complex Hermitian PSD matrices (lambda_max(Pi(H)) exceeds per(H) by > 1.8%)."

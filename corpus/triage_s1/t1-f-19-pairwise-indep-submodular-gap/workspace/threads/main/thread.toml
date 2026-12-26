@@ -1,0 +1,3 @@
+title = "Pairwise independent correlation gaps"
+question = "Is the correlation gap between arbitrary and pairwise independent distributions at most 4/3 for all monotone submodular functions?"
+mode = "informal"

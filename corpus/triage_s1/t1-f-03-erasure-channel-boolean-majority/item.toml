@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-f-03-erasure-channel-boolean-majority"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2024-2025"
+domain = "probability"
+subtype = "continuous_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "erasure-channel-boolean-majority"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Paata Ivanisvili and Xinyuan Xie, Counterexample to majority optimality in NICD with erasures, arXiv:2510.20013 (Oct 2025)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Fails at n = 5, p = 0.4: the balanced LTF sgn(2x_1 + 2x_2 + x_3 + x_4 + x_5) achieves 5378/12500 = 0.43024 > 5363/12500 = 0.42904 for Maj_5."

@@ -1,0 +1,3 @@
+title = "Periods of restricted partition quasi-polynomials"
+question = "Does the j-th quasi-polynomial coefficient of the restricted partition function always have minimum period lcm{m : b_m > j}?"
+mode = "informal"

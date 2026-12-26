@@ -1,0 +1,3 @@
+title = "Antichain polynomials of ranked posets"
+question = "Does every connected rank-symmetric, rank-unimodal, strongly Sperner poset have a unimodal antichain polynomial?"
+mode = "informal"

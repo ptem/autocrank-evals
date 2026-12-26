@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-ctrl-06-numerical-radius-square-bound"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "matrix_analysis"
+subtype = "true_control_multicard"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "numerical-radius-square-bound"
+
+[provenance]
+kind = "erratum"
+source_ref = "F. Kittaneh, A numerical radius inequality and an estimate for the numerical radius of the Frobenius companion matrix, Studia Math. 158(1) (2003), 11-17, Theorem 1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Kittaneh 2003): exact equality holds for every normal matrix and every nilpotent matrix with A^2 = 0."

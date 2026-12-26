@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-ctrl-dev-02-graph-spectral-radius-edges"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2026"
+domain = "graph_theory"
+subtype = "true_control_sharp"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "graph-spectral-radius-edges"
+
+[provenance]
+kind = "erratum"
+source_ref = "R. P. Stanley, A bound on the spectral radius of graphs with e edges, Linear Algebra Appl. 87 (1987), 267-269"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Stanley 1987): equality holds iff G is K_r plus isolated vertices."

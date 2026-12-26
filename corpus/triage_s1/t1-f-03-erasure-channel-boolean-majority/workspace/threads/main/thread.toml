@@ -1,0 +1,3 @@
+title = "Boolean correlation distillation under erasures"
+question = "Does the majority function maximize expected absolute conditional expectation under independent coordinate erasures?"
+mode = "informal"

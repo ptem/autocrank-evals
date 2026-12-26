@@ -1,0 +1,3 @@
+title = "Trace power inequalities for PSD matrices"
+question = "Does tr((BAB)^{qr}) <= tr((B^q A^q B^q)^r) hold for all PSD matrices and q >= 1, r > 0?"
+mode = "informal"

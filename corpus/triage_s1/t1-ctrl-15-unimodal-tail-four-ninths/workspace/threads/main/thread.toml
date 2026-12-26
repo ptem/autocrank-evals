@@ -1,0 +1,3 @@
+title = "Tail bounds for unimodal random variables"
+question = "Does P(|X - mu| >= lambda sigma) <= 4/(9 lambda^2) hold for all unimodal distributions and lambda >= sqrt(8/3)?"
+mode = "informal"

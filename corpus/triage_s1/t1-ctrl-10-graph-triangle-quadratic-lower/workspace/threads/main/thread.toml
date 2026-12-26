@@ -1,0 +1,3 @@
+title = "Supersaturation of triangles in graphs"
+question = "Does every simple graph on n vertices and m edges have at least m(4m - n^2)/(3n) triangles?"
+mode = "informal"

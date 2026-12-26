@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-ctrl-dev-04-joint-entropy-leave-one-out"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2026"
+domain = "information_theory"
+subtype = "true_control_sharp"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "joint-entropy-leave-one-out"
+
+[provenance]
+kind = "erratum"
+source_ref = "T. S. Han, Nonnegative entropy measures of multivariate symmetric correlations, Inform. and Control 36(2) (1978), 133-156, Theorem 1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Han 1978): exact equality holds for every mutually independent tuple."

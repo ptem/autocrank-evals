@@ -1,0 +1,3 @@
+title = "Inversion-weighted permanents of positive definite matrices"
+question = "Is the q-permanent of every non-diagonal real symmetric positive definite matrix strictly increasing for q >= 0?"
+mode = "informal"

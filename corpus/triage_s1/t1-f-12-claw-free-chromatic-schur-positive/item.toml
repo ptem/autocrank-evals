@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-f-12-claw-free-chromatic-schur-positive"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "combinatorics"
+subtype = "discrete_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "claw-free-chromatic-schur-positive"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Jitendra Prajapati, A counterexample to the claw-free Schur-positivity conjecture, arXiv:2607.26364 (Jul 2026)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Fails at n = 12 on the line graph L(H) of a 10-vertex, 12-edge graph H (4-cycle with opposite triangles and two pendant edges), where [s_{(3,3,3,3)}] X_G = -64 < 0."

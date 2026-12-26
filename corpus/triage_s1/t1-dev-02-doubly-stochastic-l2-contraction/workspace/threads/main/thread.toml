@@ -1,0 +1,3 @@
+title = "Contraction coefficients of stochastic kernels"
+question = "Is the weighted L2 contraction coefficient of a doubly stochastic matrix always attained at the uniform distribution?"
+mode = "informal"

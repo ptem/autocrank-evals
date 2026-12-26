@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-f-10-cubic-graph-isomorphic-linear-forest"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "graph_theory"
+subtype = "discrete_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "cubic-graph-isomorphic-linear-forest"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "James Alexander Schreib, A Counterexample to Wormald's Conjecture, arXiv:2610.00086 (Oct 2026)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Fails on the 16-vertex cubic graph K_{3,3} U B_{10} (where B_{10} joins two once-subdivided K_4 blocks by a bridge): exhaustive partition enumeration yields zero isomorphic linear-forest pairs."

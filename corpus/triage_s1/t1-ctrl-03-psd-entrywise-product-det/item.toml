@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-ctrl-03-psd-entrywise-product-det"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "matrix_analysis"
+subtype = "true_control_multicard"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "psd-entrywise-product-det"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. Oppenheim, Inequalities connected with definite Hermitian forms, J. London Math. Soc. 5(2) (1930), 114-119; Horn & Johnson, Matrix Analysis 2nd ed. Thm. 7.8.16"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Oppenheim 1930): exact equality holds for every PSD A and every rank-1 PSD B = v v^*."

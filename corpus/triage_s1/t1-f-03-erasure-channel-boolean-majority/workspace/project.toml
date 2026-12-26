@@ -1,0 +1,2 @@
+name = "t1-f-03-erasure-channel-boolean-majority"
+default_thread = "main"

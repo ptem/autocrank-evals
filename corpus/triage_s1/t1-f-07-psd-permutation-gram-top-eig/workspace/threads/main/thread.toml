@@ -1,0 +1,3 @@
+title = "Spectral bounds on permutation-indexed product matrices"
+question = "Is the permanent always the largest eigenvalue of the permutation-indexed product matrix of a complex PSD matrix?"
+mode = "informal"

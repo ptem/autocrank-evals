@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-ctrl-07-regular-graph-spectral-indep"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "graph_theory"
+subtype = "true_control_sharp"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+
+[target]
+thread = "main"
+claim = "regular-graph-spectral-indep"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. J. Hoffman (1970); A. E. Brouwer and W. H. Haemers, Spectra of Graphs (Springer, 2012), Theorem 3.5.2"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Hoffman ratio bound): exact equality holds on regular bipartite graphs, K_n, Petersen graph, and Kneser graphs."

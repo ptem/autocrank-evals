@@ -1,0 +1,3 @@
+title = "Normalized graph Laplacians and expansion"
+question = "Does phi(G)^2 / 2 <= mu_2 <= 2 phi(G) hold for every finite simple graph without isolated vertices?"
+mode = "informal"

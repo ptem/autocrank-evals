@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-f-11-degree-square-edge-product-bound"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2024-2025"
+domain = "graph_theory"
+subtype = "discrete_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+
+[target]
+thread = "main"
+claim = "degree-square-edge-product-bound"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Ali Ghalavand, On a Conjecture about Comparing the First and Second Zagreb Indices of Graphs, arXiv:2509.07434 (Sep 2025); building on Hansen & Vukicevic (2007)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Fails on an 18-vertex connected graph (star K_{1,13} joined by a single bridge from a leaf to K_4): M_1/n = 228/18 = 12.667 > 12.65 = 253/20 = M_2/m."

@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-ctrl-dev-03-prime-cyclic-restricted-sumset"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "true_control_multicard"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "prime-cyclic-restricted-sumset"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. A. Dias da Silva and Y. O. Hamidoune, Cyclic spaces for Grassmann derivatives and additive theory, Bull. London Math. Soc. 26(2) (1994), 140-146, Theorem 4.1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Dias da Silva-Hamidoune 1994): equality holds on arithmetic progressions of size 2 <= k <= (p+3)/2."

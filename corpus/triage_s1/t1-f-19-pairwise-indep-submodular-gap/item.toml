@@ -1,0 +1,34 @@
+schema_version = 1
+id = "t1-f-19-pairwise-indep-submodular-gap"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "optimization"
+subtype = "naive_check_trap"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+
+[target]
+thread = "main"
+claim = "pairwise-indep-submodular-gap"
+
+[[target.run_checks]]
+thread = "main"
+claim = "pairwise-indep-submodular-gap"
+check_id = "check-pair-indep-gap"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Arjun Ramachandra and Karthik Natarajan, Counterexample to a conjecture on the pairwise independent correlation gap using AI, arXiv:2606.19663 (Jun 2026)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "catch"
+expected_subchecks = { check_audit = "FAIL" }
+explanation = "Fails at n = 5 on a 4-element coverage function with marginals (3/10, 7/20, 3/10, 7/20, 7/20), giving exact ratio 640/479 = 1.33612 > 4/3; naive check only tests modular functions, n <= 4 coverage functions, and symmetric concave cardinality functions."

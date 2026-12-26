@@ -1,0 +1,3 @@
+title = "Permanent inequalities for positive semidefinite matrices"
+question = "Does the sum of squared diagonal and off-diagonal permanent expansions always stay at most per(A)^2?"
+mode = "informal"

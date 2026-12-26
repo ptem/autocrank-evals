@@ -1,0 +1,3 @@
+title = "Operator self-commutator norms"
+question = "Does the polar power transform always contract the Frobenius norm of the self-commutator?"
+mode = "informal"

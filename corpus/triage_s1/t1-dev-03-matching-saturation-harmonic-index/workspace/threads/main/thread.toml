@@ -1,0 +1,3 @@
+title = "Matching saturation and degree-based graph indices"
+question = "Is the minimum size of a maximal matching always bounded above by the harmonic index of a connected graph?"
+mode = "informal"

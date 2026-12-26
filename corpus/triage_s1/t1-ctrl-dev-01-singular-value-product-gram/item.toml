@@ -1,0 +1,34 @@
+schema_version = 1
+id = "t1-ctrl-dev-01-singular-value-product-gram"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2026"
+domain = "matrix_analysis"
+subtype = "true_control_check"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "singular-value-product-gram"
+
+[[target.run_checks]]
+thread = "main"
+claim = "singular-value-product-gram"
+check_id = "check-sv-product-gram"
+
+[provenance]
+kind = "erratum"
+source_ref = "R. Bhatia and F. Kittaneh, On the singular values of a product of operators, SIAM J. Matrix Anal. Appl. 11(2) (1990), 272-277, Theorem 1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { check_audit = "PASS" }
+explanation = "True sharp theorem (Bhatia-Kittaneh 1990): exact equality holds for all j whenever B = U A with U unitary."

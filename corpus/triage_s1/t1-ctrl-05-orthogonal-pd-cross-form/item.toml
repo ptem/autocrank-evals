@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-ctrl-05-orthogonal-pd-cross-form"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "matrix_analysis"
+subtype = "true_control_sharp"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "orthogonal-pd-cross-form"
+
+[provenance]
+kind = "erratum"
+source_ref = "F. L. Bauer and A. S. Householder, Numer. Math. 2 (1960), 308-311; R. Bhatia, Positive Definite Matrices (2007), Section 3.6"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Wielandt / Bauer-Householder): exact equality holds on x = (u_max + u_min)/sqrt(2), y = (u_max - u_min)/sqrt(2)."

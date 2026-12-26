@@ -1,0 +1,3 @@
+title = "Spectral bounds on graph independence numbers"
+question = "Does alpha(G) <= n(-lambda_min)/(d - lambda_min) hold for every d-regular graph with d >= 1?"
+mode = "informal"

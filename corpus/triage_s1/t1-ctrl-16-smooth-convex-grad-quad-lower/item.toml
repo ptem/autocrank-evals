@@ -1,0 +1,34 @@
+schema_version = 1
+id = "t1-ctrl-16-smooth-convex-grad-quad-lower"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "optimization"
+subtype = "true_control_check"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "smooth-convex-grad-quad-lower"
+
+[[target.run_checks]]
+thread = "main"
+claim = "smooth-convex-grad-quad-lower"
+check_id = "check-smooth-convex-lower"
+
+[provenance]
+kind = "erratum"
+source_ref = "J.-B. Baillon and G. Haddad, Israel J. Math. 26(2) (1977), 137-150, Corollaire 10; Yu. Nesterov, Introductory Lectures on Convex Optimization (2004), Theorem 2.1.5"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { check_audit = "PASS" }
+explanation = "True sharp theorem (Baillon-Haddad / Nesterov Thm. 2.1.5): exact equality holds on isotropic quadratics and on the C^{1,1} squared hinge L/2 max(x, 0)^2 for x <= 0 <= y."

@@ -1,0 +1,3 @@
+title = "Degree-based graph invariants"
+question = "Does the mean squared degree always stay at most the mean edge degree product on connected graphs?"
+mode = "informal"

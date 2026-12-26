@@ -1,0 +1,3 @@
+title = "Co-coercivity of smooth convex functions"
+question = "Does f(y) - f(x) - <grad f(x), y - x> >= (1/(2L)) ||grad f(y) - grad f(x)||_2^2 hold for all L-smooth convex functions on R^d?"
+mode = "informal"

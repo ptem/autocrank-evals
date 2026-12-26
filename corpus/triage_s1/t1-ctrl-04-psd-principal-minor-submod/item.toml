@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-ctrl-04-psd-principal-minor-submod"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "matrix_analysis"
+subtype = "true_control_sharp"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+
+[target]
+thread = "main"
+claim = "psd-principal-minor-submod"
+
+[provenance]
+kind = "erratum"
+source_ref = "D. M. Koteljanskii, Ukrain. Mat. Zh. 2(2) (1950), 94-101; Horn & Johnson, Matrix Analysis 2nd ed. Theorem 7.8.9"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Koteljanskii 1950): equality holds for tridiagonal PD matrices when I n J separates I \\ J from J \\ I."

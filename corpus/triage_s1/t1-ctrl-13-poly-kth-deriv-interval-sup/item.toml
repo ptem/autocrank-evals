@@ -1,0 +1,34 @@
+schema_version = 1
+id = "t1-ctrl-13-poly-kth-deriv-interval-sup"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "polynomials"
+subtype = "true_control_check"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "poly-kth-deriv-interval-sup"
+
+[[target.run_checks]]
+thread = "main"
+claim = "poly-kth-deriv-interval-sup"
+check_id = "check-poly-kth-deriv"
+
+[provenance]
+kind = "erratum"
+source_ref = "V. A. Markov, Math. Ann. 77(2) (1916), 213-258; P. Borwein and T. Erdelyi, Polynomials and Polynomial Inequalities (Springer, 1995), Section 5.2"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { check_audit = "PASS" }
+explanation = "True sharp theorem (V. A. Markov): exact equality holds for every n >= 1 and 1 <= k <= n on T_n(x) = cos(n arccos x) at x = +-1."

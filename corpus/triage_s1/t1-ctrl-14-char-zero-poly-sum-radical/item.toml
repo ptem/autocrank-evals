@@ -1,0 +1,28 @@
+schema_version = 1
+id = "t1-ctrl-14-char-zero-poly-sum-radical"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "true_control_sharp"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+
+[target]
+thread = "main"
+claim = "char-zero-poly-sum-radical"
+
+[provenance]
+kind = "erratum"
+source_ref = "W. W. Stothers, Quart. J. Math. Oxford 32(3) (1981), 349-370; R. C. Mason, Diophantine Equations over Function Fields (1984), Ch. I Lemma 2"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Mason-Stothers): exact equality holds on (t^n, 1, t^n + 1) and ((t+1)^3, -(t-1)^3, 6t^2 + 2)."

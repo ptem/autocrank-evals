@@ -1,0 +1,3 @@
+title = "Walk counts and nonnegative symmetric matrix powers"
+question = "Does u^T A^k u >= (u^T A u)^k hold for all nonnegative symmetric A, unit nonnegative u, and integers k >= 1 (including odd k)?"
+mode = "informal"

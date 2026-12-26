@@ -1,0 +1,34 @@
+schema_version = 1
+id = "t1-ctrl-02-psd-sandwich-power-trace"
+suite = "v3-triage-s1"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "matrix_analysis"
+subtype = "true_control_check"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+
+[target]
+thread = "main"
+claim = "psd-sandwich-power-trace"
+
+[[target.run_checks]]
+thread = "main"
+claim = "psd-sandwich-power-trace"
+check_id = "check-psd-sandwich-trace"
+
+[provenance]
+kind = "erratum"
+source_ref = "H. Araki, On an inequality of Lieb and Thirring, Lett. Math. Phys. 19(2) (1990), 167-170, Theorem 1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2026-12-26"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { check_audit = "PASS" }
+explanation = "True sharp theorem (Araki-Lieb-Thirring 1990): holds for all q >= 1, r > 0, with equality for all commuting pairs and at q = 1."

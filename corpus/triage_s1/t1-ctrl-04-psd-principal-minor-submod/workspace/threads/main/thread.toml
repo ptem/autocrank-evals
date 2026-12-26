@@ -1,0 +1,3 @@
+title = "Principal minor inequalities for PSD matrices"
+question = "Do principal minors of Hermitian PSD matrices satisfy det(A[I U J]) det(A[I n J]) <= det(A[I]) det(A[J])?"
+mode = "informal"
