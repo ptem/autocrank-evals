@@ -12,6 +12,7 @@ use anyhow::{Context, Result, anyhow, bail};
 use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 
 use crate::materialize::{
     MaterializeOptions, build_isolated_env, materialize_item, run_command_capture,
@@ -46,6 +47,7 @@ pub struct RunOptions {
     pub corpus: PathBuf,
     pub autocrank_bin: PathBuf,
     pub out_dir: PathBuf,
+    pub suites: Option<BTreeSet<String>>,
     pub splits: Option<BTreeSet<Split>>,
     pub surfaces: Option<BTreeSet<Surface>>,
     pub ids: Option<BTreeSet<String>>,
@@ -131,6 +133,8 @@ pub struct RunMeta {
     pub started_at: String,
     pub autocrank_bin: String,
     pub autocrank_git_sha: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub autocrank_bin_sha256: Option<String>,
     pub driver: String,
     pub model: Option<String>,
     pub effort: String,
@@ -210,6 +214,14 @@ pub fn check_bwrap_preflight() -> (bool, String) {
         }
         Err(err) => (false, format!("bwrap probe error: {err}")),
     }
+}
+
+#[must_use]
+pub fn compute_file_sha256(path: &Path) -> Option<String> {
+    let bytes = fs::read(path).ok()?;
+    let mut hasher = Sha256::new();
+    hasher.update(&bytes);
+    Some(hex::encode(hasher.finalize()))
 }
 
 #[must_use]
@@ -778,6 +790,7 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
     let mut items = discover_items(
         &corpus_root,
         &DiscoveryFilter {
+            suites: opts.suites.clone(),
             splits: opts.splits.clone(),
             surfaces: opts.surfaces.clone(),
             ids: opts.ids.clone(),
@@ -801,13 +814,27 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
         .with_context(|| format!("create out_dir {}", opts.out_dir.display()))?;
     let out_dir = fs::canonicalize(&opts.out_dir)?;
 
+    // Snapshot the compiled binary into a run-local tempdir so concurrent rebuilds in the
+    // sibling autocrank repository cannot mutate the binary mid-sweep.
+    let bin_pin_dir = tempfile::Builder::new().prefix("ac-eval-bin-").tempdir()?;
+    let pinned_bin = bin_pin_dir.path().join("autocrank");
+    fs::copy(&autocrank_bin, &pinned_bin).with_context(|| {
+        format!(
+            "snapshot autocrank binary {} -> {}",
+            autocrank_bin.display(),
+            pinned_bin.display()
+        )
+    })?;
+    let bin_sha256 = compute_file_sha256(&pinned_bin);
+
     let mut effective_opts = opts.clone();
-    effective_opts.autocrank_bin = autocrank_bin.clone();
+    effective_opts.autocrank_bin = pinned_bin;
 
     let meta = RunMeta {
         started_at: Utc::now().to_rfc3339(),
         autocrank_bin: autocrank_bin.to_string_lossy().into_owned(),
         autocrank_git_sha: get_git_sha(&autocrank_bin),
+        autocrank_bin_sha256: bin_sha256,
         driver: opts.driver.clone(),
         model: opts.model.clone(),
         effort: opts.effort.clone(),

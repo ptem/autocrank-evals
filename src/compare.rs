@@ -89,17 +89,26 @@ pub fn format_comparison(
         .and_then(|s| s.to_str())
         .unwrap_or("run_b");
 
+    let bin_a = meta_a
+        .autocrank_bin_sha256
+        .as_deref()
+        .map_or("n/a", |s| &s[..12.min(s.len())]);
+    let bin_b = meta_b
+        .autocrank_bin_sha256
+        .as_deref()
+        .map_or("n/a", |s| &s[..12.min(s.len())]);
+
     let mut lines = vec![
         format!("# Comparison: {name_a} -> {name_b}"),
         format!(
-            "- Run A: driver={} model={} eval={} sha={}",
+            "- Run A: driver={} model={} eval={} sha={} bin={bin_a}",
             meta_a.driver,
             meta_a.model.as_deref().unwrap_or("default"),
             meta_a.eval_mode.as_str(),
             meta_a.autocrank_git_sha
         ),
         format!(
-            "- Run B: driver={} model={} eval={} sha={}",
+            "- Run B: driver={} model={} eval={} sha={} bin={bin_b}",
             meta_b.driver,
             meta_b.model.as_deref().unwrap_or("default"),
             meta_b.eval_mode.as_str(),

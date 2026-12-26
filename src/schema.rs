@@ -194,6 +194,8 @@ pub struct GroundTruth {
 struct RawItemToml {
     schema_version: u32,
     id: String,
+    #[serde(default = "default_suite")]
+    suite: String,
     surface: Surface,
     split: Split,
     #[serde(default = "default_vintage")]
@@ -219,6 +221,9 @@ struct RawItemToml {
     allow_anonymization_exceptions: Vec<String>,
 }
 
+fn default_suite() -> String {
+    "v1-core".to_owned()
+}
 fn default_vintage() -> String {
     "unknown".to_owned()
 }
@@ -237,6 +242,7 @@ pub struct BenchmarkItem {
     pub item_dir: PathBuf,
     pub schema_version: u32,
     pub id: String,
+    pub suite: String,
     pub surface: Surface,
     pub split: Split,
     pub vintage: String,
@@ -369,6 +375,7 @@ pub fn load_item(item_dir: &Path) -> Result<BenchmarkItem> {
         item_dir: abs_dir,
         schema_version: 1,
         id: item_id,
+        suite: raw.suite,
         surface: raw.surface,
         split: raw.split,
         vintage: raw.vintage,
@@ -435,6 +442,7 @@ fn validate_ground_truth(toml_path: &Path, surface: Surface, gt: &GroundTruth) -
 
 #[derive(Debug, Default)]
 pub struct DiscoveryFilter {
+    pub suites: Option<BTreeSet<String>>,
     pub splits: Option<BTreeSet<Split>>,
     pub surfaces: Option<BTreeSet<Surface>>,
     pub ids: Option<BTreeSet<String>>,
@@ -481,6 +489,11 @@ pub fn discover_items(corpus_root: &Path, filter: &DiscoveryFilter) -> Result<Ve
         let item = load_item(parent)?;
         if !seen_ids.insert(item.id.clone()) {
             bail!("duplicate item id `{}` at {}", item.id, path.display());
+        }
+        if let Some(suites) = &filter.suites
+            && !suites.contains(&item.suite)
+        {
+            continue;
         }
         if let Some(splits) = &filter.splits
             && !splits.contains(&item.split)

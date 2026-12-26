@@ -65,6 +65,9 @@ struct RunArgs {
     /// Output directory under runs/.
     #[arg(long)]
     out: PathBuf,
+    /// Filter by suite (e.g. v1-core | v2-hard); repeatable.
+    #[arg(long)]
+    suite: Vec<String>,
     /// Filter by split (dev | holdout | private); repeatable.
     #[arg(long)]
     split: Vec<String>,
@@ -296,6 +299,7 @@ fn run_cli() -> Result<()> {
                 corpus,
                 autocrank_bin,
                 out,
+                suite,
                 split,
                 surface,
                 id,
@@ -315,6 +319,11 @@ fn run_cli() -> Result<()> {
                 jobs,
                 resume,
             } = *args;
+            let suites = if suite.is_empty() {
+                None
+            } else {
+                Some(suite.into_iter().collect())
+            };
             let splits = if split.is_empty() {
                 None
             } else {
@@ -342,6 +351,7 @@ fn run_cli() -> Result<()> {
                 corpus,
                 autocrank_bin,
                 out_dir: out,
+                suites,
                 splits,
                 surfaces,
                 ids,
