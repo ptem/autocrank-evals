@@ -412,7 +412,11 @@ pub fn probe_matrix_target(
     let spool_dir = tmp.path().join("spools");
     fs::create_dir_all(&spool_dir)?;
     write_isolated_config(&config_dir, "off", 0, drivers_toml, allow_api_billing)?;
-    let extra_scrub: Vec<String> = target.api_key_env.iter().cloned().collect();
+    let extra_scrub: Vec<String> = if target.billing_exempt {
+        Vec::new()
+    } else {
+        target.api_key_env.iter().cloned().collect()
+    };
     let env_map =
         build_isolated_env_with_scrub(&config_dir, &spool_dir, allow_api_billing, &extra_scrub);
 
@@ -457,15 +461,19 @@ pub fn probe_matrix_target(
                 target.driver
             )
         })?;
-    let probe = entry.get("probe");
-    let reachable = probe
-        .and_then(|p| p.get("reachable"))
+    let runnable = entry
+        .get("runnable")
         .and_then(Value::as_bool)
         .unwrap_or(false);
-    if !reachable {
-        let err_msg = probe
-            .and_then(|p| p.get("error"))
+    let auth_ok = entry
+        .get("auth_ok")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    if !runnable || !auth_ok {
+        let err_msg = entry
+            .get("auth_status")
             .and_then(Value::as_str)
+            .filter(|s| !s.trim().is_empty())
             .unwrap_or("endpoint unreachable");
         bail!(
             "preflight probe failed for matrix target `{}` (`{}`): {err_msg}",
@@ -473,10 +481,7 @@ pub fn probe_matrix_target(
             target.base_url.as_deref().unwrap_or(&target.driver)
         );
     }
-    if let Some(warnings) = probe
-        .and_then(|p| p.get("probe_warnings"))
-        .and_then(Value::as_array)
-    {
+    if let Some(warnings) = entry.get("probe_warnings").and_then(Value::as_array) {
         for w in warnings.iter().filter_map(Value::as_str) {
             eprintln!("[matrix probe warning: {}] {w}", target.name);
         }
@@ -666,7 +671,11 @@ pub fn run_matrix(opts: &MatrixRunOptions) -> Result<MatrixReport> {
                 None
             };
 
-            let extra_scrub: Vec<String> = target.api_key_env.iter().cloned().collect();
+            let extra_scrub: Vec<String> = if target.billing_exempt {
+                Vec::new()
+            } else {
+                target.api_key_env.iter().cloned().collect()
+            };
             let run_opts = RunOptions {
                 corpus: corpus.clone(),
                 suites_dir: suites_dir.clone(),

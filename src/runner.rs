@@ -332,6 +332,9 @@ pub fn inspect_drivers_toml_billing(
                 "driver `{driver}` in drivers.toml targets metered HTTP endpoint `{base_url}`; pass `--allow-api-billing` explicitly to opt in."
             );
         }
+        if billing_exempt {
+            env_vars.clear();
+        }
     }
     Ok(env_vars)
 }
@@ -526,6 +529,54 @@ fn load_latest_ledger(ws_dir: &Path) -> Option<Value> {
     serde_json::from_str(&text).ok()
 }
 
+fn load_cook_run_tokens(ws_dir: &Path, cook_run_id: &str) -> Option<TokenUsage> {
+    let runs_dir = ws_dir.join(".ledger").join("runs");
+    if !runs_dir.is_dir() {
+        return None;
+    }
+    let files = walk_files_sorted(&runs_dir).ok()?;
+    let mut matched = false;
+    let mut tokens = TokenUsage::default();
+    for path in files {
+        if !path
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| e.eq_ignore_ascii_case("json"))
+        {
+            continue;
+        }
+        let Ok(text) = fs::read_to_string(&path) else {
+            continue;
+        };
+        let Ok(val) = serde_json::from_str::<Value>(&text) else {
+            continue;
+        };
+        if val.get("cook_run_id").and_then(Value::as_str) != Some(cook_run_id) {
+            continue;
+        }
+        matched = true;
+        if let Some(reqs) = val.get("requests").and_then(Value::as_array) {
+            for r in reqs {
+                tokens.input += r.get("input_tokens").and_then(Value::as_u64).unwrap_or(0);
+                tokens.cache_write += r
+                    .get("cache_write_tokens")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(0);
+                tokens.cache_read += r
+                    .get("cache_read_tokens")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(0);
+                tokens.output += r.get("output_tokens").and_then(Value::as_u64).unwrap_or(0);
+                tokens.reasoning += r
+                    .get("reasoning_tokens")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(0);
+            }
+        }
+    }
+    matched.then_some(tokens)
+}
+
 fn tail_chars(s: &str, max_chars: usize) -> String {
     let count = s.chars().count();
     if count <= max_chars {
@@ -585,6 +636,7 @@ struct ExtractedTelemetry {
 /// Extract telemetry preferring `autocrank` `schema_version = 1` `telemetry` objects,
 /// falling back seamlessly to legacy top-level fields and `.ledger/runs/*.json`.
 fn extract_telemetry(
+    ws_dir: &Path,
     payload: Option<&Value>,
     src: &Value,
     ledger: Option<&Value>,
@@ -622,6 +674,35 @@ fn extract_telemetry(
             .get("reasoning_tokens")
             .and_then(Value::as_u64)
             .unwrap_or(0);
+    } else if let Some(budget) = src.get("budget").filter(|v| v.is_object()) {
+        if budget.get("input_tokens").is_some() || budget.get("output_tokens").is_some() {
+            tokens.input = budget
+                .get("input_tokens")
+                .and_then(Value::as_u64)
+                .unwrap_or(0);
+            tokens.cache_write = budget
+                .get("cache_write_tokens")
+                .and_then(Value::as_u64)
+                .unwrap_or(0);
+            tokens.cache_read = budget
+                .get("cache_read_tokens")
+                .and_then(Value::as_u64)
+                .unwrap_or(0);
+            tokens.output = budget
+                .get("output_tokens")
+                .and_then(Value::as_u64)
+                .unwrap_or(0);
+            tokens.reasoning = budget
+                .get("reasoning_tokens")
+                .and_then(Value::as_u64)
+                .unwrap_or(0);
+        } else if let Some(run_id) = budget.get("cook_run_id").and_then(Value::as_str)
+            && let Some(agg) = load_cook_run_tokens(ws_dir, run_id)
+        {
+            tokens = agg;
+        } else if let Some(total) = budget.get("total_tokens").and_then(Value::as_u64) {
+            tokens.output = total;
+        }
     } else {
         let requests = tel
             .and_then(|t| t.get("requests"))
@@ -895,11 +976,10 @@ pub fn run_single_trial(
     });
     let src = rooted.or(payload.as_ref()).unwrap_or(&empty_obj);
 
-    let is_error_envelope = payload
-        .as_ref()
-        .and_then(|p| p.get("ok"))
-        .and_then(Value::as_bool)
-        == Some(false);
+    let is_error_envelope = payload.as_ref().is_some_and(|p| {
+        p.get("ok").and_then(Value::as_bool) == Some(false)
+            && (p.get("error").is_some() || p.get("error_kind").is_some())
+    });
     let error_kind = payload.as_ref().and_then(|p| str_field(p, "error_kind"));
     let envelope_error = payload.as_ref().and_then(|p| str_field(p, "error"));
 
@@ -942,7 +1022,14 @@ pub fn run_single_trial(
         "error".to_owned()
     };
 
-    let tel = extract_telemetry(payload.as_ref(), src, ledger.as_ref(), opts, wall_ms);
+    let tel = extract_telemetry(
+        &mat.ws_dir,
+        payload.as_ref(),
+        src,
+        ledger.as_ref(),
+        opts,
+        wall_ms,
+    );
 
     let notes = spec
         .invoke
@@ -1632,6 +1719,46 @@ kind = "openai_compat"
 base_url = "http://127.0.0.1:8080/v1"
 "#;
         assert!(inspect_drivers_toml_billing(local, "local-llama", false).is_ok());
+
+        let lan_exempt = r#"
+[drivers.lan-vllm]
+kind = "openai_compat"
+base_url = "http://192.168.1.50:8000/v1"
+api_key_env = "LOCAL_VLLM_TOKEN"
+billing_exempt = true
+"#;
+        let exempt_scrub = inspect_drivers_toml_billing(lan_exempt, "lan-vllm", false).unwrap();
+        assert!(
+            exempt_scrub.is_empty(),
+            "billing_exempt custom bearer env must not be added to extra scrub list"
+        );
+    }
+
+    #[test]
+    fn load_cook_run_tokens_aggregates_all_turns_for_matching_cook_run_id() {
+        let tmp = tempfile::tempdir().unwrap();
+        let runs_dir = tmp.path().join(".ledger").join("runs");
+        fs::create_dir_all(&runs_dir).unwrap();
+        fs::write(
+            runs_dir.join("001-dev.json"),
+            r#"{"cook_run_id":"cook-123","requests":[{"input_tokens":120,"output_tokens":50,"reasoning_tokens":20}]}"#,
+        )
+        .unwrap();
+        fs::write(
+            runs_dir.join("002-ref.json"),
+            r#"{"cook_run_id":"cook-123","requests":[{"input_tokens":200,"output_tokens":60,"cache_read_tokens":10}]}"#,
+        )
+        .unwrap();
+        fs::write(
+            runs_dir.join("003-other.json"),
+            r#"{"cook_run_id":"cook-999","requests":[{"input_tokens":999,"output_tokens":999}]}"#,
+        )
+        .unwrap();
+        let tok = load_cook_run_tokens(tmp.path(), "cook-123").expect("must find matching runs");
+        assert_eq!(tok.input, 320);
+        assert_eq!(tok.output, 110);
+        assert_eq!(tok.cache_read, 10);
+        assert_eq!(tok.reasoning, 20);
     }
 
     #[test]

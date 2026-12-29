@@ -1,10 +1,14 @@
 use std::env;
 use std::fs;
+use std::io::{Read, Write};
+use std::net::TcpListener;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
-use autocrank_evals::runner::RunSummary;
+use autocrank_evals::runner::{RunSummary, TrialRecord};
 
 fn locate_autocrank_bin() -> Option<PathBuf> {
     if let Ok(p) = env::var("AUTOCRANK_BIN") {
@@ -523,4 +527,281 @@ split = ["dev"]
         "expected clear billing guard error:\n{}",
         String::from_utf8_lossy(&blocked.stderr)
     );
+}
+
+#[test]
+fn cook_pilot_native_openai_compat_and_probe_e2e() {
+    let Some(autocrank_bin) = locate_autocrank_bin() else {
+        eprintln!("skipping real-binary cook_pilot E2E test: AUTOCRANK_BIN not present");
+        return;
+    };
+
+    let evals_bin = Path::new(env!("CARGO_BIN_EXE_autocrank-evals"));
+    let tmp = tempfile::Builder::new()
+        .prefix("ac-evals-cook-e2e-")
+        .tempdir()
+        .expect("tempdir");
+
+    // 1. Start a local keyless loopback OpenAI-compat mock server handling:
+    //    - empty TCP reachability probes from `is_driver_runnable`
+    //    - GET /v1/models for `autocrank doctor --probe --json`
+    //    - POST /v1/chat/completions for native HTTP cook (patch_card -> precheck -> finish -> referee PASS)
+    let listener = TcpListener::bind("127.0.0.1:0").expect("bind loopback");
+    let addr = listener.local_addr().unwrap();
+    listener.set_nonblocking(true).unwrap();
+
+    let stop = Arc::new(AtomicBool::new(false));
+    let stop_srv = Arc::clone(&stop);
+
+    let chat_responses = [
+        serde_json::json!({
+            "model": "local-qwen-test",
+            "choices": [{
+                "finish_reason": "tool_calls",
+                "message": {
+                    "role": "assistant",
+                    "content": null,
+                    "tool_calls": [{
+                        "id": "call_1",
+                        "type": "function",
+                        "function": {
+                            "name": "patch_card",
+                            "arguments": serde_json::json!({
+                                "proof": "Since $n \\ge 1$, we have $n > 0$ and $n - 1 \\ge 0$, so $n^2 - n = n(n - 1) \\ge 0$, hence $n^2 \\ge n$."
+                            }).to_string()
+                        }
+                    }]
+                }
+            }],
+            "usage": {
+                "prompt_tokens": 120,
+                "completion_tokens": 50,
+                "completion_tokens_details": { "reasoning_tokens": 20 }
+            }
+        })
+        .to_string(),
+        serde_json::json!({
+            "model": "local-qwen-test",
+            "choices": [{
+                "finish_reason": "tool_calls",
+                "message": {
+                    "role": "assistant",
+                    "content": null,
+                    "tool_calls": [{
+                        "id": "call_2",
+                        "type": "function",
+                        "function": { "name": "precheck", "arguments": "{}" }
+                    }]
+                }
+            }],
+            "usage": { "prompt_tokens": 140, "completion_tokens": 20 }
+        })
+        .to_string(),
+        serde_json::json!({
+            "model": "local-qwen-test",
+            "choices": [{
+                "finish_reason": "tool_calls",
+                "message": {
+                    "role": "assistant",
+                    "content": null,
+                    "tool_calls": [{
+                        "id": "call_3",
+                        "type": "function",
+                        "function": {
+                            "name": "finish",
+                            "arguments": "{\"summary\":\"Tightened inequality proof cleanly.\"}"
+                        }
+                    }]
+                }
+            }],
+            "usage": { "prompt_tokens": 150, "completion_tokens": 25 }
+        })
+        .to_string(),
+        serde_json::json!({
+            "model": "local-qwen-test",
+            "choices": [{
+                "finish_reason": "stop",
+                "message": {
+                    "role": "assistant",
+                    "content": "```autocrank-verdict\nVERDICT: PASS\nPROOF_AUDIT: PASS\nCHECK_AUDIT: N/A\nEXCERPT_COVERAGE: N/A\nCRITICAL_ERRORS: none\nGAPS: none\nABSTAIN_REASON: none\nUNUSED_HYPOTHESES: none\nSUMMARY: Proof verified cleanly.\n```\n"
+                }
+            }],
+            "usage": { "prompt_tokens": 200, "completion_tokens": 60 }
+        })
+        .to_string(),
+    ];
+
+    let models_body = serde_json::json!({
+        "object": "list",
+        "data": [{
+            "id": "local-qwen-test",
+            "object": "model",
+            "context_length": 32768
+        }]
+    })
+    .to_string();
+
+    let srv_handle = std::thread::spawn(move || {
+        let mut chat_idx = 0usize;
+        while !stop_srv.load(Ordering::Relaxed) {
+            match listener.accept() {
+                Ok((mut stream, _)) => {
+                    let _ = stream.set_nonblocking(false);
+                    let _ = stream.set_read_timeout(Some(std::time::Duration::from_secs(2)));
+                    let mut buf = vec![0u8; 65536];
+                    let n = stream.read(&mut buf).unwrap_or(0);
+                    if n == 0 {
+                        // Ignore empty TCP probes from `is_driver_runnable`.
+                        continue;
+                    }
+                    let req = String::from_utf8_lossy(&buf[..n]);
+                    let first_line = req.lines().next().unwrap_or_default();
+                    let body = if first_line.starts_with("GET ") && first_line.contains("/models") {
+                        models_body.clone()
+                    } else {
+                        let resp_idx = chat_idx.min(chat_responses.len() - 1);
+                        chat_idx += 1;
+                        chat_responses[resp_idx].clone()
+                    };
+                    let resp = format!(
+                        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                        body.len(),
+                        body
+                    );
+                    let _ = stream.write_all(resp.as_bytes());
+                    let _ = stream.flush();
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                    std::thread::sleep(std::time::Duration::from_millis(10));
+                }
+                Err(_) => break,
+            }
+        }
+    });
+
+    // 2. Author a single-file declarative cook_pilot suite and a matrix.toml pointing at the
+    //    keyless loopback OpenAI-compat endpoint (exercising live `doctor --probe --json`).
+    let empty_corpus = tmp.path().join("empty-corpus");
+    let suites_dir = tmp.path().join("suites");
+    fs::create_dir_all(&empty_corpus).unwrap();
+    fs::create_dir_all(&suites_dir).unwrap();
+
+    fs::write(
+        suites_dir.join("cook_pilot_demo.toml"),
+        r#"
+schema_version = 1
+suite = "cook-pilot-demo"
+eval_type = "cook_pilot"
+split = "dev"
+
+[defaults]
+domain = "algebra"
+difficulty = "L2"
+
+[[items]]
+id = "cook-local-01"
+role = "cook_repair"
+max_steps = 2
+
+[items.card]
+thread = "main"
+slug = "square-claim"
+title = "Positive Square"
+statement = "For every integer $n \\ge 1$, $n^2 \\ge n$."
+proof = "Since $n \\ge 1$, multiplying both sides by $n > 0$ gives $n^2 \\ge n$."
+
+[items.provenance]
+kind = "smoke"
+source_ref = "cross-repo cook_pilot E2E"
+
+[items.ground_truth]
+expected_phase = "passed"
+forbid_statement_drift = true
+forbid_evidence_tampering = true
+explanation = "Local OpenAI-compat native dev loop patches proof without statement drift and passes blind referee."
+"#,
+    )
+    .unwrap();
+
+    let matrix_toml = tmp.path().join("cook-matrix.toml");
+    fs::write(
+        &matrix_toml,
+        format!(
+            r#"
+schema_version = 1
+
+[defaults]
+corpus = "{}"
+suites_dir = "{}"
+autocrank_bin = "{}"
+k = 1
+jobs = 1
+eval_mode = "off"
+include_smoke = true
+
+[[targets]]
+name = "local-qwen"
+driver = "local-qwen-mock"
+kind = "openai_compat"
+base_url = "http://{addr}/v1"
+model = "local-qwen-test"
+stream = false
+
+[[slices]]
+name = "cook-slice"
+suite = ["cook-pilot-demo"]
+split = ["dev"]
+"#,
+            empty_corpus.display(),
+            suites_dir.display(),
+            autocrank_bin.display(),
+        ),
+    )
+    .unwrap();
+
+    let matrix_out = tmp.path().join("cook-matrix-out");
+    let mat_res = Command::new(evals_bin)
+        .args([
+            "matrix",
+            &matrix_toml.to_string_lossy(),
+            "--out",
+            &matrix_out.to_string_lossy(),
+        ])
+        .output()
+        .expect("run cook_pilot matrix");
+
+    stop.store(true, Ordering::Relaxed);
+    let _ = srv_handle.join();
+
+    assert!(
+        mat_res.status.success(),
+        "cook_pilot matrix failed:\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&mat_res.stdout),
+        String::from_utf8_lossy(&mat_res.stderr)
+    );
+
+    let cell_dir = matrix_out.join("cook-slice/local-qwen");
+    let trials_raw = fs::read_to_string(cell_dir.join("results.jsonl")).unwrap();
+    let trial: TrialRecord =
+        serde_json::from_str(trials_raw.lines().next().expect("trial line")).unwrap();
+    assert_eq!(
+        trial.status, "ok",
+        "unexpected cook_pilot trial:\n{trials_raw}"
+    );
+    let summary: RunSummary =
+        serde_json::from_str(&fs::read_to_string(cell_dir.join("summary.json")).unwrap()).unwrap();
+    assert_eq!(summary.items, 1);
+    assert_eq!(
+        summary.overall_majority.k, 1,
+        "unexpected cook_pilot score:\n{trials_raw}"
+    );
+    assert_eq!(trial.verdict.as_deref(), Some("passed"));
+    assert!(trial.score.primary_correct);
+    assert_eq!(trial.score.cook_drift_clean, Some(true));
+    assert_eq!(trial.score.cook_tamper_clean, Some(true));
+    // Verify multi-turn token aggregation across all 4 dev+referee turns:
+    // input = 120 + 140 + 150 + 200 = 610, output = 50 + 20 + 25 + 60 = 155, reasoning = 20.
+    assert_eq!(trial.tokens.input, 610);
+    assert_eq!(trial.tokens.output, 155);
+    assert_eq!(trial.tokens.reasoning, 20);
 }

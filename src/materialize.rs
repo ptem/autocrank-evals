@@ -365,6 +365,12 @@ pub fn materialize_item(
     );
 
     run_git(&ws_dir, &["init", "-q", "-b", "main"])?;
+    // Configure local identity and disable signing inside throwaway eval workspaces so
+    // `autocrank cook` commits cleanly regardless of host `~/.gitconfig` signing policies.
+    run_git(&ws_dir, &["config", "user.name", "Eval Harness"])?;
+    run_git(&ws_dir, &["config", "user.email", "eval@example.invalid"])?;
+    run_git(&ws_dir, &["config", "commit.gpgsign", "false"])?;
+    run_git(&ws_dir, &["config", "tag.gpgsign", "false"])?;
 
     match &item.workspace_source {
         WorkspaceSource::Directory(src_ws) => {
