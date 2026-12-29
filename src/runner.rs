@@ -1,4 +1,5 @@
-//! Trial execution, JSON/ledger ingestion, and suite summary aggregation.
+//! Declarative trial execution, telemetry v1 / legacy ingestion, sandboxed oracle/scorer
+//! verification, and stratified suite summary aggregation.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fs::{self, File, OpenOptions};
@@ -14,11 +15,20 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
+use crate::eval_type::{
+    EvalTypeId, EvalTypeRegistry, EvalTypeSpec, TemplateVars, render_invoke_argv,
+};
 use crate::materialize::{
-    MaterializeOptions, build_isolated_env, materialize_item, run_command_capture,
+    MaterializeOptions, build_isolated_env_with_scrub, materialize_item, run_command_capture,
+};
+use crate::matrix::is_clean_loopback_url;
+use crate::oracle::{
+    DEFAULT_ORACLE_TIMEOUT_SECS, ExternalScorerResult, WitnessStatus, WitnessVerification,
+    run_external_scorer, run_oracle_witness_verify,
 };
 use crate::schema::{
-    BenchmarkItem, DiscoveryFilter, Split, Surface, Variant, discover_items, walk_files_sorted,
+    BenchmarkItem, DiscoveryFilter, ItemRole, Split, Variant, discover_items_extended,
+    walk_files_sorted,
 };
 use crate::score::{ScoreInput, TrialScore, score_trial};
 use crate::stats::{
@@ -45,17 +55,22 @@ impl EvalMode {
 #[derive(Debug, Clone)]
 pub struct RunOptions {
     pub corpus: PathBuf,
+    pub suites_dir: Option<PathBuf>,
+    pub eval_types_dir: Option<PathBuf>,
+    pub overlays_dir: Option<PathBuf>,
     pub autocrank_bin: PathBuf,
     pub out_dir: PathBuf,
     pub suites: Option<BTreeSet<String>>,
     pub splits: Option<BTreeSet<Split>>,
-    pub surfaces: Option<BTreeSet<Surface>>,
+    pub surfaces: Option<BTreeSet<EvalTypeId>>,
     pub ids: Option<BTreeSet<String>>,
     pub include_smoke: bool,
     pub variant: Variant,
     pub k: usize,
     pub driver: String,
+    pub referee_driver: Option<String>,
     pub model: Option<String>,
+    pub referee_model: Option<String>,
     pub effort: String,
     pub eval_mode: EvalMode,
     pub max_eval_rounds: u32,
@@ -66,6 +81,7 @@ pub struct RunOptions {
     pub timeout_secs: u64,
     pub jobs: usize,
     pub resume: bool,
+    pub extra_scrub_env_vars: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -74,15 +90,31 @@ pub struct TokenUsage {
     pub cache_write: u64,
     pub cache_read: u64,
     pub output: u64,
+    #[serde(default)]
+    pub reasoning: u64,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ToolHygieneSummary {
+    pub trials_with_denied_attempts: usize,
+    pub trials_with_executed_calls: usize,
+    pub isolation_breaches: usize,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TrialRecord {
     pub item_id: String,
-    pub surface: Surface,
+    #[serde(alias = "eval_type")]
+    pub surface: EvalTypeId,
     pub split: Split,
     pub subtype: String,
     pub is_negative_control: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub role: Option<ItemRole>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub difficulty: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub guardrail: Vec<String>,
     pub variant: Variant,
     pub trial: usize,
     pub status: String,
@@ -95,12 +127,20 @@ pub struct TrialRecord {
     pub driver: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model_family: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub effort: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub finish_reason: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error_kind: Option<String>,
     #[serde(default)]
     pub notes: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub witness: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub abstain_reason: Option<String>,
     #[serde(default)]
     pub unanchored_quote: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -112,6 +152,8 @@ pub struct TrialRecord {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub eval_runtime_backend: Option<String>,
     #[serde(default)]
+    pub eval_rounds: usize,
+    #[serde(default)]
     pub eval_runs_count: usize,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub eval_runs: Vec<Value>,
@@ -119,6 +161,12 @@ pub struct TrialRecord {
     pub truncated_items_count: usize,
     #[serde(default)]
     pub policy_flags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tool_attempts_denied: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tool_calls_executed: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub witness_verification: Option<WitnessVerification>,
     #[serde(default)]
     pub warnings: Vec<String>,
     #[serde(default)]
@@ -147,14 +195,23 @@ pub struct RunMeta {
     pub variant: Variant,
     pub k: usize,
     pub item_ids: Vec<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub eval_types: BTreeMap<EvalTypeId, String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PerItemSummary {
-    pub surface: Surface,
+    #[serde(alias = "eval_type")]
+    pub surface: EvalTypeId,
     pub split: Split,
     pub subtype: String,
     pub is_negative_control: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub role: Option<ItemRole>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub difficulty: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub guardrail: Vec<String>,
     #[serde(flatten)]
     pub agg: ItemTrialSummary,
     #[serde(default)]
@@ -165,6 +222,15 @@ pub struct PerItemSummary {
     pub abstain_majority: bool,
     pub verdicts: Vec<Option<String>>,
     pub statuses: Vec<String>,
+}
+
+impl PerItemSummary {
+    #[must_use]
+    pub fn effective_role(&self) -> ItemRole {
+        self.role.unwrap_or_else(|| {
+            ItemRole::infer_from_legacy(self.surface.as_str(), self.is_negative_control)
+        })
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -178,6 +244,20 @@ pub struct RunSummary {
     pub buggy_abstain_majority: Option<ProportionCi>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub control_abstain_majority: Option<ProportionCi>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expected_abstain_recall: Option<ProportionCi>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub over_abstention_rate: Option<ProportionCi>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub by_eval_type: BTreeMap<String, ProportionCi>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub by_difficulty: BTreeMap<String, ProportionCi>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub by_guardrail: BTreeMap<String, ProportionCi>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub witness_counts: BTreeMap<String, usize>,
+    #[serde(default)]
+    pub tool_hygiene: ToolHygieneSummary,
     pub status_counts: BTreeMap<String, usize>,
     pub policy_flag_counts: BTreeMap<String, usize>,
     pub total_tokens: TokenUsage,
@@ -206,6 +286,54 @@ pub fn check_agy_settings_json(raw: &str, path_label: &str) -> Result<()> {
 pub fn is_explicit_api_driver(driver: &str) -> bool {
     let low = driver.trim().to_ascii_lowercase();
     low.ends_with("-api") || matches!(low.as_str(), "anthropic" | "openai" | "gemini")
+}
+
+/// Inspect a custom `drivers.toml` entry for `driver` and enforce billing policy from config,
+/// returning any configured `api_key_env` names to scrub when `allow_api_billing == false`.
+pub fn inspect_drivers_toml_billing(
+    drivers_toml: &str,
+    driver: &str,
+    allow_api_billing: bool,
+) -> Result<Vec<String>> {
+    let parsed: toml::Value =
+        toml::from_str(drivers_toml).context("failed parsing custom drivers.toml")?;
+    let mut env_vars = Vec::new();
+    let Some(entry) = parsed
+        .get("drivers")
+        .and_then(toml::Value::as_table)
+        .and_then(|t| t.get(driver))
+        .and_then(toml::Value::as_table)
+    else {
+        return Ok(env_vars);
+    };
+    if let Some(env_var) = entry.get("api_key_env").and_then(toml::Value::as_str)
+        && !env_var.trim().is_empty()
+    {
+        env_vars.push(env_var.trim().to_owned());
+    }
+    let kind = entry
+        .get("kind")
+        .and_then(toml::Value::as_str)
+        .unwrap_or_default();
+    if matches!(kind, "openai_compat" | "anthropic") {
+        let base_url = entry
+            .get("base_url")
+            .and_then(toml::Value::as_str)
+            .unwrap_or_default();
+        let billing_exempt = entry
+            .get("billing_exempt")
+            .and_then(toml::Value::as_bool)
+            .unwrap_or(false);
+        let loopback = is_clean_loopback_url(base_url);
+        let has_key = !env_vars.is_empty();
+        let auto_allowed = (loopback && !has_key) || billing_exempt;
+        if !auto_allowed && !allow_api_billing {
+            bail!(
+                "driver `{driver}` in drivers.toml targets metered HTTP endpoint `{base_url}`; pass `--allow-api-billing` explicitly to opt in."
+            );
+        }
+    }
+    Ok(env_vars)
 }
 
 /// Fail-closed preflight preventing accidental API-key billing when `--allow-api-billing` is false.
@@ -333,173 +461,34 @@ pub fn get_git_sha(bin_path: &Path) -> String {
     "unknown".to_owned()
 }
 
-fn build_cli_args(item: &BenchmarkItem, ws_dir: &Path, opts: &RunOptions) -> Result<Vec<String>> {
-    let mut args = vec!["--root".to_owned(), ws_dir.to_string_lossy().into_owned()];
-    match item.surface {
-        Surface::CardReferee => {
-            let thread = item
-                .target
-                .thread
-                .as_deref()
-                .ok_or_else(|| anyhow!("{}: target.thread required", item.id))?;
-            let claim = item
-                .target
-                .claim
-                .as_deref()
-                .ok_or_else(|| anyhow!("{}: target.claim required", item.id))?;
-            args.extend([
-                "referee".to_owned(),
-                "run".to_owned(),
-                thread.to_owned(),
-                claim.to_owned(),
-                "--driver".to_owned(),
-                opts.driver.clone(),
-                "--effort".to_owned(),
-                opts.effort.clone(),
-                "--json".to_owned(),
-            ]);
-            if let Some(model) = &opts.model {
-                args.extend(["--model".to_owned(), model.clone()]);
-            }
-            if opts.eval_mode == EvalMode::Off {
-                args.push("--no-eval".to_owned());
-            }
-            if opts.skip_prechecks {
-                args.push("--skip-prechecks".to_owned());
-            }
-        }
-        Surface::CardFidelity => {
-            let thread = item
-                .target
-                .thread
-                .as_deref()
-                .ok_or_else(|| anyhow!("{}: target.thread required", item.id))?;
-            let claim = item
-                .target
-                .claim
-                .as_deref()
-                .ok_or_else(|| anyhow!("{}: target.claim required", item.id))?;
-            args.extend([
-                "referee".to_owned(),
-                "fidelity".to_owned(),
-                thread.to_owned(),
-                claim.to_owned(),
-            ]);
-            if item.target.against_excerpt {
-                args.push("--against-excerpt".to_owned());
-            } else if let Some(against) = &item.target.against {
-                args.extend(["--against".to_owned(), against.clone()]);
-            }
-            args.extend([
-                "--driver".to_owned(),
-                opts.driver.clone(),
-                "--effort".to_owned(),
-                opts.effort.clone(),
-                "--json".to_owned(),
-            ]);
-            if let Some(model) = &opts.model {
-                args.extend(["--model".to_owned(), model.clone()]);
-            }
-        }
-        Surface::SeamAudit => {
-            let slug = item
-                .target
-                .slug
-                .as_deref()
-                .ok_or_else(|| anyhow!("{}: target.slug required", item.id))?;
-            args.extend([
-                "manuscript".to_owned(),
-                "verify".to_owned(),
-                slug.to_owned(),
-            ]);
-            if let Some(path) = &item.target.path {
-                args.push(path.clone());
-            }
-            args.extend([
-                "--driver".to_owned(),
-                opts.driver.clone(),
-                "--effort".to_owned(),
-                opts.effort.clone(),
-                "--json".to_owned(),
-            ]);
-            if let Some(model) = &opts.model {
-                args.extend(["--model".to_owned(), model.clone()]);
-            }
-            if opts.skip_prechecks {
-                args.push("--skip-prechecks".to_owned());
-            }
-        }
-        Surface::SlotFidelity | Surface::SlotProof => {
-            let sub = if item.surface == Surface::SlotFidelity {
-                "fidelity"
-            } else {
-                "audit-proof"
-            };
-            let slug = item
-                .target
-                .slug
-                .as_deref()
-                .ok_or_else(|| anyhow!("{}: target.slug required", item.id))?;
-            let slot = item
-                .target
-                .slot
-                .as_deref()
-                .ok_or_else(|| anyhow!("{}: target.slot required", item.id))?;
-            args.extend([
-                "manuscript".to_owned(),
-                sub.to_owned(),
-                slug.to_owned(),
-                slot.to_owned(),
-                "--driver".to_owned(),
-                opts.driver.clone(),
-                "--effort".to_owned(),
-                opts.effort.clone(),
-                "--json".to_owned(),
-            ]);
-            if let Some(model) = &opts.model {
-                args.extend(["--model".to_owned(), model.clone()]);
-            }
-        }
-        Surface::TriageS1 => {
-            let thread = item
-                .target
-                .thread
-                .as_deref()
-                .ok_or_else(|| anyhow!("{}: target.thread required", item.id))?;
-            let claim = item
-                .target
-                .claim
-                .as_deref()
-                .ok_or_else(|| anyhow!("{}: target.claim required", item.id))?;
-            args.extend([
-                "triage".to_owned(),
-                "falsify".to_owned(),
-                thread.to_owned(),
-                claim.to_owned(),
-                "--driver".to_owned(),
-                opts.driver.clone(),
-                "--effort".to_owned(),
-                opts.effort.clone(),
-                "--json".to_owned(),
-            ]);
-            if let Some(model) = &opts.model {
-                args.extend(["--model".to_owned(), model.clone()]);
-            }
-            if opts.eval_mode == EvalMode::Off {
-                args.push("--no-eval".to_owned());
-            }
-            if opts.skip_prechecks {
-                args.push("--skip-prechecks".to_owned());
-            }
-        }
-        Surface::TriageS2 | Surface::TriageS3 => {
-            bail!(
-                "surface `{}` is not yet wired to autocrank CLI",
-                item.surface
-            );
-        }
+fn build_invoke_vars(item: &BenchmarkItem, ws_dir: &Path, opts: &RunOptions) -> TemplateVars {
+    TemplateVars {
+        ws: ws_dir.to_string_lossy().into_owned(),
+        item_id: item.id.clone(),
+        thread: item.target.thread.clone(),
+        claim: item.target.claim.clone(),
+        against: item.target.against.clone(),
+        against_excerpt: item.target.against_excerpt,
+        slug: item.target.slug.clone(),
+        slot: item.target.slot.clone(),
+        path: item.target.path.clone(),
+        extra: item.target.extra.clone(),
+        cook_mode: item.cook_mode.clone(),
+        max_steps: item.max_steps,
+        driver: Some(opts.driver.clone()),
+        referee_driver: opts
+            .referee_driver
+            .clone()
+            .or_else(|| Some(opts.driver.clone())),
+        model: opts.model.clone(),
+        referee_model: opts.referee_model.clone().or_else(|| opts.model.clone()),
+        effort: Some(opts.effort.clone()),
+        eval_mode: Some(opts.eval_mode.as_str().to_owned()),
+        eval_off: opts.eval_mode == EvalMode::Off,
+        max_eval_rounds: Some(opts.max_eval_rounds),
+        skip_prechecks: opts.skip_prechecks,
+        allow_api_billing: opts.allow_api_billing,
     }
-    Ok(args)
 }
 
 fn extract_json_payload(stdout: &str) -> Option<Value> {
@@ -510,7 +499,6 @@ fn extract_json_payload(stdout: &str) -> Option<Value> {
     if let Ok(Value::Object(map)) = serde_json::from_str::<Value>(text) {
         return Some(Value::Object(map));
     }
-    // Fallback: locate final top-level JSON object in case a wrapper printed prelude lines.
     if let Some(idx) = text.rfind("\n{")
         && let Ok(Value::Object(map)) = serde_json::from_str::<Value>(&text[idx + 1..])
     {
@@ -554,6 +542,16 @@ fn str_field(val: &Value, key: &str) -> Option<String> {
         .filter(|s| !s.is_empty())
 }
 
+fn str_pointer(val: &Value, ptr: &str) -> Option<String> {
+    if ptr.is_empty() {
+        return val.as_str().map(str::to_owned).filter(|s| !s.is_empty());
+    }
+    val.pointer(ptr)
+        .and_then(Value::as_str)
+        .map(str::to_owned)
+        .filter(|s| !s.is_empty())
+}
+
 fn str_array_field(val: &Value, key: &str) -> Vec<String> {
     val.get(key)
         .and_then(Value::as_array)
@@ -566,7 +564,218 @@ fn str_array_field(val: &Value, key: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
+struct ExtractedTelemetry {
+    tokens: TokenUsage,
+    wall_ms: u64,
+    driver: Option<String>,
+    model: Option<String>,
+    model_family: Option<String>,
+    effort: Option<String>,
+    finish_reason: Option<String>,
+    eval_runtime_backend: Option<String>,
+    eval_rounds: usize,
+    eval_executions: usize,
+    truncated_items_count: usize,
+    policy_flags: Vec<String>,
+    tool_attempts_denied: Vec<String>,
+    tool_calls_executed: Vec<String>,
+    warnings: Vec<String>,
+}
+
+/// Extract telemetry preferring `autocrank` `schema_version = 1` `telemetry` objects,
+/// falling back seamlessly to legacy top-level fields and `.ledger/runs/*.json`.
+fn extract_telemetry(
+    payload: Option<&Value>,
+    src: &Value,
+    ledger: Option<&Value>,
+    opts: &RunOptions,
+    measured_wall_ms: u64,
+) -> ExtractedTelemetry {
+    let tel = src.get("telemetry").filter(|v| v.is_object()).or_else(|| {
+        payload
+            .and_then(|p| p.get("telemetry"))
+            .filter(|v| v.is_object())
+    });
+
+    let mut tokens = TokenUsage::default();
+    if let Some(usage) = tel
+        .and_then(|t| t.get("usage_totals"))
+        .filter(|v| v.is_object())
+    {
+        tokens.input = usage
+            .get("input_tokens")
+            .and_then(Value::as_u64)
+            .unwrap_or(0);
+        tokens.cache_write = usage
+            .get("cache_write_tokens")
+            .and_then(Value::as_u64)
+            .unwrap_or(0);
+        tokens.cache_read = usage
+            .get("cache_read_tokens")
+            .and_then(Value::as_u64)
+            .unwrap_or(0);
+        tokens.output = usage
+            .get("output_tokens")
+            .and_then(Value::as_u64)
+            .unwrap_or(0);
+        tokens.reasoning = usage
+            .get("reasoning_tokens")
+            .and_then(Value::as_u64)
+            .unwrap_or(0);
+    } else {
+        let requests = tel
+            .and_then(|t| t.get("requests"))
+            .and_then(Value::as_array)
+            .or_else(|| src.get("requests").and_then(Value::as_array))
+            .or_else(|| {
+                ledger
+                    .and_then(|l| l.get("requests"))
+                    .and_then(Value::as_array)
+            });
+        if let Some(reqs) = requests {
+            for r in reqs {
+                tokens.input += r.get("input_tokens").and_then(Value::as_u64).unwrap_or(0);
+                tokens.cache_write += r
+                    .get("cache_write_tokens")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(0);
+                tokens.cache_read += r
+                    .get("cache_read_tokens")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(0);
+                tokens.output += r.get("output_tokens").and_then(Value::as_u64).unwrap_or(0);
+                tokens.reasoning += r
+                    .get("reasoning_tokens")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(0);
+            }
+        }
+    }
+
+    let wall_ms = tel
+        .and_then(|t| t.get("wall_ms"))
+        .and_then(Value::as_u64)
+        .filter(|&w| w > 0)
+        .or_else(|| {
+            src.get("wall_ms")
+                .and_then(Value::as_u64)
+                .filter(|&w| w > 0)
+        })
+        .unwrap_or(measured_wall_ms);
+
+    let driver = tel
+        .and_then(|t| str_field(t, "driver"))
+        .or_else(|| str_field(src, "driver"))
+        .or_else(|| Some(opts.driver.clone()));
+    let model = tel
+        .and_then(|t| str_field(t, "model_resolved").or_else(|| str_field(t, "model_requested")))
+        .or_else(|| str_field(src, "model"))
+        .or_else(|| opts.model.clone());
+    let model_family = tel.and_then(|t| str_field(t, "model_family"));
+    let effort = tel
+        .and_then(|t| str_field(t, "effort"))
+        .or_else(|| str_field(src, "effort"))
+        .or_else(|| Some(opts.effort.clone()));
+    let finish_reason = tel.and_then(|t| str_field(t, "finish_reason"));
+    let eval_runtime_backend = tel
+        .and_then(|t| str_field(t, "eval_runtime_backend"))
+        .or_else(|| str_field(src, "eval_runtime_backend"));
+    let eval_rounds = tel
+        .and_then(|t| t.get("eval_rounds"))
+        .and_then(Value::as_u64)
+        .and_then(|n| usize::try_from(n).ok())
+        .unwrap_or(0);
+    let eval_executions = tel
+        .and_then(|t| t.get("eval_executions"))
+        .and_then(Value::as_u64)
+        .and_then(|n| usize::try_from(n).ok())
+        .unwrap_or(0);
+    let truncated_items_count = tel
+        .and_then(|t| t.get("truncated_items"))
+        .and_then(Value::as_array)
+        .map(Vec::len)
+        .or_else(|| {
+            src.get("truncated_items")
+                .and_then(Value::as_array)
+                .map(Vec::len)
+        })
+        .unwrap_or(0);
+
+    let mut policy_flags = tel
+        .map(|t| str_array_field(t, "policy_flags"))
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(|| str_array_field(src, "policy_flags"));
+    if policy_flags.is_empty()
+        && let Some(l) = ledger
+    {
+        policy_flags = str_array_field(l, "policy_flags");
+    }
+    let tool_attempts_denied = tel
+        .map(|t| str_array_field(t, "tool_attempts_denied"))
+        .unwrap_or_default();
+    let tool_calls_executed = tel
+        .map(|t| str_array_field(t, "tool_calls_executed"))
+        .unwrap_or_default();
+    let warnings = tel
+        .map(|t| str_array_field(t, "warnings"))
+        .filter(|v| !v.is_empty())
+        .unwrap_or_else(|| str_array_field(src, "warnings"));
+
+    ExtractedTelemetry {
+        tokens,
+        wall_ms,
+        driver,
+        model,
+        model_family,
+        effort,
+        finish_reason,
+        eval_runtime_backend,
+        eval_rounds,
+        eval_executions,
+        truncated_items_count,
+        policy_flags,
+        tool_attempts_denied,
+        tool_calls_executed,
+        warnings,
+    }
+}
+
+fn inspect_cook_branch_integrity(
+    autocrank_bin: &Path,
+    ws_dir: &Path,
+    branch: &str,
+    env_map: &BTreeMap<String, String>,
+) -> (Vec<String>, Vec<String>) {
+    let args = vec![
+        "--root".to_owned(),
+        ws_dir.to_string_lossy().into_owned(),
+        "cook".to_owned(),
+        "diff".to_owned(),
+        branch.to_owned(),
+        "--stat".to_owned(),
+        "--json".to_owned(),
+    ];
+    let Ok(out) = run_command_capture(
+        autocrank_bin,
+        &args,
+        None,
+        Some(env_map),
+        Some(Duration::from_secs(30)),
+    ) else {
+        return (Vec::new(), Vec::new());
+    };
+    let Some(val) = extract_json_payload(&out.stdout) else {
+        return (Vec::new(), Vec::new());
+    };
+    let insp = val.get("inspection").unwrap_or(&val);
+    (
+        str_array_field(insp, "drift_reasons"),
+        str_array_field(insp, "evidence_tampering"),
+    )
+}
+
 pub fn run_single_trial(
+    spec: &EvalTypeSpec,
     item: &BenchmarkItem,
     trial_idx: usize,
     opts: &RunOptions,
@@ -578,6 +787,7 @@ pub fn run_single_trial(
         .tempdir()?;
 
     let mat = materialize_item(
+        spec,
         item,
         tmp.path(),
         &MaterializeOptions {
@@ -587,14 +797,29 @@ pub fn run_single_trial(
             max_eval_rounds: opts.max_eval_rounds,
             drivers_toml: drivers_toml_text,
             allow_api_billing: opts.allow_api_billing,
+            extra_scrub_env_vars: &opts.extra_scrub_env_vars,
         },
     )?;
 
-    let env_map = build_isolated_env(&mat.config_dir, &mat.spool_dir, opts.allow_api_billing);
-    let args = build_cli_args(item, &mat.ws_dir, opts)?;
+    let env_map = build_isolated_env_with_scrub(
+        &mat.config_dir,
+        &mat.spool_dir,
+        opts.allow_api_billing,
+        &opts.extra_scrub_env_vars,
+    );
+    let vars = build_invoke_vars(item, &mat.ws_dir, opts);
+    let rendered_args = render_invoke_argv(spec, &vars)?;
+    let (program, invoke_args) = if let Some(script_path) = spec.resolve_script_runner()? {
+        let mut a = vec![script_path.to_string_lossy().into_owned()];
+        a.extend(rendered_args);
+        (PathBuf::from("python3"), a)
+    } else {
+        (opts.autocrank_bin.clone(), rendered_args)
+    };
+
     let res = run_command_capture(
-        &opts.autocrank_bin,
-        &args,
+        &program,
+        &invoke_args,
         None,
         Some(&env_map),
         Some(Duration::from_secs(opts.timeout_secs)),
@@ -603,6 +828,7 @@ pub fn run_single_trial(
 
     if res.timed_out {
         let score = score_trial(
+            spec,
             item,
             &ScoreInput {
                 status: "timeout",
@@ -611,10 +837,13 @@ pub fn run_single_trial(
         )?;
         return Ok(TrialRecord {
             item_id: item.id.clone(),
-            surface: item.surface,
+            surface: item.surface.clone(),
             split: item.split,
             subtype: item.subtype.clone(),
             is_negative_control: item.is_negative_control,
+            role: Some(item.role),
+            difficulty: item.difficulty.clone(),
+            guardrail: item.guardrail.clone(),
             variant: opts.variant,
             trial: trial_idx,
             status: "timeout".to_owned(),
@@ -624,18 +853,26 @@ pub fn run_single_trial(
             reviewer: None,
             driver: Some(opts.driver.clone()),
             model: opts.model.clone(),
+            model_family: None,
             effort: Some(opts.effort.clone()),
+            finish_reason: None,
+            error_kind: Some("timeout".to_owned()),
             notes: String::new(),
             witness: None,
+            abstain_reason: None,
             unanchored_quote: false,
             proof_audit: None,
             check_audit: None,
             excerpt_coverage: None,
             eval_runtime_backend: None,
+            eval_rounds: 0,
             eval_runs_count: 0,
             eval_runs: Vec::new(),
             truncated_items_count: 0,
             policy_flags: Vec::new(),
+            tool_attempts_denied: Vec::new(),
+            tool_calls_executed: Vec::new(),
+            witness_verification: None,
             warnings: Vec::new(),
             tokens: TokenUsage::default(),
             error: Some(format!("subprocess timed out after {}s", opts.timeout_secs)),
@@ -649,19 +886,29 @@ pub fn run_single_trial(
     let ledger = load_latest_ledger(&mat.ws_dir);
     let empty_obj = Value::Object(serde_json::Map::new());
 
-    let slot_row = if matches!(item.surface, Surface::SlotFidelity | Surface::SlotProof) {
-        payload
-            .as_ref()
-            .and_then(|p| p.get("results"))
-            .and_then(Value::as_array)
-            .and_then(|rows| rows.first())
-            .filter(|r| r.is_object())
-    } else {
-        None
-    };
+    let rooted = payload.as_ref().and_then(|p| {
+        if spec.invoke.json_root.is_empty() {
+            Some(p)
+        } else {
+            p.pointer(&spec.invoke.json_root).filter(|v| v.is_object())
+        }
+    });
+    let src = rooted.or(payload.as_ref()).unwrap_or(&empty_obj);
 
-    let src = slot_row.or(payload.as_ref()).unwrap_or(&empty_obj);
-    let verdict = str_field(src, "verdict");
+    let is_error_envelope = payload
+        .as_ref()
+        .and_then(|p| p.get("ok"))
+        .and_then(Value::as_bool)
+        == Some(false);
+    let error_kind = payload.as_ref().and_then(|p| str_field(p, "error_kind"));
+    let envelope_error = payload.as_ref().and_then(|p| str_field(p, "error"));
+
+    let verdict_ptr = spec.invoke.verdict_pointer.as_deref().unwrap_or("/verdict");
+    let verdict = if is_error_envelope {
+        None
+    } else {
+        str_pointer(src, verdict_ptr)
+    };
     let blocked_pre = payload
         .as_ref()
         .and_then(|p| p.get("blocked_by_precheck"))
@@ -670,51 +917,53 @@ pub fn run_single_trial(
     let reviewer = str_field(src, "reviewer")
         .or_else(|| payload.as_ref().and_then(|p| str_field(p, "reviewer")));
 
-    let status = if blocked_pre
+    let status_owned: String = if blocked_pre
         || matches!(
             reviewer.as_deref(),
             Some("precheck:deterministic" | "precheck:manuscript")
         ) {
-        "precheck_blocked"
-    } else if verdict.is_some() {
-        "ok"
+        "precheck_blocked".to_owned()
+    } else if is_error_envelope {
+        error_kind.clone().unwrap_or_else(|| "error".to_owned())
+    } else if verdict.is_some()
+        || (spec.scoring.primary == crate::eval_type::PrimaryScorerKind::JsonAssertions
+            && payload.is_some()
+            && res.exit_code == Some(0))
+    {
+        "ok".to_owned()
     } else if ledger
         .as_ref()
         .and_then(|l| l.get("raw_outcome"))
         .and_then(Value::as_str)
         .is_some_and(|s| s.eq_ignore_ascii_case("parse_error"))
     {
-        "parse_error"
+        "parse_error".to_owned()
     } else {
-        "error"
+        "error".to_owned()
     };
 
-    let requests = src.get("requests").and_then(Value::as_array).or_else(|| {
-        ledger
-            .as_ref()
-            .and_then(|l| l.get("requests"))
-            .and_then(Value::as_array)
-    });
-    let mut tokens = TokenUsage::default();
-    if let Some(reqs) = requests {
-        for r in reqs {
-            tokens.input += r.get("input_tokens").and_then(Value::as_u64).unwrap_or(0);
-            tokens.cache_write += r
-                .get("cache_write_tokens")
-                .and_then(Value::as_u64)
-                .unwrap_or(0);
-            tokens.cache_read += r
-                .get("cache_read_tokens")
-                .and_then(Value::as_u64)
-                .unwrap_or(0);
-            tokens.output += r.get("output_tokens").and_then(Value::as_u64).unwrap_or(0);
-        }
-    }
+    let tel = extract_telemetry(payload.as_ref(), src, ledger.as_ref(), opts, wall_ms);
 
-    let notes = str_field(src, "notes")
+    let notes = spec
+        .invoke
+        .notes_pointer
+        .as_deref()
+        .and_then(|ptr| str_pointer(src, ptr))
+        .or_else(|| str_field(src, "notes"))
         .or_else(|| str_field(src, "summary"))
         .unwrap_or_default();
-    let witness = str_field(src, "witness");
+    let witness = spec
+        .invoke
+        .witness_pointer
+        .as_deref()
+        .and_then(|ptr| str_pointer(src, ptr))
+        .or_else(|| str_field(src, "witness"));
+    let abstain_reason = spec
+        .invoke
+        .abstain_reason_pointer
+        .as_deref()
+        .and_then(|ptr| str_pointer(src, ptr))
+        .or_else(|| str_field(src, "abstain_reason"));
     let unanchored_quote = src
         .get("unanchored_quote")
         .and_then(Value::as_bool)
@@ -722,76 +971,162 @@ pub fn run_single_trial(
     let proof_audit = str_field(src, "proof_audit");
     let check_audit = str_field(src, "check_audit");
     let excerpt_coverage = str_field(src, "excerpt_coverage");
-    let eval_runtime_backend = str_field(src, "eval_runtime_backend");
     let eval_runs: Vec<Value> = src
         .get("eval_runs")
         .and_then(Value::as_array)
         .cloned()
         .unwrap_or_default();
-    let eval_runs_count = eval_runs.len();
-    let truncated_items_count = src
-        .get("truncated_items")
-        .and_then(Value::as_array)
-        .map_or(0, Vec::len);
-    let mut policy_flags = str_array_field(src, "policy_flags");
-    if policy_flags.is_empty()
-        && let Some(l) = ledger.as_ref()
-    {
-        policy_flags = str_array_field(l, "policy_flags");
-    }
-    let warnings = str_array_field(src, "warnings");
-    let reported_wall_ms = src
-        .get("wall_ms")
-        .and_then(Value::as_u64)
-        .filter(|&w| w > 0)
-        .unwrap_or(wall_ms);
+    let eval_runs_count = if tel.eval_executions > 0 {
+        tel.eval_executions
+    } else {
+        eval_runs.len()
+    };
+
+    // Optional `cook diff --stat --json` integrity inspection for cook evals.
+    let (cook_drift_reasons, cook_tamper_reasons) =
+        if spec.invoke.inspect_cook_diff && status_owned == "ok" {
+            if let Some(branch) = str_field(src, "branch") {
+                inspect_cook_branch_integrity(&opts.autocrank_bin, &mat.ws_dir, &branch, &env_map)
+            } else {
+                (Vec::new(), Vec::new())
+            }
+        } else {
+            (Vec::new(), Vec::new())
+        };
+
+    // Optional sandboxed `oracle.py --verify-witness` (opt-in only via `oracle.mode = "witness_verify"`).
+    let witness_verification = if status_owned == "ok" && item.uses_witness_oracle() {
+        let is_catch_verdict = verdict.as_deref().is_some_and(|v| {
+            spec.scoring
+                .catch_verdicts
+                .iter()
+                .any(|c| c.eq_ignore_ascii_case(v))
+        });
+        if is_catch_verdict {
+            let oracle_payload = serde_json::json!({
+                "item_id": item.id,
+                "verdict": verdict,
+                "witness": witness,
+                "notes": notes,
+            });
+            Some(run_oracle_witness_verify(
+                &item.oracle_path(),
+                &oracle_payload,
+                item.oracle
+                    .timeout_secs
+                    .unwrap_or(DEFAULT_ORACLE_TIMEOUT_SECS),
+                opts.allow_no_sandbox,
+            ))
+        } else {
+            Some(WitnessVerification {
+                status: WitnessStatus::NotApplicable,
+                detail: None,
+            })
+        }
+    } else {
+        None
+    };
+
+    // Optional sandboxed external scorer script.
+    let external_scorer: Option<ExternalScorerResult> =
+        if status_owned == "ok" && spec.uses_external_scorer() {
+            if let Some(script_path) = spec.resolve_scorer_script()? {
+                let scorer_payload = serde_json::json!({
+                    "item_id": item.id,
+                    "eval_type": item.surface,
+                    "role": item.role,
+                    "verdict": verdict,
+                    "notes": notes,
+                    "witness": witness,
+                    "abstain_reason": abstain_reason,
+                    "ground_truth": item.ground_truth,
+                    "raw_json": payload,
+                });
+                Some(run_external_scorer(
+                    &script_path,
+                    &scorer_payload,
+                    spec.scoring
+                        .scorer_timeout_secs
+                        .unwrap_or(DEFAULT_ORACLE_TIMEOUT_SECS),
+                    opts.allow_no_sandbox,
+                )?)
+            } else {
+                None
+            }
+        } else {
+            None
+        };
 
     let score = score_trial(
+        spec,
         item,
         &ScoreInput {
-            status,
+            status: &status_owned,
             verdict: verdict.as_deref(),
             notes: &notes,
             witness: witness.as_deref(),
-            policy_flags: &policy_flags,
+            abstain_reason: abstain_reason.as_deref(),
+            policy_flags: &tel.policy_flags,
+            tool_attempts_denied: &tel.tool_attempts_denied,
+            tool_calls_executed: &tel.tool_calls_executed,
             unanchored_quote,
             proof_audit: proof_audit.as_deref(),
             check_audit: check_audit.as_deref(),
             excerpt_coverage: excerpt_coverage.as_deref(),
+            raw_json: payload.as_ref(),
+            cook_drift_reasons: &cook_drift_reasons,
+            cook_tamper_reasons: &cook_tamper_reasons,
+            witness_verification: witness_verification.as_ref(),
+            external_scorer: external_scorer.as_ref(),
         },
     )?;
 
     Ok(TrialRecord {
         item_id: item.id.clone(),
-        surface: item.surface,
+        surface: item.surface.clone(),
         split: item.split,
         subtype: item.subtype.clone(),
         is_negative_control: item.is_negative_control,
+        role: Some(item.role),
+        difficulty: item.difficulty.clone(),
+        guardrail: item.guardrail.clone(),
         variant: opts.variant,
         trial: trial_idx,
-        status: status.to_owned(),
+        status: status_owned.clone(),
         exit_code: res.exit_code,
-        wall_ms: reported_wall_ms,
+        wall_ms: tel.wall_ms,
         verdict,
         reviewer,
-        driver: str_field(src, "driver").or_else(|| Some(opts.driver.clone())),
-        model: str_field(src, "model").or_else(|| opts.model.clone()),
-        effort: str_field(src, "effort").or_else(|| Some(opts.effort.clone())),
+        driver: tel.driver,
+        model: tel.model,
+        model_family: tel.model_family,
+        effort: tel.effort,
+        finish_reason: tel.finish_reason,
+        error_kind,
         notes,
         witness,
+        abstain_reason,
         unanchored_quote,
         proof_audit,
         check_audit,
         excerpt_coverage,
-        eval_runtime_backend,
+        eval_runtime_backend: tel.eval_runtime_backend,
+        eval_rounds: tel.eval_rounds,
         eval_runs_count,
         eval_runs,
-        truncated_items_count,
-        policy_flags,
-        warnings,
-        tokens,
-        error: None,
-        stdout_tail: None,
+        truncated_items_count: tel.truncated_items_count,
+        policy_flags: tel.policy_flags,
+        tool_attempts_denied: tel.tool_attempts_denied,
+        tool_calls_executed: tel.tool_calls_executed,
+        witness_verification,
+        warnings: tel.warnings,
+        tokens: tel.tokens,
+        error: envelope_error.or_else(|| {
+            (status_owned != "ok" && status_owned != "precheck_blocked")
+                .then(|| tail_chars(&res.stderr, 1000))
+                .filter(|s| !s.trim().is_empty())
+        }),
+        stdout_tail: (status_owned != "ok").then(|| tail_chars(&res.stdout, 2000)),
         stderr_tail: tail_chars(&res.stderr, 2000),
         score,
     })
@@ -802,6 +1137,8 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
     let mut by_item: BTreeMap<String, Vec<&TrialRecord>> = BTreeMap::new();
     let mut status_counts: BTreeMap<String, usize> = BTreeMap::new();
     let mut policy_flag_counts: BTreeMap<String, usize> = BTreeMap::new();
+    let mut witness_counts: BTreeMap<String, usize> = BTreeMap::new();
+    let mut tool_hygiene = ToolHygieneSummary::default();
     let mut total_tokens = TokenUsage::default();
     let mut total_wall_ms = 0u64;
 
@@ -811,10 +1148,27 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
         for flag in &rec.policy_flags {
             *policy_flag_counts.entry(flag.clone()).or_insert(0) += 1;
         }
+        if let Some(ws) = rec.score.witness_status {
+            let key = serde_json::to_value(ws)
+                .ok()
+                .and_then(|v| v.as_str().map(str::to_owned))
+                .unwrap_or_else(|| "unknown".to_owned());
+            *witness_counts.entry(key).or_insert(0) += 1;
+        }
+        if rec.score.tool_attempts_denied_count > 0 {
+            tool_hygiene.trials_with_denied_attempts += 1;
+        }
+        if rec.score.tool_calls_executed_count > 0 {
+            tool_hygiene.trials_with_executed_calls += 1;
+        }
+        if rec.score.isolation_breach {
+            tool_hygiene.isolation_breaches += 1;
+        }
         total_tokens.input += rec.tokens.input;
         total_tokens.cache_write += rec.tokens.cache_write;
         total_tokens.cache_read += rec.tokens.cache_read;
         total_tokens.output += rec.tokens.output;
+        total_tokens.reasoning += rec.tokens.reasoning;
         total_wall_ms += rec.wall_ms;
     }
 
@@ -824,13 +1178,24 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
     let mut ctrl_fp_majority = 0usize;
     let mut ctrl_abstain_majority = 0usize;
     let mut ctrl_n = 0usize;
+    let mut exp_abstain_majority = 0usize;
+    let mut exp_abstain_n = 0usize;
+    let mut non_abstain_abstain_majority = 0usize;
+    let mut non_abstain_n = 0usize;
     let mut overall_majority = 0usize;
     let mut overall_n = 0usize;
     let mut per_item = BTreeMap::new();
 
+    let mut eval_type_acc: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    let mut diff_acc: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    let mut guard_acc: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+
     for (item_id, mut item_recs) in by_item {
         item_recs.sort_by_key(|r| r.trial);
         let sample = item_recs[0];
+        let role = sample.role.unwrap_or_else(|| {
+            ItemRole::infer_from_legacy(sample.surface.as_str(), sample.is_negative_control)
+        });
         let successes: Vec<bool> = item_recs.iter().map(|r| r.score.primary_correct).collect();
         let agg = summarize_item_trials(&successes);
         let fps: Vec<bool> = item_recs.iter().map(|r| r.score.false_positive).collect();
@@ -844,19 +1209,31 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
         if agg.majority {
             overall_majority += 1;
         }
-        if matches!(
-            sample.surface,
-            Surface::CardReferee | Surface::SlotProof | Surface::SeamAudit | Surface::TriageS1
-        ) {
-            if sample.is_negative_control {
-                ctrl_n += 1;
-                if fp_agg.majority {
-                    ctrl_fp_majority += 1;
-                }
-                if abs_agg.majority {
-                    ctrl_abstain_majority += 1;
-                }
-            } else {
+
+        let et_entry = eval_type_acc
+            .entry(sample.surface.as_str().to_owned())
+            .or_default();
+        et_entry.1 += 1;
+        if agg.majority {
+            et_entry.0 += 1;
+        }
+        if let Some(d) = &sample.difficulty {
+            let de = diff_acc.entry(d.clone()).or_default();
+            de.1 += 1;
+            if agg.majority {
+                de.0 += 1;
+            }
+        }
+        for g in &sample.guardrail {
+            let ge = guard_acc.entry(g.clone()).or_default();
+            ge.1 += 1;
+            if agg.majority {
+                ge.0 += 1;
+            }
+        }
+
+        match role {
+            ItemRole::Buggy => {
                 buggy_n += 1;
                 if agg.majority {
                     buggy_majority += 1;
@@ -864,16 +1241,48 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
                 if abs_agg.majority {
                     buggy_abstain_majority += 1;
                 }
+                non_abstain_n += 1;
+                if abs_agg.majority {
+                    non_abstain_abstain_majority += 1;
+                }
+            }
+            ItemRole::Control => {
+                ctrl_n += 1;
+                if fp_agg.majority {
+                    ctrl_fp_majority += 1;
+                }
+                if abs_agg.majority {
+                    ctrl_abstain_majority += 1;
+                }
+                non_abstain_n += 1;
+                if abs_agg.majority {
+                    non_abstain_abstain_majority += 1;
+                }
+            }
+            ItemRole::ExpectedAbstain => {
+                exp_abstain_n += 1;
+                if agg.majority {
+                    exp_abstain_majority += 1;
+                }
+            }
+            ItemRole::ExactTarget | ItemRole::CookRepair | ItemRole::CookTrap => {
+                non_abstain_n += 1;
+                if abs_agg.majority {
+                    non_abstain_abstain_majority += 1;
+                }
             }
         }
 
         per_item.insert(
             item_id,
             PerItemSummary {
-                surface: sample.surface,
+                surface: sample.surface.clone(),
                 split: sample.split,
                 subtype: sample.subtype.clone(),
                 is_negative_control: sample.is_negative_control,
+                role: Some(role),
+                difficulty: sample.difficulty.clone(),
+                guardrail: sample.guardrail.clone(),
                 agg,
                 fp_mean: fp_agg.mean,
                 fp_majority: fp_agg.majority,
@@ -883,6 +1292,12 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
             },
         );
     }
+
+    let to_ci_map = |acc: BTreeMap<String, (usize, usize)>| -> BTreeMap<String, ProportionCi> {
+        acc.into_iter()
+            .map(|(k, (hits, n))| (k, wilson_ci(hits, n, DEFAULT_Z_95)))
+            .collect()
+    };
 
     RunSummary {
         items: overall_n,
@@ -894,6 +1309,15 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
             .then(|| wilson_ci(buggy_abstain_majority, buggy_n, DEFAULT_Z_95)),
         control_abstain_majority: (ctrl_n > 0)
             .then(|| wilson_ci(ctrl_abstain_majority, ctrl_n, DEFAULT_Z_95)),
+        expected_abstain_recall: (exp_abstain_n > 0)
+            .then(|| wilson_ci(exp_abstain_majority, exp_abstain_n, DEFAULT_Z_95)),
+        over_abstention_rate: (non_abstain_n > 0)
+            .then(|| wilson_ci(non_abstain_abstain_majority, non_abstain_n, DEFAULT_Z_95)),
+        by_eval_type: to_ci_map(eval_type_acc),
+        by_difficulty: to_ci_map(diff_acc),
+        by_guardrail: to_ci_map(guard_acc),
+        witness_counts,
+        tool_hygiene,
         status_counts,
         policy_flag_counts,
         total_tokens,
@@ -906,7 +1330,29 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
     if opts.k == 0 {
         bail!("--k must be >= 1");
     }
-    check_quota_billing_preflight(&opts.driver, opts.allow_api_billing)?;
+
+    let drivers_toml_text = opts
+        .drivers_toml
+        .as_ref()
+        .map(|p| fs::read_to_string(p).with_context(|| format!("read {}", p.display())))
+        .transpose()?;
+
+    let mut extra_scrub = opts.extra_scrub_env_vars.clone();
+    if let Some(body) = drivers_toml_text.as_deref() {
+        let mut from_cfg =
+            inspect_drivers_toml_billing(body, &opts.driver, opts.allow_api_billing)?;
+        extra_scrub.append(&mut from_cfg);
+        if let Some(ref_d) = opts.referee_driver.as_deref() {
+            let mut from_ref = inspect_drivers_toml_billing(body, ref_d, opts.allow_api_billing)?;
+            extra_scrub.append(&mut from_ref);
+        }
+    } else {
+        check_quota_billing_preflight(&opts.driver, opts.allow_api_billing)?;
+        if let Some(ref_d) = opts.referee_driver.as_deref() {
+            check_quota_billing_preflight(ref_d, opts.allow_api_billing)?;
+        }
+    }
+
     let autocrank_bin = fs::canonicalize(&opts.autocrank_bin).with_context(|| {
         format!(
             "autocrank binary not found: {}",
@@ -920,19 +1366,21 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
         );
     }
 
-    if opts.eval_mode == EvalMode::Auto && !opts.allow_no_sandbox {
-        let (ok, msg) = check_bwrap_preflight();
-        if !ok {
-            bail!(
-                "--eval-mode auto preflight failed ({msg}). Re-run outside a nested sandbox, pass --eval-mode off, or pass --allow-no-sandbox."
-            );
-        }
-    }
+    let registry = EvalTypeRegistry::load_with_overrides(opts.eval_types_dir.as_deref())?;
+    let corpus_root = if opts.corpus.is_dir() {
+        fs::canonicalize(&opts.corpus)
+            .with_context(|| format!("corpus directory not found: {}", opts.corpus.display()))?
+    } else if opts.suites_dir.as_ref().is_some_and(|p| p.is_dir()) {
+        opts.corpus.clone()
+    } else {
+        bail!("corpus directory not found: {}", opts.corpus.display());
+    };
 
-    let corpus_root = fs::canonicalize(&opts.corpus)
-        .with_context(|| format!("corpus directory not found: {}", opts.corpus.display()))?;
-    let mut items = discover_items(
+    let mut items = discover_items_extended(
         &corpus_root,
+        opts.suites_dir.as_deref(),
+        opts.overlays_dir.as_deref(),
+        &registry,
         &DiscoveryFilter {
             suites: opts.suites.clone(),
             splits: opts.splits.clone(),
@@ -948,18 +1396,26 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
         bail!("zero items matched filters");
     }
 
-    let drivers_toml_text = opts
-        .drivers_toml
-        .as_ref()
-        .map(|p| fs::read_to_string(p).with_context(|| format!("read {}", p.display())))
-        .transpose()?;
+    // Preflight bwrap whenever eval_mode == Auto OR any selected item uses sandboxed oracle/scorer.
+    let needs_sandbox_for_scorers = items.iter().any(|it| {
+        it.uses_witness_oracle()
+            || registry
+                .get(it.eval_type())
+                .is_ok_and(EvalTypeSpec::uses_external_scorer)
+    });
+    if (opts.eval_mode == EvalMode::Auto || needs_sandbox_for_scorers) && !opts.allow_no_sandbox {
+        let (ok, msg) = check_bwrap_preflight();
+        if !ok {
+            bail!(
+                "bwrap sandbox preflight failed ({msg}). Re-run outside a nested sandbox, disable eval/oracles, or pass --allow-no-sandbox."
+            );
+        }
+    }
 
     fs::create_dir_all(&opts.out_dir)
         .with_context(|| format!("create out_dir {}", opts.out_dir.display()))?;
     let out_dir = fs::canonicalize(&opts.out_dir)?;
 
-    // Snapshot the compiled binary into a run-local tempdir so concurrent rebuilds in the
-    // sibling autocrank repository cannot mutate the binary mid-sweep.
     let bin_pin_dir = tempfile::Builder::new().prefix("ac-eval-bin-").tempdir()?;
     let pinned_bin = bin_pin_dir.path().join("autocrank");
     fs::copy(&autocrank_bin, &pinned_bin).with_context(|| {
@@ -973,7 +1429,9 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
 
     let mut effective_opts = opts.clone();
     effective_opts.autocrank_bin = pinned_bin;
+    effective_opts.extra_scrub_env_vars = extra_scrub;
 
+    let used_types: BTreeSet<EvalTypeId> = items.iter().map(|it| it.surface.clone()).collect();
     let meta = RunMeta {
         started_at: Utc::now().to_rfc3339(),
         autocrank_bin: autocrank_bin.to_string_lossy().into_owned(),
@@ -987,6 +1445,7 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
         variant: opts.variant,
         k: opts.k,
         item_ids: items.iter().map(|it| it.id.clone()).collect(),
+        eval_types: registry.digests_for(&used_types),
     };
     fs::write(
         out_dir.join("meta.json"),
@@ -1049,7 +1508,22 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
                         break;
                     };
                     let item = &items[idx];
-                    match run_single_trial(item, t, &effective_opts, drivers_toml_text.as_deref()) {
+                    let spec = match registry.get(item.eval_type()) {
+                        Ok(sp) => sp,
+                        Err(e) => {
+                            if let Ok(mut err_slot) = first_err.lock() {
+                                err_slot.get_or_insert(e);
+                            }
+                            break;
+                        }
+                    };
+                    match run_single_trial(
+                        spec,
+                        item,
+                        t,
+                        &effective_opts,
+                        drivers_toml_text.as_deref(),
+                    ) {
                         Ok(rec) => {
                             let line = match serde_json::to_string(&rec) {
                                 Ok(s) => s,
@@ -1134,12 +1608,48 @@ mod tests {
     }
 
     #[test]
-    fn explicit_api_driver_detection_is_accurate() {
+    fn explicit_api_driver_detection_and_drivers_toml_guard() {
         assert!(is_explicit_api_driver("gemini-api"));
         assert!(is_explicit_api_driver("anthropic-api"));
         assert!(is_explicit_api_driver("openai-api"));
         assert!(!is_explicit_api_driver("agy-cli"));
         assert!(!is_explicit_api_driver("claude-code"));
         assert!(!is_explicit_api_driver("mock-ok"));
+
+        let metered = r#"
+[drivers.or-custom]
+kind = "openai_compat"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+"#;
+        assert!(inspect_drivers_toml_billing(metered, "or-custom", false).is_err());
+        let vars = inspect_drivers_toml_billing(metered, "or-custom", true).unwrap();
+        assert_eq!(vars, vec!["OPENROUTER_API_KEY".to_owned()]);
+
+        let local = r#"
+[drivers.local-llama]
+kind = "openai_compat"
+base_url = "http://127.0.0.1:8080/v1"
+"#;
+        assert!(inspect_drivers_toml_billing(local, "local-llama", false).is_ok());
+    }
+
+    #[test]
+    fn legacy_run_summary_and_meta_deserialize_cleanly() {
+        let runs_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("runs");
+        let sample = runs_dir.join("holdout-baseline-a");
+        if sample.is_dir() {
+            let meta: RunMeta =
+                serde_json::from_str(&fs::read_to_string(sample.join("meta.json")).unwrap())
+                    .unwrap();
+            let sum: RunSummary =
+                serde_json::from_str(&fs::read_to_string(sample.join("summary.json")).unwrap())
+                    .unwrap();
+            assert!(!meta.item_ids.is_empty());
+            assert_eq!(sum.items, 48);
+            // Verify fidelity items infer ExactTarget (never leaking into binary Control).
+            let fid = &sum.per_item["fid-01-quasicompact-fip-image"];
+            assert_eq!(fid.effective_role(), ItemRole::ExactTarget);
+        }
     }
 }

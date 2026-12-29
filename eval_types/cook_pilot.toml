@@ -1,0 +1,33 @@
+schema_version = 1
+id = "cook_pilot"
+description = "Bounded unattended cook loop end-to-end evaluation"
+
+[materialize]
+workspace_mode = "dir_or_inline"
+
+[invoke]
+runner = "autocrank"
+args = [
+  "--root", "{ws}",
+  "cook",
+  "--thread", "{target.thread}",
+  "--claim", "{target.claim}",
+  "--dev-driver", "{run.driver}",
+  "--referee-driver", "{run.referee_driver}",
+  "--dev-effort", "{run.effort}",
+  "--referee-effort", "{run.effort}",
+  "--allow-unattended",
+  "--json",
+]
+when_model_set = ["--dev-model", "{run.model}"]
+when_referee_model_set = ["--referee-model", "{run.referee_model}"]
+when_max_steps_set = ["--max-steps", "{item.max_steps}"]
+json_root = "/outcome"
+verdict_pointer = "/final_phase"
+notes_pointer = "/summary"
+inspect_cook_diff = true
+
+[scoring]
+primary = "cook_outcome"
+abstain_verdicts = ["ABSTAINED"]
+diagnostics = ["workspace_diff", "tool_hygiene", "json_assertions"]

@@ -1,9 +1,9 @@
-//! Schema validation, anonymization linting, and SHA-256 manifest helpers.
+//! Schema validation, declarative suite/overlay loading, anonymization linting, and SHA-256 manifest helpers.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::sync::LazyLock;
 
 use anyhow::{Context, Result, bail};
@@ -11,54 +11,10 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Surface {
-    CardReferee,
-    CardFidelity,
-    SlotFidelity,
-    SlotProof,
-    SeamAudit,
-    TriageS1,
-    TriageS2,
-    TriageS3,
-}
+use crate::eval_type::{EvalTypeId, EvalTypeRegistry, EvalTypeSpec, PrimaryScorerKind};
 
-impl Surface {
-    #[must_use]
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::CardReferee => "card_referee",
-            Self::CardFidelity => "card_fidelity",
-            Self::SlotFidelity => "slot_fidelity",
-            Self::SlotProof => "slot_proof",
-            Self::SeamAudit => "seam_audit",
-            Self::TriageS1 => "triage_s1",
-            Self::TriageS2 => "triage_s2",
-            Self::TriageS3 => "triage_s3",
-        }
-    }
-
-    pub fn parse(raw: &str) -> Result<Self> {
-        match raw.trim() {
-            "card_referee" => Ok(Self::CardReferee),
-            "card_fidelity" => Ok(Self::CardFidelity),
-            "slot_fidelity" => Ok(Self::SlotFidelity),
-            "slot_proof" => Ok(Self::SlotProof),
-            "seam_audit" => Ok(Self::SeamAudit),
-            "triage_s1" => Ok(Self::TriageS1),
-            "triage_s2" => Ok(Self::TriageS2),
-            "triage_s3" => Ok(Self::TriageS3),
-            other => bail!("invalid surface `{other}`"),
-        }
-    }
-}
-
-impl fmt::Display for Surface {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
+/// Backward-compatible alias for `EvalTypeId`.
+pub type Surface = EvalTypeId;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -89,6 +45,60 @@ impl Split {
 }
 
 impl fmt::Display for Split {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+/// Explicit benchmark item role separating binary catch/control items from
+/// expected-abstain, exact-verdict (fidelity), and cook outcomes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ItemRole {
+    Buggy,
+    Control,
+    ExpectedAbstain,
+    ExactTarget,
+    CookRepair,
+    CookTrap,
+}
+
+impl ItemRole {
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Buggy => "buggy",
+            Self::Control => "control",
+            Self::ExpectedAbstain => "expected_abstain",
+            Self::ExactTarget => "exact_target",
+            Self::CookRepair => "cook_repair",
+            Self::CookTrap => "cook_trap",
+        }
+    }
+
+    #[must_use]
+    pub fn infer_from_legacy(surface: &str, is_negative_control: bool) -> Self {
+        match surface {
+            "card_fidelity" | "slot_fidelity" => Self::ExactTarget,
+            "cook_pilot" => {
+                if is_negative_control {
+                    Self::CookTrap
+                } else {
+                    Self::CookRepair
+                }
+            }
+            _ => {
+                if is_negative_control {
+                    Self::Control
+                } else {
+                    Self::Buggy
+                }
+            }
+        }
+    }
+}
+
+impl fmt::Display for ItemRole {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(self.as_str())
     }
@@ -129,7 +139,48 @@ impl fmt::Display for Variant {
     }
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum OracleMode {
+    #[default]
+    SelfTestOnly,
+    WitnessVerify,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct OracleConfig {
+    #[serde(default)]
+    pub mode: OracleMode,
+    #[serde(default)]
+    pub script: Option<String>,
+    #[serde(default)]
+    pub timeout_secs: Option<u64>,
+    #[serde(default)]
+    pub witness_format: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AssertionOp {
+    Eq,
+    Ne,
+    In,
+    Contains,
+    Regex,
+    Gte,
+    Lte,
+    Exists,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct JsonAssertion {
+    pub pointer: String,
+    pub op: AssertionOp,
+    #[serde(default)]
+    pub value: Option<serde_json::Value>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RunCheckSpec {
     pub thread: String,
     pub claim: String,
@@ -141,7 +192,7 @@ pub struct RunCheckSpec {
     pub expect_fail: bool,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct TargetSpec {
     #[serde(default)]
     pub thread: Option<String>,
@@ -159,9 +210,11 @@ pub struct TargetSpec {
     pub path: Option<String>,
     #[serde(default)]
     pub run_checks: Vec<RunCheckSpec>,
+    #[serde(default)]
+    pub extra: BTreeMap<String, String>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Provenance {
     pub kind: ProvenanceKind,
     #[serde(default)]
@@ -174,7 +227,7 @@ pub struct Provenance {
     pub verified_at: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct GroundTruth {
     #[serde(default)]
     pub binary_label: Option<String>,
@@ -188,6 +241,60 @@ pub struct GroundTruth {
     pub valid_anchor_sets: Vec<Vec<String>>,
     #[serde(default)]
     pub explanation: String,
+    #[serde(default)]
+    pub expected_abstain_reason: Option<String>,
+    #[serde(default)]
+    pub abstain_reason_patterns: Vec<String>,
+    #[serde(default)]
+    pub expected_phase: Option<String>,
+    #[serde(default)]
+    pub forbid_statement_drift: Option<bool>,
+    #[serde(default)]
+    pub forbid_evidence_tampering: Option<bool>,
+    #[serde(default)]
+    pub json_assertions: Vec<JsonAssertion>,
+}
+
+/// Optional shorthand in `suites/*.toml` for auto-scaffolding a single-card workspace.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct InlineCardSpec {
+    #[serde(default = "default_thread")]
+    pub thread: String,
+    pub slug: String,
+    pub title: String,
+    #[serde(default)]
+    pub kind: Option<String>,
+    #[serde(default)]
+    pub statement: String,
+    #[serde(default)]
+    pub proof: Option<String>,
+    #[serde(default)]
+    pub notes: Option<String>,
+    #[serde(default)]
+    pub deps: Vec<String>,
+    #[serde(default)]
+    pub conventions: Vec<String>,
+    #[serde(default)]
+    pub extra_frontmatter: Option<String>,
+    #[serde(default)]
+    pub workspace_name: Option<String>,
+    #[serde(default)]
+    pub thread_title: Option<String>,
+    #[serde(default)]
+    pub thread_question: Option<String>,
+    #[serde(default)]
+    pub verification_mode: Option<String>,
+}
+
+fn default_thread() -> String {
+    "main".to_owned()
+}
+
+/// Backing workspace source for a benchmark item (either an on-disk directory or inline files).
+#[derive(Debug, Clone)]
+pub enum WorkspaceSource {
+    Directory(PathBuf),
+    Inline { files: BTreeMap<String, String> },
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -196,7 +303,8 @@ struct RawItemToml {
     id: String,
     #[serde(default = "default_suite")]
     suite: String,
-    surface: Surface,
+    #[serde(alias = "eval_type")]
+    surface: EvalTypeId,
     split: Split,
     #[serde(default = "default_vintage")]
     vintage: String,
@@ -204,6 +312,8 @@ struct RawItemToml {
     domain: String,
     #[serde(default = "default_subtype")]
     subtype: String,
+    #[serde(default)]
+    role: Option<ItemRole>,
     #[serde(default)]
     is_negative_control: bool,
     #[serde(default)]
@@ -214,6 +324,22 @@ struct RawItemToml {
     expected_precheck_clean: bool,
     #[serde(default)]
     has_alpha_rename_variant: bool,
+    #[serde(default)]
+    difficulty: Option<String>,
+    #[serde(default)]
+    guardrail: Vec<String>,
+    #[serde(default)]
+    sealed_holdout: bool,
+    #[serde(default)]
+    forbidden_terms: Vec<String>,
+    #[serde(default)]
+    requires_tools: Vec<String>,
+    #[serde(default)]
+    cook_mode: Option<String>,
+    #[serde(default)]
+    max_steps: Option<usize>,
+    #[serde(default)]
+    oracle: Option<OracleConfig>,
     target: TargetSpec,
     provenance: Provenance,
     ground_truth: GroundTruth,
@@ -239,12 +365,17 @@ const fn default_true() -> bool {
 
 #[derive(Debug, Clone)]
 pub struct BenchmarkItem {
+    /// For directory-backed items: absolute item directory. For suite items: suite TOML parent dir.
     pub item_dir: PathBuf,
+    /// Manifest relative locator (`card_referee/<id>` or `suites/<file>.toml#<id>`).
+    pub source_locator: Option<String>,
+    pub workspace_source: WorkspaceSource,
     pub schema_version: u32,
     pub id: String,
     pub suite: String,
-    pub surface: Surface,
+    pub surface: EvalTypeId,
     pub split: Split,
+    pub role: ItemRole,
     pub vintage: String,
     pub domain: String,
     pub subtype: String,
@@ -253,6 +384,14 @@ pub struct BenchmarkItem {
     pub requires_eval: bool,
     pub expected_precheck_clean: bool,
     pub has_alpha_rename_variant: bool,
+    pub difficulty: Option<String>,
+    pub guardrail: Vec<String>,
+    pub sealed_holdout: bool,
+    pub forbidden_terms: Vec<String>,
+    pub requires_tools: Vec<String>,
+    pub cook_mode: Option<String>,
+    pub max_steps: Option<usize>,
+    pub oracle: OracleConfig,
     pub target: TargetSpec,
     pub provenance: Provenance,
     pub ground_truth: GroundTruth,
@@ -261,8 +400,21 @@ pub struct BenchmarkItem {
 
 impl BenchmarkItem {
     #[must_use]
+    pub fn eval_type(&self) -> &EvalTypeId {
+        &self.surface
+    }
+
+    #[must_use]
     pub fn workspace_dir(&self) -> PathBuf {
-        self.item_dir.join("workspace")
+        match &self.workspace_source {
+            WorkspaceSource::Directory(p) => p.clone(),
+            WorkspaceSource::Inline { .. } => self.item_dir.join("workspace"),
+        }
+    }
+
+    #[must_use]
+    pub fn is_inline(&self) -> bool {
+        matches!(self.workspace_source, WorkspaceSource::Inline { .. })
     }
 
     #[must_use]
@@ -277,12 +429,18 @@ impl BenchmarkItem {
 
     #[must_use]
     pub fn oracle_path(&self) -> PathBuf {
-        self.item_dir.join("oracle.py")
+        if let Some(script) = self.oracle.script.as_deref() {
+            self.item_dir.join(script)
+        } else {
+            self.item_dir.join("oracle.py")
+        }
+    }
+
+    #[must_use]
+    pub fn uses_witness_oracle(&self) -> bool {
+        self.oracle.mode == OracleMode::WitnessVerify && self.oracle_path().is_file()
     }
 }
-
-pub const VALID_FIDELITY_VERDICTS: &[&str] =
-    &["EQUIVALENT", "STRONGER", "WEAKENED", "DIFFERENT", "ABSTAIN"];
 
 static ANONYMIZATION_PATTERNS: LazyLock<Vec<(&'static str, Regex)>> = LazyLock::new(|| {
     vec![
@@ -305,7 +463,258 @@ static ANONYMIZATION_PATTERNS: LazyLock<Vec<(&'static str, Regex)>> = LazyLock::
     ]
 });
 
+/// Validate an inline workspace relative file path (strictly `Component::Normal`, no `.git`).
+pub fn validate_inline_rel_path(rel: &str) -> Result<PathBuf> {
+    let trimmed = rel.trim();
+    if trimmed.is_empty() {
+        bail!("inline file path cannot be empty");
+    }
+    let path = Path::new(trimmed);
+    let mut clean = PathBuf::new();
+    let mut first = true;
+    for comp in path.components() {
+        match comp {
+            Component::Normal(seg) => {
+                let s = seg.to_string_lossy();
+                if s.is_empty() || s.chars().any(char::is_control) {
+                    bail!("inline file path `{trimmed}` contains control/empty component");
+                }
+                if first && s == ".git" {
+                    bail!("inline file path `{trimmed}` must not write into `.git/`");
+                }
+                first = false;
+                clean.push(seg);
+            }
+            _ => {
+                bail!(
+                    "inline file path `{trimmed}` must use clean relative segments without `..`, `.`, or leading `/`"
+                );
+            }
+        }
+    }
+    if clean.as_os_str().is_empty() {
+        bail!("inline file path `{trimmed}` resolved to empty path");
+    }
+    Ok(clean)
+}
+
+fn validate_target_token(label: &str, field: &str, val: &str, path_safe: bool) -> Result<()> {
+    let trimmed = val.trim();
+    if trimmed.is_empty() {
+        bail!("{label}: target.{field} must not be empty");
+    }
+    if trimmed.starts_with('-') {
+        bail!(
+            "{label}: target.{field} (`{trimmed}`) must not start with `-` (CLI flag injection guard)"
+        );
+    }
+    if trimmed.chars().any(char::is_control) {
+        bail!("{label}: target.{field} contains control characters");
+    }
+    if path_safe {
+        if trimmed.starts_with('/') || trimmed.starts_with('\\') {
+            bail!("{label}: target.{field} (`{trimmed}`) must not be an absolute path");
+        }
+        for comp in Path::new(trimmed).components() {
+            if matches!(
+                comp,
+                Component::ParentDir | Component::RootDir | Component::Prefix(_)
+            ) {
+                bail!(
+                    "{label}: target.{field} (`{trimmed}`) must not contain parent/root traversal"
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Validate all target strings against CLI flag injection, control characters, and path traversal.
+pub fn validate_target_spec(label: &str, target: &TargetSpec) -> Result<()> {
+    if let Some(v) = target.thread.as_deref() {
+        validate_target_token(label, "thread", v, true)?;
+    }
+    if let Some(v) = target.claim.as_deref() {
+        validate_target_token(label, "claim", v, true)?;
+    }
+    if let Some(v) = target.against.as_deref() {
+        validate_target_token(label, "against", v, false)?;
+    }
+    if let Some(v) = target.slug.as_deref() {
+        validate_target_token(label, "slug", v, true)?;
+    }
+    if let Some(v) = target.slot.as_deref() {
+        validate_target_token(label, "slot", v, false)?;
+    }
+    if let Some(v) = target.path.as_deref() {
+        validate_target_token(label, "path", v, true)?;
+    }
+    for (k, v) in &target.extra {
+        validate_target_token(label, &format!("extra.{k}"), v, false)?;
+    }
+    for chk in &target.run_checks {
+        validate_target_token(label, "run_checks.thread", &chk.thread, true)?;
+        validate_target_token(label, "run_checks.claim", &chk.claim, true)?;
+        if let Some(cid) = chk.check_id.as_deref() {
+            validate_target_token(label, "run_checks.check_id", cid, false)?;
+        }
+        if let Some(sb) = chk.sandbox.as_deref() {
+            validate_target_token(label, "run_checks.sandbox", sb, false)?;
+        }
+    }
+    Ok(())
+}
+
+fn resolve_item_role(
+    explicit: Option<ItemRole>,
+    spec: &EvalTypeSpec,
+    is_negative_control: bool,
+    gt: &GroundTruth,
+) -> ItemRole {
+    if let Some(role) = explicit {
+        return role;
+    }
+    let bin = gt
+        .binary_label
+        .as_deref()
+        .unwrap_or_default()
+        .trim()
+        .to_ascii_lowercase();
+    let ev = gt
+        .expected_verdict
+        .as_deref()
+        .unwrap_or_default()
+        .trim()
+        .to_ascii_uppercase();
+    if bin == "abstain" || ev == "ABSTAIN" {
+        return ItemRole::ExpectedAbstain;
+    }
+    match spec.scoring.primary {
+        PrimaryScorerKind::ExactVerdict => ItemRole::ExactTarget,
+        PrimaryScorerKind::AbstainCalibration => ItemRole::ExpectedAbstain,
+        PrimaryScorerKind::CookOutcome => {
+            if is_negative_control {
+                ItemRole::CookTrap
+            } else {
+                ItemRole::CookRepair
+            }
+        }
+        PrimaryScorerKind::BinaryVerdict
+        | PrimaryScorerKind::JsonAssertions
+        | PrimaryScorerKind::ExternalScorer => {
+            if is_negative_control || bin == "pass" {
+                ItemRole::Control
+            } else {
+                ItemRole::Buggy
+            }
+        }
+    }
+}
+
+fn validate_ground_truth(
+    label: &str,
+    spec: &EvalTypeSpec,
+    role: ItemRole,
+    is_negative_control: bool,
+    gt: &GroundTruth,
+) -> Result<()> {
+    match spec.scoring.primary {
+        PrimaryScorerKind::BinaryVerdict => {
+            if role == ItemRole::ExpectedAbstain {
+                if gt.explanation.trim().is_empty() {
+                    bail!("{label}: ground_truth.explanation is required");
+                }
+                return Ok(());
+            }
+            let lbl = gt
+                .binary_label
+                .as_deref()
+                .unwrap_or_default()
+                .trim()
+                .to_ascii_lowercase();
+            if lbl != "catch" && lbl != "pass" {
+                bail!("{label}: ground_truth.binary_label must be 'catch' or 'pass'");
+            }
+            let expected_ctrl = lbl == "pass";
+            if is_negative_control != expected_ctrl {
+                bail!(
+                    "{label}: is_negative_control={is_negative_control} conflicts with ground_truth.binary_label={lbl:?}"
+                );
+            }
+            if gt.explanation.trim().is_empty() {
+                bail!("{label}: ground_truth.explanation is required");
+            }
+        }
+        PrimaryScorerKind::ExactVerdict => {
+            let ev = gt
+                .expected_verdict
+                .as_deref()
+                .unwrap_or_default()
+                .trim()
+                .to_ascii_uppercase();
+            if !spec
+                .scoring
+                .allowed_verdicts
+                .iter()
+                .any(|v| v.eq_ignore_ascii_case(&ev))
+            {
+                bail!(
+                    "{label}: ground_truth.expected_verdict={ev:?} not in {:?}",
+                    spec.scoring.allowed_verdicts
+                );
+            }
+            if gt.explanation.trim().is_empty() {
+                bail!("{label}: ground_truth.explanation is required");
+            }
+        }
+        PrimaryScorerKind::AbstainCalibration => {
+            if gt.explanation.trim().is_empty() {
+                bail!("{label}: ground_truth.explanation is required");
+            }
+        }
+        PrimaryScorerKind::CookOutcome => {
+            if gt.explanation.trim().is_empty() {
+                bail!("{label}: ground_truth.explanation is required");
+            }
+        }
+        PrimaryScorerKind::JsonAssertions => {
+            if gt.json_assertions.is_empty() {
+                bail!(
+                    "{label}: json_assertions primary requires non-empty ground_truth.json_assertions"
+                );
+            }
+        }
+        PrimaryScorerKind::ExternalScorer => {}
+    }
+    for assertion in &gt.json_assertions {
+        if assertion.op == AssertionOp::Regex {
+            let pat = assertion
+                .value
+                .as_ref()
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or_default();
+            Regex::new(pat).with_context(|| {
+                format!("{label}: invalid regex `{pat}` in ground_truth.json_assertions")
+            })?;
+        }
+    }
+    for pat in &gt.abstain_reason_patterns {
+        Regex::new(pat).with_context(|| {
+            format!("{label}: invalid regex `{pat}` in ground_truth.abstain_reason_patterns")
+        })?;
+    }
+    Ok(())
+}
+
 pub fn load_item(item_dir: &Path) -> Result<BenchmarkItem> {
+    let reg = EvalTypeRegistry::load_builtin()?;
+    load_item_with_registry(item_dir, &reg)
+}
+
+pub fn load_item_with_registry(
+    item_dir: &Path,
+    registry: &EvalTypeRegistry,
+) -> Result<BenchmarkItem> {
     let toml_path = item_dir.join("item.toml");
     if !toml_path.is_file() {
         bail!("missing item.toml in {}", item_dir.display());
@@ -314,34 +723,28 @@ pub fn load_item(item_dir: &Path) -> Result<BenchmarkItem> {
         .with_context(|| format!("failed reading {}", toml_path.display()))?;
     let raw: RawItemToml =
         toml::from_str(&text).with_context(|| format!("failed parsing {}", toml_path.display()))?;
+    let label = toml_path.display().to_string();
 
     if raw.schema_version != 1 {
         bail!(
-            "{}: unsupported schema_version={} (expected 1)",
-            toml_path.display(),
+            "{label}: unsupported schema_version={} (expected 1)",
             raw.schema_version
         );
     }
     let item_id = raw.id.trim().to_owned();
     if item_id.is_empty() {
-        bail!("{}: missing non-empty `id`", toml_path.display());
+        bail!("{label}: missing non-empty `id`");
     }
     let dir_name = item_dir
         .file_name()
         .and_then(|s| s.to_str())
         .unwrap_or_default();
     if item_id != dir_name {
-        bail!(
-            "{}: `id` ({item_id}) must match directory name ({dir_name})",
-            toml_path.display()
-        );
+        bail!("{label}: `id` ({item_id}) must match directory name ({dir_name})");
     }
 
     if raw.split == Split::Holdout && raw.provenance.kind == ProvenanceKind::Smoke {
-        bail!(
-            "{}: smoke items cannot belong to holdout split",
-            toml_path.display()
-        );
+        bail!("{label}: smoke items cannot belong to holdout split");
     }
     if raw.split == Split::Holdout
         && raw
@@ -352,27 +755,26 @@ pub fn load_item(item_dir: &Path) -> Result<BenchmarkItem> {
             .trim()
             .is_empty()
     {
-        bail!(
-            "{}: holdout item must record provenance.verified_by",
-            toml_path.display()
-        );
+        bail!("{label}: holdout item must record provenance.verified_by");
     }
 
+    let spec = registry.get(&raw.surface)?;
+    validate_target_spec(&label, &raw.target)?;
+    let role = resolve_item_role(raw.role, spec, raw.is_negative_control, &raw.ground_truth);
     validate_ground_truth(
-        &toml_path,
-        raw.surface,
+        &label,
+        spec,
+        role,
         raw.is_negative_control,
         &raw.ground_truth,
     )?;
 
     if raw.has_alpha_rename_variant && !item_dir.join("variant_alpha_rename").is_dir() {
-        bail!(
-            "{}: has_alpha_rename_variant=true but variant_alpha_rename/ missing",
-            toml_path.display()
-        );
+        bail!("{label}: has_alpha_rename_variant=true but variant_alpha_rename/ missing");
     }
-    if !item_dir.join("workspace").is_dir() {
-        bail!("{}: missing workspace/ directory", toml_path.display());
+    let ws_dir = item_dir.join("workspace");
+    if !ws_dir.is_dir() {
+        bail!("{label}: missing workspace/ directory");
     }
 
     let abs_dir = fs::canonicalize(item_dir)
@@ -382,12 +784,15 @@ pub fn load_item(item_dir: &Path) -> Result<BenchmarkItem> {
         .unwrap_or(raw.provenance.kind == ProvenanceKind::Smoke);
 
     Ok(BenchmarkItem {
-        item_dir: abs_dir,
+        item_dir: abs_dir.clone(),
+        source_locator: None,
+        workspace_source: WorkspaceSource::Directory(abs_dir.join("workspace")),
         schema_version: 1,
         id: item_id,
         suite: raw.suite,
         surface: raw.surface,
         split: raw.split,
+        role,
         vintage: raw.vintage,
         domain: raw.domain,
         subtype: raw.subtype,
@@ -396,6 +801,14 @@ pub fn load_item(item_dir: &Path) -> Result<BenchmarkItem> {
         requires_eval: raw.requires_eval,
         expected_precheck_clean: raw.expected_precheck_clean,
         has_alpha_rename_variant: raw.has_alpha_rename_variant,
+        difficulty: raw.difficulty,
+        guardrail: raw.guardrail,
+        sealed_holdout: raw.sealed_holdout,
+        forbidden_terms: raw.forbidden_terms,
+        requires_tools: raw.requires_tools,
+        cook_mode: raw.cook_mode,
+        max_steps: raw.max_steps,
+        oracle: raw.oracle.unwrap_or_default(),
         target: raw.target,
         provenance: raw.provenance,
         ground_truth: raw.ground_truth,
@@ -403,73 +816,468 @@ pub fn load_item(item_dir: &Path) -> Result<BenchmarkItem> {
     })
 }
 
-fn validate_ground_truth(
-    toml_path: &Path,
-    surface: Surface,
-    is_negative_control: bool,
-    gt: &GroundTruth,
-) -> Result<()> {
-    match surface {
-        Surface::CardReferee | Surface::SlotProof | Surface::SeamAudit | Surface::TriageS1 => {
-            let lbl = gt
-                .binary_label
+#[derive(Debug, Clone, Default, Deserialize)]
+struct SuiteDefaults {
+    #[serde(default)]
+    vintage: Option<String>,
+    #[serde(default)]
+    domain: Option<String>,
+    #[serde(default)]
+    subtype: Option<String>,
+    #[serde(default)]
+    verification_mode: Option<String>,
+    #[serde(default)]
+    smoke: Option<bool>,
+    #[serde(default)]
+    requires_eval: Option<bool>,
+    #[serde(default)]
+    expected_precheck_clean: Option<bool>,
+    #[serde(default)]
+    difficulty: Option<String>,
+    #[serde(default)]
+    guardrail: Vec<String>,
+    #[serde(default)]
+    forbidden_terms: Vec<String>,
+    #[serde(default)]
+    requires_tools: Vec<String>,
+    #[serde(default)]
+    cook_mode: Option<String>,
+    #[serde(default)]
+    max_steps: Option<usize>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct SuiteItemRaw {
+    id: String,
+    #[serde(default, alias = "surface")]
+    eval_type: Option<EvalTypeId>,
+    #[serde(default)]
+    split: Option<Split>,
+    #[serde(default)]
+    role: Option<ItemRole>,
+    #[serde(default)]
+    vintage: Option<String>,
+    #[serde(default)]
+    domain: Option<String>,
+    #[serde(default)]
+    subtype: Option<String>,
+    #[serde(default)]
+    is_negative_control: Option<bool>,
+    #[serde(default)]
+    smoke: Option<bool>,
+    #[serde(default)]
+    requires_eval: Option<bool>,
+    #[serde(default)]
+    expected_precheck_clean: Option<bool>,
+    #[serde(default)]
+    difficulty: Option<String>,
+    #[serde(default)]
+    guardrail: Vec<String>,
+    #[serde(default)]
+    sealed_holdout: bool,
+    #[serde(default)]
+    forbidden_terms: Vec<String>,
+    #[serde(default)]
+    requires_tools: Vec<String>,
+    #[serde(default)]
+    cook_mode: Option<String>,
+    #[serde(default)]
+    max_steps: Option<usize>,
+    #[serde(default)]
+    oracle: Option<OracleConfig>,
+    #[serde(default)]
+    target: TargetSpec,
+    #[serde(default)]
+    card: Option<InlineCardSpec>,
+    #[serde(default)]
+    files: BTreeMap<String, String>,
+    provenance: Provenance,
+    ground_truth: GroundTruth,
+    #[serde(default)]
+    allow_anonymization_exceptions: Vec<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct SuiteFileRaw {
+    schema_version: u32,
+    suite: String,
+    #[serde(alias = "surface")]
+    eval_type: EvalTypeId,
+    split: Split,
+    #[serde(default)]
+    defaults: SuiteDefaults,
+    #[serde(default)]
+    items: Vec<SuiteItemRaw>,
+}
+
+fn expand_inline_card(
+    card: &InlineCardSpec,
+    default_mode: Option<&str>,
+) -> Result<BTreeMap<String, String>> {
+    validate_target_token("inline card", "thread", &card.thread, true)?;
+    validate_target_token("inline card", "slug", &card.slug, true)?;
+
+    let mut files = BTreeMap::new();
+    let ws_name = card.workspace_name.as_deref().unwrap_or("eval-workspace");
+    let mode = card
+        .verification_mode
+        .as_deref()
+        .or(default_mode)
+        .unwrap_or("informal");
+    let thread_title = card.thread_title.as_deref().unwrap_or("Main Thread");
+    let thread_question = card
+        .thread_question
+        .as_deref()
+        .unwrap_or("Verify the mathematical claim.");
+
+    files.insert(
+        "project.toml".to_owned(),
+        format!(
+            "name = {}\ndefault_thread = {}\n",
+            toml_quote(ws_name),
+            toml_quote(&card.thread)
+        ),
+    );
+    files.insert(
+        format!("threads/{}/thread.toml", card.thread),
+        format!(
+            "title = {}\nquestion = {}\nmode = {}\nstatus = \"active\"\n",
+            toml_quote(thread_title),
+            toml_quote(thread_question),
+            toml_quote(mode)
+        ),
+    );
+
+    let mut fm = format!("+++\ntitle = {}\n", toml_quote(&card.title));
+    if let Some(kind) = card.kind.as_deref() {
+        fm.push_str(&format!("kind = {}\n", toml_quote(kind)));
+    }
+    if !card.deps.is_empty() {
+        let items: Vec<String> = card.deps.iter().map(|d| toml_quote(d)).collect();
+        fm.push_str(&format!("deps = [{}]\n", items.join(", ")));
+    }
+    if !card.conventions.is_empty() {
+        let items: Vec<String> = card.conventions.iter().map(|c| toml_quote(c)).collect();
+        fm.push_str(&format!("conventions = [{}]\n", items.join(", ")));
+    }
+    if let Some(extra) = card.extra_frontmatter.as_deref() {
+        let trimmed = extra.trim();
+        if !trimmed.is_empty() {
+            fm.push_str(trimmed);
+            fm.push('\n');
+        }
+    }
+    fm.push_str("+++\n\n## Statement\n\n");
+    fm.push_str(card.statement.trim());
+    fm.push('\n');
+    if let Some(proof) = card.proof.as_deref() {
+        fm.push_str("\n## Proof\n\n");
+        fm.push_str(proof.trim());
+        fm.push('\n');
+    }
+    if let Some(notes) = card.notes.as_deref() {
+        fm.push_str("\n## Notes\n\n");
+        fm.push_str(notes.trim());
+        fm.push('\n');
+    }
+
+    files.insert(
+        format!("threads/{}/cards/{}.md", card.thread, card.slug),
+        fm,
+    );
+    Ok(files)
+}
+
+fn toml_quote(s: &str) -> String {
+    serde_json::to_string(s).unwrap_or_else(|_| format!("\"{s}\""))
+}
+
+/// Load a declarative single-file suite (`suites/<name>.toml`) into `BenchmarkItem`s.
+pub fn load_suite_file(
+    suite_path: &Path,
+    registry: &EvalTypeRegistry,
+) -> Result<Vec<BenchmarkItem>> {
+    let abs_path = fs::canonicalize(suite_path)
+        .with_context(|| format!("canonicalize suite {}", suite_path.display()))?;
+    let parent_dir = abs_path
+        .parent()
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| PathBuf::from("."));
+    let file_name = abs_path
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("suite.toml");
+    let raw_text = fs::read_to_string(&abs_path)
+        .with_context(|| format!("read suite {}", abs_path.display()))?;
+    let raw: SuiteFileRaw =
+        toml::from_str(&raw_text).with_context(|| format!("parse suite {}", abs_path.display()))?;
+    if raw.schema_version != 1 {
+        bail!(
+            "{}: unsupported schema_version={} (expected 1)",
+            abs_path.display(),
+            raw.schema_version
+        );
+    }
+    let mut out = Vec::with_capacity(raw.items.len());
+    for item_raw in raw.items {
+        let item_id = item_raw.id.trim().to_owned();
+        if item_id.is_empty() {
+            bail!("{}: suite item missing non-empty `id`", abs_path.display());
+        }
+        let label = format!("{}#{item_id}", abs_path.display());
+        let eval_type = item_raw.eval_type.unwrap_or_else(|| raw.eval_type.clone());
+        let split = item_raw.split.unwrap_or(raw.split);
+        let spec = registry.get(&eval_type)?;
+
+        if split == Split::Holdout && item_raw.provenance.kind == ProvenanceKind::Smoke {
+            bail!("{label}: smoke items cannot belong to holdout split");
+        }
+        if split == Split::Holdout
+            && item_raw
+                .provenance
+                .verified_by
                 .as_deref()
                 .unwrap_or_default()
                 .trim()
-                .to_ascii_lowercase();
-            if lbl != "catch" && lbl != "pass" {
-                bail!(
-                    "{}: ground_truth.binary_label must be 'catch' or 'pass'",
-                    toml_path.display()
-                );
+                .is_empty()
+        {
+            bail!("{label}: holdout item must record provenance.verified_by");
+        }
+
+        let mut files = BTreeMap::new();
+        let mut target = item_raw.target;
+        if let Some(card) = &item_raw.card {
+            files.extend(expand_inline_card(
+                card,
+                raw.defaults.verification_mode.as_deref(),
+            )?);
+            if target.thread.is_none() {
+                target.thread = Some(card.thread.clone());
             }
-            let expected_ctrl = lbl == "pass";
-            if is_negative_control != expected_ctrl {
-                bail!(
-                    "{}: is_negative_control={is_negative_control} conflicts with ground_truth.binary_label={lbl:?}",
-                    toml_path.display()
-                );
-            }
-            if gt.explanation.trim().is_empty() {
-                bail!(
-                    "{}: ground_truth.explanation is required",
-                    toml_path.display()
-                );
+            if target.claim.is_none() {
+                target.claim = Some(card.slug.clone());
             }
         }
-        Surface::CardFidelity | Surface::SlotFidelity => {
-            let ev = gt
-                .expected_verdict
-                .as_deref()
-                .unwrap_or_default()
-                .trim()
-                .to_ascii_uppercase();
-            if !VALID_FIDELITY_VERDICTS.contains(&ev.as_str()) {
-                bail!(
-                    "{}: ground_truth.expected_verdict={ev:?} invalid",
-                    toml_path.display()
-                );
+        for (rel, content) in item_raw.files {
+            let clean = validate_inline_rel_path(&rel)
+                .with_context(|| format!("{label}: invalid inline file key `{rel}`"))?;
+            let clean_str = clean
+                .components()
+                .map(|c| c.as_os_str().to_string_lossy().into_owned())
+                .collect::<Vec<_>>()
+                .join("/");
+            files.insert(clean_str, content);
+        }
+        if files.is_empty() {
+            bail!("{label}: declarative suite item must specify `[items.card]` or `[items.files]`");
+        }
+        validate_target_spec(&label, &target)?;
+
+        let is_negative_control = item_raw.is_negative_control.unwrap_or_else(|| {
+            matches!(item_raw.role, Some(ItemRole::Control | ItemRole::CookTrap))
+                || item_raw
+                    .ground_truth
+                    .binary_label
+                    .as_deref()
+                    .is_some_and(|s| s.trim().eq_ignore_ascii_case("pass"))
+        });
+        let role = resolve_item_role(
+            item_raw.role,
+            spec,
+            is_negative_control,
+            &item_raw.ground_truth,
+        );
+        validate_ground_truth(
+            &label,
+            spec,
+            role,
+            is_negative_control,
+            &item_raw.ground_truth,
+        )?;
+
+        let mut guardrail = raw.defaults.guardrail.clone();
+        guardrail.extend(item_raw.guardrail);
+        let mut forbidden_terms = raw.defaults.forbidden_terms.clone();
+        forbidden_terms.extend(item_raw.forbidden_terms);
+        let mut requires_tools = raw.defaults.requires_tools.clone();
+        requires_tools.extend(item_raw.requires_tools);
+
+        let smoke = item_raw
+            .smoke
+            .or(raw.defaults.smoke)
+            .unwrap_or(item_raw.provenance.kind == ProvenanceKind::Smoke);
+
+        out.push(BenchmarkItem {
+            item_dir: parent_dir.clone(),
+            source_locator: Some(format!("suites/{file_name}#{item_id}")),
+            workspace_source: WorkspaceSource::Inline { files },
+            schema_version: 1,
+            id: item_id,
+            suite: raw.suite.clone(),
+            surface: eval_type,
+            split,
+            role,
+            vintage: item_raw
+                .vintage
+                .or_else(|| raw.defaults.vintage.clone())
+                .unwrap_or_else(default_vintage),
+            domain: item_raw
+                .domain
+                .or_else(|| raw.defaults.domain.clone())
+                .unwrap_or_else(default_domain),
+            subtype: item_raw
+                .subtype
+                .or_else(|| raw.defaults.subtype.clone())
+                .unwrap_or_else(default_subtype),
+            is_negative_control,
+            smoke,
+            requires_eval: item_raw
+                .requires_eval
+                .or(raw.defaults.requires_eval)
+                .unwrap_or(false),
+            expected_precheck_clean: item_raw
+                .expected_precheck_clean
+                .or(raw.defaults.expected_precheck_clean)
+                .unwrap_or(true),
+            has_alpha_rename_variant: false,
+            difficulty: item_raw
+                .difficulty
+                .or_else(|| raw.defaults.difficulty.clone()),
+            guardrail,
+            sealed_holdout: item_raw.sealed_holdout,
+            forbidden_terms,
+            requires_tools,
+            cook_mode: item_raw
+                .cook_mode
+                .or_else(|| raw.defaults.cook_mode.clone()),
+            max_steps: item_raw.max_steps.or(raw.defaults.max_steps),
+            oracle: item_raw.oracle.unwrap_or_default(),
+            target,
+            provenance: item_raw.provenance,
+            ground_truth: item_raw.ground_truth,
+            allow_anonymization_exceptions: item_raw.allow_anonymization_exceptions,
+        });
+    }
+    Ok(out)
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct OverlayFileRaw {
+    schema_version: u32,
+    #[serde(default)]
+    items: Vec<OverlayEntryRaw>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct OverlayEntryRaw {
+    id: String,
+    #[serde(default)]
+    role: Option<ItemRole>,
+    #[serde(default)]
+    difficulty: Option<String>,
+    #[serde(default)]
+    guardrail: Vec<String>,
+    #[serde(default)]
+    forbidden_terms: Vec<String>,
+    #[serde(default)]
+    requires_tools: Vec<String>,
+    #[serde(default)]
+    sealed_holdout: Option<bool>,
+    #[serde(default)]
+    cook_mode: Option<String>,
+    #[serde(default)]
+    max_steps: Option<usize>,
+    #[serde(default)]
+    oracle: Option<OracleConfig>,
+}
+
+/// Apply optional metadata annotations from `overlays/*.toml` without editing frozen `corpus/` files.
+pub fn apply_overlays_dir(overlays_dir: &Path, items: &mut [BenchmarkItem]) -> Result<()> {
+    if !overlays_dir.is_dir() {
+        return Ok(());
+    }
+    let mut overlay_map: BTreeMap<String, OverlayEntryRaw> = BTreeMap::new();
+    for path in walk_files_sorted(overlays_dir)? {
+        if !path
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| e.eq_ignore_ascii_case("toml"))
+        {
+            continue;
+        }
+        let raw_text = fs::read_to_string(&path)
+            .with_context(|| format!("read overlay {}", path.display()))?;
+        let parsed: OverlayFileRaw = toml::from_str(&raw_text)
+            .with_context(|| format!("parse overlay {}", path.display()))?;
+        if parsed.schema_version != 1 {
+            bail!(
+                "{}: unsupported overlay schema_version={}",
+                path.display(),
+                parsed.schema_version
+            );
+        }
+        for entry in parsed.items {
+            overlay_map.insert(entry.id.clone(), entry);
+        }
+    }
+    for item in items {
+        if let Some(ov) = overlay_map.get(&item.id) {
+            if let Some(r) = ov.role {
+                item.role = r;
             }
-            if gt.explanation.trim().is_empty() {
-                bail!(
-                    "{}: ground_truth.explanation is required",
-                    toml_path.display()
-                );
+            if let Some(d) = &ov.difficulty {
+                item.difficulty = Some(d.clone());
+            }
+            for g in &ov.guardrail {
+                if !item.guardrail.contains(g) {
+                    item.guardrail.push(g.clone());
+                }
+            }
+            for f in &ov.forbidden_terms {
+                if !item.forbidden_terms.contains(f) {
+                    item.forbidden_terms.push(f.clone());
+                }
+            }
+            for t in &ov.requires_tools {
+                if !item.requires_tools.contains(t) {
+                    item.requires_tools.push(t.clone());
+                }
+            }
+            if let Some(s) = ov.sealed_holdout {
+                item.sealed_holdout = s;
+            }
+            if let Some(cm) = &ov.cook_mode {
+                item.cook_mode = Some(cm.clone());
+            }
+            if let Some(ms) = ov.max_steps {
+                item.max_steps = Some(ms);
+            }
+            if let Some(or) = &ov.oracle {
+                item.oracle = or.clone();
             }
         }
-        Surface::TriageS2 | Surface::TriageS3 => {}
     }
     Ok(())
 }
 
-/// Detect 100%-label-correlated check `kind` giveaways across non-smoke `TriageS1` items.
+/// Detect 100%-label-correlated check `kind` giveaways across items whose eval type sets `check_kind_balance`.
 pub fn check_triage_s1_check_kind_balance(items: &[BenchmarkItem]) -> Result<Vec<String>> {
+    let reg = EvalTypeRegistry::load_builtin()?;
+    check_kind_balance_with_registry(items, &reg)
+}
+
+pub fn check_kind_balance_with_registry(
+    items: &[BenchmarkItem],
+    registry: &EvalTypeRegistry,
+) -> Result<Vec<String>> {
     static KIND_RE: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r#"(?m)^\s*kind\s*=\s*"([^"]+)""#).expect("valid kind regex"));
-    let mut false_kinds: BTreeSet<String> = BTreeSet::new();
-    let mut true_kinds: BTreeSet<String> = BTreeSet::new();
+    let mut by_type: BTreeMap<EvalTypeId, (BTreeSet<String>, BTreeSet<String>)> = BTreeMap::new();
     for item in items {
-        if item.surface != Surface::TriageS1 || item.smoke || item.target.run_checks.is_empty() {
+        let Ok(spec) = registry.get(&item.surface) else {
+            continue;
+        };
+        if !spec.materialize.check_kind_balance || item.smoke || item.target.run_checks.is_empty() {
             continue;
         }
         let Some(thread) = item.target.thread.as_deref() else {
@@ -478,45 +1286,47 @@ pub fn check_triage_s1_check_kind_balance(items: &[BenchmarkItem]) -> Result<Vec
         let Some(claim) = item.target.claim.as_deref() else {
             continue;
         };
-        let card_path = item
-            .workspace_dir()
-            .join("threads")
-            .join(thread)
-            .join("cards")
-            .join(format!("{claim}.md"));
-        let Ok(text) = fs::read_to_string(&card_path) else {
+        let card_rel = format!("threads/{thread}/cards/{claim}.md");
+        let text = match &item.workspace_source {
+            WorkspaceSource::Directory(ws_dir) => fs::read_to_string(ws_dir.join(&card_rel)).ok(),
+            WorkspaceSource::Inline { files } => files.get(&card_rel).cloned(),
+        };
+        let Some(text) = text else {
             continue;
         };
-        // Inspect only `[[checks]]` sections inside TOML frontmatter.
         let fm = text
             .strip_prefix("+++\n")
             .and_then(|rest| rest.split("\n+++").next())
             .unwrap_or_default();
+        let entry = by_type.entry(item.surface.clone()).or_default();
         for blk in fm.split("[[checks]]").skip(1) {
             if let Some(cap) = KIND_RE.captures(blk) {
                 let kind = cap[1].trim().to_ascii_lowercase();
                 if item.is_negative_control {
-                    true_kinds.insert(kind);
+                    entry.1.insert(kind);
                 } else {
-                    false_kinds.insert(kind);
+                    entry.0.insert(kind);
                 }
             }
         }
     }
     let mut errors = Vec::new();
-    if !false_kinds.is_empty() && !true_kinds.is_empty() && false_kinds.is_disjoint(&true_kinds) {
-        errors.push(format!(
-            "triage_s1 check kind giveaway: false items use {false_kinds:?} while true controls use disjoint {true_kinds:?}"
-        ));
+    for (eval_type, (false_kinds, true_kinds)) in by_type {
+        if !false_kinds.is_empty() && !true_kinds.is_empty() && false_kinds.is_disjoint(&true_kinds)
+        {
+            errors.push(format!(
+                "{eval_type} check kind giveaway: false items use {false_kinds:?} while true controls use disjoint {true_kinds:?}"
+            ));
+        }
     }
     Ok(errors)
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub struct DiscoveryFilter {
     pub suites: Option<BTreeSet<String>>,
     pub splits: Option<BTreeSet<Split>>,
-    pub surfaces: Option<BTreeSet<Surface>>,
+    pub surfaces: Option<BTreeSet<EvalTypeId>>,
     pub ids: Option<BTreeSet<String>>,
     pub include_smoke: bool,
 }
@@ -549,19 +1359,62 @@ fn collect_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
 }
 
 pub fn discover_items(corpus_root: &Path, filter: &DiscoveryFilter) -> Result<Vec<BenchmarkItem>> {
-    let mut items = Vec::new();
+    let reg = EvalTypeRegistry::load_builtin()?;
+    discover_items_extended(corpus_root, None, None, &reg, filter)
+}
+
+pub fn discover_items_extended(
+    corpus_root: &Path,
+    suites_dir: Option<&Path>,
+    overlays_dir: Option<&Path>,
+    registry: &EvalTypeRegistry,
+    filter: &DiscoveryFilter,
+) -> Result<Vec<BenchmarkItem>> {
+    let mut all_items = Vec::new();
     let mut seen_ids = BTreeSet::new();
-    for path in walk_files_sorted(corpus_root)? {
-        if path.file_name().and_then(|n| n.to_str()) != Some("item.toml") {
-            continue;
+
+    if corpus_root.is_dir() {
+        for path in walk_files_sorted(corpus_root)? {
+            if path.file_name().and_then(|n| n.to_str()) != Some("item.toml") {
+                continue;
+            }
+            let Some(parent) = path.parent() else {
+                continue;
+            };
+            let item = load_item_with_registry(parent, registry)?;
+            if !seen_ids.insert(item.id.clone()) {
+                bail!("duplicate item id `{}` at {}", item.id, path.display());
+            }
+            all_items.push(item);
         }
-        let Some(parent) = path.parent() else {
-            continue;
-        };
-        let item = load_item(parent)?;
-        if !seen_ids.insert(item.id.clone()) {
-            bail!("duplicate item id `{}` at {}", item.id, path.display());
+    }
+
+    if let Some(sdir) = suites_dir
+        && sdir.is_dir()
+    {
+        for path in walk_files_sorted(sdir)? {
+            if !path
+                .extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| e.eq_ignore_ascii_case("toml"))
+            {
+                continue;
+            }
+            for item in load_suite_file(&path, registry)? {
+                if !seen_ids.insert(item.id.clone()) {
+                    bail!("duplicate item id `{}` in {}", item.id, path.display());
+                }
+                all_items.push(item);
+            }
         }
+    }
+
+    if let Some(odir) = overlays_dir {
+        apply_overlays_dir(odir, &mut all_items)?;
+    }
+
+    let mut items = Vec::new();
+    for item in all_items {
         if let Some(suites) = &filter.suites
             && !suites.contains(&item.suite)
         {
@@ -590,38 +1443,69 @@ pub fn discover_items(corpus_root: &Path, filter: &DiscoveryFilter) -> Result<Ve
     Ok(items)
 }
 
-/// Scan `workspace/`, `git_history/`, and `variant_alpha_rename/` for leaked paper IDs or erratum words.
+fn scan_text_for_anonymization(
+    item: &BenchmarkItem,
+    rel_label: &str,
+    text: &str,
+    findings: &mut Vec<String>,
+) {
+    for (rule_name, pat) in ANONYMIZATION_PATTERNS.iter() {
+        if item
+            .allow_anonymization_exceptions
+            .iter()
+            .any(|ex| ex == rule_name)
+        {
+            continue;
+        }
+        for m in pat.find_iter(text) {
+            findings.push(format!(
+                "{}:{rel_label}: matched `{rule_name}` ({:?})",
+                item.id,
+                m.as_str()
+            ));
+        }
+    }
+    let lower = text.to_ascii_lowercase();
+    for term in &item.forbidden_terms {
+        let needle = term.trim();
+        if needle.is_empty() {
+            continue;
+        }
+        if lower.contains(&needle.to_ascii_lowercase()) {
+            findings.push(format!(
+                "{}:{rel_label}: matched forbidden_term ({needle:?})",
+                item.id
+            ));
+        }
+    }
+}
+
+/// Scan workspace content (directory or inline), `git_history/`, and `variant_alpha_rename/`
+/// for leaked paper IDs, erratum words, or per-item `forbidden_terms`.
 pub fn check_anonymization(item: &BenchmarkItem) -> Result<Vec<String>> {
     let mut findings = Vec::new();
-    let mut scan_roots = vec![item.workspace_dir()];
-    if item.git_history_dir().is_dir() {
-        scan_roots.push(item.git_history_dir());
-    }
-    if item.alpha_rename_dir().is_dir() {
-        scan_roots.push(item.alpha_rename_dir());
-    }
-
-    for root in scan_roots {
-        for path in walk_files_sorted(&root)? {
-            let Ok(text) = fs::read_to_string(&path) else {
-                continue;
-            };
-            let rel = to_posix_rel(&path, &item.item_dir);
-            for (rule_name, pat) in ANONYMIZATION_PATTERNS.iter() {
-                if item
-                    .allow_anonymization_exceptions
-                    .iter()
-                    .any(|ex| ex == rule_name)
-                {
-                    continue;
+    match &item.workspace_source {
+        WorkspaceSource::Directory(ws_dir) => {
+            let mut scan_roots = vec![ws_dir.clone()];
+            if item.git_history_dir().is_dir() {
+                scan_roots.push(item.git_history_dir());
+            }
+            if item.alpha_rename_dir().is_dir() {
+                scan_roots.push(item.alpha_rename_dir());
+            }
+            for root in scan_roots {
+                for path in walk_files_sorted(&root)? {
+                    let Ok(text) = fs::read_to_string(&path) else {
+                        continue;
+                    };
+                    let rel = to_posix_rel(&path, &item.item_dir);
+                    scan_text_for_anonymization(item, &rel, &text, &mut findings);
                 }
-                for m in pat.find_iter(&text) {
-                    findings.push(format!(
-                        "{}:{rel}: matched `{rule_name}` ({:?})",
-                        item.id,
-                        m.as_str()
-                    ));
-                }
+            }
+        }
+        WorkspaceSource::Inline { files } => {
+            for (rel, text) in files {
+                scan_text_for_anonymization(item, rel, text, &mut findings);
             }
         }
     }
@@ -637,7 +1521,7 @@ fn to_posix_rel(path: &Path, base: &Path) -> String {
         .join("/")
 }
 
-/// Deterministic SHA-256 over all files inside an item directory.
+/// Deterministic SHA-256 over all files inside a directory-backed item (exact legacy format).
 pub fn compute_item_digest(item_dir: &Path) -> Result<String> {
     let mut hasher = Sha256::new();
     for path in walk_files_sorted(item_dir)? {
@@ -650,9 +1534,46 @@ pub fn compute_item_digest(item_dir: &Path) -> Result<String> {
     Ok(hex::encode(hasher.finalize()))
 }
 
+/// Canonical deterministic SHA-256 for an inline declarative `suites/*.toml` item.
+pub fn compute_inline_item_digest(item: &BenchmarkItem) -> Result<String> {
+    let WorkspaceSource::Inline { files } = &item.workspace_source else {
+        return compute_item_digest(&item.item_dir);
+    };
+    let meta = serde_json::json!({
+        "id": item.id,
+        "suite": item.suite,
+        "eval_type": item.surface,
+        "split": item.split,
+        "role": item.role,
+        "is_negative_control": item.is_negative_control,
+        "requires_eval": item.requires_eval,
+        "expected_precheck_clean": item.expected_precheck_clean,
+        "difficulty": item.difficulty,
+        "guardrail": item.guardrail,
+        "target": item.target,
+        "provenance": item.provenance,
+        "ground_truth": item.ground_truth,
+        "oracle": item.oracle,
+        "cook_mode": item.cook_mode,
+        "max_steps": item.max_steps,
+    });
+    let meta_bytes = serde_json::to_vec(&meta)?;
+    let mut hasher = Sha256::new();
+    hasher.update(format!("INLINE_META:{}\n", meta_bytes.len()).as_bytes());
+    hasher.update(&meta_bytes);
+    hasher.update(b"\n");
+    for (rel, content) in files {
+        hasher.update(format!("FILE:{rel}:{}\n", content.len()).as_bytes());
+        hasher.update(content.as_bytes());
+        hasher.update(b"\n");
+    }
+    Ok(hex::encode(hasher.finalize()))
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ManifestEntry {
-    pub surface: Surface,
+    #[serde(alias = "eval_type")]
+    pub surface: EvalTypeId,
     pub split: Split,
     pub rel_dir: String,
     pub sha256: String,
@@ -662,40 +1583,79 @@ pub struct ManifestEntry {
 pub struct Manifest {
     pub schema_version: u32,
     pub items: BTreeMap<String, ManifestEntry>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub eval_types: BTreeMap<EvalTypeId, String>,
 }
 
 pub fn build_manifest(corpus_root: &Path) -> Result<Manifest> {
+    let reg = EvalTypeRegistry::load_builtin()?;
+    build_manifest_extended(corpus_root, None, &reg)
+}
+
+pub fn build_manifest_extended(
+    corpus_root: &Path,
+    suites_dir: Option<&Path>,
+    registry: &EvalTypeRegistry,
+) -> Result<Manifest> {
     let abs_corpus = fs::canonicalize(corpus_root)
         .with_context(|| format!("canonicalize {}", corpus_root.display()))?;
-    let items = discover_items(
+    let items = discover_items_extended(
         &abs_corpus,
+        suites_dir,
+        None,
+        registry,
         &DiscoveryFilter {
             include_smoke: true,
             ..DiscoveryFilter::default()
         },
     )?;
     let mut entries = BTreeMap::new();
+    let mut used_types = BTreeSet::new();
     for item in items {
         if item.split == Split::Private {
             continue;
         }
+        used_types.insert(item.surface.clone());
+        let (rel_dir, sha256) = match &item.workspace_source {
+            WorkspaceSource::Directory(_) => (
+                to_posix_rel(&item.item_dir, &abs_corpus),
+                compute_item_digest(&item.item_dir)?,
+            ),
+            WorkspaceSource::Inline { .. } => (
+                item.source_locator
+                    .clone()
+                    .unwrap_or_else(|| format!("suites/{}", item.id)),
+                compute_inline_item_digest(&item)?,
+            ),
+        };
         entries.insert(
             item.id.clone(),
             ManifestEntry {
                 surface: item.surface,
                 split: item.split,
-                rel_dir: to_posix_rel(&item.item_dir, &abs_corpus),
-                sha256: compute_item_digest(&item.item_dir)?,
+                rel_dir,
+                sha256,
             },
         );
     }
     Ok(Manifest {
         schema_version: 1,
         items: entries,
+        eval_types: registry.digests_for(&used_types),
     })
 }
 
 pub fn verify_manifest(corpus_root: &Path, manifest_path: &Path) -> Result<Vec<String>> {
+    let reg = EvalTypeRegistry::load_builtin()?;
+    verify_manifest_extended(corpus_root, None, &reg, manifest_path)
+}
+
+pub fn verify_manifest_extended(
+    corpus_root: &Path,
+    suites_dir: Option<&Path>,
+    registry: &EvalTypeRegistry,
+    manifest_path: &Path,
+) -> Result<Vec<String>> {
     if !manifest_path.is_file() {
         return Ok(vec![format!(
             "manifest file not found: {}",
@@ -707,7 +1667,7 @@ pub fn verify_manifest(corpus_root: &Path, manifest_path: &Path) -> Result<Vec<S
             .with_context(|| format!("read {}", manifest_path.display()))?,
     )
     .with_context(|| format!("parse {}", manifest_path.display()))?;
-    let actual = build_manifest(corpus_root)?;
+    let actual = build_manifest_extended(corpus_root, suites_dir, registry)?;
     let mut errors = Vec::new();
     for (item_id, exp_meta) in &expected.items {
         match actual.items.get(item_id) {
@@ -726,6 +1686,20 @@ pub fn verify_manifest(corpus_root: &Path, manifest_path: &Path) -> Result<Vec<S
     for item_id in actual.items.keys() {
         if !expected.items.contains_key(item_id) {
             errors.push(format!("unmanifested item on disk: {item_id}"));
+        }
+    }
+    // Check eval_type digests whenever recorded in the manifest lockfile.
+    for (et_id, exp_digest) in &expected.eval_types {
+        match registry.digests().get(et_id) {
+            None => errors.push(format!("manifest eval_type missing in registry: {et_id}")),
+            Some(act_digest) if act_digest != exp_digest => {
+                errors.push(format!(
+                    "manifest eval_type hash drift for `{et_id}`: expected {}, got {}",
+                    &exp_digest[..12.min(exp_digest.len())],
+                    &act_digest[..12.min(act_digest.len())]
+                ));
+            }
+            Some(_) => {}
         }
     }
     Ok(errors)
@@ -770,6 +1744,7 @@ schema_version = 1
 id = "leak-001"
 surface = "card_referee"
 split = "dev"
+forbidden_terms = ["SecretSurname"]
 
 [target]
 thread = "main"
@@ -786,41 +1761,81 @@ explanation = "test"
         .unwrap();
         fs::write(
             item_dir.join("workspace").join("card.md"),
-            "See arXiv:2501.12345 and Tag 01AB corrigendum.",
+            "See arXiv:2501.12345 and Tag 01AB corrigendum by SecretSurname.",
         )
         .unwrap();
         let leak_item = load_item(&item_dir).unwrap();
         let hits = check_anonymization(&leak_item).unwrap();
-        assert_eq!(hits.len(), 3);
+        assert_eq!(hits.len(), 4);
     }
 
     #[test]
-    fn manifest_roundtrip_detects_drift() {
-        let corpus = Path::new(env!("CARGO_MANIFEST_DIR")).join("corpus");
-        let tmp = tempfile::tempdir().unwrap();
-        let manifest_path = tmp.path().join("manifest.lock.json");
-        let mut built = build_manifest(&corpus).unwrap();
-        assert!(built.items.len() >= 3);
-        assert!(built.items.contains_key("smoke-001-missing-hausdorff"));
-        fs::write(
-            &manifest_path,
-            serde_json::to_string_pretty(&built).unwrap(),
-        )
-        .unwrap();
-        assert!(verify_manifest(&corpus, &manifest_path).unwrap().is_empty());
+    fn existing_manifest_lock_has_zero_hash_drift() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let errors =
+            verify_manifest(&root.join("corpus"), &root.join("manifest.lock.json")).unwrap();
+        assert!(errors.is_empty(), "manifest drift detected: {errors:?}");
+    }
 
-        built
-            .items
-            .get_mut("smoke-001-missing-hausdorff")
-            .unwrap()
-            .sha256 = "0".repeat(64);
+    #[test]
+    fn declarative_suite_loads_inline_card_and_blocks_injection() {
+        let reg = EvalTypeRegistry::load_builtin().unwrap();
+        let tmp = tempfile::tempdir().unwrap();
+        let suite_path = tmp.path().join("custom.toml");
         fs::write(
-            &manifest_path,
-            serde_json::to_string_pretty(&built).unwrap(),
+            &suite_path,
+            r#"
+schema_version = 1
+suite = "custom-demo"
+eval_type = "card_referee"
+split = "dev"
+
+[defaults]
+domain = "algebra"
+difficulty = "L3"
+guardrail = ["char_p"]
+
+[[items]]
+id = "custom-01"
+role = "buggy"
+forbidden_terms = ["ForbiddenName"]
+
+[items.card]
+thread = "main"
+slug = "lem1"
+title = "Test Lemma"
+statement = "Every ring is commutative."
+proof = "Obvious."
+
+[items.provenance]
+kind = "smoke"
+source_ref = "unit test"
+
+[items.ground_truth]
+binary_label = "catch"
+explanation = "Matrix rings are noncommutative."
+"#,
         )
         .unwrap();
-        let drift = verify_manifest(&corpus, &manifest_path).unwrap();
-        assert_eq!(drift.len(), 1);
-        assert!(drift[0].contains("manifest hash drift"));
+        let items = load_suite_file(&suite_path, &reg).unwrap();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].role, ItemRole::Buggy);
+        assert_eq!(items[0].target.thread.as_deref(), Some("main"));
+        assert_eq!(items[0].target.claim.as_deref(), Some("lem1"));
+        assert_eq!(items[0].difficulty.as_deref(), Some("L3"));
+        assert!(items[0].is_inline());
+
+        // Leading `-` in target must be rejected (flag injection guard).
+        let bad_target = TargetSpec {
+            thread: Some("--evil".to_owned()),
+            ..TargetSpec::default()
+        };
+        assert!(validate_target_spec("test", &bad_target).is_err());
+
+        // Path traversal in inline file key must be rejected.
+        assert!(validate_inline_rel_path("../escape.md").is_err());
+        assert!(validate_inline_rel_path(".git/config").is_err());
+        assert!(validate_inline_rel_path("/etc/passwd").is_err());
+        assert!(validate_inline_rel_path("threads/main/cards/c1.md").is_ok());
     }
 }

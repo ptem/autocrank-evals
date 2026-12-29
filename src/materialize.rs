@@ -1,4 +1,5 @@
-//! Workspace materialization with isolated `AUTOCRANK_CONFIG_DIR` and real `run-check`/`precheck`.
+//! Workspace materialization with isolated `AUTOCRANK_CONFIG_DIR`, full env scrubbing,
+//! declarative eval-type setup/prechecks, and real `run-check`.
 
 use std::collections::BTreeMap;
 use std::env;
@@ -11,7 +12,43 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, anyhow, bail};
 
-use crate::schema::{BenchmarkItem, Surface, Variant, walk_files_sorted};
+use crate::eval_type::{EvalTypeSpec, TemplateVars, render_argv_template};
+use crate::schema::{
+    BenchmarkItem, Variant, WorkspaceSource, validate_inline_rel_path, walk_files_sorted,
+};
+
+/// Environment variables scrubbed in quota-only mode, matching `autocrank/src/drivers/cli.rs`.
+pub const QUOTA_ONLY_SCRUB_ENV_VARS: &[&str] = &[
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+    "ANTHROPIC_BASE_URL",
+    "ANTHROPIC_CUSTOM_HEADERS",
+    "CLAUDE_CODE_USE_BEDROCK",
+    "ANTHROPIC_BEDROCK_BASE_URL",
+    "AWS_BEARER_TOKEN_BEDROCK",
+    "CLAUDE_CODE_USE_VERTEX",
+    "ANTHROPIC_VERTEX_BASE_URL",
+    "ANTHROPIC_VERTEX_PROJECT_ID",
+    "CLOUD_ML_REGION",
+    "CLAUDE_CODE_USE_FOUNDRY",
+    "ANTHROPIC_FOUNDRY_API_KEY",
+    "ANTHROPIC_FOUNDRY_RESOURCE",
+    "ANTHROPIC_FOUNDRY_BASE_URL",
+    "OPENAI_API_KEY",
+    "CODEX_API_KEY",
+    "OPENAI_BASE_URL",
+    "AZURE_OPENAI_API_KEY",
+    "AZURE_OPENAI_ENDPOINT",
+    "AZURE_OPENAI_API_VERSION",
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY",
+    "GOOGLE_GENAI_USE_VERTEXAI",
+    "GOOGLE_APPLICATION_CREDENTIALS",
+    "VERTEX_PROJECT",
+    "VERTEX_LOCATION",
+    "GOOGLE_GEMINI_BASE_URL",
+    "GOOGLE_VERTEX_BASE_URL",
+];
 
 #[derive(Debug, Clone)]
 pub struct MaterializedWorkspace {
@@ -31,6 +68,7 @@ pub struct MaterializeOptions<'a> {
     pub max_eval_rounds: u32,
     pub drivers_toml: Option<&'a str>,
     pub allow_api_billing: bool,
+    pub extra_scrub_env_vars: &'a [String],
 }
 
 #[derive(Debug, Clone)]
@@ -48,6 +86,18 @@ pub fn build_isolated_env(
     spool_dir: &Path,
     allow_api_billing: bool,
 ) -> BTreeMap<String, String> {
+    build_isolated_env_with_scrub(config_dir, spool_dir, allow_api_billing, &[])
+}
+
+/// Like `build_isolated_env`, additionally scrubbing custom `api_key_env` vars when
+/// `allow_api_billing` is false.
+#[must_use]
+pub fn build_isolated_env_with_scrub(
+    config_dir: &Path,
+    spool_dir: &Path,
+    allow_api_billing: bool,
+    extra_scrub_env_vars: &[String],
+) -> BTreeMap<String, String> {
     let mut env_map: BTreeMap<String, String> = env::vars().collect();
     env_map.insert(
         "AUTOCRANK_CONFIG_DIR".to_owned(),
@@ -58,26 +108,37 @@ pub fn build_isolated_env(
         spool_dir.to_string_lossy().into_owned(),
     );
     env_map.remove("AUTOCRANK_COOK_WORKER");
+    env_map.remove("AUTOCRANK_ALLOW_API_BILLING");
     if !allow_api_billing {
-        env_map.remove("ANTHROPIC_API_KEY");
-        env_map.remove("GEMINI_API_KEY");
-        env_map.remove("GOOGLE_API_KEY");
-        env_map.remove("GOOGLE_GEMINI_BASE_URL");
-        env_map.remove("OPENAI_API_KEY");
+        for var in QUOTA_ONLY_SCRUB_ENV_VARS {
+            env_map.remove(*var);
+        }
+        for var in extra_scrub_env_vars {
+            env_map.remove(var);
+        }
     }
     env_map
 }
 
+/// Write isolated `settings.toml` (setting `driver_billing = "allow_api_key"` ONLY when the
+/// user explicitly opted in via CLI `--allow-api-billing`) and optional `drivers.toml`.
 pub fn write_isolated_config(
     config_dir: &Path,
     eval_mode: &str,
     max_eval_rounds: u32,
     drivers_toml: Option<&str>,
+    allow_api_billing: bool,
 ) -> Result<()> {
     fs::create_dir_all(config_dir)
         .with_context(|| format!("create config_dir {}", config_dir.display()))?;
-    let settings_body =
-        format!("referee_eval = \"{eval_mode}\"\nreferee_eval_max_rounds = {max_eval_rounds}\n");
+    let billing_mode = if allow_api_billing {
+        "allow_api_key"
+    } else {
+        "quota_only"
+    };
+    let settings_body = format!(
+        "referee_eval = \"{eval_mode}\"\nreferee_eval_max_rounds = {max_eval_rounds}\ndriver_billing = \"{billing_mode}\"\n"
+    );
     fs::write(config_dir.join("settings.toml"), settings_body)?;
     if let Some(body) = drivers_toml {
         fs::write(config_dir.join("drivers.toml"), body)?;
@@ -205,15 +266,27 @@ fn overlay_tree(src: &Path, dst: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Verify that a `triage_s1` target card carries no `## Proof` body and no `proof_file` key.
-fn verify_triage_s1_card_proof_free(ws_dir: &Path, thread: &str, claim: &str) -> Result<()> {
+fn write_inline_files(files: &BTreeMap<String, String>, dst: &Path) -> Result<()> {
+    for (rel, content) in files {
+        let clean = validate_inline_rel_path(rel)?;
+        let out = dst.join(&clean);
+        if let Some(parent) = out.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::write(&out, content).with_context(|| format!("write inline {}", out.display()))?;
+    }
+    Ok(())
+}
+
+/// Verify that a proof-free target card carries no `## Proof` body and no `proof_file` key.
+fn verify_card_proof_free(ws_dir: &Path, thread: &str, claim: &str) -> Result<()> {
     let card_path = ws_dir
         .join("threads")
         .join(thread)
         .join("cards")
         .join(format!("{claim}.md"));
     let text = fs::read_to_string(&card_path)
-        .with_context(|| format!("read triage_s1 card {}", card_path.display()))?;
+        .with_context(|| format!("read proof-free card {}", card_path.display()))?;
     let (fm, body) = if let Some(rest) = text.strip_prefix("+++\n") {
         rest.split_once("\n+++").unwrap_or(("", &text))
     } else {
@@ -223,7 +296,7 @@ fn verify_triage_s1_card_proof_free(ws_dir: &Path, thread: &str, claim: &str) ->
         let t = line.trim();
         if t.starts_with("proof_file") && t.contains('=') {
             bail!(
-                "{}: triage_s1 card must not declare `proof_file`",
+                "{}: proof-free eval card must not declare `proof_file`",
                 card_path.display()
             );
         }
@@ -238,7 +311,7 @@ fn verify_triage_s1_card_proof_free(ws_dir: &Path, thread: &str, claim: &str) ->
         }
         if in_proof && !t.is_empty() {
             bail!(
-                "{}: triage_s1 card must have an empty `## Proof` section (found: {t:?})",
+                "{}: proof-free eval card must have an empty `## Proof` section (found: {t:?})",
                 card_path.display()
             );
         }
@@ -246,8 +319,28 @@ fn verify_triage_s1_card_proof_free(ws_dir: &Path, thread: &str, claim: &str) ->
     Ok(())
 }
 
-/// Materialize an anonymized throwaway workspace with real git commits and `run-check` receipts.
+fn build_materialize_vars(item: &BenchmarkItem, ws_dir: &Path) -> TemplateVars {
+    TemplateVars {
+        ws: ws_dir.to_string_lossy().into_owned(),
+        item_id: item.id.clone(),
+        thread: item.target.thread.clone(),
+        claim: item.target.claim.clone(),
+        against: item.target.against.clone(),
+        against_excerpt: item.target.against_excerpt,
+        slug: item.target.slug.clone(),
+        slot: item.target.slot.clone(),
+        path: item.target.path.clone(),
+        extra: item.target.extra.clone(),
+        cook_mode: item.cook_mode.clone(),
+        max_steps: item.max_steps,
+        ..TemplateVars::default()
+    }
+}
+
+/// Materialize an anonymized throwaway workspace with real git commits, `run-check` receipts,
+/// and declarative eval-type setup/prechecks.
 pub fn materialize_item(
+    spec: &EvalTypeSpec,
     item: &BenchmarkItem,
     dst_root: &Path,
     opts: &MaterializeOptions<'_>,
@@ -262,38 +355,57 @@ pub fn materialize_item(
         opts.eval_mode,
         opts.max_eval_rounds,
         opts.drivers_toml,
+        opts.allow_api_billing,
     )?;
-    let env_map = build_isolated_env(&config_dir, &spool_dir, opts.allow_api_billing);
+    let env_map = build_isolated_env_with_scrub(
+        &config_dir,
+        &spool_dir,
+        opts.allow_api_billing,
+        opts.extra_scrub_env_vars,
+    );
 
     run_git(&ws_dir, &["init", "-q", "-b", "main"])?;
 
-    // Replay ordered baseline snapshots under git_history/ (e.g., v1/) before overlaying workspace/.
-    let hist_dir = item.git_history_dir();
-    if hist_dir.is_dir() {
-        let mut rev_dirs: Vec<PathBuf> = fs::read_dir(&hist_dir)?
-            .filter_map(|e| e.ok().map(|x| x.path()))
-            .filter(|p| p.is_dir())
-            .collect();
-        rev_dirs.sort();
-        for rev_dir in rev_dirs {
-            overlay_tree(&rev_dir, &ws_dir)?;
-            run_git(&ws_dir, &["add", "-A"])?;
-            let rev_name = rev_dir
-                .file_name()
-                .and_then(|s| s.to_str())
-                .unwrap_or("baseline");
-            let msg = format!("baseline:{rev_name}");
-            run_git(&ws_dir, &["commit", "-q", "-m", &msg])?;
-        }
-    }
+    match &item.workspace_source {
+        WorkspaceSource::Directory(src_ws) => {
+            // Replay ordered baseline snapshots under git_history/ (e.g., v1/) before overlaying workspace/.
+            let hist_dir = item.git_history_dir();
+            if hist_dir.is_dir() {
+                let mut rev_dirs: Vec<PathBuf> = fs::read_dir(&hist_dir)?
+                    .filter_map(|e| e.ok().map(|x| x.path()))
+                    .filter(|p| p.is_dir())
+                    .collect();
+                rev_dirs.sort();
+                for rev_dir in rev_dirs {
+                    overlay_tree(&rev_dir, &ws_dir)?;
+                    run_git(&ws_dir, &["add", "-A"])?;
+                    let rev_name = rev_dir
+                        .file_name()
+                        .and_then(|s| s.to_str())
+                        .unwrap_or("baseline");
+                    let msg = format!("baseline:{rev_name}");
+                    run_git(&ws_dir, &["commit", "-q", "-m", &msg])?;
+                }
+            }
 
-    overlay_tree(&item.workspace_dir(), &ws_dir)?;
-    if opts.variant == Variant::AlphaRename {
-        let alpha_dir = item.alpha_rename_dir();
-        if !alpha_dir.is_dir() {
-            bail!("item {} has no variant_alpha_rename/ directory", item.id);
+            overlay_tree(src_ws, &ws_dir)?;
+            if opts.variant == Variant::AlphaRename {
+                let alpha_dir = item.alpha_rename_dir();
+                if !alpha_dir.is_dir() {
+                    bail!("item {} has no variant_alpha_rename/ directory", item.id);
+                }
+                overlay_tree(&alpha_dir, &ws_dir)?;
+            }
         }
-        overlay_tree(&alpha_dir, &ws_dir)?;
+        WorkspaceSource::Inline { files } => {
+            if opts.variant == Variant::AlphaRename {
+                bail!(
+                    "item {} is inline and has no variant_alpha_rename/ overlay",
+                    item.id
+                );
+            }
+            write_inline_files(files, &ws_dir)?;
+        }
     }
 
     run_git(&ws_dir, &["add", "-A"])?;
@@ -333,100 +445,73 @@ pub fn materialize_item(
         }
     }
 
-    // Verify deterministic precheck state upfront.
+    let vars = build_materialize_vars(item, &ws_dir);
+
+    // Run optional declarative setup commands (e.g. `lock-statement`) and commit any changes so
+    // git worktree commands (`cook`) start from a clean HEAD.
+    if !spec.materialize.setup_commands.is_empty() {
+        for cmd_tmpl in &spec.materialize.setup_commands {
+            let args = render_argv_template(cmd_tmpl, &vars)?;
+            let res = run_command_capture(opts.autocrank_bin, &args, None, Some(&env_map), None)?;
+            if res.exit_code != Some(0) {
+                bail!(
+                    "materialization setup command {:?} failed for {}:\nstdout:\n{}\nstderr:\n{}",
+                    args,
+                    item.id,
+                    res.stdout,
+                    res.stderr
+                );
+            }
+        }
+        run_git(&ws_dir, &["add", "-A"])?;
+        let post_setup = run_git(&ws_dir, &["status", "--porcelain"])?;
+        if !post_setup.stdout.trim().is_empty() {
+            run_git(&ws_dir, &["commit", "-q", "-m", "fixture:setup"])?;
+        }
+    }
+
+    if spec.materialize.forbid_proof_body {
+        let thread = item
+            .target
+            .thread
+            .as_deref()
+            .ok_or_else(|| anyhow!("{}: target.thread required", item.id))?;
+        let claim = item
+            .target
+            .claim
+            .as_deref()
+            .ok_or_else(|| anyhow!("{}: target.claim required", item.id))?;
+        verify_card_proof_free(&ws_dir, thread, claim)?;
+    }
+
+    if spec.materialize.run_workspace_check {
+        let chk_args = vec![
+            "--root".to_owned(),
+            ws_dir.to_string_lossy().into_owned(),
+            "check".to_owned(),
+        ];
+        let chk_res =
+            run_command_capture(opts.autocrank_bin, &chk_args, None, Some(&env_map), None)?;
+        if chk_res.exit_code != Some(0) {
+            bail!(
+                "autocrank check failed for {}:\nstdout:\n{}\nstderr:\n{}",
+                item.id,
+                chk_res.stdout,
+                chk_res.stderr
+            );
+        }
+    }
+
     let mut precheck_ok = true;
     let mut precheck_stdout = String::new();
     let mut precheck_stderr = String::new();
 
-    match item.surface {
-        Surface::CardReferee => {
-            let thread = item
-                .target
-                .thread
-                .as_deref()
-                .ok_or_else(|| anyhow!("{}: target.thread required", item.id))?;
-            let claim = item
-                .target
-                .claim
-                .as_deref()
-                .ok_or_else(|| anyhow!("{}: target.claim required", item.id))?;
-            let args = vec![
-                "--root".to_owned(),
-                ws_dir.to_string_lossy().into_owned(),
-                "referee".to_owned(),
-                "precheck".to_owned(),
-                thread.to_owned(),
-                claim.to_owned(),
-            ];
-            let res = run_command_capture(opts.autocrank_bin, &args, None, Some(&env_map), None)?;
-            precheck_ok = res.exit_code == Some(0);
-            precheck_stdout = res.stdout;
-            precheck_stderr = res.stderr;
-        }
-        Surface::SeamAudit => {
-            let slug = item
-                .target
-                .slug
-                .as_deref()
-                .ok_or_else(|| anyhow!("{}: target.slug required", item.id))?;
-            let mut args = vec![
-                "--root".to_owned(),
-                ws_dir.to_string_lossy().into_owned(),
-                "manuscript".to_owned(),
-                "precheck".to_owned(),
-                slug.to_owned(),
-            ];
-            if let Some(path) = &item.target.path {
-                args.push(path.clone());
-            }
-            let res = run_command_capture(opts.autocrank_bin, &args, None, Some(&env_map), None)?;
-            precheck_ok = res.exit_code == Some(0);
-            precheck_stdout = res.stdout;
-            precheck_stderr = res.stderr;
-        }
-        Surface::TriageS1 => {
-            let thread = item
-                .target
-                .thread
-                .as_deref()
-                .ok_or_else(|| anyhow!("{}: target.thread required", item.id))?;
-            let claim = item
-                .target
-                .claim
-                .as_deref()
-                .ok_or_else(|| anyhow!("{}: target.claim required", item.id))?;
-            verify_triage_s1_card_proof_free(&ws_dir, thread, claim)?;
-            let chk_args = vec![
-                "--root".to_owned(),
-                ws_dir.to_string_lossy().into_owned(),
-                "check".to_owned(),
-            ];
-            let chk_res =
-                run_command_capture(opts.autocrank_bin, &chk_args, None, Some(&env_map), None)?;
-            if chk_res.exit_code != Some(0) {
-                bail!(
-                    "autocrank check failed for {}:\nstdout:\n{}\nstderr:\n{}",
-                    item.id,
-                    chk_res.stdout,
-                    chk_res.stderr
-                );
-            }
-            let pre_args = vec![
-                "--root".to_owned(),
-                ws_dir.to_string_lossy().into_owned(),
-                "triage".to_owned(),
-                "falsify".to_owned(),
-                thread.to_owned(),
-                claim.to_owned(),
-                "--precheck".to_owned(),
-            ];
-            let res =
-                run_command_capture(opts.autocrank_bin, &pre_args, None, Some(&env_map), None)?;
-            precheck_ok = res.exit_code == Some(0);
-            precheck_stdout = res.stdout;
-            precheck_stderr = res.stderr;
-        }
-        _ => {}
+    if let Some(pre_tmpl) = &spec.materialize.precheck_command {
+        let args = render_argv_template(pre_tmpl, &vars)?;
+        let res = run_command_capture(opts.autocrank_bin, &args, None, Some(&env_map), None)?;
+        precheck_ok = res.exit_code == Some(0);
+        precheck_stdout = res.stdout;
+        precheck_stderr = res.stderr;
     }
 
     Ok(MaterializedWorkspace {
@@ -437,4 +522,35 @@ pub fn materialize_item(
         precheck_stdout,
         precheck_stderr,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn isolated_config_gates_driver_billing_strictly_on_allow_api_billing() {
+        let tmp = tempfile::tempdir().unwrap();
+        let cfg_off = tmp.path().join("off");
+        write_isolated_config(&cfg_off, "auto", 3, None, false).unwrap();
+        let off_txt = fs::read_to_string(cfg_off.join("settings.toml")).unwrap();
+        assert!(off_txt.contains("driver_billing = \"quota_only\""));
+
+        let cfg_on = tmp.path().join("on");
+        write_isolated_config(&cfg_on, "off", 1, None, true).unwrap();
+        let on_txt = fs::read_to_string(cfg_on.join("settings.toml")).unwrap();
+        assert!(on_txt.contains("driver_billing = \"allow_api_key\""));
+    }
+
+    #[test]
+    fn isolated_env_scrubs_all_provider_keys_and_custom_vars_when_quota_only() {
+        let tmp = tempfile::tempdir().unwrap();
+        let extra = vec!["OPENROUTER_API_KEY".to_owned()];
+        let env_map = build_isolated_env_with_scrub(tmp.path(), tmp.path(), false, &extra);
+        for var in QUOTA_ONLY_SCRUB_ENV_VARS {
+            assert!(!env_map.contains_key(*var), "failed to scrub {var}");
+        }
+        assert!(!env_map.contains_key("OPENROUTER_API_KEY"));
+        assert!(!env_map.contains_key("AUTOCRANK_ALLOW_API_BILLING"));
+    }
 }

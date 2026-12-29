@@ -1,26 +1,27 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::ExitCode;
-
-use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 
 use autocrank_evals::compare::format_comparison;
-use autocrank_evals::materialize::{MaterializeOptions, materialize_item, run_command_capture};
-use autocrank_evals::runner::{EvalMode, RunOptions, run_suite};
+use autocrank_evals::eval_type::{EvalTypeId, EvalTypeRegistry};
+use autocrank_evals::materialize::{MaterializeOptions, materialize_item};
+use autocrank_evals::matrix::{MatrixRunOptions, run_matrix};
+use autocrank_evals::oracle::{DEFAULT_ORACLE_TIMEOUT_SECS, run_oracle_self_test};
+use autocrank_evals::runner::{EvalMode, RunOptions, check_bwrap_preflight, run_suite};
 use autocrank_evals::schema::{
-    DiscoveryFilter, Split, Surface, Variant, build_manifest, check_anonymization,
-    check_triage_s1_check_kind_balance, discover_items, verify_manifest,
+    DiscoveryFilter, Split, Variant, build_manifest_extended, check_anonymization,
+    check_kind_balance_with_registry, discover_items_extended, verify_manifest_extended,
 };
 
 #[derive(Debug, Parser)]
 #[command(
     name = "autocrank-evals",
     version,
-    about = "Benchmark corpus validator, runner, and comparator for autocrank"
+    about = "Config-driven benchmark corpus validator, runner, matrix harness, and comparator for autocrank"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -62,6 +63,15 @@ impl From<CliEvalMode> for EvalMode {
 struct RunArgs {
     #[arg(long, default_value = "corpus")]
     corpus: PathBuf,
+    /// Optional directory containing declarative single-file `suites/*.toml` benchmarks.
+    #[arg(long)]
+    suites_dir: Option<PathBuf>,
+    /// Optional directory containing custom or overridden `eval_types/*.toml` specs.
+    #[arg(long)]
+    eval_types_dir: Option<PathBuf>,
+    /// Optional directory containing non-invasive metadata `overlays/*.toml` files.
+    #[arg(long)]
+    overlays_dir: Option<PathBuf>,
     #[arg(long)]
     autocrank_bin: PathBuf,
     /// Output directory under runs/.
@@ -73,9 +83,9 @@ struct RunArgs {
     /// Filter by split (dev | holdout | private); repeatable.
     #[arg(long)]
     split: Vec<String>,
-    /// Filter by surface; repeatable.
-    #[arg(long)]
-    surface: Vec<String>,
+    /// Filter by eval type (alias `--surface`); repeatable.
+    #[arg(long = "eval-type", alias = "surface")]
+    eval_type: Vec<String>,
     /// Filter by exact item id; repeatable.
     #[arg(long)]
     id: Vec<String>,
@@ -87,8 +97,14 @@ struct RunArgs {
     k: usize,
     #[arg(long)]
     driver: String,
+    /// Optional separate referee driver (used by `cook_pilot` evals; defaults to `--driver`).
+    #[arg(long)]
+    referee_driver: Option<String>,
     #[arg(long)]
     model: Option<String>,
+    /// Optional separate referee model (used by `cook_pilot` evals; defaults to `--model`).
+    #[arg(long)]
+    referee_model: Option<String>,
     #[arg(long, default_value = "high")]
     effort: String,
     #[arg(long, value_enum, default_value_t = CliEvalMode::Auto)]
@@ -115,28 +131,75 @@ struct RunArgs {
     resume: bool,
 }
 
+#[derive(Debug, Args)]
+struct ValidateArgs {
+    /// Path to corpus/ directory.
+    #[arg(default_value = "corpus")]
+    corpus: PathBuf,
+    /// Optional directory containing declarative `suites/*.toml` files.
+    #[arg(long)]
+    suites_dir: Option<PathBuf>,
+    /// Optional directory containing custom or overridden `eval_types/*.toml` specs.
+    #[arg(long)]
+    eval_types_dir: Option<PathBuf>,
+    /// Optional directory containing metadata `overlays/*.toml` files.
+    #[arg(long)]
+    overlays_dir: Option<PathBuf>,
+    /// Path to compiled autocrank binary.
+    #[arg(long)]
+    autocrank_bin: PathBuf,
+    /// Optional manifest.lock.json path (defaults to <corpus>/../manifest.lock.json).
+    #[arg(long)]
+    manifest: Option<PathBuf>,
+    /// Write/refresh manifest.lock.json after all validations pass.
+    #[arg(long)]
+    write_manifest: bool,
+    /// Verify manifest.lock.json hashes match disk exactly.
+    #[arg(long)]
+    check_manifest: bool,
+    /// Allow running oracle.py --self-test without bwrap sandbox.
+    #[arg(long)]
+    allow_no_sandbox: bool,
+}
+
+#[derive(Debug, Args)]
+struct MatrixArgs {
+    /// Path to matrix.toml configuration file.
+    matrix: PathBuf,
+    /// Output root directory for all matrix cells and combined report.
+    #[arg(long)]
+    out: PathBuf,
+    /// Override `[defaults].autocrank_bin` from matrix.toml.
+    #[arg(long)]
+    autocrank_bin: Option<PathBuf>,
+    /// Explicitly authorize metered cloud API / keyed HTTP targets.
+    #[arg(long)]
+    allow_api_billing: bool,
+    /// Explicitly authorize `billing_exempt = true` on LAN/Tailscale or keyed loopback targets.
+    #[arg(long)]
+    allow_lan_exempt: bool,
+    /// Do not fail upfront if bwrap preflight fails.
+    #[arg(long)]
+    allow_no_sandbox: bool,
+    /// Skip `autocrank doctor --probe --json` HTTP endpoint preflight.
+    #[arg(long)]
+    skip_probe: bool,
+    /// Validate matrix config, billing rules, and compiled targets without executing runs.
+    #[arg(long)]
+    dry_run: bool,
+    /// Resume interrupted matrix cells.
+    #[arg(long)]
+    resume: bool,
+}
+
 #[derive(Debug, Subcommand)]
 enum Commands {
-    /// Validate item.toml schemas, anonymization lint, materialization, prechecks, and manifest.
-    Validate {
-        /// Path to corpus/ directory.
-        #[arg(default_value = "corpus")]
-        corpus: PathBuf,
-        /// Path to compiled autocrank binary.
-        #[arg(long)]
-        autocrank_bin: PathBuf,
-        /// Optional manifest.lock.json path (defaults to <corpus>/../manifest.lock.json).
-        #[arg(long)]
-        manifest: Option<PathBuf>,
-        /// Write/refresh manifest.lock.json after all validations pass.
-        #[arg(long)]
-        write_manifest: bool,
-        /// Verify manifest.lock.json hashes match disk exactly.
-        #[arg(long)]
-        check_manifest: bool,
-    },
+    /// Validate item.toml & suite schemas, anonymization lint, materialization, prechecks, and manifest.
+    Validate(ValidateArgs),
     /// Run a benchmark suite against a compiled autocrank binary.
     Run(Box<RunArgs>),
+    /// Execute a multi-runner, multi-model matrix.toml sweep and paired comparison report.
+    Matrix(MatrixArgs),
     /// Compare two run directories with exact Wilson CIs, paired bootstrap, and exact McNemar.
     Compare {
         /// Baseline run directory.
@@ -150,73 +213,68 @@ enum Commands {
     },
 }
 
-fn cmd_validate(
-    corpus: &Path,
-    autocrank_bin: &Path,
-    manifest: Option<&Path>,
-    write_manifest: bool,
-    check_manifest: bool,
-) -> Result<()> {
-    let autocrank_bin = fs::canonicalize(autocrank_bin)
-        .with_context(|| format!("autocrank binary not found: {}", autocrank_bin.display()))?;
+fn cmd_validate(args: ValidateArgs) -> Result<()> {
+    let autocrank_bin = fs::canonicalize(&args.autocrank_bin).with_context(|| {
+        format!(
+            "autocrank binary not found: {}",
+            args.autocrank_bin.display()
+        )
+    })?;
     if !autocrank_bin.is_file() {
         bail!(
             "autocrank binary is not a file: {}",
             autocrank_bin.display()
         );
     }
-    let corpus_root = fs::canonicalize(corpus)
-        .with_context(|| format!("corpus directory not found: {}", corpus.display()))?;
+    let corpus_root = if args.corpus.is_dir() {
+        fs::canonicalize(&args.corpus)
+            .with_context(|| format!("corpus directory not found: {}", args.corpus.display()))?
+    } else if args.suites_dir.as_ref().is_some_and(|p| p.is_dir()) {
+        args.corpus.clone()
+    } else {
+        bail!("corpus directory not found: {}", args.corpus.display());
+    };
 
-    let items = discover_items(
+    let registry = EvalTypeRegistry::load_with_overrides(args.eval_types_dir.as_deref())?;
+    let items = discover_items_extended(
         &corpus_root,
+        args.suites_dir.as_deref(),
+        args.overlays_dir.as_deref(),
+        &registry,
         &DiscoveryFilter {
             include_smoke: true,
             ..DiscoveryFilter::default()
         },
     )?;
     if items.is_empty() {
-        bail!("no item.toml files found under {}", corpus_root.display());
+        bail!("no benchmark items found under {}", corpus_root.display());
     }
 
+    let has_oracles = items.iter().any(|it| it.oracle_path().is_file());
+    let oracle_no_sandbox = if has_oracles && !args.allow_no_sandbox {
+        let (ok, _) = check_bwrap_preflight();
+        !ok
+    } else {
+        args.allow_no_sandbox
+    };
+
     let mut errors = Vec::new();
-    errors.extend(check_triage_s1_check_kind_balance(&items)?);
+    errors.extend(check_kind_balance_with_registry(&items, &registry)?);
     for item in &items {
+        let spec = registry.get(item.eval_type())?;
         errors.extend(check_anonymization(item)?);
 
         let oracle_path = item.oracle_path();
-        if oracle_path.is_file() {
-            let args = vec![
-                oracle_path.to_string_lossy().into_owned(),
-                "--self-test".to_owned(),
-            ];
-            match run_command_capture(
-                Path::new("python3"),
-                &args,
-                None,
-                None,
-                Some(Duration::from_secs(15)),
-            ) {
-                Ok(out) if out.timed_out => {
-                    errors.push(format!(
-                        "{}: oracle.py --self-test timed out (>15s)",
-                        item.id
-                    ));
-                }
-                Ok(out) if out.exit_code != Some(0) => {
-                    errors.push(format!(
-                        "{}: oracle.py --self-test failed (exit {:?}):\n{}\n{}",
-                        item.id,
-                        out.exit_code,
-                        out.stdout.trim(),
-                        out.stderr.trim()
-                    ));
-                }
-                Ok(_) => {}
-                Err(err) => {
-                    errors.push(format!("{}: failed spawning oracle.py: {err}", item.id));
-                }
-            }
+        if oracle_path.is_file()
+            && let Err(err) = run_oracle_self_test(
+                &oracle_path,
+                item.oracle
+                    .timeout_secs
+                    .unwrap_or(DEFAULT_ORACLE_TIMEOUT_SECS),
+                oracle_no_sandbox,
+            )
+        {
+            errors.push(format!("{}: {err}", item.id));
         }
 
         let mut variants = vec![Variant::Canonical];
@@ -229,6 +287,7 @@ fn cmd_validate(
                 .prefix(&format!("ac-eval-val-{}-", item.id))
                 .tempdir()?;
             let mat = match materialize_item(
+                spec,
                 item,
                 tmp.path(),
                 &MaterializeOptions {
@@ -238,6 +297,7 @@ fn cmd_validate(
                     max_eval_rounds: 3,
                     drivers_toml: None,
                     allow_api_billing: false,
+                    extra_scrub_env_vars: &[],
                 },
             ) {
                 Ok(m) => m,
@@ -269,17 +329,19 @@ fn cmd_validate(
         }
     }
 
-    let manifest_path = manifest.map_or_else(
-        || {
-            corpus_root
-                .parent()
-                .unwrap_or(&corpus_root)
-                .join("manifest.lock.json")
-        },
-        Path::to_path_buf,
-    );
-    if check_manifest {
-        errors.extend(verify_manifest(&corpus_root, &manifest_path)?);
+    let manifest_path = args.manifest.unwrap_or_else(|| {
+        corpus_root
+            .parent()
+            .unwrap_or(&corpus_root)
+            .join("manifest.lock.json")
+    });
+    if args.check_manifest {
+        errors.extend(verify_manifest_extended(
+            &corpus_root,
+            args.suites_dir.as_deref(),
+            &registry,
+            &manifest_path,
+        )?);
     }
 
     if !errors.is_empty() {
@@ -290,16 +352,17 @@ fn cmd_validate(
         bail!("corpus validation failed");
     }
 
-    if write_manifest {
-        let built = build_manifest(&corpus_root)?;
+    if args.write_manifest {
+        let built = build_manifest_extended(&corpus_root, args.suites_dir.as_deref(), &registry)?;
         fs::write(
             &manifest_path,
             format!("{}\n", serde_json::to_string_pretty(&built)?),
         )?;
         println!(
-            "Wrote {} ({} non-private item(s)).",
+            "Wrote {} ({} non-private item(s), {} eval_type(s)).",
             manifest_path.display(),
-            built.items.len()
+            built.items.len(),
+            built.eval_types.len()
         );
     }
 
@@ -319,33 +382,26 @@ fn cmd_validate(
 fn run_cli() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
-        Commands::Validate {
-            corpus,
-            autocrank_bin,
-            manifest,
-            write_manifest,
-            check_manifest,
-        } => cmd_validate(
-            &corpus,
-            &autocrank_bin,
-            manifest.as_deref(),
-            write_manifest,
-            check_manifest,
-        ),
+        Commands::Validate(args) => cmd_validate(args),
         Commands::Run(args) => {
             let RunArgs {
                 corpus,
+                suites_dir,
+                eval_types_dir,
+                overlays_dir,
                 autocrank_bin,
                 out,
                 suite,
                 split,
-                surface,
+                eval_type,
                 id,
                 include_smoke,
                 variant,
                 k,
                 driver,
+                referee_driver,
                 model,
+                referee_model,
                 effort,
                 eval_mode,
                 max_eval_rounds,
@@ -371,12 +427,12 @@ fn run_cli() -> Result<()> {
                 }
                 Some(set)
             };
-            let surfaces = if surface.is_empty() {
+            let surfaces = if eval_type.is_empty() {
                 None
             } else {
                 let mut set = BTreeSet::new();
-                for s in surface {
-                    set.insert(Surface::parse(&s)?);
+                for s in eval_type {
+                    set.insert(EvalTypeId::parse(&s)?);
                 }
                 Some(set)
             };
@@ -387,6 +443,9 @@ fn run_cli() -> Result<()> {
             };
             let _ = run_suite(&RunOptions {
                 corpus,
+                suites_dir,
+                eval_types_dir,
+                overlays_dir,
                 autocrank_bin,
                 out_dir: out,
                 suites,
@@ -397,7 +456,9 @@ fn run_cli() -> Result<()> {
                 variant: variant.into(),
                 k,
                 driver,
+                referee_driver,
                 model,
+                referee_model,
                 effort,
                 eval_mode: eval_mode.into(),
                 max_eval_rounds,
@@ -408,7 +469,31 @@ fn run_cli() -> Result<()> {
                 timeout_secs,
                 jobs,
                 resume,
+                extra_scrub_env_vars: Vec::new(),
             })?;
+            Ok(())
+        }
+        Commands::Matrix(args) => {
+            let report = run_matrix(&MatrixRunOptions {
+                matrix_path: args.matrix,
+                out_dir: args.out,
+                autocrank_bin_override: args.autocrank_bin,
+                allow_api_billing: args.allow_api_billing,
+                allow_lan_exempt: args.allow_lan_exempt,
+                allow_no_sandbox: args.allow_no_sandbox,
+                skip_probe: args.skip_probe,
+                dry_run: args.dry_run,
+                resume: args.resume,
+            })?;
+            if args.dry_run {
+                println!("Matrix dry-run validated cleanly.");
+            } else {
+                println!(
+                    "Matrix completed ({} cell(s), {} comparison(s)).",
+                    report.cells.len(),
+                    report.comparisons.len()
+                );
+            }
             Ok(())
         }
         Commands::Compare {

@@ -1,5 +1,8 @@
 pub mod compare;
+pub mod eval_type;
 pub mod materialize;
+pub mod matrix;
+pub mod oracle;
 pub mod runner;
 pub mod schema;
 pub mod score;

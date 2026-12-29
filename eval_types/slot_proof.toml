@@ -1,0 +1,26 @@
+schema_version = 1
+id = "slot_proof"
+description = "Blind manuscript slot proof audit"
+
+[materialize]
+workspace_mode = "dir_or_inline"
+
+[invoke]
+runner = "autocrank"
+args = [
+  "--root", "{ws}",
+  "manuscript", "audit-proof",
+  "{target.slug}", "{target.slot}",
+  "--driver", "{run.driver}",
+  "--effort", "{run.effort}",
+  "--json",
+]
+when_model_set = ["--model", "{run.model}"]
+json_root = "/results/0"
+
+[scoring]
+primary = "binary_verdict"
+catch_verdicts = ["GAP", "FAIL"]
+pass_verdicts = ["PASS"]
+abstain_verdicts = ["ABSTAIN"]
+diagnostics = ["anchors", "subchecks", "tool_hygiene", "json_assertions"]

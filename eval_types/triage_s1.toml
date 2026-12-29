@@ -1,0 +1,33 @@
+schema_version = 1
+id = "triage_s1"
+description = "Proof-free Stage 1 adversarial falsification"
+
+[materialize]
+workspace_mode = "dir_or_inline"
+forbid_proof_body = true
+check_kind_balance = true
+run_workspace_check = true
+precheck_command = ["--root", "{ws}", "triage", "falsify", "{target.thread}", "{target.claim}", "--precheck"]
+
+[invoke]
+runner = "autocrank"
+args = [
+  "--root", "{ws}",
+  "triage", "falsify",
+  "{target.thread}", "{target.claim}",
+  "--driver", "{run.driver}",
+  "--effort", "{run.effort}",
+  "--json",
+]
+when_model_set = ["--model", "{run.model}"]
+when_eval_off = ["--no-eval"]
+when_skip_prechecks = ["--skip-prechecks"]
+json_root = ""
+
+[scoring]
+primary = "binary_verdict"
+catch_verdicts = ["F"]
+pass_verdicts = ["SURVIVE"]
+abstain_verdicts = ["ABSTAIN"]
+require_nonempty_witness = true
+diagnostics = ["subchecks", "oracle_witness", "tool_hygiene", "json_assertions"]

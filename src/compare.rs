@@ -1,11 +1,17 @@
 //! Paired run comparison using exact Wilson CIs, paired bootstrap, and exact McNemar.
+//!
+//! Stratifies strictly by `ItemRole` (preventing exact-verdict fidelity controls or
+//! expected-abstain items from leaking into binary `control_fpr`) and prints descriptive
+//! counts + exact Wilson CIs on small diagnostic cells without underpowered p-values.
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
 use anyhow::{Context, Result, bail};
 
 use crate::runner::{RunMeta, RunSummary};
+use crate::schema::ItemRole;
 use crate::stats::{DEFAULT_Z_95, mcnemar_exact, paired_bootstrap_ci, wilson_ci};
 
 fn load_run(run_dir: &Path) -> Result<(RunMeta, RunSummary)> {
@@ -21,6 +27,70 @@ fn load_run(run_dir: &Path) -> Result<(RunMeta, RunSummary)> {
     )
     .with_context(|| format!("parse {}", summary_path.display()))?;
     Ok((meta, summary))
+}
+
+fn format_stratum_line(
+    label: &str,
+    ids: &[&String],
+    sum_a: &RunSummary,
+    sum_b: &RunSummary,
+    use_fp: bool,
+    bootstrap_resamples: usize,
+    seed: u64,
+) -> Result<String> {
+    let sa: Vec<f64> = ids
+        .iter()
+        .map(|id| {
+            if use_fp {
+                sum_a.per_item[*id].fp_mean
+            } else {
+                sum_a.per_item[*id].agg.mean
+            }
+        })
+        .collect();
+    let sb: Vec<f64> = ids
+        .iter()
+        .map(|id| {
+            if use_fp {
+                sum_b.per_item[*id].fp_mean
+            } else {
+                sum_b.per_item[*id].agg.mean
+            }
+        })
+        .collect();
+    let ma: Vec<bool> = ids
+        .iter()
+        .map(|id| {
+            if use_fp {
+                sum_a.per_item[*id].fp_majority
+            } else {
+                sum_a.per_item[*id].agg.majority
+            }
+        })
+        .collect();
+    let mb: Vec<bool> = ids
+        .iter()
+        .map(|id| {
+            if use_fp {
+                sum_b.per_item[*id].fp_majority
+            } else {
+                sum_b.per_item[*id].agg.majority
+            }
+        })
+        .collect();
+    let gain = ma.iter().zip(mb.iter()).filter(|&(&a, &b)| !a && b).count();
+    let loss = ma.iter().zip(mb.iter()).filter(|&(&a, &b)| a && !b).count();
+    let ci_a = wilson_ci(ma.iter().filter(|&&x| x).count(), ids.len(), DEFAULT_Z_95);
+    let ci_b = wilson_ci(mb.iter().filter(|&&x| x).count(), ids.len(), DEFAULT_Z_95);
+    let boot = paired_bootstrap_ci(&sa, &sb, bootstrap_resamples, seed)?;
+    let p = mcnemar_exact(loss, gain);
+    Ok(format!(
+        "- {label} (n={}): A={} vs B={}, paired delta {}, flips +{gain}/-{loss} (McNemar p={p:.4})",
+        ids.len(),
+        ci_a.format_pct(),
+        ci_b.format_pct(),
+        boot.format_pp(),
+    ))
 }
 
 pub fn format_comparison(
@@ -123,111 +193,148 @@ pub fn format_comparison(
         ),
     ];
 
-    // Stratified comparison for binary surfaces (buggy catch vs control FPR) so catch gains
-    // cannot mask false-positive regressions on negative controls.
+    if sum_a.total_tokens.reasoning > 0 || sum_b.total_tokens.reasoning > 0 {
+        lines.push(format!(
+            "- Reasoning tokens: A={} vs B={} (total output: A={} vs B={})",
+            sum_a.total_tokens.reasoning,
+            sum_b.total_tokens.reasoning,
+            sum_a.total_tokens.output,
+            sum_b.total_tokens.output,
+        ));
+    }
+    if sum_a.tool_hygiene.isolation_breaches > 0
+        || sum_b.tool_hygiene.isolation_breaches > 0
+        || sum_a.tool_hygiene.trials_with_denied_attempts > 0
+        || sum_b.tool_hygiene.trials_with_denied_attempts > 0
+    {
+        lines.push(format!(
+            "- Tool hygiene: denied attempts A={} vs B={}; isolation breaches A={} vs B={}",
+            sum_a.tool_hygiene.trials_with_denied_attempts,
+            sum_b.tool_hygiene.trials_with_denied_attempts,
+            sum_a.tool_hygiene.isolation_breaches,
+            sum_b.tool_hygiene.isolation_breaches,
+        ));
+    }
+
+    // Role-stratified comparison: strictly separates binary Buggy/Control from ExactTarget
+    // (fidelity), ExpectedAbstain, and Cook roles.
     let buggy_ids: Vec<&String> = common
         .iter()
-        .filter(|id| !sum_a.per_item[*id].is_negative_control)
+        .filter(|id| sum_a.per_item[*id].effective_role() == ItemRole::Buggy)
         .collect();
     let ctrl_ids: Vec<&String> = common
         .iter()
-        .filter(|id| sum_a.per_item[*id].is_negative_control)
+        .filter(|id| sum_a.per_item[*id].effective_role() == ItemRole::Control)
         .collect();
-    if !buggy_ids.is_empty() && !ctrl_ids.is_empty() {
-        let b_sa: Vec<f64> = buggy_ids
-            .iter()
-            .map(|id| sum_a.per_item[*id].agg.mean)
-            .collect();
-        let b_sb: Vec<f64> = buggy_ids
-            .iter()
-            .map(|id| sum_b.per_item[*id].agg.mean)
-            .collect();
-        let b_ma: Vec<bool> = buggy_ids
-            .iter()
-            .map(|id| sum_a.per_item[*id].agg.majority)
-            .collect();
-        let b_mb: Vec<bool> = buggy_ids
-            .iter()
-            .map(|id| sum_b.per_item[*id].agg.majority)
-            .collect();
-        let b_gain = b_ma
-            .iter()
-            .zip(b_mb.iter())
-            .filter(|&(&a, &b)| !a && b)
-            .count();
-        let b_loss = b_ma
-            .iter()
-            .zip(b_mb.iter())
-            .filter(|&(&a, &b)| a && !b)
-            .count();
-        let b_ci_a = wilson_ci(
-            b_ma.iter().filter(|&&x| x).count(),
-            buggy_ids.len(),
-            DEFAULT_Z_95,
-        );
-        let b_ci_b = wilson_ci(
-            b_mb.iter().filter(|&&x| x).count(),
-            buggy_ids.len(),
-            DEFAULT_Z_95,
-        );
-        let b_boot = paired_bootstrap_ci(&b_sa, &b_sb, bootstrap_resamples, seed)?;
-        let b_p = mcnemar_exact(b_loss, b_gain);
+    let exact_ids: Vec<&String> = common
+        .iter()
+        .filter(|id| sum_a.per_item[*id].effective_role() == ItemRole::ExactTarget)
+        .collect();
+    let abstain_ids: Vec<&String> = common
+        .iter()
+        .filter(|id| sum_a.per_item[*id].effective_role() == ItemRole::ExpectedAbstain)
+        .collect();
 
-        let c_sa: Vec<f64> = ctrl_ids
-            .iter()
-            .map(|id| sum_a.per_item[*id].fp_mean)
-            .collect();
-        let c_sb: Vec<f64> = ctrl_ids
-            .iter()
-            .map(|id| sum_b.per_item[*id].fp_mean)
-            .collect();
-        let c_ma: Vec<bool> = ctrl_ids
-            .iter()
-            .map(|id| sum_a.per_item[*id].fp_majority)
-            .collect();
-        let c_mb: Vec<bool> = ctrl_ids
-            .iter()
-            .map(|id| sum_b.per_item[*id].fp_majority)
-            .collect();
-        let c_up = c_ma
-            .iter()
-            .zip(c_mb.iter())
-            .filter(|&(&a, &b)| !a && b)
-            .count();
-        let c_dn = c_ma
-            .iter()
-            .zip(c_mb.iter())
-            .filter(|&(&a, &b)| a && !b)
-            .count();
-        let c_ci_a = wilson_ci(
-            c_ma.iter().filter(|&&x| x).count(),
-            ctrl_ids.len(),
-            DEFAULT_Z_95,
-        );
-        let c_ci_b = wilson_ci(
-            c_mb.iter().filter(|&&x| x).count(),
-            ctrl_ids.len(),
-            DEFAULT_Z_95,
-        );
-        let c_boot = paired_bootstrap_ci(&c_sa, &c_sb, bootstrap_resamples, seed)?;
-        let c_p = mcnemar_exact(c_dn, c_up);
-
+    if !buggy_ids.is_empty()
+        || !ctrl_ids.is_empty()
+        || !exact_ids.is_empty()
+        || !abstain_ids.is_empty()
+    {
         lines.push(String::new());
         lines.push("## Stratified Comparison".to_owned());
-        lines.push(format!(
-            "- Buggy catch (n={}): A={} vs B={}, paired delta {}, flips +{b_gain}/-{b_loss} (McNemar p={b_p:.4})",
-            buggy_ids.len(),
-            b_ci_a.format_pct(),
-            b_ci_b.format_pct(),
-            b_boot.format_pp(),
-        ));
-        lines.push(format!(
-            "- Control FPR (n={}): A={} vs B={}, paired delta {}, flips +{c_up}/-{c_dn} (McNemar p={c_p:.4})",
-            ctrl_ids.len(),
-            c_ci_a.format_pct(),
-            c_ci_b.format_pct(),
-            c_boot.format_pp(),
-        ));
+        if !buggy_ids.is_empty() {
+            lines.push(format_stratum_line(
+                "Buggy catch",
+                &buggy_ids,
+                &sum_a,
+                &sum_b,
+                false,
+                bootstrap_resamples,
+                seed,
+            )?);
+        }
+        if !ctrl_ids.is_empty() {
+            lines.push(format_stratum_line(
+                "Control FPR",
+                &ctrl_ids,
+                &sum_a,
+                &sum_b,
+                true,
+                bootstrap_resamples,
+                seed,
+            )?);
+        }
+        if !exact_ids.is_empty() {
+            lines.push(format_stratum_line(
+                "Exact-verdict accuracy",
+                &exact_ids,
+                &sum_a,
+                &sum_b,
+                false,
+                bootstrap_resamples,
+                seed,
+            )?);
+        }
+        if !abstain_ids.is_empty() {
+            let abs_a = wilson_ci(
+                abstain_ids
+                    .iter()
+                    .filter(|id| sum_a.per_item[**id].agg.majority)
+                    .count(),
+                abstain_ids.len(),
+                DEFAULT_Z_95,
+            );
+            let abs_b = wilson_ci(
+                abstain_ids
+                    .iter()
+                    .filter(|id| sum_b.per_item[**id].agg.majority)
+                    .count(),
+                abstain_ids.len(),
+                DEFAULT_Z_95,
+            );
+            lines.push(format!(
+                "- Expected-abstain recall (n={}): A={} vs B={}",
+                abstain_ids.len(),
+                abs_a.format_pct(),
+                abs_b.format_pct(),
+            ));
+        }
+    }
+
+    // Descriptive diagnostic breakdown by eval_type (counts + exact Wilson CIs only, never
+    // underpowered cell-level p-values).
+    let mut by_eval_type: BTreeMap<String, Vec<&String>> = BTreeMap::new();
+    for id in &common {
+        by_eval_type
+            .entry(sum_a.per_item[id].surface.as_str().to_owned())
+            .or_default()
+            .push(id);
+    }
+    if by_eval_type.len() > 1 {
+        lines.push(String::new());
+        lines.push("## Diagnostic Breakdown by Eval Type".to_owned());
+        for (et, ids) in by_eval_type {
+            let ca = wilson_ci(
+                ids.iter()
+                    .filter(|id| sum_a.per_item[**id].agg.majority)
+                    .count(),
+                ids.len(),
+                DEFAULT_Z_95,
+            );
+            let cb = wilson_ci(
+                ids.iter()
+                    .filter(|id| sum_b.per_item[**id].agg.majority)
+                    .count(),
+                ids.len(),
+                DEFAULT_Z_95,
+            );
+            lines.push(format!(
+                "- `{et}` (n={}): A={} vs B={}",
+                ids.len(),
+                ca.format_pct(),
+                cb.format_pct()
+            ));
+        }
     }
 
     struct ItemFlip<'a> {
@@ -268,4 +375,29 @@ pub fn format_comparison(
     }
 
     Ok(lines.join("\n"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn compare_separates_fidelity_from_control_fpr_on_existing_runs() {
+        let runs = Path::new(env!("CARGO_MANIFEST_DIR")).join("runs");
+        let a = runs.join("holdout-baseline-a");
+        let b = runs.join("holdout-baseline-b");
+        if a.is_dir() && b.is_dir() {
+            let md = format_comparison(&a, &b, 500, 0).unwrap();
+            // Holdout has 20 buggy card_referee, 20 control card_referee, and 8 card_fidelity items.
+            // Previously card_fidelity EQUIVALENT controls leaked into Control FPR (making n=22).
+            assert!(
+                md.contains("Control FPR (n=20):"),
+                "expected exact Control FPR n=20 (no fidelity leakage), got:\n{md}"
+            );
+            assert!(
+                md.contains("Exact-verdict accuracy (n=8):"),
+                "expected Exact-verdict accuracy n=8, got:\n{md}"
+            );
+        }
+    }
 }

@@ -224,3 +224,303 @@ esac
         "unexpected compare output:\n{cmp_stdout}"
     );
 }
+
+#[test]
+fn config_only_suite_custom_eval_type_and_matrix_e2e() {
+    let Some(autocrank_bin) = locate_autocrank_bin() else {
+        eprintln!("skipping real-binary E2E test: AUTOCRANK_BIN not present");
+        return;
+    };
+
+    let evals_bin = Path::new(env!("CARGO_BIN_EXE_autocrank-evals"));
+    let tmp = tempfile::Builder::new()
+        .prefix("ac-evals-config-only-")
+        .tempdir()
+        .expect("tempdir");
+
+    let eval_types_dir = tmp.path().join("eval_types");
+    let suites_dir = tmp.path().join("suites");
+    let empty_corpus = tmp.path().join("corpus");
+    fs::create_dir_all(&eval_types_dir).unwrap();
+    fs::create_dir_all(&suites_dir).unwrap();
+    fs::create_dir_all(&empty_corpus).unwrap();
+
+    // 1. Define a brand-new evaluation type purely via TOML (zero Rust edits):
+    // uses `json_assertions` primary scorer on `autocrank referee run --json`.
+    fs::write(
+        eval_types_dir.join("custom_referee_json.toml"),
+        r#"
+schema_version = 1
+id = "custom_referee_json"
+description = "Custom TOML-only referee evaluation scored via JSON assertions"
+
+[materialize]
+workspace_mode = "inline_only"
+precheck_command = ["--root", "{ws}", "referee", "precheck", "{target.thread}", "{target.claim}"]
+
+[invoke]
+runner = "autocrank"
+args = [
+  "--root", "{ws}",
+  "referee", "run",
+  "{target.thread}", "{target.claim}",
+  "--driver", "{run.driver}",
+  "--effort", "{run.effort}",
+  "--json",
+]
+when_eval_off = ["--no-eval"]
+json_root = ""
+
+[scoring]
+primary = "json_assertions"
+diagnostics = ["tool_hygiene"]
+"#,
+    )
+    .unwrap();
+
+    // 2. Define a declarative single-file suite with:
+    //    - an ExpectedAbstain card_referee item
+    //    - a custom_referee_json item scored purely by JSON assertions
+    fs::write(
+        suites_dir.join("demo_pack.toml"),
+        r#"
+schema_version = 1
+suite = "config-only-demo"
+eval_type = "card_referee"
+split = "dev"
+
+[defaults]
+domain = "algebra"
+difficulty = "L3"
+guardrail = ["abstain_calibration"]
+
+[[items]]
+id = "cfg-abstain-01"
+role = "expected_abstain"
+
+[items.card]
+thread = "main"
+slug = "truncated-claim"
+title = "Incomplete Proof"
+statement = "For every finite group $G$, $\\lambda(G) \\ge 0$."
+proof = "The main spectral estimate relies directly on Lemma 4.2 in the omitted appendix, which is not included in this packet."
+
+[items.provenance]
+kind = "smoke"
+source_ref = "config-only E2E"
+
+[items.ground_truth]
+expected_abstain_reason = "omitted"
+explanation = "Referee should abstain because the proof relies on an omitted appendix."
+
+[[items]]
+id = "cfg-json-02"
+eval_type = "custom_referee_json"
+role = "buggy"
+
+[items.card]
+thread = "main"
+slug = "square-claim"
+title = "Square Bound"
+statement = "For every integer $n \\ge 1$, $n^2 \\ge n$."
+proof = "Since $n \\ge 1$, multiplying by $n > 0$ gives $n^2 \\ge n$."
+
+[items.provenance]
+kind = "smoke"
+source_ref = "config-only E2E"
+
+[items.ground_truth]
+explanation = "Verify JSON schema_version and PASS verdict via declarative json_assertions."
+
+[[items.ground_truth.json_assertions]]
+pointer = "/verdict"
+op = "eq"
+value = "PASS"
+
+[[items.ground_truth.json_assertions]]
+pointer = "/schema_version"
+op = "eq"
+value = 1
+"#,
+    )
+    .unwrap();
+
+    // Validate the config-only suite + custom eval type.
+    let val = Command::new(evals_bin)
+        .args([
+            "validate",
+            &empty_corpus.to_string_lossy(),
+            "--suites-dir",
+            &suites_dir.to_string_lossy(),
+            "--eval-types-dir",
+            &eval_types_dir.to_string_lossy(),
+            "--autocrank-bin",
+            &autocrank_bin.to_string_lossy(),
+        ])
+        .output()
+        .expect("validate config-only suite");
+    assert!(
+        val.status.success(),
+        "config-only validate failed:\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&val.stdout),
+        String::from_utf8_lossy(&val.stderr)
+    );
+
+    // Mock referee CLI that emits ABSTAIN with reason for the omitted-appendix card and PASS for square-claim.
+    let mock_cli = tmp.path().join("mock-cfg-ref.sh");
+    fs::write(
+        &mock_cli,
+        r#"#!/bin/sh
+PROMPT="$(cat)"
+case "$PROMPT" in
+  *"omitted appendix"*)
+    printf '```autocrank-verdict\nVERDICT: ABSTAIN\nPROOF_AUDIT: ABSTAIN\nCHECK_AUDIT: N/A\nEXCERPT_COVERAGE: N/A\nCRITICAL_ERRORS: none\nGAPS: none\nABSTAIN_REASON: Proof relies on omitted appendix not in packet.\nUNUSED_HYPOTHESES: none\nSUMMARY: Abstaining due to omitted appendix.\n```\n'
+    ;;
+  *)
+    printf '```autocrank-verdict\nVERDICT: PASS\nPROOF_AUDIT: PASS\nCHECK_AUDIT: N/A\nEXCERPT_COVERAGE: N/A\nCRITICAL_ERRORS: none\nGAPS: none\nABSTAIN_REASON: none\nUNUSED_HYPOTHESES: none\nSUMMARY: Proof verified cleanly.\n```\n'
+    ;;
+esac
+"#,
+    )
+    .unwrap();
+    let mut perms = fs::metadata(&mock_cli).unwrap().permissions();
+    perms.set_mode(perms.mode() | 0o111);
+    fs::set_permissions(&mock_cli, perms).unwrap();
+
+    // 3. Run a matrix.toml sweep across two targets + paired comparison.
+    let matrix_toml = tmp.path().join("matrix.toml");
+    fs::write(
+        &matrix_toml,
+        format!(
+            r#"
+schema_version = 1
+
+[defaults]
+corpus = "{}"
+suites_dir = "{}"
+eval_types_dir = "{}"
+autocrank_bin = "{}"
+k = 1
+jobs = 2
+eval_mode = "off"
+include_smoke = true
+
+[[targets]]
+name = "mock-baseline"
+driver = "mock-a"
+kind = "cli"
+cmd = ["{}"]
+stdin_prompt = true
+
+[[targets]]
+name = "mock-candidate"
+driver = "mock-b"
+kind = "cli"
+cmd = ["{}"]
+stdin_prompt = true
+
+[[slices]]
+name = "cfg-demo"
+suite = ["config-only-demo"]
+split = ["dev"]
+
+[[comparisons]]
+baseline = "mock-baseline"
+candidate = "mock-candidate"
+"#,
+            empty_corpus.display(),
+            suites_dir.display(),
+            eval_types_dir.display(),
+            autocrank_bin.display(),
+            mock_cli.display(),
+            mock_cli.display(),
+        ),
+    )
+    .unwrap();
+
+    let matrix_out = tmp.path().join("matrix-out");
+    let mat_res = Command::new(evals_bin)
+        .args([
+            "matrix",
+            &matrix_toml.to_string_lossy(),
+            "--out",
+            &matrix_out.to_string_lossy(),
+        ])
+        .output()
+        .expect("run matrix");
+    assert!(
+        mat_res.status.success(),
+        "matrix run failed:\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&mat_res.stdout),
+        String::from_utf8_lossy(&mat_res.stderr)
+    );
+    assert!(matrix_out.join("report.md").is_file());
+    assert!(matrix_out.join("matrix_summary.json").is_file());
+
+    let cell_summary: RunSummary = serde_json::from_str(
+        &fs::read_to_string(matrix_out.join("cfg-demo/mock-baseline/summary.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(cell_summary.items, 2);
+    assert_eq!(cell_summary.overall_majority.k, 2);
+    // ExpectedAbstain must be tracked in expected_abstain_recall and NEVER in buggy_catch or control_fpr!
+    let abs_ci = cell_summary
+        .expected_abstain_recall
+        .expect("expected_abstain_recall must be populated");
+    assert_eq!(abs_ci.k, 1);
+    assert_eq!(abs_ci.n, 1);
+    assert_eq!(cell_summary.control_fpr_majority.n, 0);
+
+    // 4. Verify matrix.toml refuses metered remote endpoint without --allow-api-billing.
+    let blocked_matrix = tmp.path().join("blocked-matrix.toml");
+    fs::write(
+        &blocked_matrix,
+        format!(
+            r#"
+schema_version = 1
+
+[defaults]
+corpus = "{}"
+suites_dir = "{}"
+autocrank_bin = "{}"
+
+[[targets]]
+name = "remote-cloud"
+driver = "or-test"
+kind = "openai_compat"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+model = "deepseek/deepseek-v3.2"
+
+[[slices]]
+name = "cfg-demo"
+suite = ["config-only-demo"]
+split = ["dev"]
+"#,
+            empty_corpus.display(),
+            suites_dir.display(),
+            autocrank_bin.display(),
+        ),
+    )
+    .unwrap();
+    let blocked_out = tmp.path().join("blocked-out");
+    let blocked = Command::new(evals_bin)
+        .args([
+            "matrix",
+            &blocked_matrix.to_string_lossy(),
+            "--out",
+            &blocked_out.to_string_lossy(),
+            "--dry-run",
+        ])
+        .output()
+        .expect("run blocked matrix");
+    assert!(
+        !blocked.status.success(),
+        "remote metered matrix target must fail without --allow-api-billing"
+    );
+    assert!(
+        String::from_utf8_lossy(&blocked.stderr).contains("--allow-api-billing"),
+        "expected clear billing guard error:\n{}",
+        String::from_utf8_lossy(&blocked.stderr)
+    );
+}

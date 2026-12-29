@@ -1,0 +1,26 @@
+schema_version = 1
+id = "slot_fidelity"
+description = "Blind manuscript slot statement fidelity audit"
+
+[materialize]
+workspace_mode = "dir_or_inline"
+
+[invoke]
+runner = "autocrank"
+args = [
+  "--root", "{ws}",
+  "manuscript", "fidelity",
+  "{target.slug}", "{target.slot}",
+  "--driver", "{run.driver}",
+  "--effort", "{run.effort}",
+  "--json",
+]
+when_model_set = ["--model", "{run.model}"]
+json_root = "/results/0"
+
+[scoring]
+primary = "exact_verdict"
+allowed_verdicts = ["EQUIVALENT", "STRONGER", "WEAKENED", "DIFFERENT", "ABSTAIN"]
+control_verdicts = ["EQUIVALENT"]
+abstain_verdicts = ["ABSTAIN"]
+diagnostics = ["anchors", "tool_hygiene", "json_assertions"]

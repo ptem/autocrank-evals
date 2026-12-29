@@ -22,6 +22,8 @@
             ./src
             ./tests
             ./corpus
+            ./eval_types
+            ./suites
           ];
         };
 

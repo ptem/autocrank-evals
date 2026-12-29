@@ -1,0 +1,29 @@
+schema_version = 1
+id = "seam_audit"
+description = "Blind manuscript seam verification audit"
+
+[materialize]
+workspace_mode = "dir_or_inline"
+precheck_command = ["--root", "{ws}", "manuscript", "precheck", "{target.slug}", "{?target.path}"]
+
+[invoke]
+runner = "autocrank"
+args = [
+  "--root", "{ws}",
+  "manuscript", "verify",
+  "{target.slug}",
+  "{?target.path}",
+  "--driver", "{run.driver}",
+  "--effort", "{run.effort}",
+  "--json",
+]
+when_model_set = ["--model", "{run.model}"]
+when_skip_prechecks = ["--skip-prechecks"]
+json_root = ""
+
+[scoring]
+primary = "binary_verdict"
+catch_verdicts = ["NEEDS_REVISION", "FAIL"]
+pass_verdicts = ["PASS"]
+abstain_verdicts = ["ABSTAIN"]
+diagnostics = ["tool_hygiene", "json_assertions"]

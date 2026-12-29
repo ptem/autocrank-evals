@@ -1,0 +1,29 @@
+schema_version = 1
+id = "card_referee"
+description = "Blind single-card mathematical referee audit"
+
+[materialize]
+workspace_mode = "dir_or_inline"
+precheck_command = ["--root", "{ws}", "referee", "precheck", "{target.thread}", "{target.claim}"]
+
+[invoke]
+runner = "autocrank"
+args = [
+  "--root", "{ws}",
+  "referee", "run",
+  "{target.thread}", "{target.claim}",
+  "--driver", "{run.driver}",
+  "--effort", "{run.effort}",
+  "--json",
+]
+when_model_set = ["--model", "{run.model}"]
+when_eval_off = ["--no-eval"]
+when_skip_prechecks = ["--skip-prechecks"]
+json_root = ""
+
+[scoring]
+primary = "binary_verdict"
+catch_verdicts = ["GAP", "FAIL"]
+pass_verdicts = ["PASS"]
+abstain_verdicts = ["ABSTAIN"]
+diagnostics = ["anchors", "subchecks", "tool_hygiene", "json_assertions"]
