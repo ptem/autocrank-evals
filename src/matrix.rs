@@ -23,6 +23,7 @@ use crate::runner::{
     EvalMode, RunOptions, RunSummary, ServingMeta, check_quota_billing_preflight, run_suite,
 };
 use crate::schema::{Split, Variant};
+use crate::taxonomy::{Difficulty, ItemOrigin, ItemScope};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -180,6 +181,12 @@ pub struct MatrixSlice {
     pub eval_type: Vec<String>,
     #[serde(default)]
     pub id: Vec<String>,
+    #[serde(default)]
+    pub difficulty: Vec<String>,
+    #[serde(default)]
+    pub scope: Vec<String>,
+    #[serde(default)]
+    pub origin: Vec<String>,
     #[serde(default)]
     pub include_smoke: Option<bool>,
     #[serde(default)]
@@ -711,6 +718,33 @@ pub fn run_matrix(opts: &MatrixRunOptions) -> Result<MatrixReport> {
             Some(set)
         };
         let ids = (!slice.id.is_empty()).then(|| slice.id.iter().cloned().collect());
+        let difficulties = if slice.difficulty.is_empty() {
+            None
+        } else {
+            let mut set = BTreeSet::new();
+            for d in &slice.difficulty {
+                set.insert(Difficulty::parse(d)?);
+            }
+            Some(set)
+        };
+        let scopes = if slice.scope.is_empty() {
+            None
+        } else {
+            let mut set = BTreeSet::new();
+            for sc in &slice.scope {
+                set.insert(ItemScope::parse(sc)?);
+            }
+            Some(set)
+        };
+        let origins = if slice.origin.is_empty() {
+            None
+        } else {
+            let mut set = BTreeSet::new();
+            for or_val in &slice.origin {
+                set.insert(ItemOrigin::parse(or_val)?);
+            }
+            Some(set)
+        };
 
         for target in &cfg.targets {
             let cell_out = out_dir.join(&slice.name).join(&target.name);
@@ -753,6 +787,9 @@ pub fn run_matrix(opts: &MatrixRunOptions) -> Result<MatrixReport> {
                 splits: splits.clone(),
                 surfaces: surfaces.clone(),
                 ids: ids.clone(),
+                difficulties: difficulties.clone(),
+                scopes: scopes.clone(),
+                origins: origins.clone(),
                 include_smoke: slice
                     .include_smoke
                     .or(cfg.defaults.include_smoke)

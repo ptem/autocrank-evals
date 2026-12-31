@@ -831,16 +831,19 @@ fn submission_package_verify_leaderboard_and_compare_e2e() {
         r#"
 schema_version = 1
 suite = "e2e-holdout"
+version = "1.0"
 eval_type = "card_referee"
 split = "holdout"
 
 [defaults]
 domain = "topology"
 difficulty = "L2"
+scope = "single_card"
 
 [[items]]
 id = "e2e-bug-01"
 role = "buggy"
+origin = "human_erratum"
 smoke = false
 
 [items.card]
@@ -865,6 +868,7 @@ explanation = "Assumes $X$ is Hausdorff."
 [[items]]
 id = "e2e-ctrl-01"
 role = "control"
+origin = "valid_control"
 smoke = false
 
 [items.card]
@@ -1098,12 +1102,20 @@ esac
         String::from_utf8_lossy(&lb.stderr)
     );
     let lb_md = fs::read_to_string(&lb_path).unwrap();
-    assert!(lb_md.contains("### `e2e-holdout` | `eval=off`"));
+    assert!(lb_md.contains("### `e2e-holdout@1.0` | `eval=off`"));
     // Different serving engines (`llama.cpp` vs `vllm`) must stay distinct leaderboard rows!
     assert!(lb_md.contains("2026-12-31-e2e-holdout-mock-a"));
     assert!(lb_md.contains("2026-12-31-e2e-holdout-mock-b"));
     assert!(lb_md.contains("Q4_K_M / 32k"));
     assert!(!lb_md.contains("No official `v0.5.5+` submissions"));
+
+    // Verify summary.json carries taxonomy breakdowns (`by_difficulty`, `by_scope`, `by_origin`).
+    let sum_a: RunSummary =
+        serde_json::from_str(&fs::read_to_string(sub_a.join("summary.json")).unwrap()).unwrap();
+    assert_eq!(sum_a.by_difficulty.get("L2").map(|c| c.n), Some(2));
+    assert_eq!(sum_a.by_scope.get("single_card").map(|c| c.n), Some(2));
+    assert_eq!(sum_a.by_origin.get("human_erratum").map(|c| c.n), Some(1));
+    assert_eq!(sum_a.by_origin.get("valid_control").map(|c| c.n), Some(1));
 
     let cmp = Command::new(evals_bin)
         .args([

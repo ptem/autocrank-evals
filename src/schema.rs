@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use crate::eval_type::{EvalTypeId, EvalTypeRegistry, EvalTypeSpec, PrimaryScorerKind};
+use crate::taxonomy::{Difficulty, ItemOrigin, ItemScope, SuiteCatalog, SuiteVersion};
 
 /// Backward-compatible alias for `EvalTypeId`.
 pub type Surface = EvalTypeId;
@@ -113,6 +114,7 @@ pub enum ProvenanceKind {
     StacksCommit,
     KerodonCommit,
     MathlibPr,
+    LlmTranscript,
     WorkspacePrivate,
 }
 
@@ -225,6 +227,10 @@ pub struct Provenance {
     pub verified_by: Option<String>,
     #[serde(default)]
     pub verified_at: Option<String>,
+    /// Model family that organically produced a `llm_natural_failure` item (stored strictly
+    /// outside `workspace/` and auto-linted against workspace leakage).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub generator_family: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -301,7 +307,6 @@ pub enum WorkspaceSource {
 struct RawItemToml {
     schema_version: u32,
     id: String,
-    #[serde(default = "default_suite")]
     suite: String,
     #[serde(alias = "eval_type")]
     surface: EvalTypeId,
@@ -325,7 +330,11 @@ struct RawItemToml {
     #[serde(default)]
     has_alpha_rename_variant: bool,
     #[serde(default)]
-    difficulty: Option<String>,
+    difficulty: Option<Difficulty>,
+    #[serde(default)]
+    scope: Option<ItemScope>,
+    #[serde(default)]
+    origin: Option<ItemOrigin>,
     #[serde(default)]
     guardrail: Vec<String>,
     #[serde(default)]
@@ -347,9 +356,6 @@ struct RawItemToml {
     allow_anonymization_exceptions: Vec<String>,
 }
 
-fn default_suite() -> String {
-    "v1-core".to_owned()
-}
 fn default_vintage() -> String {
     "unknown".to_owned()
 }
@@ -373,6 +379,7 @@ pub struct BenchmarkItem {
     pub schema_version: u32,
     pub id: String,
     pub suite: String,
+    pub suite_version: Option<SuiteVersion>,
     pub surface: EvalTypeId,
     pub split: Split,
     pub role: ItemRole,
@@ -384,7 +391,9 @@ pub struct BenchmarkItem {
     pub requires_eval: bool,
     pub expected_precheck_clean: bool,
     pub has_alpha_rename_variant: bool,
-    pub difficulty: Option<String>,
+    pub difficulty: Option<Difficulty>,
+    pub scope: Option<ItemScope>,
+    pub origin: Option<ItemOrigin>,
     pub guardrail: Vec<String>,
     pub sealed_holdout: bool,
     pub forbidden_terms: Vec<String>,
@@ -782,6 +791,11 @@ pub fn load_item_with_registry(
     let smoke = raw
         .smoke
         .unwrap_or(raw.provenance.kind == ProvenanceKind::Smoke);
+    let difficulty = raw.difficulty.or(smoke.then_some(Difficulty::L1));
+    let scope = raw.scope.or(smoke.then_some(ItemScope::SingleCard));
+    let origin = raw.origin.or(smoke.then_some(ItemOrigin::Smoke));
+
+    validate_origin_provenance(&label, origin, &raw.provenance)?;
 
     Ok(BenchmarkItem {
         item_dir: abs_dir.clone(),
@@ -790,6 +804,7 @@ pub fn load_item_with_registry(
         schema_version: 1,
         id: item_id,
         suite: raw.suite,
+        suite_version: None,
         surface: raw.surface,
         split: raw.split,
         role,
@@ -801,7 +816,9 @@ pub fn load_item_with_registry(
         requires_eval: raw.requires_eval,
         expected_precheck_clean: raw.expected_precheck_clean,
         has_alpha_rename_variant: raw.has_alpha_rename_variant,
-        difficulty: raw.difficulty,
+        difficulty,
+        scope,
+        origin,
         guardrail: raw.guardrail,
         sealed_holdout: raw.sealed_holdout,
         forbidden_terms: raw.forbidden_terms,
@@ -833,7 +850,11 @@ struct SuiteDefaults {
     #[serde(default)]
     expected_precheck_clean: Option<bool>,
     #[serde(default)]
-    difficulty: Option<String>,
+    difficulty: Option<Difficulty>,
+    #[serde(default)]
+    scope: Option<ItemScope>,
+    #[serde(default)]
+    origin: Option<ItemOrigin>,
     #[serde(default)]
     guardrail: Vec<String>,
     #[serde(default)]
@@ -870,7 +891,11 @@ struct SuiteItemRaw {
     #[serde(default)]
     expected_precheck_clean: Option<bool>,
     #[serde(default)]
-    difficulty: Option<String>,
+    difficulty: Option<Difficulty>,
+    #[serde(default)]
+    scope: Option<ItemScope>,
+    #[serde(default)]
+    origin: Option<ItemOrigin>,
     #[serde(default)]
     guardrail: Vec<String>,
     #[serde(default)]
@@ -901,6 +926,8 @@ struct SuiteItemRaw {
 struct SuiteFileRaw {
     schema_version: u32,
     suite: String,
+    #[serde(default)]
+    version: Option<SuiteVersion>,
     #[serde(alias = "surface")]
     eval_type: EvalTypeId,
     split: Split,
@@ -1106,6 +1133,20 @@ pub fn load_suite_file(
             .smoke
             .or(raw.defaults.smoke)
             .unwrap_or(item_raw.provenance.kind == ProvenanceKind::Smoke);
+        let difficulty = item_raw
+            .difficulty
+            .or(raw.defaults.difficulty)
+            .or(smoke.then_some(Difficulty::L1));
+        let scope = item_raw
+            .scope
+            .or(raw.defaults.scope)
+            .or(smoke.then_some(ItemScope::SingleCard));
+        let origin = item_raw
+            .origin
+            .or(raw.defaults.origin)
+            .or(smoke.then_some(ItemOrigin::Smoke));
+
+        validate_origin_provenance(&label, origin, &item_raw.provenance)?;
 
         out.push(BenchmarkItem {
             item_dir: parent_dir.clone(),
@@ -1114,6 +1155,7 @@ pub fn load_suite_file(
             schema_version: 1,
             id: item_id,
             suite: raw.suite.clone(),
+            suite_version: raw.version,
             surface: eval_type,
             split,
             role,
@@ -1140,9 +1182,9 @@ pub fn load_suite_file(
                 .or(raw.defaults.expected_precheck_clean)
                 .unwrap_or(true),
             has_alpha_rename_variant: false,
-            difficulty: item_raw
-                .difficulty
-                .or_else(|| raw.defaults.difficulty.clone()),
+            difficulty,
+            scope,
+            origin,
             guardrail,
             sealed_holdout: item_raw.sealed_holdout,
             forbidden_terms,
@@ -1174,7 +1216,11 @@ struct OverlayEntryRaw {
     #[serde(default)]
     role: Option<ItemRole>,
     #[serde(default)]
-    difficulty: Option<String>,
+    difficulty: Option<Difficulty>,
+    #[serde(default)]
+    scope: Option<ItemScope>,
+    #[serde(default)]
+    origin: Option<ItemOrigin>,
     #[serde(default)]
     guardrail: Vec<String>,
     #[serde(default)]
@@ -1225,8 +1271,14 @@ pub fn apply_overlays_dir(overlays_dir: &Path, items: &mut [BenchmarkItem]) -> R
             if let Some(r) = ov.role {
                 item.role = r;
             }
-            if let Some(d) = &ov.difficulty {
-                item.difficulty = Some(d.clone());
+            if let Some(d) = ov.difficulty {
+                item.difficulty = Some(d);
+            }
+            if let Some(sc) = ov.scope {
+                item.scope = Some(sc);
+            }
+            if let Some(or_val) = ov.origin {
+                item.origin = Some(or_val);
             }
             for g in &ov.guardrail {
                 if !item.guardrail.contains(g) {
@@ -1328,7 +1380,61 @@ pub struct DiscoveryFilter {
     pub splits: Option<BTreeSet<Split>>,
     pub surfaces: Option<BTreeSet<EvalTypeId>>,
     pub ids: Option<BTreeSet<String>>,
+    pub difficulties: Option<BTreeSet<Difficulty>>,
+    pub scopes: Option<BTreeSet<ItemScope>>,
+    pub origins: Option<BTreeSet<ItemOrigin>>,
     pub include_smoke: bool,
+}
+
+fn validate_origin_provenance(
+    label: &str,
+    origin: Option<ItemOrigin>,
+    provenance: &Provenance,
+) -> Result<()> {
+    if origin == Some(ItemOrigin::LlmNaturalFailure) {
+        if !matches!(
+            provenance.kind,
+            ProvenanceKind::LlmTranscript | ProvenanceKind::WorkspacePrivate
+        ) {
+            bail!(
+                "{label}: origin=`llm_natural_failure` requires provenance.kind = `llm_transcript` or `workspace_private`"
+            );
+        }
+        if provenance
+            .generator_family
+            .as_deref()
+            .unwrap_or_default()
+            .trim()
+            .is_empty()
+        {
+            bail!("{label}: origin=`llm_natural_failure` must record provenance.generator_family");
+        }
+        if provenance.source_ref.trim().is_empty() {
+            bail!("{label}: origin=`llm_natural_failure` must record provenance.source_ref");
+        }
+        if provenance
+            .verified_by
+            .as_deref()
+            .unwrap_or_default()
+            .trim()
+            .is_empty()
+        {
+            bail!("{label}: origin=`llm_natural_failure` must record provenance.verified_by");
+        }
+    }
+    Ok(())
+}
+
+/// Resolve the active `SuiteCatalog` (`<suites_dir>/catalog.toml` when present, else built-in
+/// embedded `suites/catalog.toml`).
+pub fn load_catalog_for_discovery(suites_dir: Option<&Path>) -> Result<(SuiteCatalog, bool)> {
+    if let Some(sdir) = suites_dir {
+        let local_cat = sdir.join("catalog.toml");
+        if local_cat.is_file() {
+            return Ok((SuiteCatalog::load_with_override(Some(&local_cat))?, true));
+        }
+    }
+    Ok((SuiteCatalog::load_builtin()?, false))
 }
 
 /// Recursively collect all regular files under `root` in deterministic lexicographic order.
@@ -1370,7 +1476,8 @@ pub fn discover_items_extended(
     registry: &EvalTypeRegistry,
     filter: &DiscoveryFilter,
 ) -> Result<Vec<BenchmarkItem>> {
-    let mut all_items = Vec::new();
+    let (catalog, suites_dir_has_catalog) = load_catalog_for_discovery(suites_dir)?;
+    let mut all_items: Vec<(BenchmarkItem, bool)> = Vec::new();
     let mut seen_ids = BTreeSet::new();
 
     if corpus_root.is_dir() {
@@ -1385,7 +1492,7 @@ pub fn discover_items_extended(
             if !seen_ids.insert(item.id.clone()) {
                 bail!("duplicate item id `{}` at {}", item.id, path.display());
             }
-            all_items.push(item);
+            all_items.push((item, true));
         }
     }
 
@@ -1393,6 +1500,9 @@ pub fn discover_items_extended(
         && sdir.is_dir()
     {
         for path in walk_files_sorted(sdir)? {
+            if path.file_name().and_then(|n| n.to_str()) == Some("catalog.toml") {
+                continue;
+            }
             if !path
                 .extension()
                 .and_then(|e| e.to_str())
@@ -1404,18 +1514,58 @@ pub fn discover_items_extended(
                 if !seen_ids.insert(item.id.clone()) {
                     bail!("duplicate item id `{}` in {}", item.id, path.display());
                 }
-                all_items.push(item);
+                all_items.push((item, suites_dir_has_catalog));
             }
         }
     }
 
-    if let Some(odir) = overlays_dir {
-        apply_overlays_dir(odir, &mut all_items)?;
+    let mut flat_items: Vec<BenchmarkItem> = Vec::with_capacity(all_items.len());
+    let mut require_flags: Vec<bool> = Vec::with_capacity(all_items.len());
+    for (item, req) in all_items {
+        flat_items.push(item);
+        require_flags.push(req);
     }
 
+    if let Some(odir) = overlays_dir {
+        apply_overlays_dir(odir, &mut flat_items)?;
+    }
+
+    // Validate required taxonomy fields and catalog membership AFTER overlays have been applied.
+    for (item, require_in_catalog) in flat_items.iter_mut().zip(require_flags.iter().copied()) {
+        let label = item
+            .source_locator
+            .clone()
+            .unwrap_or_else(|| item.id.clone());
+        validate_origin_provenance(&label, item.origin, &item.provenance)?;
+        if !item.smoke {
+            if item.difficulty.is_none() {
+                bail!("{label}: non-smoke item must set `difficulty` (L1..L5)");
+            }
+            if item.scope.is_none() {
+                bail!("{label}: non-smoke item must set `scope`");
+            }
+            if item.origin.is_none() {
+                bail!("{label}: non-smoke item must set `origin`");
+            }
+        }
+        let resolved_ver = catalog.validate_item_membership(
+            &label,
+            &item.suite,
+            &item.surface,
+            item.suite_version,
+            require_in_catalog,
+        )?;
+        item.suite_version = resolved_ver;
+    }
+
+    let expanded_suites = filter
+        .suites
+        .as_ref()
+        .map(|s| catalog.expand_suite_filters(s));
+
     let mut items = Vec::new();
-    for item in all_items {
-        if let Some(suites) = &filter.suites
+    for item in flat_items {
+        if let Some(suites) = &expanded_suites
             && !suites.contains(&item.suite)
         {
             continue;
@@ -1432,6 +1582,21 @@ pub fn discover_items_extended(
         }
         if let Some(ids) = &filter.ids
             && !ids.contains(&item.id)
+        {
+            continue;
+        }
+        if let Some(diffs) = &filter.difficulties
+            && !item.difficulty.is_some_and(|d| diffs.contains(&d))
+        {
+            continue;
+        }
+        if let Some(scopes) = &filter.scopes
+            && !item.scope.is_some_and(|sc| scopes.contains(&sc))
+        {
+            continue;
+        }
+        if let Some(origins) = &filter.origins
+            && !item.origin.is_some_and(|or_val| origins.contains(&or_val))
         {
             continue;
         }
@@ -1476,6 +1641,37 @@ fn scan_text_for_anonymization(
                 "{}:{rel_label}: matched forbidden_term ({needle:?})",
                 item.id
             ));
+        }
+    }
+
+    // For organic LLM failure items, automatically forbid model-vendor and generator_family leaks.
+    if item.origin == Some(ItemOrigin::LlmNaturalFailure)
+        && !item
+            .allow_anonymization_exceptions
+            .iter()
+            .any(|ex| ex == "llm_generator_mention")
+    {
+        static LLM_VENDOR_RE: LazyLock<Regex> = LazyLock::new(|| {
+            Regex::new(
+                r"(?i)\b(?:claude|anthropic|openai|gpt-[0-9a-z]|chatgpt|gemini|deepseek|qwen|llama)\b",
+            )
+            .expect("valid llm vendor regex")
+        });
+        for m in LLM_VENDOR_RE.find_iter(text) {
+            findings.push(format!(
+                "{}:{rel_label}: matched `llm_generator_mention` ({:?})",
+                item.id,
+                m.as_str()
+            ));
+        }
+        if let Some(gen_fam) = item.provenance.generator_family.as_deref() {
+            let trimmed = gen_fam.trim().to_ascii_lowercase();
+            if trimmed.len() >= 3 && lower.contains(&trimmed) {
+                findings.push(format!(
+                    "{}:{rel_label}: matched provenance.generator_family ({gen_fam:?})",
+                    item.id
+                ));
+            }
         }
     }
 }
@@ -1542,6 +1738,7 @@ pub fn compute_inline_item_digest(item: &BenchmarkItem) -> Result<String> {
     let meta = serde_json::json!({
         "id": item.id,
         "suite": item.suite,
+        "suite_version": item.suite_version,
         "eval_type": item.surface,
         "split": item.split,
         "role": item.role,
@@ -1549,6 +1746,8 @@ pub fn compute_inline_item_digest(item: &BenchmarkItem) -> Result<String> {
         "requires_eval": item.requires_eval,
         "expected_precheck_clean": item.expected_precheck_clean,
         "difficulty": item.difficulty,
+        "scope": item.scope,
+        "origin": item.origin,
         "guardrail": item.guardrail,
         "target": item.target,
         "provenance": item.provenance,
@@ -1585,6 +1784,8 @@ pub struct Manifest {
     pub items: BTreeMap<String, ManifestEntry>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub eval_types: BTreeMap<EvalTypeId, String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub suites: BTreeMap<String, SuiteVersion>,
 }
 
 /// Compute the canonical content SHA-256 digest of any discovered benchmark item
@@ -1596,15 +1797,17 @@ pub fn compute_benchmark_item_digest(item: &BenchmarkItem) -> Result<String> {
     }
 }
 
-/// Compute a deterministic SHA-256 over the sorted `(item_id, item_sha256)` pairs and
-/// `(eval_type_id, eval_type_digest)` pairs for a specific run slice.
+/// Compute a deterministic SHA-256 over the sorted `(item_id, item_sha256)` pairs,
+/// `(eval_type_id, eval_type_digest)` pairs, and executed `(suite_id, suite_version)` pairs
+/// for a specific run slice.
 ///
-/// Because this hashes only the executed slice rather than the entire `manifest.lock.json`,
-/// adding unrelated suites or `dev` items later never invalidates historical holdout submissions.
+/// Because this hashes only the executed slice and `SuiteVersion` tracks only frozen `holdout`
+/// changes, adding unrelated suites or `dev` items later never invalidates merged holdout submissions.
 #[must_use]
 pub fn compute_slice_digest(
     item_digests: &BTreeMap<String, String>,
     eval_types: &BTreeMap<EvalTypeId, String>,
+    suite_versions: &BTreeMap<String, SuiteVersion>,
 ) -> String {
     let mut hasher = Sha256::new();
     hasher.update(b"autocrank-evals-slice-v1\n");
@@ -1613,6 +1816,9 @@ pub fn compute_slice_digest(
     }
     for (et, digest) in eval_types {
         hasher.update(format!("eval_type:{et}={digest}\n").as_bytes());
+    }
+    for (suite, ver) in suite_versions {
+        hasher.update(format!("suite:{suite}={ver}\n").as_bytes());
     }
     hex::encode(hasher.finalize())
 }
@@ -1641,11 +1847,21 @@ pub fn build_manifest_extended(
     )?;
     let mut entries = BTreeMap::new();
     let mut used_types = BTreeSet::new();
+    let mut locked_suites: BTreeMap<String, SuiteVersion> = BTreeMap::new();
     for item in items {
         if item.split == Split::Private {
             continue;
         }
         used_types.insert(item.surface.clone());
+        if let Some(ver) = item.suite_version
+            && let Some(prev) = locked_suites.insert(item.suite.clone(), ver)
+            && prev != ver
+        {
+            bail!(
+                "conflicting suite versions for `{}`: `{prev}` vs `{ver}`",
+                item.suite
+            );
+        }
         let (rel_dir, sha256) = match &item.workspace_source {
             WorkspaceSource::Directory(_) => (
                 to_posix_rel(&item.item_dir, &abs_corpus),
@@ -1672,6 +1888,7 @@ pub fn build_manifest_extended(
         schema_version: 1,
         items: entries,
         eval_types: registry.digests_for(&used_types),
+        suites: locked_suites,
     })
 }
 
@@ -1732,6 +1949,26 @@ pub fn verify_manifest_extended(
             Some(_) => {}
         }
     }
+    // Enforce two-sided equality on suite holdout versions so bumping `suites/catalog.toml`
+    // without re-locking `manifest.lock.json` is caught immediately.
+    for (suite_id, exp_ver) in &expected.suites {
+        match actual.suites.get(suite_id) {
+            None => errors.push(format!(
+                "manifest suite `{suite_id}@{exp_ver}` has no non-private items on disk"
+            )),
+            Some(act_ver) if act_ver != exp_ver => errors.push(format!(
+                "manifest suite version drift for `{suite_id}`: locked `{exp_ver}`, catalog/disk `{act_ver}`"
+            )),
+            Some(_) => {}
+        }
+    }
+    for (suite_id, act_ver) in &actual.suites {
+        if !expected.suites.contains_key(suite_id) {
+            errors.push(format!(
+                "unmanifested suite version on disk: `{suite_id}@{act_ver}`"
+            ));
+        }
+    }
     Ok(errors)
 }
 
@@ -1772,6 +2009,7 @@ mod tests {
             r#"
 schema_version = 1
 id = "leak-001"
+suite = "referee-l2"
 surface = "card_referee"
 split = "dev"
 forbidden_terms = ["SecretSurname"]
@@ -1797,6 +2035,50 @@ explanation = "test"
         let leak_item = load_item(&item_dir).unwrap();
         let hits = check_anonymization(&leak_item).unwrap();
         assert_eq!(hits.len(), 4);
+
+        // Organic LLM failure items must catch vendor and generator_family leaks automatically.
+        let llm_dir = tmp.path().join("llm-leak-001");
+        fs::create_dir_all(llm_dir.join("workspace")).unwrap();
+        fs::write(
+            llm_dir.join("item.toml"),
+            r#"
+schema_version = 1
+id = "llm-leak-001"
+suite = "referee-l2"
+surface = "card_referee"
+split = "dev"
+difficulty = "L4"
+scope = "long_proof"
+origin = "llm_natural_failure"
+
+[target]
+thread = "main"
+claim = "c1"
+
+[provenance]
+kind = "llm_transcript"
+source_ref = "cook session #42"
+verified_by = "human"
+generator_family = "my-custom-prover"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Organic proof gap."
+"#,
+        )
+        .unwrap();
+        fs::write(
+            llm_dir.join("workspace").join("card.md"),
+            "Generated by Claude using my-custom-prover.",
+        )
+        .unwrap();
+        let llm_item = load_item(&llm_dir).unwrap();
+        let llm_hits = check_anonymization(&llm_item).unwrap();
+        assert_eq!(
+            llm_hits.len(),
+            2,
+            "expected vendor + generator_family hits, got {llm_hits:?}"
+        );
     }
 
     #[test]
@@ -1852,7 +2134,9 @@ explanation = "Matrix rings are noncommutative."
         assert_eq!(items[0].role, ItemRole::Buggy);
         assert_eq!(items[0].target.thread.as_deref(), Some("main"));
         assert_eq!(items[0].target.claim.as_deref(), Some("lem1"));
-        assert_eq!(items[0].difficulty.as_deref(), Some("L3"));
+        assert_eq!(items[0].difficulty, Some(Difficulty::L3));
+        assert_eq!(items[0].scope, Some(ItemScope::SingleCard));
+        assert_eq!(items[0].origin, Some(ItemOrigin::Smoke));
         assert!(items[0].is_inline());
 
         // Leading `-` in target must be rejected (flag injection guard).
@@ -1867,5 +2151,165 @@ explanation = "Matrix rings are noncommutative."
         assert!(validate_inline_rel_path(".git/config").is_err());
         assert!(validate_inline_rel_path("/etc/passwd").is_err());
         assert!(validate_inline_rel_path("threads/main/cards/c1.md").is_ok());
+    }
+
+    #[test]
+    fn legacy_suite_aliases_taxonomy_filters_and_out_of_repo_suites_work() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let corpus = root.join("corpus");
+        let reg = EvalTypeRegistry::load_builtin().unwrap();
+
+        // Legacy alias `v1-core` expands to both `referee-l2` (40 holdout) + `fidelity-l2` (8 holdout).
+        let v1_holdout = discover_items_extended(
+            &corpus,
+            None,
+            None,
+            &reg,
+            &DiscoveryFilter {
+                suites: Some(BTreeSet::from(["v1-core".to_owned()])),
+                splits: Some(BTreeSet::from([Split::Holdout])),
+                ..DiscoveryFilter::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(v1_holdout.len(), 48);
+        assert!(v1_holdout.iter().any(|it| it.suite == "referee-l2"));
+        assert!(v1_holdout.iter().any(|it| it.suite == "fidelity-l2"));
+
+        // Legacy alias `v2-hard` resolves to `referee-l3` (30 holdout) with locked version 1.1.
+        let v2_holdout = discover_items_extended(
+            &corpus,
+            None,
+            None,
+            &reg,
+            &DiscoveryFilter {
+                suites: Some(BTreeSet::from(["v2-hard".to_owned()])),
+                splits: Some(BTreeSet::from([Split::Holdout])),
+                ..DiscoveryFilter::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(v2_holdout.len(), 30);
+        assert!(v2_holdout.iter().all(
+            |it| it.suite == "referee-l3" && it.suite_version == Some(SuiteVersion::new(1, 1))
+        ));
+
+        // Taxonomy filters (`--difficulty`, `--scope`, `--origin`) compose cleanly.
+        let multi_l3_errata = discover_items_extended(
+            &corpus,
+            None,
+            None,
+            &reg,
+            &DiscoveryFilter {
+                difficulties: Some(BTreeSet::from([Difficulty::L3])),
+                scopes: Some(BTreeSet::from([ItemScope::MultiCard])),
+                origins: Some(BTreeSet::from([ItemOrigin::HumanErratum])),
+                ..DiscoveryFilter::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(multi_l3_errata.len(), 7);
+        assert!(multi_l3_errata.iter().all(|it| it.suite == "referee-l3"));
+
+        // Out-of-repo `--suites-dir` with inline version works even when default repo `corpus/` is passed!
+        let tmp = tempfile::tempdir().unwrap();
+        let custom_suites = tmp.path().join("custom-suites");
+        fs::create_dir_all(&custom_suites).unwrap();
+        fs::write(
+            custom_suites.join("adhoc.toml"),
+            r#"
+schema_version = 1
+suite = "adhoc-l4"
+version = "1.0"
+eval_type = "card_referee"
+split = "dev"
+
+[defaults]
+difficulty = "L4"
+scope = "long_proof"
+origin = "human_erratum"
+
+[[items]]
+id = "adhoc-01"
+role = "buggy"
+
+[items.card]
+thread = "main"
+slug = "lem"
+title = "Adhoc Lemma"
+statement = "Every ring is commutative."
+proof = "Obvious."
+
+[items.provenance]
+kind = "erratum"
+source_ref = "unit test"
+
+[items.ground_truth]
+binary_label = "catch"
+explanation = "Noncommutative rings exist."
+"#,
+        )
+        .unwrap();
+        let adhoc = discover_items_extended(
+            &corpus,
+            Some(&custom_suites),
+            None,
+            &reg,
+            &DiscoveryFilter {
+                suites: Some(BTreeSet::from(["adhoc-l4".to_owned()])),
+                ..DiscoveryFilter::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(adhoc.len(), 1);
+        assert_eq!(adhoc[0].suite_version, Some(SuiteVersion::new(1, 0)));
+
+        // A local `catalog.toml` inside `--suites-dir` merges with (rather than hiding) built-in
+        // repo suites when default `corpus/` is loaded alongside it.
+        fs::write(
+            custom_suites.join("catalog.toml"),
+            r#"
+schema_version = 1
+
+[[suites]]
+id = "adhoc-l4"
+version = "1.0"
+family = "adhoc"
+target_difficulty = "L4"
+eval_types = ["card_referee"]
+description = "Custom merged catalog test"
+"#,
+        )
+        .unwrap();
+        let merged_all = discover_items_extended(
+            &corpus,
+            Some(&custom_suites),
+            None,
+            &reg,
+            &DiscoveryFilter {
+                include_smoke: true,
+                ..DiscoveryFilter::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(merged_all.len(), 156);
+        assert!(merged_all.iter().any(|it| it.suite == "adhoc-l4"));
+        assert!(merged_all.iter().any(|it| it.suite == "referee-l3"));
+
+        // Two-sided `manifest.suites` check catches version drift immediately.
+        let mf_copy = tmp.path().join("manifest.lock.json");
+        let mut mf: Manifest =
+            serde_json::from_str(&fs::read_to_string(root.join("manifest.lock.json")).unwrap())
+                .unwrap();
+        mf.suites
+            .insert("referee-l3".to_owned(), SuiteVersion::new(9, 9));
+        fs::write(&mf_copy, serde_json::to_string_pretty(&mf).unwrap()).unwrap();
+        let drift = verify_manifest_extended(&corpus, None, &reg, &mf_copy).unwrap();
+        assert!(
+            drift
+                .iter()
+                .any(|e| e.contains("manifest suite version drift for `referee-l3`")),
+            "expected suite version drift error, got: {drift:?}"
+        );
     }
 }

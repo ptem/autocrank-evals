@@ -1,0 +1,59 @@
+# Canonical benchmark suite catalog for autocrank-evals.
+#
+# Naming convention: `<family>-l<N>` with semantic holdout version `MAJOR.MINOR`.
+# Versioning contract:
+#   - `version` versions the frozen `holdout` split ONLY (adding or fixing `dev` or `smoke`
+#     items does not bump `version`, preserving historical `holdout` submission validity).
+#   - Minor bump (`1.0` -> `1.1`): holdout fixture hygiene fix (same item count and capability
+#     target; prior holdout submissions still demote to Exploratory so updated holdout items
+#     are never silently pooled with older runs).
+#   - Major bump (`1.x` -> `2.0`): adding/retiring holdout items, changing ground-truth labels,
+#     or changing `eval_types/*.toml` scoring contracts.
+#
+# Planned Wave-2 suites (added here once populated with items):
+#   `referee-l4`, `referee-l5`, `falsify-l4`, `cook-l3`, `cook-l4`, `manuscript-l4`,
+#   and dedicated `referee-llm-l4` for human-verified organic LLM failure items.
+
+schema_version = 1
+
+[aliases]
+# Legacy multi-suite bundle name split into single-capability canonical suites.
+v1-core = ["referee-l2", "fidelity-l2"]
+
+[[suites]]
+id = "referee-l2"
+version = "1.1"
+family = "referee"
+target_difficulty = "L2"
+eval_types = ["card_referee"]
+difficulty_band = ["L1", "L2", "L3"]
+description = "Core single-card proof errata, naive-check traps, excerpt mismatches, and valid controls"
+
+[[suites]]
+id = "fidelity-l2"
+version = "1.0"
+family = "fidelity"
+target_difficulty = "L2"
+eval_types = ["card_fidelity"]
+difficulty_band = ["L1", "L2"]
+description = "Statement equivalence, added-hypothesis traps, convention drift, and abstention pairs"
+
+[[suites]]
+id = "referee-l3"
+version = "1.1"
+family = "referee"
+target_difficulty = "L3"
+eval_types = ["card_referee"]
+difficulty_band = ["L3"]
+description = "Research-level journal corrigenda, multi-card deps traps, computational proof bluffs, and hard valid controls"
+legacy_aliases = ["v2-hard"]
+
+[[suites]]
+id = "falsify-l3"
+version = "1.0"
+family = "falsify"
+target_difficulty = "L3"
+eval_types = ["triage_s1"]
+difficulty_band = ["L3"]
+description = "Proof-free Stage 1 adversarial falsification with sandboxed witness verification against sharp true controls"
+legacy_aliases = ["v3-triage-s1"]

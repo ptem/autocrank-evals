@@ -34,6 +34,7 @@ use crate::score::{ScoreInput, TrialScore, score_trial};
 use crate::stats::{
     DEFAULT_Z_95, ItemTrialSummary, ProportionCi, summarize_item_trials, wilson_ci,
 };
+use crate::taxonomy::{Difficulty, ItemOrigin, ItemScope, SuiteVersion};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -64,6 +65,9 @@ pub struct RunOptions {
     pub splits: Option<BTreeSet<Split>>,
     pub surfaces: Option<BTreeSet<EvalTypeId>>,
     pub ids: Option<BTreeSet<String>>,
+    pub difficulties: Option<BTreeSet<Difficulty>>,
+    pub scopes: Option<BTreeSet<ItemScope>>,
+    pub origins: Option<BTreeSet<ItemOrigin>>,
     pub include_smoke: bool,
     pub variant: Variant,
     pub k: usize,
@@ -202,7 +206,13 @@ pub struct TrialRecord {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub role: Option<ItemRole>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub difficulty: Option<String>,
+    pub difficulty: Option<Difficulty>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scope: Option<ItemScope>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin: Option<ItemOrigin>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub generator_family: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub guardrail: Vec<String>,
     pub variant: Variant,
@@ -293,6 +303,8 @@ pub struct RunMeta {
     pub corpus_slice_sha256: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub suites: Vec<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub suite_versions: BTreeMap<String, SuiteVersion>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub splits: Vec<Split>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -333,7 +345,13 @@ pub struct PerItemSummary {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub role: Option<ItemRole>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub difficulty: Option<String>,
+    pub difficulty: Option<Difficulty>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scope: Option<ItemScope>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin: Option<ItemOrigin>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub generator_family: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub guardrail: Vec<String>,
     #[serde(flatten)]
@@ -376,6 +394,12 @@ pub struct RunSummary {
     pub by_eval_type: BTreeMap<String, ProportionCi>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub by_difficulty: BTreeMap<String, ProportionCi>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub by_scope: BTreeMap<String, ProportionCi>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub by_origin: BTreeMap<String, ProportionCi>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub by_generator_family: BTreeMap<String, ProportionCi>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub by_guardrail: BTreeMap<String, ProportionCi>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -1093,7 +1117,10 @@ pub fn run_single_trial(
             subtype: item.subtype.clone(),
             is_negative_control: item.is_negative_control,
             role: Some(item.role),
-            difficulty: item.difficulty.clone(),
+            difficulty: item.difficulty,
+            scope: item.scope,
+            origin: item.origin,
+            generator_family: item.provenance.generator_family.clone(),
             guardrail: item.guardrail.clone(),
             variant: opts.variant,
             trial: trial_idx,
@@ -1349,7 +1376,10 @@ pub fn run_single_trial(
         subtype: item.subtype.clone(),
         is_negative_control: item.is_negative_control,
         role: Some(item.role),
-        difficulty: item.difficulty.clone(),
+        difficulty: item.difficulty,
+        scope: item.scope,
+        origin: item.origin,
+        generator_family: item.provenance.generator_family.clone(),
         guardrail: item.guardrail.clone(),
         variant: opts.variant,
         trial: trial_idx,
@@ -1463,6 +1493,9 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
 
     let mut eval_type_acc: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     let mut diff_acc: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    let mut scope_acc: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    let mut origin_acc: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    let mut gen_family_acc: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     let mut guard_acc: BTreeMap<String, (usize, usize)> = BTreeMap::new();
 
     for (item_id, mut item_recs) in by_item {
@@ -1492,11 +1525,37 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
         if agg.majority {
             et_entry.0 += 1;
         }
-        if let Some(d) = &sample.difficulty {
-            let de = diff_acc.entry(d.clone()).or_default();
+        if let Some(d) = sample.difficulty {
+            let de = diff_acc.entry(d.as_str().to_owned()).or_default();
             de.1 += 1;
             if agg.majority {
                 de.0 += 1;
+            }
+        }
+        if let Some(sc) = sample.scope {
+            let se = scope_acc.entry(sc.as_str().to_owned()).or_default();
+            se.1 += 1;
+            if agg.majority {
+                se.0 += 1;
+            }
+        }
+        if let Some(or_val) = sample.origin {
+            let oe = origin_acc.entry(or_val.as_str().to_owned()).or_default();
+            oe.1 += 1;
+            if agg.majority {
+                oe.0 += 1;
+            }
+        }
+        if let Some(gf) = sample
+            .generator_family
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            let ge = gen_family_acc.entry(gf.to_owned()).or_default();
+            ge.1 += 1;
+            if agg.majority {
+                ge.0 += 1;
             }
         }
         for g in &sample.guardrail {
@@ -1557,7 +1616,10 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
                 subtype: sample.subtype.clone(),
                 is_negative_control: sample.is_negative_control,
                 role: Some(role),
-                difficulty: sample.difficulty.clone(),
+                difficulty: sample.difficulty,
+                scope: sample.scope,
+                origin: sample.origin,
+                generator_family: sample.generator_family.clone(),
                 guardrail: sample.guardrail.clone(),
                 agg,
                 fp_mean: fp_agg.mean,
@@ -1595,6 +1657,9 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
             .then(|| wilson_ci(non_abstain_abstain_majority, non_abstain_n, DEFAULT_Z_95)),
         by_eval_type: to_ci_map(eval_type_acc),
         by_difficulty: to_ci_map(diff_acc),
+        by_scope: to_ci_map(scope_acc),
+        by_origin: to_ci_map(origin_acc),
+        by_generator_family: to_ci_map(gen_family_acc),
         by_guardrail: to_ci_map(guard_acc),
         witness_counts,
         tool_hygiene,
@@ -1669,6 +1734,9 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
             splits: opts.splits.clone(),
             surfaces: opts.surfaces.clone(),
             ids: opts.ids.clone(),
+            difficulties: opts.difficulties.clone(),
+            scopes: opts.scopes.clone(),
+            origins: opts.origins.clone(),
             include_smoke: opts.include_smoke || opts.ids.as_ref().is_some_and(|s| !s.is_empty()),
         },
     )?;
@@ -1718,9 +1786,13 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
     let eval_type_digests = registry.digests_for(&used_types);
     let mut item_digests = BTreeMap::new();
     let mut suites_set = BTreeSet::new();
+    let mut suite_versions: BTreeMap<String, SuiteVersion> = BTreeMap::new();
     let mut splits_set = BTreeSet::new();
     for it in &items {
         suites_set.insert(it.suite.clone());
+        if let Some(ver) = it.suite_version {
+            suite_versions.insert(it.suite.clone(), ver);
+        }
         splits_set.insert(it.split);
         item_digests.insert(
             it.id.clone(),
@@ -1728,7 +1800,7 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
         );
     }
     let corpus_slice_sha256 =
-        crate::schema::compute_slice_digest(&item_digests, &eval_type_digests);
+        crate::schema::compute_slice_digest(&item_digests, &eval_type_digests, &suite_versions);
     let autocrank_version = get_autocrank_version(&effective_opts.autocrank_bin);
     let evals_git_sha = get_git_sha(&corpus_root);
     let sandbox_backend = detect_sandbox_backend(opts.allow_no_sandbox);
@@ -1752,6 +1824,7 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
         autocrank_evals_git_sha: (evals_git_sha != "unknown").then_some(evals_git_sha),
         corpus_slice_sha256: Some(corpus_slice_sha256),
         suites: suites_set.into_iter().collect(),
+        suite_versions,
         splits: splits_set.into_iter().collect(),
         os: Some(std::env::consts::OS.to_owned()),
         arch: Some(std::env::consts::ARCH.to_owned()),

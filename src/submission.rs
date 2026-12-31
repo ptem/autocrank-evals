@@ -27,6 +27,7 @@ use crate::schema::{
     discover_items_extended,
 };
 use crate::score::{ScoreInput, TrialScore, score_trial};
+use crate::taxonomy::SuiteVersion;
 
 /// Hard cap on compressed `results.jsonl.gz` size (5 MiB).
 pub const MAX_COMPRESSED_BYTES: u64 = 5 * 1024 * 1024;
@@ -115,6 +116,13 @@ pub struct VerificationReport {
     pub summary: RunSummary,
 }
 
+fn format_suite_with_version(suite: &str, versions: &BTreeMap<String, SuiteVersion>) -> String {
+    match versions.get(suite) {
+        Some(ver) => format!("{suite}@{ver}"),
+        None => suite.to_owned(),
+    }
+}
+
 impl VerificationReport {
     /// Render a crisp, Markdown-safe scorecard suitable for CLI stdout and `$GITHUB_STEP_SUMMARY`.
     #[must_use]
@@ -129,9 +137,10 @@ impl VerificationReport {
             escape_md_cell(&self.slug)
         ));
         out.push_str(&format!("- **Tier:** `{tier_badge}`\n"));
+        let suite_display = format_suite_with_version(&self.suite, &self.meta.suite_versions);
         out.push_str(&format!(
             "- **Suite / Track / Split:** `{}` / `{}` / `{}` (variant `{}`)\n",
-            escape_md_cell(&self.suite),
+            escape_md_cell(&suite_display),
             escape_md_cell(&self.track),
             escape_md_cell(&self.split),
             self.meta.variant,
@@ -849,7 +858,25 @@ fn evaluate_submission_tier(
                     missing_eval_types.join(", ")
                 ));
             } else {
-                let expected_slice = compute_slice_digest(&expected_item_digests, &expected_et);
+                let mut expected_suite_versions = BTreeMap::new();
+                for s in &suites {
+                    if let Some(ver) = mf.suites.get(s).copied() {
+                        expected_suite_versions.insert(s.clone(), ver);
+                    } else if let Some(ver) = meta
+                        .item_ids
+                        .iter()
+                        .filter_map(|id| items_by_id.get(id))
+                        .find(|it| &it.suite == s)
+                        .and_then(|it| it.suite_version)
+                    {
+                        expected_suite_versions.insert(s.clone(), ver);
+                    }
+                }
+                let expected_slice = compute_slice_digest(
+                    &expected_item_digests,
+                    &expected_et,
+                    &expected_suite_versions,
+                );
                 if recorded_slice != expected_slice {
                     let rec_prefix: String = recorded_slice.chars().take(12).collect();
                     let exp_prefix: String = expected_slice.chars().take(12).collect();
@@ -1126,39 +1153,57 @@ pub fn package_run(opts: &PackageOptions) -> Result<Vec<PackagedSubmission>> {
                     used_types.insert(it.surface.clone());
                 }
             }
-            sub_meta.suites = suites_set.into_iter().collect();
+            sub_meta.suites = suites_set.iter().cloned().collect();
             sub_meta.splits = splits_set.into_iter().collect();
             if sub_meta.eval_types.is_empty() {
                 sub_meta.eval_types = registry.digests_for(&used_types);
             } else {
                 sub_meta.eval_types.retain(|et, _| used_types.contains(et));
             }
+            sub_meta
+                .suite_versions
+                .retain(|s, _| suites_set.contains(s));
+
+            // Compute original live slice digest once to determine whether this run is current or
+            // pre-taxonomy/stale, and to support verified narrowing under `--split-by-suite`.
+            let mut orig_digests = BTreeMap::new();
+            for id in &base_meta.item_ids {
+                if let Some(it) = items_by_id.get(id) {
+                    orig_digests.insert(
+                        id.clone(),
+                        crate::schema::compute_benchmark_item_digest(it)?,
+                    );
+                }
+            }
+            let orig_expected = compute_slice_digest(
+                &orig_digests,
+                &base_meta.eval_types,
+                &base_meta.suite_versions,
+            );
+            let is_live_digest_match =
+                base_meta.corpus_slice_sha256.as_deref() == Some(orig_expected.as_str());
+
             // If `--split-by-suite` narrowed a run that originally had `corpus_slice_sha256`,
             // recompute the narrowed slice digest ONLY if the original run's full digest matches
             // current live corpus digests (preventing false attestation).
             let legacy_unattested = if base_meta.corpus_slice_sha256.is_none() {
+                sub_meta.suite_versions.clear();
                 true
             } else if opts.split_by_suite && sub_meta.item_ids.len() < base_meta.item_ids.len() {
-                let mut orig_digests = BTreeMap::new();
-                for id in &base_meta.item_ids {
-                    if let Some(it) = items_by_id.get(id) {
-                        orig_digests.insert(
-                            id.clone(),
-                            crate::schema::compute_benchmark_item_digest(it)?,
-                        );
-                    }
-                }
-                let orig_expected = compute_slice_digest(&orig_digests, &base_meta.eval_types);
-                if base_meta.corpus_slice_sha256.as_deref() == Some(orig_expected.as_str()) {
+                if is_live_digest_match {
                     let sub_digests: BTreeMap<String, String> = orig_digests
                         .into_iter()
                         .filter(|(k, _)| group_id_set.contains(k))
                         .collect();
-                    sub_meta.corpus_slice_sha256 =
-                        Some(compute_slice_digest(&sub_digests, &sub_meta.eval_types));
+                    sub_meta.corpus_slice_sha256 = Some(compute_slice_digest(
+                        &sub_digests,
+                        &sub_meta.eval_types,
+                        &sub_meta.suite_versions,
+                    ));
                     false
                 } else {
                     sub_meta.corpus_slice_sha256 = None;
+                    sub_meta.suite_versions.clear();
                     true
                 }
             } else {
@@ -1179,6 +1224,28 @@ pub fn package_run(opts: &PackageOptions) -> Result<Vec<PackagedSubmission>> {
                 serving.hardware = Some(hw.trim().to_owned());
             }
             sub_meta.serving = (!serving.is_empty()).then_some(serving);
+
+            // For pre-taxonomy or stale runs (already guaranteed `exploratory` because
+            // `corpus_slice_sha256` is absent or stale), hydrate missing `None` taxonomy fields
+            // from live corpus items without overwriting any non-`None` recorded values.
+            if legacy_unattested || !is_live_digest_match {
+                for rec in &mut group_records {
+                    if let Some(item) = items_by_id.get(&rec.item_id) {
+                        if rec.difficulty.is_none() {
+                            rec.difficulty = item.difficulty;
+                        }
+                        if rec.scope.is_none() {
+                            rec.scope = item.scope;
+                        }
+                        if rec.origin.is_none() {
+                            rec.origin = item.origin;
+                        }
+                        if rec.generator_family.is_none() {
+                            rec.generator_family = item.provenance.generator_family.clone();
+                        }
+                    }
+                }
+            }
 
             // Migrate pre-schema-v1 legacy runs (which predated fields like `isolation_breach`
             // and `witness_status`) cleanly onto deterministic v1 `TrialScore` values.
@@ -1674,6 +1741,9 @@ pub fn verify_submission(opts: &VerifySubmissionOptions) -> Result<VerificationR
             || effective_role != item.role
             || rec.subtype != item.subtype
             || rec.difficulty != item.difficulty
+            || rec.scope != item.scope
+            || rec.origin != item.origin
+            || rec.generator_family != item.provenance.generator_family
             || rec.guardrail != item.guardrail
             || rec.suite.as_deref().is_some_and(|s| s != item.suite)
         {
@@ -1796,6 +1866,51 @@ pub fn verify_submission(opts: &VerifySubmissionOptions) -> Result<VerificationR
             } else {
                 bail!(
                     "meta.splits ({declared_splits:?}) does not match executed items ({actual_splits:?})"
+                );
+            }
+        }
+    }
+
+    // Enforce exact `meta.suite_versions` consistency on fresh PRs so exploratory or
+    // legacy-marked PRs cannot spoof arbitrary suite versions to pollute `LeaderboardDedupeKey`.
+    let is_legacy_unattested = sub_meta.legacy_unattested || meta.corpus_slice_sha256.is_none();
+    if is_legacy_unattested && !meta.suite_versions.is_empty() {
+        bail!(
+            "legacy unattested submission must not declare meta.suite_versions ({:?})",
+            meta.suite_versions
+        );
+    }
+    if historical_drift_kinds.is_empty() {
+        for declared_suite in meta.suite_versions.keys() {
+            if !actual_suites.contains(declared_suite) {
+                bail!(
+                    "meta.suite_versions contains unexecuted suite `{declared_suite}` (executed: {actual_suites:?})"
+                );
+            }
+        }
+        let mut expected_suite_versions = BTreeMap::new();
+        for s in &actual_suites {
+            if let Some(ver) = manifest.as_ref().and_then(|mf| mf.suites.get(s).copied()) {
+                expected_suite_versions.insert(s.clone(), ver);
+            } else if let Some(ver) = expected_ids
+                .iter()
+                .filter_map(|id| items_by_id.get(id))
+                .find(|it| &it.suite == s)
+                .and_then(|it| it.suite_version)
+            {
+                expected_suite_versions.insert(s.clone(), ver);
+            }
+        }
+        if !is_legacy_unattested
+            && !expected_suite_versions.is_empty()
+            && meta.suite_versions != expected_suite_versions
+        {
+            if opts.allow_historical_downgrade {
+                historical_drift_kinds.insert("suite version updated in current catalog/manifest");
+            } else if !meta.suite_versions.is_empty() || sub_meta.tier == SubmissionTier::Official {
+                bail!(
+                    "meta.suite_versions ({:?}) does not match current locked suite versions ({expected_suite_versions:?})",
+                    meta.suite_versions
                 );
             }
         }
@@ -2056,13 +2171,14 @@ pub fn generate_leaderboard(opts: &LeaderboardOptions) -> Result<String> {
         }
     }
 
-    // Deduplicate identical configuration tuples per contributor (including variant and serving
-    // engine/quant/ctx), keeping the latest parsed UTC `submitted_at` (tie-breaking on slug).
+    // Deduplicate identical configuration tuples per contributor (including suite versions,
+    // variant, and serving engine/quant/ctx), keeping the latest parsed UTC `submitted_at`.
     #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
     struct LeaderboardDedupeKey {
         tier: SubmissionTier,
         contributor: String,
         suite: String,
+        suite_versions: BTreeMap<String, SuiteVersion>,
         track: String,
         split: String,
         variant: String,
@@ -2094,6 +2210,7 @@ pub fn generate_leaderboard(opts: &LeaderboardOptions) -> Result<String> {
             tier: entry.tier,
             contributor,
             suite: entry.suite.clone(),
+            suite_versions: entry.meta.suite_versions.clone(),
             track: entry.track.clone(),
             split: entry.split.clone(),
             variant: entry.meta.variant.to_string(),
@@ -2131,9 +2248,11 @@ pub fn generate_leaderboard(opts: &LeaderboardOptions) -> Result<String> {
     for entry in deduped.into_values() {
         match entry.tier {
             SubmissionTier::Official => {
+                let versioned_suite =
+                    format_suite_with_version(&entry.suite, &entry.meta.suite_versions);
                 official_groups
                     .entry((
-                        entry.suite.clone(),
+                        versioned_suite,
                         entry.track.clone(),
                         entry.eval_mode.as_str().to_owned(),
                     ))
@@ -2223,9 +2342,10 @@ pub fn generate_leaderboard(opts: &LeaderboardOptions) -> Result<String> {
             } else {
                 escape_md_cell(&r.exploratory_reasons.join("; "))
             };
+            let suite_disp = format_suite_with_version(&r.suite, &r.meta.suite_versions);
             md.push_str(&format!(
                 "| `{}` / `{}` | `{model}` | {} | `{}` | `{}` | {} | {} | {} | {} | `{}` |\n",
-                escape_md_cell(&r.suite),
+                escape_md_cell(&suite_disp),
                 escape_md_cell(&r.split),
                 format_engine_col(&r.meta),
                 r.eval_mode.as_str(),
@@ -2456,16 +2576,19 @@ mod tests {
         let base_suite = r#"
 schema_version = 1
 suite = "unit-holdout"
+version = "1.0"
 eval_type = "card_referee"
 split = "holdout"
 
 [defaults]
 domain = "algebra"
 difficulty = "L2"
+scope = "single_card"
 
 [[items]]
 id = "u-bug-01"
 role = "buggy"
+origin = "human_erratum"
 smoke = false
 
 [items.card]
@@ -2489,6 +2612,7 @@ explanation = "Buggy proof."
 [[items]]
 id = "u-ctrl-01"
 role = "control"
+origin = "valid_control"
 smoke = false
 
 [items.card]
@@ -2531,7 +2655,8 @@ explanation = "Valid proof."
             used_types.insert(it.surface.clone());
         }
         let et_digests = reg.digests_for(&used_types);
-        let slice_sha = compute_slice_digest(&item_digests, &et_digests);
+        let suite_versions = BTreeMap::from([("unit-holdout".to_owned(), SuiteVersion::new(1, 0))]);
+        let slice_sha = compute_slice_digest(&item_digests, &et_digests, &suite_versions);
 
         let mut records = Vec::new();
         for id in ["u-bug-01", "u-ctrl-01"] {
@@ -2571,7 +2696,10 @@ explanation = "Valid proof."
                     subtype: item.subtype.clone(),
                     is_negative_control: item.is_negative_control,
                     role: Some(item.role),
-                    difficulty: item.difficulty.clone(),
+                    difficulty: item.difficulty,
+                    scope: item.scope,
+                    origin: item.origin,
+                    generator_family: item.provenance.generator_family.clone(),
                     guardrail: item.guardrail.clone(),
                     variant: Variant::Canonical,
                     trial,
@@ -2625,6 +2753,7 @@ explanation = "Valid proof."
             autocrank_evals_git_sha: Some("1234567890ab".to_owned()),
             corpus_slice_sha256: Some(slice_sha),
             suites: vec!["unit-holdout".to_owned()],
+            suite_versions,
             splits: vec![Split::Holdout],
             os: Some("linux".to_owned()),
             arch: Some("x86_64".to_owned()),
@@ -2700,6 +2829,35 @@ explanation = "Valid proof."
 
         // Baseline: passes strict verification as official.
         assert_eq!(verify_strict().unwrap().tier, SubmissionTier::Official);
+
+        // 0. Spoofed `suite_versions` (even with `tier = exploratory`) must be hard-rejected!
+        let orig_meta_str = fs::read_to_string(sub_dir.join("meta.json")).unwrap();
+        let mut spoof_meta: Value = serde_json::from_str(&orig_meta_str).unwrap();
+        spoof_meta["suite_versions"]["unit-holdout"] = serde_json::json!("99.0");
+        spoof_meta["submission"]["tier"] = serde_json::json!("exploratory");
+        fs::write(
+            sub_dir.join("meta.json"),
+            serde_json::to_string_pretty(&spoof_meta).unwrap(),
+        )
+        .unwrap();
+        let spoof_err = verify_strict().expect_err("spoofed suite_versions must fail strictly");
+        assert!(spoof_err.to_string().contains("meta.suite_versions"));
+        // Even if marked `legacy_unattested` with missing digest, spoofed `suite_versions` must fail!
+        spoof_meta["corpus_slice_sha256"] = Value::Null;
+        spoof_meta["submission"]["legacy_unattested"] = serde_json::json!(true);
+        fs::write(
+            sub_dir.join("meta.json"),
+            serde_json::to_string_pretty(&spoof_meta).unwrap(),
+        )
+        .unwrap();
+        let legacy_spoof_err =
+            verify_strict().expect_err("legacy spoofed suite_versions must fail strictly");
+        assert!(
+            legacy_spoof_err
+                .to_string()
+                .contains("legacy unattested submission must not declare meta.suite_versions")
+        );
+        fs::write(sub_dir.join("meta.json"), &orig_meta_str).unwrap();
 
         // 1. Metadata drift (difficulty changed L2 -> L3): strict fails, leaderboard demotes cleanly.
         fs::write(

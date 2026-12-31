@@ -20,6 +20,7 @@ use autocrank_evals::submission::{
     LeaderboardOptions, PackageOptions, VerifySubmissionOptions, generate_leaderboard, package_run,
     verify_submission,
 };
+use autocrank_evals::taxonomy::{Difficulty, ItemOrigin, ItemScope};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -81,7 +82,7 @@ struct RunArgs {
     /// Output directory under runs/.
     #[arg(long)]
     out: PathBuf,
-    /// Filter by suite (e.g. v1-core | v2-hard); repeatable.
+    /// Filter by suite (canonical ID e.g. referee-l2 | referee-l3 | falsify-l3, or legacy alias); repeatable.
     #[arg(long)]
     suite: Vec<String>,
     /// Filter by split (dev | holdout | private); repeatable.
@@ -93,6 +94,15 @@ struct RunArgs {
     /// Filter by exact item id; repeatable.
     #[arg(long)]
     id: Vec<String>,
+    /// Filter by difficulty level (L1 | L2 | L3 | L4 | L5); repeatable.
+    #[arg(long)]
+    difficulty: Vec<String>,
+    /// Filter by structural scope (single_card | multi_card | long_proof | manuscript | cook_loop); repeatable.
+    #[arg(long)]
+    scope: Vec<String>,
+    /// Filter by item origin (human_erratum | statement_revision | computational_counterexample | llm_natural_failure | valid_control | smoke); repeatable.
+    #[arg(long)]
+    origin: Vec<String>,
     #[arg(long)]
     include_smoke: bool,
     #[arg(long, value_enum, default_value_t = CliVariant::Canonical)]
@@ -200,7 +210,7 @@ struct MatrixArgs {
 struct PackageArgs {
     /// Run directory (or nested matrix output root) under runs/ to package.
     run_dir: PathBuf,
-    /// Explicit destination submission directory (e.g. submissions/2026-12-31-v3-triage-s1-qwen3-alice).
+    /// Explicit destination submission directory (e.g. submissions/2026-12-31-falsify-l3-qwen3-alice).
     #[arg(long)]
     out: Option<PathBuf>,
     /// Parent directory for auto-named submissions (defaults to `submissions/` when `--out` is omitted).
@@ -490,6 +500,16 @@ fn cmd_validate(args: ValidateArgs) -> Result<()> {
     Ok(())
 }
 
+fn default_manifest_path(corpus: &PathBuf) -> PathBuf {
+    let base = fs::canonicalize(corpus).unwrap_or_else(|_| corpus.clone());
+    base.parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .map_or_else(
+            || PathBuf::from("manifest.lock.json"),
+            |p| p.join("manifest.lock.json"),
+        )
+}
+
 fn run_cli() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
@@ -506,6 +526,9 @@ fn run_cli() -> Result<()> {
                 split,
                 eval_type,
                 id,
+                difficulty,
+                scope,
+                origin,
                 include_smoke,
                 variant,
                 k,
@@ -552,6 +575,33 @@ fn run_cli() -> Result<()> {
             } else {
                 Some(id.into_iter().collect())
             };
+            let difficulties = if difficulty.is_empty() {
+                None
+            } else {
+                let mut set = BTreeSet::new();
+                for d in difficulty {
+                    set.insert(Difficulty::parse(&d)?);
+                }
+                Some(set)
+            };
+            let scopes = if scope.is_empty() {
+                None
+            } else {
+                let mut set = BTreeSet::new();
+                for sc in scope {
+                    set.insert(ItemScope::parse(&sc)?);
+                }
+                Some(set)
+            };
+            let origins = if origin.is_empty() {
+                None
+            } else {
+                let mut set = BTreeSet::new();
+                for or_val in origin {
+                    set.insert(ItemOrigin::parse(&or_val)?);
+                }
+                Some(set)
+            };
             let _ = run_suite(&RunOptions {
                 corpus,
                 suites_dir,
@@ -563,6 +613,9 @@ fn run_cli() -> Result<()> {
                 splits,
                 surfaces,
                 ids,
+                difficulties,
+                scopes,
+                origins,
                 include_smoke,
                 variant: variant.into(),
                 k,
@@ -638,15 +691,7 @@ fn run_cli() -> Result<()> {
                 split_by_suite,
                 allow_no_sandbox,
             } = *args;
-            let manifest_path = manifest.unwrap_or_else(|| {
-                corpus
-                    .parent()
-                    .filter(|p| !p.as_os_str().is_empty())
-                    .map_or_else(
-                        || PathBuf::from("manifest.lock.json"),
-                        |p| p.join("manifest.lock.json"),
-                    )
-            });
+            let manifest_path = manifest.unwrap_or_else(|| default_manifest_path(&corpus));
             let mut extra_meta = BTreeMap::new();
             for pair in extra {
                 let Some((k, v)) = pair.split_once('=') else {
@@ -694,15 +739,9 @@ fn run_cli() -> Result<()> {
             Ok(())
         }
         Commands::VerifySubmission(args) => {
-            let manifest_path = args.manifest.unwrap_or_else(|| {
-                args.corpus
-                    .parent()
-                    .filter(|p| !p.as_os_str().is_empty())
-                    .map_or_else(
-                        || PathBuf::from("manifest.lock.json"),
-                        |p| p.join("manifest.lock.json"),
-                    )
-            });
+            let manifest_path = args
+                .manifest
+                .unwrap_or_else(|| default_manifest_path(&args.corpus));
             let report = verify_submission(&VerifySubmissionOptions {
                 submission_dir: args.submission_dir,
                 corpus: args.corpus,
@@ -723,15 +762,9 @@ fn run_cli() -> Result<()> {
             Ok(())
         }
         Commands::Leaderboard(args) => {
-            let manifest_path = args.manifest.unwrap_or_else(|| {
-                args.corpus
-                    .parent()
-                    .filter(|p| !p.as_os_str().is_empty())
-                    .map_or_else(
-                        || PathBuf::from("manifest.lock.json"),
-                        |p| p.join("manifest.lock.json"),
-                    )
-            });
+            let manifest_path = args
+                .manifest
+                .unwrap_or_else(|| default_manifest_path(&args.corpus));
             let md = generate_leaderboard(&LeaderboardOptions {
                 submissions_dir: args.submissions,
                 corpus: args.corpus,
