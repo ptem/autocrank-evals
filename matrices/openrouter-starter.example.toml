@@ -1,0 +1,61 @@
+# Starter Matrix: OpenRouter Cloud Models
+#
+# Copy this file to a local working path (e.g. `my-openrouter.toml`), export
+# your API key (`export OPENROUTER_API_KEY=...`), and explicitly authorize
+# metered API billing with `--allow-api-billing`:
+#
+#   cargo run --release -- matrix my-openrouter.toml \
+#     --autocrank-bin /path/to/autocrank \
+#     --allow-api-billing \
+#     --out runs/my-openrouter-matrix
+#
+# `autocrank-evals package` never persists `OPENROUTER_API_KEY`, `base_url`,
+# or `compiled_drivers.toml` into `submissions/`.
+
+schema_version = 1
+
+[defaults]
+corpus = "corpus"
+k = 3
+jobs = 4
+timeout_secs = 960
+effort = "high"
+eval_mode = "auto"
+max_eval_rounds = 3
+
+[[targets]]
+name = "deepseek-v3-2"
+driver = "openrouter-deepseek"
+kind = "openai_compat"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+model = "deepseek/deepseek-v3.2"
+temperature = 0.0
+max_tokens = 16384
+stream = true
+read_timeout_secs = 300
+engine = "openrouter"
+hardware = "cloud"
+
+[[targets]]
+name = "gpt-oss-120b"
+driver = "openrouter-gpt-oss"
+kind = "openai_compat"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+model = "openai/gpt-oss-120b"
+temperature = 0.0
+max_tokens = 16384
+stream = true
+read_timeout_secs = 300
+engine = "openrouter"
+hardware = "cloud"
+
+[[slices]]
+name = "v3-holdout"
+suite = ["v3-triage-s1"]
+split = ["holdout"]
+
+[[comparisons]]
+baseline = "gpt-oss-120b"
+candidate = "deepseek-v3-2"

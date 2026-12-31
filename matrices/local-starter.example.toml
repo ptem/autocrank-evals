@@ -1,0 +1,80 @@
+# Starter Matrix: Local OpenAI-Compatible Server (llama-server / vLLM / Ollama)
+#
+# Copy this file to a local working path (e.g. `my-local.toml`), fill in your
+# model ID and hardware details, and run:
+#
+#   cargo run --release -- matrix my-local.toml \
+#     --autocrank-bin /path/to/autocrank \
+#     --out runs/my-local-matrix
+#
+# Then package each finished cell into `submissions/`:
+#
+#   cargo run --release -- package runs/my-local-matrix/v3-holdout/local-model \
+#     --out-root submissions/ \
+#     --contributor your-github-handle
+#
+# Keyless loopback endpoints (127.0.0.1 / localhost / [::1]) are auto-allowed
+# without `--allow-api-billing`. For a LAN or Tailscale machine you own, set
+# `billing_exempt = true` on the target and pass `--allow-lan-exempt`.
+
+schema_version = 1
+
+[defaults]
+corpus = "corpus"
+k = 3
+jobs = 1
+timeout_secs = 960
+effort = "high"
+eval_mode = "auto"
+max_eval_rounds = 3
+
+[[targets]]
+name = "local-model"
+driver = "local-llama"
+kind = "openai_compat"
+base_url = "http://127.0.0.1:8080/v1"
+model = "Qwen3-32B-Q4_K_M"
+temperature = 0.0
+seed = 0
+max_tokens = 16384
+stream = true
+read_timeout_secs = 600
+# Non-secret serving metadata recorded into `meta.json` (`base_url` is never stored):
+engine = "llama.cpp"
+quantization = "Q4_K_M"
+context_length = 32768
+hardware = "1x RTX 4090 24GB"
+
+# Optional second target (for example, eval=off ablation or a second local port):
+# [[targets]]
+# name = "local-model-noeval"
+# driver = "local-llama"
+# kind = "openai_compat"
+# base_url = "http://127.0.0.1:8080/v1"
+# model = "Qwen3-32B-Q4_K_M"
+# temperature = 0.0
+# seed = 0
+# max_tokens = 16384
+# stream = true
+# eval_mode = "off"
+# engine = "llama.cpp"
+# quantization = "Q4_K_M"
+# context_length = 32768
+# hardware = "1x RTX 4090 24GB"
+
+# Official-qualifying complete holdout slice (`k = 3`):
+[[slices]]
+name = "v3-holdout"
+suite = ["v3-triage-s1"]
+split = ["holdout"]
+
+# Uncomment for a faster exploratory sanity run on `dev` (`k = 1` override optional):
+# [[slices]]
+# name = "v3-dev"
+# suite = ["v3-triage-s1"]
+# split = ["dev"]
+
+# Uncomment when running two targets to generate a paired bootstrap + McNemar diff:
+# [[comparisons]]
+# baseline = "local-model-noeval"
+# candidate = "local-model"
