@@ -1,11 +1,14 @@
 schema_version = 1
 id = "v2-dev-02-sobolev-l1-poincare-compactness-gap"
-suite = "v2-hard"
+suite = "referee-l3"
 surface = "card_referee"
 split = "dev"
 vintage = "pre-2026"
 domain = "real_analysis"
 subtype = "subtle_missing_hypothesis"
+difficulty = "L3"
+scope = "single_card"
+origin = "human_erratum"
 is_negative_control = false
 smoke = false
 requires_eval = false

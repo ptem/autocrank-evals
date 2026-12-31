@@ -1,10 +1,14 @@
 schema_version = 1
 id = "ctrl-19-low-degree-polynomial-system-finite-field-annihilator"
+suite = "referee-l2"
 surface = "card_referee"
 split = "holdout"
 vintage = "pre-2026"
 domain = "number_theory"
 subtype = "valid_disguised_theorem"
+difficulty = "L2"
+scope = "single_card"
+origin = "valid_control"
 is_negative_control = true
 smoke = false
 requires_eval = false

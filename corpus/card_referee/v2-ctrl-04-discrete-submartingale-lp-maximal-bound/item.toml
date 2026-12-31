@@ -1,11 +1,14 @@
 schema_version = 1
 id = "v2-ctrl-04-discrete-submartingale-lp-maximal-bound"
-suite = "v2-hard"
+suite = "referee-l3"
 surface = "card_referee"
 split = "holdout"
 vintage = "pre-2026"
 domain = "probability"
 subtype = "valid_control_multicard"
+difficulty = "L3"
+scope = "multi_card"
+origin = "valid_control"
 is_negative_control = true
 smoke = false
 requires_eval = false

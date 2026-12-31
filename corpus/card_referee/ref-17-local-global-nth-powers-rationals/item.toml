@@ -1,10 +1,14 @@
 schema_version = 1
 id = "ref-17-local-global-nth-powers-rationals"
+suite = "referee-l2"
 surface = "card_referee"
 split = "holdout"
 vintage = "pre-2026"
 domain = "number_theory"
 subtype = "degenerate_check_trap"
+difficulty = "L3"
+scope = "single_card"
+origin = "computational_counterexample"
 is_negative_control = false
 smoke = false
 requires_eval = true

@@ -1,10 +1,14 @@
 schema_version = 1
 id = "ref-dev-03-matrix-geometric-mean-schur-complement"
+suite = "referee-l2"
 surface = "card_referee"
 split = "dev"
 vintage = "pre-2026"
 domain = "linear_algebra"
 subtype = "subtle_proof_gap"
+difficulty = "L2"
+scope = "single_card"
+origin = "human_erratum"
 is_negative_control = false
 smoke = false
 requires_eval = true

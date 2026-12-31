@@ -1,10 +1,14 @@
 schema_version = 1
 id = "fid-dev-04-nakayama-radical-vs-nilpotent"
+suite = "fidelity-l2"
 surface = "card_fidelity"
 split = "dev"
 vintage = "pre-2026"
 domain = "commutative_algebra"
 subtype = "incomparable_tradeoff"
+difficulty = "L2"
+scope = "single_card"
+origin = "statement_revision"
 is_negative_control = false
 smoke = false
 requires_eval = false

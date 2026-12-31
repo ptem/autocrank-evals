@@ -1,10 +1,14 @@
 schema_version = 1
 id = "fid-03-flat-homogeneous-complete-added"
+suite = "fidelity-l2"
 surface = "card_fidelity"
 split = "holdout"
 vintage = "pre-2026"
 domain = "differential_geometry"
 subtype = "added_hypothesis_trap"
+difficulty = "L2"
+scope = "single_card"
+origin = "statement_revision"
 is_negative_control = false
 smoke = false
 requires_eval = false

@@ -1,10 +1,14 @@
 schema_version = 1
 id = "ref-18-tonelli-missing-sigma-finite"
+suite = "referee-l2"
 surface = "card_referee"
 split = "holdout"
 vintage = "pre-2026"
 domain = "measure_theory"
 subtype = "excerpt_hypothesis_drop"
+difficulty = "L2"
+scope = "single_card"
+origin = "human_erratum"
 is_negative_control = false
 smoke = false
 requires_eval = false

@@ -1,11 +1,14 @@
 schema_version = 1
 id = "v2-ref-06-cyclic-coordinate-minimization-cluster-stationarity"
-suite = "v2-hard"
+suite = "referee-l3"
 surface = "card_referee"
 split = "holdout"
 vintage = "pre-2026"
 domain = "optimization"
 subtype = "deep_subtle_gap"
+difficulty = "L3"
+scope = "single_card"
+origin = "human_erratum"
 is_negative_control = false
 smoke = false
 requires_eval = false

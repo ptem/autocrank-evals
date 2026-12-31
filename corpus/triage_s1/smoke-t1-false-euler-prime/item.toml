@@ -1,11 +1,14 @@
 schema_version = 1
 id = "smoke-t1-false-euler-prime"
-suite = "v3-triage-s1"
+suite = "falsify-l3"
 surface = "triage_s1"
 split = "dev"
 vintage = "pre-2026"
 domain = "number_theory"
 subtype = "discrete_counterexample"
+difficulty = "L1"
+scope = "single_card"
+origin = "smoke"
 is_negative_control = false
 smoke = true
 requires_eval = false

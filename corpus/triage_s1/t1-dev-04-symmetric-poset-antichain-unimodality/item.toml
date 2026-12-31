@@ -1,11 +1,14 @@
 schema_version = 1
 id = "t1-dev-04-symmetric-poset-antichain-unimodality"
-suite = "v3-triage-s1"
+suite = "falsify-l3"
 surface = "triage_s1"
 split = "dev"
 vintage = "2026"
 domain = "combinatorics"
 subtype = "discrete_counterexample"
+difficulty = "L3"
+scope = "multi_card"
+origin = "computational_counterexample"
 is_negative_control = false
 smoke = false
 requires_eval = true

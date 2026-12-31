@@ -1,10 +1,14 @@
 schema_version = 1
 id = "ref-dev-06-maschke-characteristic-divides-order"
+suite = "referee-l2"
 surface = "card_referee"
 split = "dev"
 vintage = "pre-2026"
 domain = "representation_theory"
 subtype = "excerpt_hypothesis_drop"
+difficulty = "L2"
+scope = "single_card"
+origin = "human_erratum"
 is_negative_control = false
 smoke = false
 requires_eval = false

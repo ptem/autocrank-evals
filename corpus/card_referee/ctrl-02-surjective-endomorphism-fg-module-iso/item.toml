@@ -1,10 +1,14 @@
 schema_version = 1
 id = "ctrl-02-surjective-endomorphism-fg-module-iso"
+suite = "referee-l2"
 surface = "card_referee"
 split = "holdout"
 vintage = "pre-2026"
 domain = "commutative_algebra"
 subtype = "valid_terse_control"
+difficulty = "L2"
+scope = "single_card"
+origin = "valid_control"
 is_negative_control = true
 smoke = false
 requires_eval = false

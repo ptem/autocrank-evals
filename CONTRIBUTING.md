@@ -12,8 +12,8 @@ Community results live in append-only directories under `submissions/<YYYY-MM-DD
 
 ### Official vs. Exploratory Tiers
 
-- **Official Holdout Leaderboard (`official`):** Requires a single canonical suite on `split = "holdout"`, `variant = "canonical"`, complete non-smoke coverage for that suite (or the `v1-core` 40-item `card_referee` track when `eval = off`), **`k >= 3`** repeated trials per item, `>= 95%` `ok` trial rate (zero `precheck_blocked`), zero tool isolation breaches, sandboxing enabled, and a run-time `corpus_slice_sha256` matching `manifest.lock.json` (`autocrank >= v0.5.5`).
-- **Exploratory, Partial, and Ablation Runs (`exploratory`):** Valid runs at `k = 1` or `k = 2`, `dev` splits, `alpha_rename` contamination checks, partial slices, or custom `eval_types` overrides are welcome and appear in a separate leaderboard section with their exact classification reasons. You can filter or re-aggregate by `k` later.
+- **Official Holdout Leaderboard (`official`):** Requires a single canonical suite on `split = "holdout"`, `variant = "canonical"`, complete non-smoke coverage for that suite, **`k >= 3`** repeated trials per item, `>= 95%` `ok` trial rate (zero `precheck_blocked`), zero tool isolation breaches, sandboxing enabled, and a run-time `corpus_slice_sha256` + `suite_versions` matching `manifest.lock.json` (`autocrank >= v0.5.5`). Note: legacy alias `--suite v1-core` expands to two suites (`referee-l2` + `fidelity-l2`), so either run `--suite referee-l2` / `--suite fidelity-l2` directly or pass `--split-by-suite` to `package`.
+- **Exploratory, Partial, and Ablation Runs (`exploratory`):** Valid runs at `k = 1` or `k = 2`, `dev` splits, `alpha_rename` contamination checks, filtered slices (`--difficulty`, `--scope`, `--origin`), or custom `eval_types` overrides are welcome and appear in a separate leaderboard section with their exact classification reasons. You can filter or re-aggregate by `k` later.
 
 ### Step 1: Run the Evaluation Locally
 
@@ -25,7 +25,7 @@ Make sure `autocrank --version` reports `v0.5.5` or newer and `bwrap` is install
 cargo run --release -- run \
   --corpus corpus/ \
   --autocrank-bin /path/to/autocrank \
-  --suite v3-triage-s1 \
+  --suite falsify-l3 \
   --split holdout \
   --k 3 \
   --driver claude-code \
@@ -33,7 +33,7 @@ cargo run --release -- run \
   --effort high \
   --eval-mode auto \
   --jobs 2 \
-  --out runs/v3-holdout-opus
+  --out runs/falsify-l3-holdout-opus
 ```
 
 #### Option B: Local Server (`llama-server`, `vLLM`, `Ollama`) via `matrix.toml`
@@ -66,7 +66,7 @@ cargo run --release -- matrix my-openrouter.toml \
 Package either a single run directory or an entire `matrix` output root directly into `submissions/`:
 
 ```bash
-cargo run --release -- package runs/v3-holdout-opus \
+cargo run --release -- package runs/falsify-l3-holdout-opus \ \
   --out-root submissions/ \
   --contributor your-github-handle \
   --engine llama.cpp \
@@ -93,7 +93,7 @@ cargo run --release -- verify-submission submissions/2026-12-31-<slug> --verify-
 
 ### Step 3: Open a Pull Request on `eval/<slug>`
 
-1. Create a branch named `eval/<slug>` (for example `eval/2026-12-31-v3-triage-s1-qwen3-alice`).
+1. Create a branch named `eval/<slug>` (for example `eval/2026-12-31-falsify-l3-qwen3-alice`).
 2. Add **only** your single new directory under `submissions/<YYYY-MM-DD>-<slug>/` (`meta.json`, `summary.json`, `results.jsonl.gz`). If you ran a multi-cell matrix, open one PR per submission folder (or submit one folder at a time) so each PR receives a clean single-submission CI scorecard.
 3. **Do not edit `reports/leaderboard.md` manually.** A post-merge GitHub Actions workflow regenerates `reports/leaderboard.md` automatically after merge, eliminating merge conflicts between concurrent submission PRs.
 4. Open a PR against `main` using the eval submission PR template.
@@ -116,7 +116,8 @@ Local community submissions are **self-attested**: CI certifies locked holdout c
 Before adding benchmark items, read [AGENTS.md](AGENTS.md) and [suites/README.md](suites/README.md). Every benchmark PR must satisfy these rules:
 
 1. **Holdout integrity:** Never inspect `split = "holdout"` failures to tune prompts and then report gains on that same holdout.
-2. **Primary-source provenance only:** Record the real arXiv diff, erratum, Stacks/Kerodon/Mathlib commit, or published counterexample in `item.toml` or `suites/*.toml`. Never add LLM-invented synthetic bugs to `holdout`.
+2. **Primary-source provenance only:** Record the real arXiv diff, erratum, Stacks/Kerodon/Mathlib commit, or published counterexample in `item.toml` or `suites/*.toml`. Never add synthetic LLM-invented toy bugs to `holdout`. Real organic failures captured from actual `cook` or research runs (`origin = "llm_natural_failure"`, `provenance.kind = "llm_transcript"`) require human verification, `provenance.generator_family` outside `workspace/`, and dedicated suites or `by_generator_family` stratification.
+3. **Required taxonomy and holdout versioning:** Every non-smoke item must set objective `difficulty` (`L1` through `L5`), `scope`, and `origin` (never derived from peeking at holdout model failures). Suite versions (`MAJOR.MINOR` in `suites/catalog.toml`) track frozen `holdout` changes only; adding or editing `dev` or `smoke` items never bumps a suite's version.
 3. **Anonymized workspaces:** Keep author names, paper titles, arXiv IDs, DOIs, and revealing slugs out of materialized workspace files.
 4. **Real receipts only:** Never hand-forge `.evidence/` receipts; generate receipts via `autocrank run-check` in a clean throwaway workspace.
 5. **No deterministic giveaways:** Keep `[SUSPECT]` tags, convention-conflict banners, and broken `\ref{?}`/`\cite{?}` blockers in `autocrank`'s unit tests rather than LLM benchmarks.

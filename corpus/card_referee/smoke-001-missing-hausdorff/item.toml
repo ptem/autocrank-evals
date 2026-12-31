@@ -1,10 +1,14 @@
 schema_version = 1
 id = "smoke-001-missing-hausdorff"
+suite = "referee-l2"
 surface = "card_referee"
 split = "dev"
 vintage = "smoke"
 domain = "point_set_topology"
 subtype = "missing_hypothesis"
+difficulty = "L1"
+scope = "single_card"
+origin = "smoke"
 is_negative_control = false
 smoke = true
 requires_eval = false

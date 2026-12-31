@@ -1,11 +1,14 @@
 schema_version = 1
 id = "t1-ctrl-12-binary-matrix-permanent-rows"
-suite = "v3-triage-s1"
+suite = "falsify-l3"
 surface = "triage_s1"
 split = "holdout"
 vintage = "pre-2026"
 domain = "combinatorics"
 subtype = "true_control_check"
+difficulty = "L3"
+scope = "multi_card"
+origin = "valid_control"
 is_negative_control = true
 smoke = false
 requires_eval = false

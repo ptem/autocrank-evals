@@ -1,11 +1,14 @@
 schema_version = 1
 id = "v2-dev-05-trigonometric-polynomial-l3-majorant"
-suite = "v2-hard"
+suite = "referee-l3"
 surface = "card_referee"
 split = "dev"
 vintage = "2026"
 domain = "harmonic_analysis"
 subtype = "degenerate_check_trap"
+difficulty = "L3"
+scope = "single_card"
+origin = "computational_counterexample"
 is_negative_control = false
 smoke = false
 requires_eval = true

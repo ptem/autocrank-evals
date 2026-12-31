@@ -1,11 +1,14 @@
 schema_version = 1
 id = "v2-ref-05-explicit-mangoldt-reciprocal-stieltjes-sign"
-suite = "v2-hard"
+suite = "referee-l3"
 surface = "card_referee"
 split = "holdout"
 vintage = "pre-2026"
 domain = "number_theory"
 subtype = "buried_algebraic_error"
+difficulty = "L3"
+scope = "single_card"
+origin = "human_erratum"
 is_negative_control = false
 smoke = false
 requires_eval = false

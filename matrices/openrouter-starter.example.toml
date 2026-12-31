@@ -52,8 +52,8 @@ engine = "openrouter"
 hardware = "cloud"
 
 [[slices]]
-name = "v3-holdout"
-suite = ["v3-triage-s1"]
+name = "falsify-l3-holdout"
+suite = ["falsify-l3"]
 split = ["holdout"]
 
 [[comparisons]]

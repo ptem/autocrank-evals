@@ -1,10 +1,14 @@
 schema_version = 1
 id = "ref-11-clifford-algebra-scalar-map-injectivity"
+suite = "referee-l2"
 surface = "card_referee"
 split = "holdout"
 vintage = "pre-2026"
 domain = "commutative_algebra"
 subtype = "missing_hypothesis"
+difficulty = "L2"
+scope = "single_card"
+origin = "human_erratum"
 is_negative_control = false
 smoke = false
 requires_eval = false

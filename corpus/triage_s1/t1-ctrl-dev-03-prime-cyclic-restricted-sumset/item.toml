@@ -1,11 +1,14 @@
 schema_version = 1
 id = "t1-ctrl-dev-03-prime-cyclic-restricted-sumset"
-suite = "v3-triage-s1"
+suite = "falsify-l3"
 surface = "triage_s1"
 split = "dev"
 vintage = "pre-2026"
 domain = "number_theory"
 subtype = "true_control_multicard"
+difficulty = "L3"
+scope = "multi_card"
+origin = "valid_control"
 is_negative_control = true
 smoke = false
 requires_eval = false

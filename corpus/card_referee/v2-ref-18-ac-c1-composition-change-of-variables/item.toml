@@ -1,11 +1,14 @@
 schema_version = 1
 id = "v2-ref-18-ac-c1-composition-change-of-variables"
-suite = "v2-hard"
+suite = "referee-l3"
 surface = "card_referee"
 split = "holdout"
 vintage = "pre-2026"
 domain = "real_analysis"
 subtype = "missing_hypothesis"
+difficulty = "L3"
+scope = "multi_card"
+origin = "human_erratum"
 is_negative_control = false
 smoke = false
 requires_eval = false

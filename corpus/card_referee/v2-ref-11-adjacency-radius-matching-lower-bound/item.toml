@@ -1,11 +1,14 @@
 schema_version = 1
 id = "v2-ref-11-adjacency-radius-matching-lower-bound"
-suite = "v2-hard"
+suite = "referee-l3"
 surface = "card_referee"
 split = "holdout"
 vintage = "pre-2026"
 domain = "combinatorics"
 subtype = "degenerate_check_trap"
+difficulty = "L3"
+scope = "single_card"
+origin = "computational_counterexample"
 is_negative_control = false
 smoke = false
 requires_eval = true

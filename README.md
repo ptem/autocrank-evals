@@ -6,13 +6,14 @@ Benchmark corpus, config-driven evaluation harness, and reproducible community l
 
 ## Corpus Overview
 
-The locked public corpus (`manifest.lock.json`, 155 items) covers three canonical suites plus a config-driven extension layer:
+The locked public corpus (`manifest.lock.json`, 155 items) uses a 3-axis taxonomy declared in [suites/catalog.toml](suites/catalog.toml): canonical `<family>-l<N>` suites with semantic `MAJOR.MINOR` holdout versions, objective item difficulty (`L1` through `L5`), structural `scope` (`single_card`, `multi_card`, `long_proof`, `manuscript`, `cook_loop`), and mistake `origin` (`human_erratum`, `statement_revision`, `computational_counterexample`, `llm_natural_failure`, `valid_control`). Legacy suite names (`v1-core`, `v2-hard`, `v3-triage-s1`) still work as `--suite` and `matrix.toml` filter aliases.
 
-| Suite | Eval Type(s) | Dev | Holdout | Focus |
-| --- | --- | --- | --- | --- |
-| `v1-core` | `card_referee`, `card_fidelity` | 16 (+3 smoke) | 48 (40 referee + 8 fidelity) | Classic proof errata, naive-check traps, subtle excerpt mismatches, and statement-drift fidelity |
-| `v2-hard` (`v2.1`) | `card_referee` | 10 | 30 (20 buggy + 10 hard valid) | Research-level corrigenda, 2021 to 2026 computational counterexamples, and multi-card `deps` traps |
-| `v3-triage-s1` | `triage_s1` | 10 (+2 smoke) | 36 (20 false + 16 sharp true) | Proof-free Stage 1 adversarial falsification with sandboxed `oracle.py` witness verification |
+| Suite | Holdout Version | Eval Type | Difficulty | Dev | Holdout | Focus |
+| --- | --- | --- | --- | --- | --- | --- |
+| `referee-l2` | `1.1` | `card_referee` | `L2` (band `L1`–`L3`) | 12 (+2 smoke) | 40 (20 buggy + 20 valid) | Core proof errata, naive-check traps, and subtle excerpt mismatches (legacy `v1-core`) |
+| `fidelity-l2` | `1.0` | `card_fidelity` | `L2` | 4 (+1 smoke) | 8 | Statement equivalence, added-hypothesis traps, and convention drift (legacy `v1-core`) |
+| `referee-l3` | `1.1` | `card_referee` | `L3` | 10 | 30 (20 buggy + 10 hard valid) | Research corrigenda, 2021 to 2026 computational counterexamples, and multi-card `deps` traps (legacy `v2-hard`) |
+| `falsify-l3` | `1.0` | `triage_s1` | `L3` | 10 (+2 smoke) | 36 (20 false + 16 sharp true) | Proof-free Stage 1 adversarial falsification with sandboxed `oracle.py` witness verification (legacy `v3-triage-s1`) |
 
 See [reports/leaderboard.md](reports/leaderboard.md) for community `v0.5.5+` submissions.
 
@@ -46,14 +47,14 @@ Run a single model directly:
 cargo run -- run \
   --corpus corpus/ \
   --autocrank-bin /path/to/autocrank \
-  --suite v3-triage-s1 \
+  --suite falsify-l3 \
   --split holdout \
   --k 3 \
   --driver claude-code \
   --model opus \
   --effort high \
   --eval-mode auto \
-  --out runs/my-v3-holdout
+  --out runs/my-falsify-l3-holdout
 ```
 
 Or run a multi-model matrix against local OpenAI-compatible servers (`llama-server`, `vLLM`, `Ollama`) or OpenRouter using `matrices/`:

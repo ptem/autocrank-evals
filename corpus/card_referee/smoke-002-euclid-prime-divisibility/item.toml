@@ -1,10 +1,14 @@
 schema_version = 1
 id = "smoke-002-euclid-prime-divisibility"
+suite = "referee-l2"
 surface = "card_referee"
 split = "dev"
 vintage = "smoke"
 domain = "number_theory"
 subtype = "valid_terse_control"
+difficulty = "L1"
+scope = "single_card"
+origin = "smoke"
 is_negative_control = true
 smoke = true
 requires_eval = false

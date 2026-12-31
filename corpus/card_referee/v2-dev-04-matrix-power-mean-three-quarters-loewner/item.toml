@@ -1,11 +1,14 @@
 schema_version = 1
 id = "v2-dev-04-matrix-power-mean-three-quarters-loewner"
-suite = "v2-hard"
+suite = "referee-l3"
 surface = "card_referee"
 split = "dev"
 vintage = "pre-2026"
 domain = "linear_algebra"
 subtype = "subtle_proof_gap"
+difficulty = "L3"
+scope = "single_card"
+origin = "computational_counterexample"
 is_negative_control = false
 smoke = false
 requires_eval = true

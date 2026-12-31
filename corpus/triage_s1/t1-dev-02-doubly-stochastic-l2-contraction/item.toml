@@ -1,11 +1,14 @@
 schema_version = 1
 id = "t1-dev-02-doubly-stochastic-l2-contraction"
-suite = "v3-triage-s1"
+suite = "falsify-l3"
 surface = "triage_s1"
 split = "dev"
 vintage = "2026"
 domain = "information_theory"
 subtype = "continuous_counterexample"
+difficulty = "L3"
+scope = "single_card"
+origin = "computational_counterexample"
 is_negative_control = false
 smoke = false
 requires_eval = true

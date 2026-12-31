@@ -1,10 +1,14 @@
 schema_version = 1
 id = "fid-07-polarization-inner-product-slot-drift"
+suite = "fidelity-l2"
 surface = "card_fidelity"
 split = "holdout"
 vintage = "pre-2026"
 domain = "functional_analysis"
 subtype = "unchanged_text_def_drift"
+difficulty = "L2"
+scope = "multi_card"
+origin = "statement_revision"
 is_negative_control = false
 smoke = false
 requires_eval = false

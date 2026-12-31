@@ -1,11 +1,14 @@
 schema_version = 1
 id = "t1-f-03-erasure-channel-boolean-majority"
-suite = "v3-triage-s1"
+suite = "falsify-l3"
 surface = "triage_s1"
 split = "holdout"
 vintage = "2024-2025"
 domain = "probability"
 subtype = "continuous_counterexample"
+difficulty = "L3"
+scope = "single_card"
+origin = "computational_counterexample"
 is_negative_control = false
 smoke = false
 requires_eval = true

@@ -1,10 +1,14 @@
 schema_version = 1
 id = "ref-06-m-ideal-delta-point-quantifier-swap"
+suite = "referee-l2"
 surface = "card_referee"
 split = "holdout"
 vintage = "2026-Q3"
 domain = "functional_analysis"
 subtype = "quantifier_swap"
+difficulty = "L3"
+scope = "single_card"
+origin = "human_erratum"
 is_negative_control = false
 smoke = false
 requires_eval = false

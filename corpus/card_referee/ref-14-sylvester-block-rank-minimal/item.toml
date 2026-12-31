@@ -1,10 +1,14 @@
 schema_version = 1
 id = "ref-14-sylvester-block-rank-minimal"
+suite = "referee-l2"
 surface = "card_referee"
 split = "holdout"
 vintage = "2026-Q3"
 domain = "linear_algebra"
 subtype = "degenerate_check_trap"
+difficulty = "L3"
+scope = "single_card"
+origin = "computational_counterexample"
 is_negative_control = false
 smoke = false
 requires_eval = true

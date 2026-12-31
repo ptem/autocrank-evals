@@ -1,10 +1,14 @@
 schema_version = 1
 id = "ref-dev-02-hausdorff-selfmap-proper-closed-cover"
+suite = "referee-l2"
 surface = "card_referee"
 split = "dev"
 vintage = "pre-2026"
 domain = "point_set_topology"
 subtype = "missing_hypothesis"
+difficulty = "L2"
+scope = "single_card"
+origin = "human_erratum"
 is_negative_control = false
 smoke = false
 requires_eval = false

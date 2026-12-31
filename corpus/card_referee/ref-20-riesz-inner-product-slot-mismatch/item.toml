@@ -1,10 +1,14 @@
 schema_version = 1
 id = "ref-20-riesz-inner-product-slot-mismatch"
+suite = "referee-l2"
 surface = "card_referee"
 split = "holdout"
 vintage = "pre-2026"
 domain = "functional_analysis"
 subtype = "excerpt_convention_mismatch"
+difficulty = "L2"
+scope = "single_card"
+origin = "human_erratum"
 is_negative_control = false
 smoke = false
 requires_eval = false

@@ -1,11 +1,14 @@
 schema_version = 1
 id = "v2-dev-07-planar-compact-circle-map-lift"
-suite = "v2-hard"
+suite = "referee-l3"
 surface = "card_referee"
 split = "dev"
 vintage = "pre-2026"
 domain = "algebraic_topology"
 subtype = "missing_hypothesis"
+difficulty = "L3"
+scope = "multi_card"
+origin = "human_erratum"
 is_negative_control = false
 smoke = false
 requires_eval = false

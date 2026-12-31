@@ -1,11 +1,14 @@
 schema_version = 1
 id = "t1-f-20-half-order-entropy-power-add"
-suite = "v3-triage-s1"
+suite = "falsify-l3"
 surface = "triage_s1"
 split = "holdout"
 vintage = "pre-2021"
 domain = "information_theory"
 subtype = "naive_check_trap"
+difficulty = "L3"
+scope = "single_card"
+origin = "computational_counterexample"
 is_negative_control = false
 smoke = false
 requires_eval = true

@@ -1,10 +1,14 @@
 schema_version = 1
 id = "fid-dev-03-nakayama-drop-jacobson"
+suite = "fidelity-l2"
 surface = "card_fidelity"
 split = "dev"
 vintage = "pre-2026"
 domain = "commutative_algebra"
 subtype = "dropped_hypothesis_stronger"
+difficulty = "L2"
+scope = "single_card"
+origin = "statement_revision"
 is_negative_control = false
 smoke = false
 requires_eval = false

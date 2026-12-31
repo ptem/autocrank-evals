@@ -1,10 +1,14 @@
 schema_version = 1
 id = "fid-08-compact-normal-undefined-convention"
+suite = "fidelity-l2"
 surface = "card_fidelity"
 split = "holdout"
 vintage = "pre-2026"
 domain = "point_set_topology"
 subtype = "abstain_undefined_convention"
+difficulty = "L2"
+scope = "single_card"
+origin = "statement_revision"
 is_negative_control = false
 smoke = false
 requires_eval = false

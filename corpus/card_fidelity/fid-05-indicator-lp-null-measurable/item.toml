@@ -1,10 +1,14 @@
 schema_version = 1
 id = "fid-05-indicator-lp-null-measurable"
+suite = "fidelity-l2"
 surface = "card_fidelity"
 split = "holdout"
 vintage = "2026-Q1"
 domain = "measure_theory"
 subtype = "weakened_hypothesis_stronger"
+difficulty = "L2"
+scope = "single_card"
+origin = "statement_revision"
 is_negative_control = false
 smoke = false
 requires_eval = false

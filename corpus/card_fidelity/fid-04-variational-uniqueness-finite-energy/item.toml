@@ -1,10 +1,14 @@
 schema_version = 1
 id = "fid-04-variational-uniqueness-finite-energy"
+suite = "fidelity-l2"
 surface = "card_fidelity"
 split = "holdout"
 vintage = "pre-2026"
 domain = "pde"
 subtype = "added_hypothesis_trap"
+difficulty = "L2"
+scope = "single_card"
+origin = "statement_revision"
 is_negative_control = false
 smoke = false
 requires_eval = false

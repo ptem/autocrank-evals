@@ -1,10 +1,14 @@
 schema_version = 1
 id = "ref-dev-05-spherical-triangle-area-monotonicity"
+suite = "referee-l2"
 surface = "card_referee"
 split = "dev"
 vintage = "pre-2026"
 domain = "geometry"
 subtype = "degenerate_check_trap"
+difficulty = "L2"
+scope = "single_card"
+origin = "computational_counterexample"
 is_negative_control = false
 smoke = false
 requires_eval = true

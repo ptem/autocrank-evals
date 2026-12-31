@@ -1,10 +1,14 @@
 schema_version = 1
 id = "ref-16-eulerian-planar-triangulation-parity"
+suite = "referee-l2"
 surface = "card_referee"
 split = "holdout"
 vintage = "pre-2026"
 domain = "graph_theory"
 subtype = "degenerate_check_trap"
+difficulty = "L2"
+scope = "single_card"
+origin = "computational_counterexample"
 is_negative_control = false
 smoke = false
 requires_eval = true

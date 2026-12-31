@@ -1,11 +1,14 @@
 schema_version = 1
 id = "v2-ref-07-fejer-smoothed-cdf-fourier-moment-slip"
-suite = "v2-hard"
+suite = "referee-l3"
 surface = "card_referee"
 split = "holdout"
 vintage = "pre-2026"
 domain = "probability"
 subtype = "hidden_uniformity_swap"
+difficulty = "L3"
+scope = "single_card"
+origin = "human_erratum"
 is_negative_control = false
 smoke = false
 requires_eval = false

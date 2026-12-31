@@ -1,11 +1,14 @@
 schema_version = 1
 id = "v2-ctrl-10-symmetric-convex-body-nonzero-lattice-point"
-suite = "v2-hard"
+suite = "referee-l3"
 surface = "card_referee"
 split = "holdout"
 vintage = "pre-2026"
 domain = "geometry"
 subtype = "valid_control"
+difficulty = "L3"
+scope = "single_card"
+origin = "valid_control"
 is_negative_control = true
 smoke = false
 requires_eval = false

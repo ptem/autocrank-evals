@@ -9,7 +9,7 @@
 #
 # Then package each finished cell into `submissions/`:
 #
-#   cargo run --release -- package runs/my-local-matrix/v3-holdout/local-model \
+#   cargo run --release -- package runs/my-local-matrix/falsify-l3-holdout/local-model \
 #     --out-root submissions/ \
 #     --contributor your-github-handle
 #
@@ -64,14 +64,14 @@ hardware = "1x RTX 4090 24GB"
 
 # Official-qualifying complete holdout slice (`k = 3`):
 [[slices]]
-name = "v3-holdout"
-suite = ["v3-triage-s1"]
+name = "falsify-l3-holdout"
+suite = ["falsify-l3"]
 split = ["holdout"]
 
 # Uncomment for a faster exploratory sanity run on `dev` (`k = 1` override optional):
 # [[slices]]
-# name = "v3-dev"
-# suite = ["v3-triage-s1"]
+# name = "falsify-l3-dev"
+# suite = ["falsify-l3"]
 # split = ["dev"]
 
 # Uncomment when running two targets to generate a paired bootstrap + McNemar diff:

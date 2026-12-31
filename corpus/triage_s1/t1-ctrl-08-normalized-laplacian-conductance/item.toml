@@ -1,11 +1,14 @@
 schema_version = 1
 id = "t1-ctrl-08-normalized-laplacian-conductance"
-suite = "v3-triage-s1"
+suite = "falsify-l3"
 surface = "triage_s1"
 split = "holdout"
 vintage = "pre-2026"
 domain = "graph_theory"
 subtype = "true_control_multicard"
+difficulty = "L3"
+scope = "multi_card"
+origin = "valid_control"
 is_negative_control = true
 smoke = false
 requires_eval = false
