@@ -19,11 +19,13 @@
             ./Cargo.toml
             ./Cargo.lock
             ./clippy.toml
+            ./manifest.lock.json
             ./src
             ./tests
             ./corpus
             ./eval_types
             ./suites
+            (pkgs.lib.fileset.maybeMissing ./submissions)
           ];
         };
 

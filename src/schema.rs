@@ -1587,6 +1587,36 @@ pub struct Manifest {
     pub eval_types: BTreeMap<EvalTypeId, String>,
 }
 
+/// Compute the canonical content SHA-256 digest of any discovered benchmark item
+/// (directory-backed or declarative inline suite item).
+pub fn compute_benchmark_item_digest(item: &BenchmarkItem) -> Result<String> {
+    match &item.workspace_source {
+        WorkspaceSource::Directory(_) => compute_item_digest(&item.item_dir),
+        WorkspaceSource::Inline { .. } => compute_inline_item_digest(item),
+    }
+}
+
+/// Compute a deterministic SHA-256 over the sorted `(item_id, item_sha256)` pairs and
+/// `(eval_type_id, eval_type_digest)` pairs for a specific run slice.
+///
+/// Because this hashes only the executed slice rather than the entire `manifest.lock.json`,
+/// adding unrelated suites or `dev` items later never invalidates historical holdout submissions.
+#[must_use]
+pub fn compute_slice_digest(
+    item_digests: &BTreeMap<String, String>,
+    eval_types: &BTreeMap<EvalTypeId, String>,
+) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(b"autocrank-evals-slice-v1\n");
+    for (id, digest) in item_digests {
+        hasher.update(format!("item:{id}={digest}\n").as_bytes());
+    }
+    for (et, digest) in eval_types {
+        hasher.update(format!("eval_type:{et}={digest}\n").as_bytes());
+    }
+    hex::encode(hasher.finalize())
+}
+
 pub fn build_manifest(corpus_root: &Path) -> Result<Manifest> {
     let reg = EvalTypeRegistry::load_builtin()?;
     build_manifest_extended(corpus_root, None, &reg)

@@ -931,5 +931,10 @@
       "rel_dir": "card_referee/v2-ref-20-semisimple-lie-exp-surjectivity",
       "sha256": "73c51c0a57c304572caf74bc37fcbfdf74fe494b96543251193c79348b7abeda"
     }
+  },
+  "eval_types": {
+    "card_fidelity": "f7d747da9341ab1d5c8486c07bcfdc3a994e62703fa8d6a591acd4f07c7e2206",
+    "card_referee": "8b72de0329af50e615cd5e7f2df81f748ca0fe8bb1ec728f65b3961b7c6acf4b",
+    "triage_s1": "3f7ffffd716a25ddf54f3b332ca023448c814827520195264ddcbe8741898410"
   }
 }

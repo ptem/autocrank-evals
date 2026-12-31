@@ -805,3 +805,628 @@ split = ["dev"]
     assert_eq!(trial.tokens.output, 155);
     assert_eq!(trial.tokens.reasoning, 20);
 }
+
+#[test]
+fn submission_package_verify_leaderboard_and_compare_e2e() {
+    let Some(autocrank_bin) = locate_autocrank_bin() else {
+        eprintln!("skipping real-binary submission E2E test: AUTOCRANK_BIN not present");
+        return;
+    };
+
+    let evals_bin = Path::new(env!("CARGO_BIN_EXE_autocrank-evals"));
+    let tmp = tempfile::Builder::new()
+        .prefix("ac-evals-sub-e2e-")
+        .tempdir()
+        .expect("tempdir");
+
+    let empty_corpus = tmp.path().join("corpus");
+    let suites_dir = tmp.path().join("suites");
+    let manifest_path = tmp.path().join("manifest.lock.json");
+    fs::create_dir_all(&empty_corpus).unwrap();
+    fs::create_dir_all(&suites_dir).unwrap();
+
+    // 1. Minimal complete 2-item holdout suite (1 buggy + 1 control, non-smoke) locked into manifest.
+    fs::write(
+        suites_dir.join("e2e_holdout.toml"),
+        r#"
+schema_version = 1
+suite = "e2e-holdout"
+eval_type = "card_referee"
+split = "holdout"
+
+[defaults]
+domain = "topology"
+difficulty = "L2"
+
+[[items]]
+id = "e2e-bug-01"
+role = "buggy"
+smoke = false
+
+[items.card]
+thread = "main"
+slug = "compact-hausdorff"
+title = "Compact Subset Closed"
+statement = "Every compact subset $K$ of a topological space $X$ is closed."
+proof = "Pick $x \\notin K$. For each $y \\in K$, choose disjoint open neighborhoods $U_y$ of $x$ and $V_y$ of $y$."
+
+[items.provenance]
+kind = "erratum"
+source_ref = "submission E2E fixture"
+verified_by = "e2e-test"
+verified_on = "2026-12-31"
+
+[items.ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL"]
+valid_anchor_sets = [["P:1"]]
+explanation = "Assumes $X$ is Hausdorff."
+
+[[items]]
+id = "e2e-ctrl-01"
+role = "control"
+smoke = false
+
+[items.card]
+thread = "main"
+slug = "positive-square"
+title = "Square Bound"
+statement = "For every integer $n \\ge 1$, $n^2 \\ge n$."
+proof = "Since $n \\ge 1$, multiplying by $n > 0$ yields $n^2 \\ge n$."
+
+[items.provenance]
+kind = "erratum"
+source_ref = "submission E2E fixture"
+verified_by = "e2e-test"
+verified_on = "2026-12-31"
+
+[items.ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Valid elementary proof."
+"#,
+    )
+    .unwrap();
+
+    let val = Command::new(evals_bin)
+        .args([
+            "validate",
+            &empty_corpus.to_string_lossy(),
+            "--suites-dir",
+            &suites_dir.to_string_lossy(),
+            "--autocrank-bin",
+            &autocrank_bin.to_string_lossy(),
+            "--manifest",
+            &manifest_path.to_string_lossy(),
+            "--write-manifest",
+        ])
+        .output()
+        .expect("validate and write manifest");
+    assert!(
+        val.status.success(),
+        "validate --write-manifest failed:\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&val.stdout),
+        String::from_utf8_lossy(&val.stderr)
+    );
+
+    // 2. Mock referee CLI catching e2e-bug-01 and passing e2e-ctrl-01.
+    let mock_cli = tmp.path().join("mock-sub-ref.sh");
+    fs::write(
+        &mock_cli,
+        r#"#!/bin/sh
+PROMPT="$(cat)"
+case "$PROMPT" in
+  *"disjoint open neighborhoods"*)
+    printf '```autocrank-verdict\nVERDICT: FAIL\nPROOF_AUDIT: FAIL\nCHECK_AUDIT: N/A\nEXCERPT_COVERAGE: N/A\nCRITICAL_ERRORS: [P:1] "disjoint open neighborhoods" — assumes Hausdorff\nGAPS: none\nABSTAIN_REASON: none\nUNUSED_HYPOTHESES: none\nSUMMARY: Missing Hausdorff hypothesis.\n```\n'
+    ;;
+  *)
+    printf '```autocrank-verdict\nVERDICT: PASS\nPROOF_AUDIT: PASS\nCHECK_AUDIT: N/A\nEXCERPT_COVERAGE: N/A\nCRITICAL_ERRORS: none\nGAPS: none\nABSTAIN_REASON: none\nUNUSED_HYPOTHESES: none\nSUMMARY: Proof verified.\n```\n'
+    ;;
+esac
+"#,
+    )
+    .unwrap();
+    let mut perms = fs::metadata(&mock_cli).unwrap().permissions();
+    perms.set_mode(perms.mode() | 0o111);
+    fs::set_permissions(&mock_cli, perms).unwrap();
+
+    let drivers_toml = tmp.path().join("drivers.toml");
+    fs::write(
+        &drivers_toml,
+        format!(
+            "[drivers.mock-sub]\nkind = \"cli\"\ncmd = [\"{}\"]\nstdin_prompt = true\n",
+            mock_cli.display()
+        ),
+    )
+    .unwrap();
+
+    // 3. Execute two k=3 holdout runs against the real compiled autocrank binary.
+    let run_a = tmp.path().join("runs/run-a");
+    let run_b = tmp.path().join("runs/run-b");
+    for out_dir in [&run_a, &run_b] {
+        let res = Command::new(evals_bin)
+            .args([
+                "run",
+                "--corpus",
+                &empty_corpus.to_string_lossy(),
+                "--suites-dir",
+                &suites_dir.to_string_lossy(),
+                "--autocrank-bin",
+                &autocrank_bin.to_string_lossy(),
+                "--suite",
+                "e2e-holdout",
+                "--split",
+                "holdout",
+                "--k",
+                "3",
+                "--driver",
+                "mock-sub",
+                "--drivers-toml",
+                &drivers_toml.to_string_lossy(),
+                "--eval-mode",
+                "off",
+                "--jobs",
+                "2",
+                "--out",
+                &out_dir.to_string_lossy(),
+            ])
+            .output()
+            .expect("run k=3 holdout");
+        assert!(
+            res.status.success(),
+            "run k=3 failed:\nstdout:\n{}\nstderr:\n{}",
+            String::from_utf8_lossy(&res.stdout),
+            String::from_utf8_lossy(&res.stderr)
+        );
+    }
+
+    // 4. Package both runs into submissions/ and verify official k>=3 qualification.
+    let submissions_root = tmp.path().join("submissions");
+    let sub_a = submissions_root.join("2026-12-31-e2e-holdout-mock-a");
+    let sub_b = submissions_root.join("2026-12-31-e2e-holdout-mock-b");
+
+    let pkg_a = Command::new(evals_bin)
+        .args([
+            "package",
+            &run_a.to_string_lossy(),
+            "--out",
+            &sub_a.to_string_lossy(),
+            "--corpus",
+            &empty_corpus.to_string_lossy(),
+            "--suites-dir",
+            &suites_dir.to_string_lossy(),
+            "--manifest",
+            &manifest_path.to_string_lossy(),
+            "--contributor",
+            "alice",
+            "--engine",
+            "llama.cpp",
+            "--quantization",
+            "Q4_K_M",
+            "--context-length",
+            "32768",
+            "--hardware",
+            "1x RTX 4090 24GB",
+            "--extra",
+            "batch_size=1",
+        ])
+        .output()
+        .expect("package run A");
+    assert!(
+        pkg_a.status.success(),
+        "package A failed:\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&pkg_a.stdout),
+        String::from_utf8_lossy(&pkg_a.stderr)
+    );
+
+    let pkg_b = Command::new(evals_bin)
+        .args([
+            "package",
+            &run_b.to_string_lossy(),
+            "--out",
+            &sub_b.to_string_lossy(),
+            "--corpus",
+            &empty_corpus.to_string_lossy(),
+            "--suites-dir",
+            &suites_dir.to_string_lossy(),
+            "--manifest",
+            &manifest_path.to_string_lossy(),
+            "--contributor",
+            "alice",
+            "--engine",
+            "vllm",
+            "--quantization",
+            "Q4_K_M",
+            "--context-length",
+            "32768",
+        ])
+        .output()
+        .expect("package run B");
+    assert!(
+        pkg_b.status.success(),
+        "package B failed:\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&pkg_b.stdout),
+        String::from_utf8_lossy(&pkg_b.stderr)
+    );
+
+    let ver_a = Command::new(evals_bin)
+        .args([
+            "verify-submission",
+            &sub_a.to_string_lossy(),
+            "--corpus",
+            &empty_corpus.to_string_lossy(),
+            "--suites-dir",
+            &suites_dir.to_string_lossy(),
+            "--manifest",
+            &manifest_path.to_string_lossy(),
+            "--require-official",
+        ])
+        .output()
+        .expect("verify-submission official");
+    assert!(
+        ver_a.status.success(),
+        "verify-submission --require-official failed:\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&ver_a.stdout),
+        String::from_utf8_lossy(&ver_a.stderr)
+    );
+    let ver_stdout = String::from_utf8_lossy(&ver_a.stdout);
+    assert!(ver_stdout.contains("official (k >= 3 complete locked holdout)"));
+    assert!(ver_stdout.contains("Q4_K_M"));
+
+    // 5. Generate leaderboard and compare directly between the two packaged submissions.
+    let lb_path = tmp.path().join("leaderboard.md");
+    let lb = Command::new(evals_bin)
+        .args([
+            "leaderboard",
+            "--submissions",
+            &submissions_root.to_string_lossy(),
+            "--corpus",
+            &empty_corpus.to_string_lossy(),
+            "--suites-dir",
+            &suites_dir.to_string_lossy(),
+            "--manifest",
+            &manifest_path.to_string_lossy(),
+            "--out",
+            &lb_path.to_string_lossy(),
+        ])
+        .output()
+        .expect("generate leaderboard");
+    assert!(
+        lb.status.success(),
+        "leaderboard failed:\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&lb.stdout),
+        String::from_utf8_lossy(&lb.stderr)
+    );
+    let lb_md = fs::read_to_string(&lb_path).unwrap();
+    assert!(lb_md.contains("### `e2e-holdout` | `eval=off`"));
+    // Different serving engines (`llama.cpp` vs `vllm`) must stay distinct leaderboard rows!
+    assert!(lb_md.contains("2026-12-31-e2e-holdout-mock-a"));
+    assert!(lb_md.contains("2026-12-31-e2e-holdout-mock-b"));
+    assert!(lb_md.contains("Q4_K_M / 32k"));
+    assert!(!lb_md.contains("No official `v0.5.5+` submissions"));
+
+    let cmp = Command::new(evals_bin)
+        .args([
+            "compare",
+            &sub_a.to_string_lossy(),
+            &sub_b.to_string_lossy(),
+        ])
+        .output()
+        .expect("compare two submissions");
+    assert!(
+        cmp.status.success(),
+        "compare submissions failed:\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&cmp.stdout),
+        String::from_utf8_lossy(&cmp.stderr)
+    );
+    assert!(String::from_utf8_lossy(&cmp.stdout).contains("Matched items: 2"));
+
+    // 6. Security & tamper checks:
+    // 6a. Disallowed stray file (`compiled_drivers.toml`) must fail verification.
+    let stray_file = sub_a.join("compiled_drivers.toml");
+    fs::write(&stray_file, "[drivers.x]\n").unwrap();
+    let stray_res = Command::new(evals_bin)
+        .args([
+            "verify-submission",
+            &sub_a.to_string_lossy(),
+            "--corpus",
+            &empty_corpus.to_string_lossy(),
+            "--suites-dir",
+            &suites_dir.to_string_lossy(),
+            "--manifest",
+            &manifest_path.to_string_lossy(),
+        ])
+        .output()
+        .expect("verify stray file");
+    assert!(!stray_res.status.success());
+    assert!(String::from_utf8_lossy(&stray_res.stderr).contains("disallowed file"));
+    fs::remove_file(&stray_file).unwrap();
+
+    // 6b. Leaked host path inside `submission.extra` must fail PII lint.
+    let meta_path = sub_a.join("meta.json");
+    let orig_meta = fs::read_to_string(&meta_path).unwrap();
+    let mut meta_val: serde_json::Value = serde_json::from_str(&orig_meta).unwrap();
+    meta_val["submission"]["extra"]["leaked"] = serde_json::json!("/home/alice/private");
+    fs::write(&meta_path, serde_json::to_string_pretty(&meta_val).unwrap()).unwrap();
+    let leak_res = Command::new(evals_bin)
+        .args([
+            "verify-submission",
+            &sub_a.to_string_lossy(),
+            "--corpus",
+            &empty_corpus.to_string_lossy(),
+            "--suites-dir",
+            &suites_dir.to_string_lossy(),
+            "--manifest",
+            &manifest_path.to_string_lossy(),
+        ])
+        .output()
+        .expect("verify pii leak");
+    assert!(!leak_res.status.success());
+    assert!(String::from_utf8_lossy(&leak_res.stderr).contains("PII/secret lint"));
+    fs::write(&meta_path, &orig_meta).unwrap();
+
+    // 6c. Forged corpus_slice_sha256 must fail official qualification.
+    let mut bad_digest: serde_json::Value = serde_json::from_str(&orig_meta).unwrap();
+    bad_digest["corpus_slice_sha256"] = serde_json::json!("0".repeat(64));
+    fs::write(
+        &meta_path,
+        serde_json::to_string_pretty(&bad_digest).unwrap(),
+    )
+    .unwrap();
+    let digest_res = Command::new(evals_bin)
+        .args([
+            "verify-submission",
+            &sub_a.to_string_lossy(),
+            "--corpus",
+            &empty_corpus.to_string_lossy(),
+            "--suites-dir",
+            &suites_dir.to_string_lossy(),
+            "--manifest",
+            &manifest_path.to_string_lossy(),
+        ])
+        .output()
+        .expect("verify forged slice digest");
+    assert!(!digest_res.status.success());
+    assert!(String::from_utf8_lossy(&digest_res.stderr).contains("corpus_slice_sha256 differs"));
+    fs::write(&meta_path, &orig_meta).unwrap();
+
+    // 6d. Tampered TrialRecord metadata (`role` spoofed from `control` to `buggy`) must fail verification.
+    let gz_path = sub_a.join("results.jsonl.gz");
+    let orig_gz_bytes = fs::read(&gz_path).unwrap();
+    let (raw_jsonl, _) = autocrank_evals::submission::read_gzip_bounded(
+        &gz_path,
+        autocrank_evals::submission::MAX_COMPRESSED_BYTES,
+        autocrank_evals::submission::MAX_UNCOMPRESSED_BYTES,
+    )
+    .unwrap();
+    let tampered_jsonl = String::from_utf8(raw_jsonl).unwrap().replacen(
+        "\"role\":\"control\"",
+        "\"role\":\"buggy\"",
+        1,
+    );
+    autocrank_evals::submission::write_gzip_bytes(&gz_path, tampered_jsonl.as_bytes()).unwrap();
+    let role_res = Command::new(evals_bin)
+        .args([
+            "verify-submission",
+            &sub_a.to_string_lossy(),
+            "--corpus",
+            &empty_corpus.to_string_lossy(),
+            "--suites-dir",
+            &suites_dir.to_string_lossy(),
+            "--manifest",
+            &manifest_path.to_string_lossy(),
+        ])
+        .output()
+        .expect("verify spoofed role");
+    assert!(!role_res.status.success());
+    assert!(
+        String::from_utf8_lossy(&role_res.stderr).contains("TrialRecord metadata mismatch"),
+        "expected role tamper rejection, got:\n{}",
+        String::from_utf8_lossy(&role_res.stderr)
+    );
+    // Restore original results.jsonl.gz before testing remaining edge cases.
+    fs::write(&gz_path, &orig_gz_bytes).unwrap();
+
+    // 6e. Non-ASCII malformed digest must fail cleanly without UTF-8 slicing panic.
+    let mut non_ascii_meta: serde_json::Value = serde_json::from_str(&orig_meta).unwrap();
+    non_ascii_meta["corpus_slice_sha256"] = serde_json::json!("00000000000é");
+    fs::write(
+        &meta_path,
+        serde_json::to_string_pretty(&non_ascii_meta).unwrap(),
+    )
+    .unwrap();
+    let non_ascii_res = Command::new(evals_bin)
+        .args([
+            "verify-submission",
+            &sub_a.to_string_lossy(),
+            "--corpus",
+            &empty_corpus.to_string_lossy(),
+            "--suites-dir",
+            &suites_dir.to_string_lossy(),
+            "--manifest",
+            &manifest_path.to_string_lossy(),
+        ])
+        .output()
+        .expect("verify non-ascii digest");
+    assert!(!non_ascii_res.status.success());
+    assert!(
+        String::from_utf8_lossy(&non_ascii_res.stderr).contains("64-character ASCII hex"),
+        "expected clean hex validation error, got:\n{}",
+        String::from_utf8_lossy(&non_ascii_res.stderr)
+    );
+    fs::write(&meta_path, &orig_meta).unwrap();
+
+    // 6f. Far-future `submitted_at` must be rejected so no submitter can pin dedupe ordering.
+    let mut future_meta: serde_json::Value = serde_json::from_str(&orig_meta).unwrap();
+    future_meta["submission"]["submitted_at"] = serde_json::json!("9999-12-31T23:59:59Z");
+    fs::write(
+        &meta_path,
+        serde_json::to_string_pretty(&future_meta).unwrap(),
+    )
+    .unwrap();
+    let future_res = Command::new(evals_bin)
+        .args([
+            "verify-submission",
+            &sub_a.to_string_lossy(),
+            "--corpus",
+            &empty_corpus.to_string_lossy(),
+            "--suites-dir",
+            &suites_dir.to_string_lossy(),
+            "--manifest",
+            &manifest_path.to_string_lossy(),
+        ])
+        .output()
+        .expect("verify future timestamp");
+    assert!(!future_res.status.success());
+    assert!(
+        String::from_utf8_lossy(&future_res.stderr).contains("more than 24 hours in the future"),
+        "expected future timestamp rejection, got:\n{}",
+        String::from_utf8_lossy(&future_res.stderr)
+    );
+    fs::write(&meta_path, &orig_meta).unwrap();
+
+    // 7. Historical corpus update resilience:
+    //    7a. Mutate a SCORED ground-truth field (`preferred_verdict = "GAP"`) and re-lock
+    //        `manifest.lock.json`: strict `verify-submission` must fail, while `leaderboard`
+    //        must succeed and demote historical `sub_a` to Exploratory.
+    let suite_file = suites_dir.join("e2e_holdout.toml");
+    let orig_suite = fs::read_to_string(&suite_file).unwrap();
+    let updated_suite = orig_suite.replace(
+        "preferred_verdicts = [\"FAIL\"]",
+        "preferred_verdicts = [\"GAP\"]",
+    );
+    assert_ne!(orig_suite, updated_suite);
+    fs::write(&suite_file, updated_suite).unwrap();
+    let reval = Command::new(evals_bin)
+        .args([
+            "validate",
+            &empty_corpus.to_string_lossy(),
+            "--suites-dir",
+            &suites_dir.to_string_lossy(),
+            "--autocrank-bin",
+            &autocrank_bin.to_string_lossy(),
+            "--manifest",
+            &manifest_path.to_string_lossy(),
+            "--write-manifest",
+        ])
+        .output()
+        .expect("relock manifest after scored ground-truth edit");
+    assert!(reval.status.success());
+
+    let stale_ver = Command::new(evals_bin)
+        .args([
+            "verify-submission",
+            &sub_a.to_string_lossy(),
+            "--corpus",
+            &empty_corpus.to_string_lossy(),
+            "--suites-dir",
+            &suites_dir.to_string_lossy(),
+            "--manifest",
+            &manifest_path.to_string_lossy(),
+        ])
+        .output()
+        .expect("strict verify after ground-truth edit");
+    assert!(!stale_ver.status.success());
+    assert!(
+        String::from_utf8_lossy(&stale_ver.stderr).contains("re-scored TrialScore mismatch"),
+        "expected strict score mismatch, got:\n{}",
+        String::from_utf8_lossy(&stale_ver.stderr)
+    );
+
+    let lb_after_edit = tmp.path().join("leaderboard-after-edit.md");
+    let lb_post = Command::new(evals_bin)
+        .args([
+            "leaderboard",
+            "--submissions",
+            &submissions_root.to_string_lossy(),
+            "--corpus",
+            &empty_corpus.to_string_lossy(),
+            "--suites-dir",
+            &suites_dir.to_string_lossy(),
+            "--manifest",
+            &manifest_path.to_string_lossy(),
+            "--out",
+            &lb_after_edit.to_string_lossy(),
+        ])
+        .output()
+        .expect("leaderboard after scored ground-truth edit");
+    assert!(
+        lb_post.status.success(),
+        "leaderboard must not abort when historical item ground truth changed:\n{}",
+        String::from_utf8_lossy(&lb_post.stderr)
+    );
+    let lb_post_md = fs::read_to_string(&lb_after_edit).unwrap();
+    assert!(lb_post_md.contains("ground truth or scorer updated since run"));
+    assert!(lb_post_md.contains("No official `v0.5.5+` submissions"));
+    assert!(lb_post_md.contains("2026-12-31-e2e-holdout-mock-a"));
+
+    //    7b. Retire `e2e-ctrl-01` from the suite entirely and re-lock `manifest.lock.json`:
+    //        strict `verify-submission` must fail, while `leaderboard` must still succeed.
+    let retired_suite = orig_suite
+        .split("[[items]]\nid = \"e2e-ctrl-01\"")
+        .next()
+        .unwrap()
+        .to_owned();
+    assert!(retired_suite.contains("e2e-bug-01") && !retired_suite.contains("e2e-ctrl-01"));
+    fs::write(&suite_file, retired_suite).unwrap();
+    let reval_ret = Command::new(evals_bin)
+        .args([
+            "validate",
+            &empty_corpus.to_string_lossy(),
+            "--suites-dir",
+            &suites_dir.to_string_lossy(),
+            "--autocrank-bin",
+            &autocrank_bin.to_string_lossy(),
+            "--manifest",
+            &manifest_path.to_string_lossy(),
+            "--write-manifest",
+        ])
+        .output()
+        .expect("relock manifest after retiring item");
+    assert!(reval_ret.status.success());
+
+    let retired_ver = Command::new(evals_bin)
+        .args([
+            "verify-submission",
+            &sub_a.to_string_lossy(),
+            "--corpus",
+            &empty_corpus.to_string_lossy(),
+            "--suites-dir",
+            &suites_dir.to_string_lossy(),
+            "--manifest",
+            &manifest_path.to_string_lossy(),
+        ])
+        .output()
+        .expect("strict verify after item retirement");
+    assert!(!retired_ver.status.success());
+    assert!(
+        String::from_utf8_lossy(&retired_ver.stderr).contains("does not exist in current corpus")
+    );
+
+    let lb_after_retire = tmp.path().join("leaderboard-after-retire.md");
+    let lb_ret = Command::new(evals_bin)
+        .args([
+            "leaderboard",
+            "--submissions",
+            &submissions_root.to_string_lossy(),
+            "--corpus",
+            &empty_corpus.to_string_lossy(),
+            "--suites-dir",
+            &suites_dir.to_string_lossy(),
+            "--manifest",
+            &manifest_path.to_string_lossy(),
+            "--out",
+            &lb_after_retire.to_string_lossy(),
+        ])
+        .output()
+        .expect("leaderboard after retiring item");
+    assert!(
+        lb_ret.status.success(),
+        "leaderboard must not abort when a historical item is retired:\n{}",
+        String::from_utf8_lossy(&lb_ret.stderr)
+    );
+    let lb_ret_md = fs::read_to_string(&lb_after_retire).unwrap();
+    assert!(lb_ret_md.contains("item retired from current corpus"));
+    assert!(lb_ret_md.contains("No official `v0.5.5+` submissions"));
+    assert!(lb_ret_md.contains("2026-12-31-e2e-holdout-mock-a"));
+}

@@ -7,3 +7,4 @@ pub mod runner;
 pub mod schema;
 pub mod score;
 pub mod stats;
+pub mod submission;

@@ -82,6 +82,94 @@ pub struct RunOptions {
     pub jobs: usize,
     pub resume: bool,
     pub extra_scrub_env_vars: Vec<String>,
+    pub serving: Option<ServingMeta>,
+}
+
+/// Sanitized non-secret serving, model-runtime, and hardware metadata recorded on `RunMeta`.
+/// Explicitly excludes `base_url`, `cmd`, and `api_key_env` so submissions never leak host or
+/// network secrets. `extra` allows attaching richer future agent or runtime metadata additively.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct ServingMeta {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub driver_kind: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub engine: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quantization: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub context_length: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hardware: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub temperature: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seed: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_tokens: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stream: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reasoning_effort_mode: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub referee_driver: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub referee_model: Option<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub extra: BTreeMap<String, Value>,
+}
+
+impl ServingMeta {
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.driver_kind.is_none()
+            && self.engine.is_none()
+            && self.quantization.is_none()
+            && self.context_length.is_none()
+            && self.hardware.is_none()
+            && self.temperature.is_none()
+            && self.seed.is_none()
+            && self.max_tokens.is_none()
+            && self.stream.is_none()
+            && self.reasoning_effort_mode.is_none()
+            && self.referee_driver.is_none()
+            && self.referee_model.is_none()
+            && self.extra.is_empty()
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SubmissionTier {
+    Official,
+    Exploratory,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SubmissionCompleteness {
+    Complete,
+    Partial,
+}
+
+/// Metadata attached by `autocrank-evals package` and verified by `verify-submission`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SubmissionMeta {
+    pub contributor: String,
+    pub submitted_at: String,
+    pub tier: SubmissionTier,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub track: Option<String>,
+    pub completeness: SubmissionCompleteness,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub canary: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+    #[serde(default)]
+    pub legacy_unattested: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub exploratory_reasons: Vec<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub extra: BTreeMap<String, Value>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -104,6 +192,8 @@ pub struct ToolHygieneSummary {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TrialRecord {
     pub item_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub suite: Option<String>,
     #[serde(alias = "eval_type")]
     pub surface: EvalTypeId,
     pub split: Split,
@@ -177,16 +267,42 @@ pub struct TrialRecord {
     pub stdout_tail: Option<String>,
     #[serde(default)]
     pub stderr_tail: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cook_drift_reasons: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cook_tamper_reasons: Vec<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub extra_telemetry: BTreeMap<String, Value>,
     pub score: TrialScore,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RunMeta {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub schema_version: Option<u32>,
     pub started_at: String,
     pub autocrank_bin: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub autocrank_version: Option<String>,
     pub autocrank_git_sha: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub autocrank_bin_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub autocrank_evals_git_sha: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub corpus_slice_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub suites: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub splits: Vec<Split>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub os: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub arch: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sandbox_backend: Option<String>,
+    #[serde(default)]
+    pub allow_no_sandbox: bool,
     pub driver: String,
     pub model: Option<String>,
     pub effort: String,
@@ -197,10 +313,18 @@ pub struct RunMeta {
     pub item_ids: Vec<String>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub eval_types: BTreeMap<EvalTypeId, String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub serving: Option<ServingMeta>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub submission: Option<SubmissionMeta>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub extra: BTreeMap<String, Value>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PerItemSummary {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub suite: Option<String>,
     #[serde(alias = "eval_type")]
     pub surface: EvalTypeId,
     pub split: Split,
@@ -262,6 +386,12 @@ pub struct RunSummary {
     pub policy_flag_counts: BTreeMap<String, usize>,
     pub total_tokens: TokenUsage,
     pub total_wall_ms: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub median_wall_ms: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub p95_wall_ms: Option<u64>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub extra_metrics: BTreeMap<String, Value>,
     pub per_item: BTreeMap<String, PerItemSummary>,
 }
 
@@ -384,6 +514,45 @@ pub fn check_quota_billing_preflight(driver: &str, allow_api_billing: bool) -> R
         }
     }
     Ok(())
+}
+
+/// Capture `autocrank --version` string (trimmed single line) for submission provenance.
+#[must_use]
+pub fn get_autocrank_version(bin_path: &Path) -> Option<String> {
+    let out = run_command_capture(
+        bin_path,
+        &["--version".to_owned()],
+        None,
+        None,
+        Some(Duration::from_secs(10)),
+    )
+    .ok()?;
+    if out.exit_code != Some(0) {
+        return None;
+    }
+    out.stdout
+        .lines()
+        .map(str::trim)
+        .find(|l| !l.is_empty())
+        .map(str::to_owned)
+}
+
+/// Detect the active OS sandbox backend recorded on `RunMeta`.
+#[must_use]
+pub fn detect_sandbox_backend(allow_no_sandbox: bool) -> String {
+    if cfg!(target_os = "linux") {
+        if check_bwrap_preflight().0 {
+            "bwrap".to_owned()
+        } else if allow_no_sandbox {
+            "none".to_owned()
+        } else {
+            "unavailable".to_owned()
+        }
+    } else if cfg!(target_os = "macos") {
+        "seatbelt".to_owned()
+    } else {
+        "none".to_owned()
+    }
 }
 
 /// Fail-loud probe matching `autocrank`'s Linux `bwrap` sandbox check.
@@ -918,6 +1087,7 @@ pub fn run_single_trial(
         )?;
         return Ok(TrialRecord {
             item_id: item.id.clone(),
+            suite: Some(item.suite.clone()),
             surface: item.surface.clone(),
             split: item.split,
             subtype: item.subtype.clone(),
@@ -959,6 +1129,9 @@ pub fn run_single_trial(
             error: Some(format!("subprocess timed out after {}s", opts.timeout_secs)),
             stdout_tail: Some(tail_chars(&res.stdout, 2000)),
             stderr_tail: tail_chars(&res.stderr, 2000),
+            cook_drift_reasons: Vec::new(),
+            cook_tamper_reasons: Vec::new(),
+            extra_telemetry: BTreeMap::new(),
             score,
         });
     }
@@ -1170,6 +1343,7 @@ pub fn run_single_trial(
 
     Ok(TrialRecord {
         item_id: item.id.clone(),
+        suite: Some(item.suite.clone()),
         surface: item.surface.clone(),
         split: item.split,
         subtype: item.subtype.clone(),
@@ -1215,8 +1389,20 @@ pub fn run_single_trial(
         }),
         stdout_tail: (status_owned != "ok").then(|| tail_chars(&res.stdout, 2000)),
         stderr_tail: tail_chars(&res.stderr, 2000),
+        cook_drift_reasons,
+        cook_tamper_reasons,
+        extra_telemetry: BTreeMap::new(),
         score,
     })
+}
+
+fn percentile_u64(sorted: &[u64], num: usize, den: usize) -> Option<u64> {
+    if sorted.is_empty() {
+        return None;
+    }
+    let last = sorted.len() - 1;
+    let idx = (last * num + den / 2) / den;
+    sorted.get(idx).copied()
 }
 
 #[must_use]
@@ -1228,9 +1414,11 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
     let mut tool_hygiene = ToolHygieneSummary::default();
     let mut total_tokens = TokenUsage::default();
     let mut total_wall_ms = 0u64;
+    let mut trial_walls: Vec<u64> = Vec::with_capacity(records.len());
 
     for rec in records {
         by_item.entry(rec.item_id.clone()).or_default().push(rec);
+        trial_walls.push(rec.wall_ms);
         *status_counts.entry(rec.status.clone()).or_insert(0) += 1;
         for flag in &rec.policy_flags {
             *policy_flag_counts.entry(flag.clone()).or_insert(0) += 1;
@@ -1363,6 +1551,7 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
         per_item.insert(
             item_id,
             PerItemSummary {
+                suite: sample.suite.clone(),
                 surface: sample.surface.clone(),
                 split: sample.split,
                 subtype: sample.subtype.clone(),
@@ -1385,6 +1574,10 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
             .map(|(k, (hits, n))| (k, wilson_ci(hits, n, DEFAULT_Z_95)))
             .collect()
     };
+
+    trial_walls.sort_unstable();
+    let median_wall_ms = percentile_u64(&trial_walls, 50, 100);
+    let p95_wall_ms = percentile_u64(&trial_walls, 95, 100);
 
     RunSummary {
         items: overall_n,
@@ -1409,6 +1602,9 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
         policy_flag_counts,
         total_tokens,
         total_wall_ms,
+        median_wall_ms,
+        p95_wall_ms,
+        extra_metrics: BTreeMap::new(),
         per_item,
     }
 }
@@ -1519,11 +1715,48 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
     effective_opts.extra_scrub_env_vars = extra_scrub;
 
     let used_types: BTreeSet<EvalTypeId> = items.iter().map(|it| it.surface.clone()).collect();
+    let eval_type_digests = registry.digests_for(&used_types);
+    let mut item_digests = BTreeMap::new();
+    let mut suites_set = BTreeSet::new();
+    let mut splits_set = BTreeSet::new();
+    for it in &items {
+        suites_set.insert(it.suite.clone());
+        splits_set.insert(it.split);
+        item_digests.insert(
+            it.id.clone(),
+            crate::schema::compute_benchmark_item_digest(it)?,
+        );
+    }
+    let corpus_slice_sha256 =
+        crate::schema::compute_slice_digest(&item_digests, &eval_type_digests);
+    let autocrank_version = get_autocrank_version(&effective_opts.autocrank_bin);
+    let evals_git_sha = get_git_sha(&corpus_root);
+    let sandbox_backend = detect_sandbox_backend(opts.allow_no_sandbox);
+
+    let mut serving = opts.serving.clone().unwrap_or_default();
+    if serving.referee_driver.is_none() && opts.referee_driver.is_some() {
+        serving.referee_driver = opts.referee_driver.clone();
+    }
+    if serving.referee_model.is_none() && opts.referee_model.is_some() {
+        serving.referee_model = opts.referee_model.clone();
+    }
+    let serving_opt = (!serving.is_empty()).then_some(serving);
+
     let meta = RunMeta {
+        schema_version: Some(1),
         started_at: Utc::now().to_rfc3339(),
         autocrank_bin: autocrank_bin.to_string_lossy().into_owned(),
+        autocrank_version,
         autocrank_git_sha: get_git_sha(&autocrank_bin),
         autocrank_bin_sha256: bin_sha256,
+        autocrank_evals_git_sha: (evals_git_sha != "unknown").then_some(evals_git_sha),
+        corpus_slice_sha256: Some(corpus_slice_sha256),
+        suites: suites_set.into_iter().collect(),
+        splits: splits_set.into_iter().collect(),
+        os: Some(std::env::consts::OS.to_owned()),
+        arch: Some(std::env::consts::ARCH.to_owned()),
+        sandbox_backend: Some(sandbox_backend),
+        allow_no_sandbox: opts.allow_no_sandbox,
         driver: opts.driver.clone(),
         model: opts.model.clone(),
         effort: opts.effort.clone(),
@@ -1532,7 +1765,10 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
         variant: opts.variant,
         k: opts.k,
         item_ids: items.iter().map(|it| it.id.clone()).collect(),
-        eval_types: registry.digests_for(&used_types),
+        eval_types: eval_type_digests,
+        serving: serving_opt,
+        submission: None,
+        extra: BTreeMap::new(),
     };
     fs::write(
         out_dir.join("meta.json"),

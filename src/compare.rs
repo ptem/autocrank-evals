@@ -159,14 +159,14 @@ pub fn format_comparison(
         .and_then(|s| s.to_str())
         .unwrap_or("run_b");
 
-    let bin_a = meta_a
+    let bin_a: String = meta_a
         .autocrank_bin_sha256
         .as_deref()
-        .map_or("n/a", |s| &s[..12.min(s.len())]);
-    let bin_b = meta_b
+        .map_or_else(|| "n/a".to_owned(), |s| s.chars().take(12).collect());
+    let bin_b: String = meta_b
         .autocrank_bin_sha256
         .as_deref()
-        .map_or("n/a", |s| &s[..12.min(s.len())]);
+        .map_or_else(|| "n/a".to_owned(), |s| s.chars().take(12).collect());
 
     let mut lines = vec![
         format!("# Comparison: {name_a} -> {name_b}"),

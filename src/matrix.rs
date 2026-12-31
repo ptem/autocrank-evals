@@ -19,7 +19,9 @@ use crate::eval_type::EvalTypeId;
 use crate::materialize::{
     build_isolated_env_with_scrub, run_command_capture, write_isolated_config,
 };
-use crate::runner::{EvalMode, RunOptions, RunSummary, check_quota_billing_preflight, run_suite};
+use crate::runner::{
+    EvalMode, RunOptions, RunSummary, ServingMeta, check_quota_billing_preflight, run_suite,
+};
 use crate::schema::{Split, Variant};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -115,7 +117,56 @@ pub struct MatrixTarget {
     #[serde(default)]
     pub referee_model: Option<String>,
     #[serde(default)]
+    pub engine: Option<String>,
+    #[serde(default)]
+    pub quantization: Option<String>,
+    #[serde(default)]
+    pub context_length: Option<u64>,
+    #[serde(default)]
+    pub hardware: Option<String>,
+    #[serde(default)]
+    pub serving_extra: BTreeMap<String, toml::Value>,
+    #[serde(default)]
     pub skip_probe: bool,
+}
+
+impl MatrixTarget {
+    /// Build a sanitized `ServingMeta` omitting `base_url`, `cmd`, and `api_key_env`.
+    #[must_use]
+    pub fn sanitized_serving_meta(&self, defaults: &MatrixDefaults) -> Option<ServingMeta> {
+        let driver_kind = self.kind.map(|k| match k {
+            MatrixDriverKind::OpenaiCompat => "openai_compat".to_owned(),
+            MatrixDriverKind::Anthropic => "anthropic".to_owned(),
+            MatrixDriverKind::Cli => "cli".to_owned(),
+        });
+        let extra: BTreeMap<String, Value> = self
+            .serving_extra
+            .iter()
+            .filter_map(|(k, v)| serde_json::to_value(v).ok().map(|jv| (k.clone(), jv)))
+            .collect();
+        let meta = ServingMeta {
+            driver_kind,
+            engine: self.engine.clone(),
+            quantization: self.quantization.clone(),
+            context_length: self.context_length,
+            hardware: self.hardware.clone(),
+            temperature: self.temperature,
+            seed: self.seed,
+            max_tokens: self.max_tokens,
+            stream: self.stream,
+            reasoning_effort_mode: self.reasoning_effort_mode.clone(),
+            referee_driver: self
+                .referee_driver
+                .clone()
+                .or_else(|| defaults.referee_driver.clone()),
+            referee_model: self
+                .referee_model
+                .clone()
+                .or_else(|| defaults.referee_model.clone()),
+            extra,
+        };
+        (!meta.is_empty()).then_some(meta)
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -493,7 +544,14 @@ fn resolve_rel_path(base_dir: &Path, path: &Path) -> PathBuf {
     if path.is_absolute() {
         path.to_path_buf()
     } else {
-        base_dir.join(path)
+        let rel_to_matrix = base_dir.join(path);
+        if rel_to_matrix.exists() {
+            rel_to_matrix
+        } else if path.exists() {
+            path.to_path_buf()
+        } else {
+            rel_to_matrix
+        }
     }
 }
 
@@ -599,6 +657,14 @@ pub fn run_matrix(opts: &MatrixRunOptions) -> Result<MatrixReport> {
         .overlays_dir
         .as_ref()
         .map(|p| resolve_rel_path(base_dir, p));
+
+    if !corpus.is_dir() && !suites_dir.as_ref().is_some_and(|p| p.is_dir()) {
+        bail!(
+            "matrix corpus directory not found: {} (checked relative to {} and current working directory)",
+            corpus.display(),
+            base_dir.display()
+        );
+    }
 
     // 1. Validate billing policies and compile isolated drivers.toml for every target upfront.
     let mut compiled_drivers: BTreeMap<String, Option<String>> = BTreeMap::new();
@@ -730,6 +796,7 @@ pub fn run_matrix(opts: &MatrixRunOptions) -> Result<MatrixReport> {
                 jobs: cfg.defaults.jobs.unwrap_or(1),
                 resume: opts.resume,
                 extra_scrub_env_vars: extra_scrub,
+                serving: target.sanitized_serving_meta(&cfg.defaults),
             };
 
             println!(
@@ -841,6 +908,11 @@ mod tests {
             timeout_secs: None,
             referee_driver: None,
             referee_model: None,
+            engine: None,
+            quantization: None,
+            context_length: None,
+            hardware: None,
+            serving_extra: BTreeMap::new(),
             skip_probe: false,
         }
     }

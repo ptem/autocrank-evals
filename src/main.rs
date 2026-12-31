@@ -16,6 +16,10 @@ use autocrank_evals::schema::{
     DiscoveryFilter, Split, Variant, build_manifest_extended, check_anonymization,
     check_kind_balance_with_registry, discover_items_extended, verify_manifest_extended,
 };
+use autocrank_evals::submission::{
+    LeaderboardOptions, PackageOptions, VerifySubmissionOptions, generate_leaderboard, package_run,
+    verify_submission,
+};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -192,6 +196,107 @@ struct MatrixArgs {
     resume: bool,
 }
 
+#[derive(Debug, Args)]
+struct PackageArgs {
+    /// Run directory (or nested matrix output root) under runs/ to package.
+    run_dir: PathBuf,
+    /// Explicit destination submission directory (e.g. submissions/2026-12-31-v3-triage-s1-qwen3-alice).
+    #[arg(long)]
+    out: Option<PathBuf>,
+    /// Parent directory for auto-named submissions (defaults to `submissions/` when `--out` is omitted).
+    #[arg(long)]
+    out_root: Option<PathBuf>,
+    #[arg(long, default_value = "corpus")]
+    corpus: PathBuf,
+    /// Optional directory containing declarative `suites/*.toml` benchmarks.
+    #[arg(long)]
+    suites_dir: Option<PathBuf>,
+    /// Optional directory containing custom or overridden `eval_types/*.toml` specs.
+    #[arg(long)]
+    eval_types_dir: Option<PathBuf>,
+    /// Optional directory containing metadata `overlays/*.toml` files.
+    #[arg(long)]
+    overlays_dir: Option<PathBuf>,
+    /// Path to manifest.lock.json (defaults to `<corpus>/../manifest.lock.json`).
+    #[arg(long)]
+    manifest: Option<PathBuf>,
+    /// Contributor handle or display name (single-line plain text, e.g. GitHub username).
+    #[arg(long)]
+    contributor: String,
+    /// Serving engine label (e.g. `llama.cpp`, `vllm`, `ollama`, `openrouter`).
+    #[arg(long)]
+    engine: Option<String>,
+    /// Model quantization label (e.g. `Q4_K_M`, `FP8`, `BF16`).
+    #[arg(long)]
+    quantization: Option<String>,
+    /// Effective context window in tokens (e.g. `32768`).
+    #[arg(long)]
+    context_length: Option<u64>,
+    /// Host accelerator / hardware summary (e.g. `2x RTX 4090 24GB`, `M3 Max 128GB`).
+    #[arg(long)]
+    hardware: Option<String>,
+    /// Optional single-line run notes.
+    #[arg(long)]
+    notes: Option<String>,
+    /// Optional extensible metadata `key=value` pairs (repeatable; stored in `submission.extra`).
+    #[arg(long = "extra")]
+    extra: Vec<String>,
+    /// Split a multi-suite run into one submission directory per suite.
+    #[arg(long)]
+    split_by_suite: bool,
+    /// Allow packaging/verification when bwrap sandbox is unavailable.
+    #[arg(long)]
+    allow_no_sandbox: bool,
+}
+
+#[derive(Debug, Args)]
+struct VerifySubmissionArgs {
+    /// Path to a submission directory (e.g. submissions/2026-12-31-...).
+    submission_dir: PathBuf,
+    #[arg(long, default_value = "corpus")]
+    corpus: PathBuf,
+    #[arg(long)]
+    suites_dir: Option<PathBuf>,
+    #[arg(long)]
+    eval_types_dir: Option<PathBuf>,
+    #[arg(long)]
+    overlays_dir: Option<PathBuf>,
+    #[arg(long)]
+    manifest: Option<PathBuf>,
+    /// Fail unless the submission qualifies for the `official` holdout tier (`k >= 3`).
+    #[arg(long)]
+    require_official: bool,
+    /// Re-run repo-tracked `oracle.py --verify-witness` checks on reported catch witnesses.
+    #[arg(long)]
+    verify_oracles: bool,
+    /// Allow running witness oracles without `bwrap` when `--verify-oracles` is set.
+    #[arg(long)]
+    allow_no_sandbox: bool,
+    /// Print full VerificationReport as JSON instead of Markdown.
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Debug, Args)]
+struct LeaderboardArgs {
+    /// Root directory containing verified append-only submission folders.
+    #[arg(long, default_value = "submissions")]
+    submissions: PathBuf,
+    #[arg(long, default_value = "corpus")]
+    corpus: PathBuf,
+    #[arg(long)]
+    suites_dir: Option<PathBuf>,
+    #[arg(long)]
+    eval_types_dir: Option<PathBuf>,
+    #[arg(long)]
+    overlays_dir: Option<PathBuf>,
+    #[arg(long)]
+    manifest: Option<PathBuf>,
+    /// Output Markdown file path (prints to stdout when omitted).
+    #[arg(long)]
+    out: Option<PathBuf>,
+}
+
 #[derive(Debug, Subcommand)]
 enum Commands {
     /// Validate item.toml & suite schemas, anonymization lint, materialization, prechecks, and manifest.
@@ -200,17 +305,23 @@ enum Commands {
     Run(Box<RunArgs>),
     /// Execute a multi-runner, multi-model matrix.toml sweep and paired comparison report.
     Matrix(MatrixArgs),
-    /// Compare two run directories with exact Wilson CIs, paired bootstrap, and exact McNemar.
+    /// Compare two run or submission directories with exact Wilson CIs, paired bootstrap, and McNemar.
     Compare {
-        /// Baseline run directory.
+        /// Baseline run or submission directory.
         run_a: PathBuf,
-        /// Candidate run directory.
+        /// Candidate run or submission directory.
         run_b: PathBuf,
         #[arg(long, default_value_t = 10_000)]
         bootstrap: usize,
         #[arg(long, default_value_t = 0)]
         seed: u64,
     },
+    /// Package a local run (or matrix output root) into sanitized append-only submission bundle(s).
+    Package(Box<PackageArgs>),
+    /// Verify a submission bundle's integrity, PII/secret hygiene, manifest alignment, and re-scoring.
+    VerifySubmission(VerifySubmissionArgs),
+    /// Regenerate the deterministic community Markdown leaderboard from verified `submissions/`.
+    Leaderboard(LeaderboardArgs),
 }
 
 fn cmd_validate(args: ValidateArgs) -> Result<()> {
@@ -470,6 +581,7 @@ fn run_cli() -> Result<()> {
                 jobs,
                 resume,
                 extra_scrub_env_vars: Vec::new(),
+                serving: None,
             })?;
             Ok(())
         }
@@ -504,6 +616,136 @@ fn run_cli() -> Result<()> {
         } => {
             let report = format_comparison(&run_a, &run_b, bootstrap, seed)?;
             println!("{report}");
+            Ok(())
+        }
+        Commands::Package(args) => {
+            let PackageArgs {
+                run_dir,
+                out,
+                out_root,
+                corpus,
+                suites_dir,
+                eval_types_dir,
+                overlays_dir,
+                manifest,
+                contributor,
+                engine,
+                quantization,
+                context_length,
+                hardware,
+                notes,
+                extra,
+                split_by_suite,
+                allow_no_sandbox,
+            } = *args;
+            let manifest_path = manifest.unwrap_or_else(|| {
+                corpus
+                    .parent()
+                    .filter(|p| !p.as_os_str().is_empty())
+                    .map_or_else(
+                        || PathBuf::from("manifest.lock.json"),
+                        |p| p.join("manifest.lock.json"),
+                    )
+            });
+            let mut extra_meta = BTreeMap::new();
+            for pair in extra {
+                let Some((k, v)) = pair.split_once('=') else {
+                    bail!("invalid --extra `{pair}`: expected `key=value`");
+                };
+                let key = k.trim();
+                if key.is_empty() {
+                    bail!("invalid --extra `{pair}`: key must not be empty");
+                }
+                let parsed = serde_json::from_str::<serde_json::Value>(v.trim())
+                    .unwrap_or_else(|_| serde_json::Value::String(v.trim().to_owned()));
+                extra_meta.insert(key.to_owned(), parsed);
+            }
+            let packaged = package_run(&PackageOptions {
+                run_dir,
+                out_dir: out,
+                out_root,
+                corpus,
+                suites_dir,
+                eval_types_dir,
+                overlays_dir,
+                manifest: manifest_path,
+                contributor,
+                engine,
+                quantization,
+                context_length,
+                hardware,
+                notes,
+                extra_meta,
+                split_by_suite,
+                allow_no_sandbox,
+            })?;
+            for p in &packaged {
+                println!(
+                    "Packaged {} ({:?}, {:?}, suite={}, {} items x k={}, {:.1} KB gz)",
+                    p.out_dir.display(),
+                    p.tier,
+                    p.completeness,
+                    p.suite,
+                    p.items,
+                    p.k,
+                    (p.compressed_bytes as f64) / 1024.0
+                );
+            }
+            Ok(())
+        }
+        Commands::VerifySubmission(args) => {
+            let manifest_path = args.manifest.unwrap_or_else(|| {
+                args.corpus
+                    .parent()
+                    .filter(|p| !p.as_os_str().is_empty())
+                    .map_or_else(
+                        || PathBuf::from("manifest.lock.json"),
+                        |p| p.join("manifest.lock.json"),
+                    )
+            });
+            let report = verify_submission(&VerifySubmissionOptions {
+                submission_dir: args.submission_dir,
+                corpus: args.corpus,
+                suites_dir: args.suites_dir,
+                eval_types_dir: args.eval_types_dir,
+                overlays_dir: args.overlays_dir,
+                manifest: manifest_path,
+                require_official: args.require_official,
+                verify_oracles: args.verify_oracles,
+                allow_no_sandbox: args.allow_no_sandbox,
+                allow_historical_downgrade: false,
+            })?;
+            if args.json {
+                println!("{}", serde_json::to_string_pretty(&report)?);
+            } else {
+                println!("{}", report.format_markdown());
+            }
+            Ok(())
+        }
+        Commands::Leaderboard(args) => {
+            let manifest_path = args.manifest.unwrap_or_else(|| {
+                args.corpus
+                    .parent()
+                    .filter(|p| !p.as_os_str().is_empty())
+                    .map_or_else(
+                        || PathBuf::from("manifest.lock.json"),
+                        |p| p.join("manifest.lock.json"),
+                    )
+            });
+            let md = generate_leaderboard(&LeaderboardOptions {
+                submissions_dir: args.submissions,
+                corpus: args.corpus,
+                suites_dir: args.suites_dir,
+                eval_types_dir: args.eval_types_dir,
+                overlays_dir: args.overlays_dir,
+                manifest: manifest_path,
+                out_path: args.out.clone(),
+            })?;
+            if let Some(ref dest) = args.out {
+                println!("Wrote leaderboard to {}", dest.display());
+            } else {
+                print!("{md}");
+            }
             Ok(())
         }
     }
