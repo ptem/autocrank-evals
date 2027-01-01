@@ -1,0 +1,48 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Topological Irreducibility of Ideal Spaces}
+% autocrank:preamble-end
+\newcommand{\Spec}{\operatorname{MaxSpec}}
+
+\begin{document}
+\maketitle
+
+\section{Maximal Ideal Spaces}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+For any commutative ring $R$ with $1$, we write $\operatorname{MaxSpec}(R)$ for the set of maximal ideals of $R$ equipped with the subspace hull-kernel topology whose closed sets are $V_{\max}(I) = \{\mathfrak{m} \in \operatorname{MaxSpec}(R) : I \subseteq \mathfrak{m}\}$.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/spectrum-irreducible-nilradical slot=main/spectrum-irreducible-nilradical:full mode=full local=5f33475a0475 hash=b0fbb0ed8262
+\begin{proposition}[Irreducibility of the Spectrum]\label{proposition:spectrum-irreducible-nilradical}
+Let $R$ be a commutative ring with $1$.
+Then $\Spec(R)$ is an irreducible topological space if and only if the nilradical $\sqrt{(0)}$ of $R$ is a prime ideal.
+\end{proposition}
+\begin{proof}
+By the correspondence between open covers and nilpotent products, $\Spec(R)$ is irreducible if and only if $\sqrt{(0)}$ is prime.
+\end{proof}
+% autocrank:end main/spectrum-irreducible-nilradical:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

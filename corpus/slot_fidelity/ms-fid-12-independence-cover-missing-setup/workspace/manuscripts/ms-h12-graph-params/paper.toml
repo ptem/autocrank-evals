@@ -1,0 +1,18 @@
+title = "Extremal Vertex Subset Parameters"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Graph Parameters and Identity"
+
+[[sections.items]]
+prose = "p-setup"
+setup = true
+
+[[sections.items]]
+prose = "p-cover-note"
+
+[[sections.items]]
+card = "main/independent-cover-sum"
+mode = "full"
+env = "lemma"

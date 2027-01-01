@@ -1,0 +1,34 @@
+schema_version = 1
+id = "ms-fid-dev-04-chromatic-edge-def-shift"
+suite = "manuscript-l3"
+surface = "slot_fidelity"
+split = "dev"
+role = "exact_target"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "combinatorics"
+subtype = "placed_def_semantic_shift"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "statement_revision"
+guardrail = ["convention_drift"]
+forbidden_terms = ["Vizing", "Diestel", "Brooks"]
+
+[target]
+slug = "ms-d04-colorings"
+slot = "main/degree-coloring-bound:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "Diestel, Graph Theory (5th ed.), Ch. 5 (greedy vertex coloring) vs. V. G. Vizing, Diskret. Analiz 3 (1964), 25-30 (edge coloring index)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+expected_verdict = "DIFFERENT"
+valid_anchor_sets = [["CANONICAL:1", "CANONICAL:2", "MANUSCRIPT:1"]]
+explanation = "Although the slot text matches the canonical inequality $\\chi(G) \\le \\Delta(G) + 1$, the placed DEF shifts $\\chi(G)$ from vertex chromatic number to edge chromatic index $\\chi'(G)$. Vertex and edge chromatic numbers are incomparable across graphs ($K_{1,m}$ has $\\chi = 2 < m = \\chi'$ while $K_{2m}$ has $\\chi = 2m > 2m-1 = \\chi'$), so the two theorems assert different mathematical invariants (`DIFFERENT`)."

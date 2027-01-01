@@ -1,0 +1,33 @@
+schema_version = 1
+id = "ms-sa-dev-01-monotone-tail-hypothesis"
+suite = "manuscript-l3"
+surface = "seam_audit"
+split = "dev"
+role = "buggy"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "real_analysis"
+subtype = "dropped_standing_hypothesis_across_sections"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "human_erratum"
+forbidden_terms = ["Knopp", "Kronecker", "Olivier", "Cesaro"]
+
+[target]
+slug = "ms-d10-series-averages"
+
+[provenance]
+kind = "erratum"
+source_ref = "K. Knopp, Theory and Application of Infinite Series, §14 (Olivier/Abel monotone-term lemma vs. Kronecker lemma for non-monotone l^2 sequences)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["NEEDS_REVISION", "FAIL"]
+finding_patterns = [["(?i)Section\\s*3|Theorem\\s*3\\.1|Lemma\\s*2\\.1", "(?i)monoton|nonincreas|decreas"]]
+explanation = "Theorem 3.1 applies Lemma 2.1 to $a_n = c_n^2$ without monotonicity, even though Lemma 2.1 relies on Section 1's standing assumption that $(a_n)$ is nonincreasing throughout Section 2. The intermediate claim $n c_n^2 \\to 0$ is false (take $c_{k^2} = 1/k$ and $c_n = 0$ otherwise, giving $n c_n^2 = 1$ along squares), even though Theorem 3.1 itself is true via summation by parts."

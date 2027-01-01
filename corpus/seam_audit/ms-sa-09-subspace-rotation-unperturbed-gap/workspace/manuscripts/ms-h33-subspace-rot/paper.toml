@@ -1,0 +1,39 @@
+title = "Perturbation Alignment of Symmetric Eigenspaces"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Spectral Preliminaries"
+
+[[sections.items]]
+prose = "p-s1"
+setup = true
+
+[[sections.items]]
+card = "main/matrix-norm-eig-stability"
+mode = "full"
+env = "lemma"
+
+[[sections]]
+id = "sec-2"
+title = "Mixed-Spectrum Subspace Rotation"
+
+[[sections.items]]
+prose = "p-s2"
+
+[[sections.items]]
+card = "main/mixed-spectrum-rotation"
+mode = "full"
+env = "theorem"
+
+[[sections]]
+id = "sec-3"
+title = "Orthogonal Alignment via Unperturbed Separation"
+
+[[sections.items]]
+prose = "p-s3"
+
+[[sections.items]]
+card = "main/unperturbed-alignment-claim"
+mode = "full"
+env = "theorem"

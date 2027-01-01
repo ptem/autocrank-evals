@@ -1,0 +1,72 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Return-Time Bounds via Potential Drift}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Drift Bound on Hitting Expectations}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $(X_n)_{n \ge 0}$ denotes a time-homogeneous Markov chain on a countable state space $S$ with transition matrix $P$ and natural filtration $\mathcal{F}_n := \sigma(X_0, \dots, X_n)$. For a nonempty subset $F \subset S$, we write $\tau_F := \inf\{n \ge 0 : X_n \in F\}$ for the hitting time and $\tau_F^+ := \inf\{n \ge 1 : X_n \in F\}$ for the first positive return time (with $\inf \emptyset := +\infty$), and $(PV)(z) := \sum_{w \in S} P(z, w) V(w)$ for any function $V : S \to [0, \infty)$.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/supermartingale-det-bound slot=main/supermartingale-det-bound:statement mode=statement local=375bce35bf31 hash=4d7b7c7b7162
+\begin{lemma}[Deterministic-Time Supermartingale Expectation Bound]\label{lemma:supermartingale-det-bound}
+If $(Z_n)_{n \ge 0}$ is an adapted sequence of integrable random variables on a filtered probability space with $\mathbb{E}[Z_{n+1} \mid \mathcal{F}_n] \le Z_n$ almost surely for all $n \ge 0$, then $\mathbb{E}[Z_m] \le \mathbb{E}[Z_0]$ for every deterministic integer $m \ge 0$.
+\end{lemma}
+% autocrank:end main/supermartingale-det-bound:statement
+
+% autocrank:begin main/potential-finite-return-time slot=main/potential-finite-return-time:full mode=full local=07214625bc1e hash=5ec6346af8a1
+\begin{theorem}[Finite Expected Return Time From Potential Decrease]\label{theorem:potential-finite-return-time}
+Suppose there exist a function $V : S \to [0, \infty)$ and a constant $\varepsilon > 0$ such that $(PV)(y) \le V(y) - \varepsilon$ for every $y \in S \setminus F$ and $(PV)(x) < \infty$ for every $x \in F$.
+Then $\mathbb{E}_x[\tau_F^+] \le V(x)/\varepsilon < \infty$ for every $x \in S \setminus F$, and $\mathbb{E}_x[\tau_F^+] \le 1 + (PV)(x)/\varepsilon < \infty$ for every $x \in F$.
+\end{theorem}
+\begin{proof}
+Fix $x \in S \setminus F$, so that $X_0 = x \notin F$ implies $\tau_F^+ = \tau_F$ almost surely under $\mathbb{P}_x$.
+For each integer $n \ge 0$, define the $\mathcal{F}_n$-measurable nonnegative random variable $Z_n := V(X_{n \wedge \tau_F}) + \varepsilon (n \wedge \tau_F)$.
+We verify by induction on $n \ge 0$ that $\mathbb{E}_x[V(X_{n \wedge \tau_F})] \le V(x) < \infty$ (hence $Z_n$ is integrable, since $0 \le n \wedge \tau_F \le n$) and that $\mathbb{E}_x[Z_{n+1} \mid \mathcal{F}_n] \le Z_n$.
+At $n = 0$, $V(X_0) = V(x) < \infty$. Given $\mathbb{E}_x[V(X_{n \wedge \tau_F})] \le V(x)$, decompose $Z_{n+1}$ on the $\mathcal{F}_n$-measurable partition $\{\tau_F \le n\} \sqcup \{\tau_F > n\}$:
+on $\{\tau_F \le n\}$ we have $(n+1) \wedge \tau_F = n \wedge \tau_F$, so $Z_{n+1} = Z_n$ and $V(X_{(n+1) \wedge \tau_F}) = V(X_{n \wedge \tau_F})$;
+on $\{\tau_F > n\}$ we have $X_n \notin F$ and $(n+1) \wedge \tau_F = n + 1$, so the Markov property and the drift bound give
+\[
+\mathbb{E}_x[V(X_{n+1}) \mid \mathcal{F}_n] = (PV)(X_n) \le V(X_n) - \varepsilon \le V(X_n).
+\]
+Combining both events yields $\mathbb{E}_x[V(X_{(n+1) \wedge \tau_F}) \mid \mathcal{F}_n] \le V(X_{n \wedge \tau_F})$ (hence taking expectations preserves $\mathbb{E}_x[V(X_{(n+1) \wedge \tau_F})] \le V(x) < \infty$) and $\mathbb{E}_x[Z_{n+1} \mid \mathcal{F}_n] \le Z_n$ almost surely.
+By Lemma~\ref{lemma:supermartingale-det-bound} and $V \ge 0$, for every deterministic integer $m \ge 0$ we obtain
+\[
+\varepsilon \mathbb{E}_x[m \wedge \tau_F] \le \mathbb{E}_x[Z_m] \le \mathbb{E}_x[Z_0] = V(x).
+\]
+Since $m \wedge \tau_F \uparrow \tau_F = \tau_F^+$ monotonically as $m \to \infty$, the monotone convergence theorem gives $\mathbb{E}_x[\tau_F^+] \le V(x)/\varepsilon < \infty$ for all $x \in S \setminus F$.
+Finally, for any $x \in F$, conditioning on the first step $X_1$ via the Markov property yields
+\[
+\mathbb{E}_x[\tau_F^+] = 1 + \sum_{y \in S \setminus F} P(x, y)\, \mathbb{E}_y[\tau_F] \le 1 + \frac{1}{\varepsilon} \sum_{y \in S \setminus F} P(x, y) V(y) \le 1 + \frac{(PV)(x)}{\varepsilon} < \infty,
+\]
+using $V \ge 0$ and the hypothesis $(PV)(x) < \infty$.
+\end{proof}
+% autocrank:end main/potential-finite-return-time:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

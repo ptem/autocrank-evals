@@ -1,0 +1,54 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Algebraic Characterization of Constant Curvature}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Curvature Conventions and Constant-Curvature Identity}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $(M, g)$ denotes a smooth manifold of dimension $n \ge 2$ equipped with a positive-definite metric tensor $g$ and its unique torsion-free metric-compatible connection $\nabla$.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/def-curvature-endomorphism slot=main/def-curvature-endomorphism:full mode=full local=c45a7844e0fd hash=1348bb546008
+\begin{definition}[Curvature Endomorphism and Sectional Curvature]\label{definition:def-curvature-endomorphism}
+For a smooth manifold $M$ with positive-definite metric tensor $g$ and its torsion-free metric-compatible connection $\nabla$, the curvature endomorphism is defined by $R(X, Y)Z := \nabla_Y \nabla_X Z - \nabla_X \nabla_Y Z + \nabla_{[X,Y]} Z$, and the sectional curvature of a $2$-plane spanned by $g$-orthonormal vectors $X, Y \in T_p M$ is $K(\operatorname{span}\{X, Y\}) := g(R(X, Y)X, Y)$.
+\end{definition}
+% autocrank:end main/def-curvature-endomorphism:full
+
+% autocrank:begin main/constant-sectional-curvature slot=main/constant-sectional-curvature:full mode=full local=9d8093308442 hash=00574d3f4245
+\begin{proposition}[Algebraic Form of Constant Sectional Curvature]\label{proposition:constant-sectional-curvature}
+Let $c \in \mathbb{R}$.
+Then $(M, g)$ has constant sectional curvature $c$ if and only if
+$R(X, Y)Z = c\bigl(g(Y, Z)X - g(X, Z)Y\bigr)$ for all smooth vector fields $X, Y, Z$ on $M$.
+\end{proposition}
+\begin{proof}
+Since $R$ and the right-hand side share the same algebraic curvature symmetries, equality holds iff their sectional curvatures agree on all $2$-planes.
+\end{proof}
+% autocrank:end main/constant-sectional-curvature:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

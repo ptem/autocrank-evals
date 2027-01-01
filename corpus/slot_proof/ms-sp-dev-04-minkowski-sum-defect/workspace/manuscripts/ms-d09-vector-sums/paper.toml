@@ -1,0 +1,21 @@
+title = "Approximate Convexity of Vector Sums"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Finite-Support Decomposition"
+
+[[sections.items]]
+prose = "p-setup"
+setup = true
+
+[[sections.items]]
+card = "main/hull-finite-rep"
+mode = "statement"
+env = "lemma"
+
+[[sections.items]]
+card = "main/sum-convexity-defect"
+mode = "full"
+env = "theorem"
+backing = ["main/polytope-support-bound"]

@@ -1,0 +1,11 @@
++++
+title = "Orthonormal Eigenbasis for the Regular Boundary Value Problem"
+kind = "claim"
+deps = ["main/shifted-bvp-kernel"]
++++
+
+## Statement
+The operator $L u = -u'' + q(x) u$ with boundary conditions $u(0) = u(1) = 0$ admits an orthonormal basis $\{u_n\}_{n \ge 1}$ of $L^2([0, 1])$ with $u_n \in C^2([0, 1])$, $u_n(0) = u_n(1) = 0$, $L u_n = \lambda_n u_n$, and real eigenvalues $\lambda_n > -c$ satisfying $\lambda_n \to +\infty$ as $n \to \infty$.
+
+## Proof
+By Proposition~\ref{proposition:shifted-bvp-kernel}, $G_c$ is continuous and real-symmetric on the compact square $[0, 1]^2$, so $\iint_{[0,1]^2} |G_c(x, y)|^2\,dx\,dy \le (\max_{[0,1]^2} |G_c|)^2 < \infty$. Hence $T_{G_c}$ is a compact self-adjoint operator on $L^2([0, 1])$. We verify that $\ker(T_{G_c}) = \{0\}$ on $L^2([0, 1])$: if $f \in L^2([0, 1])$ satisfies $T_{G_c} f = 0$, then for every test function $\phi \in C_c^\infty(0, 1)$, Proposition~\ref{proposition:shifted-bvp-kernel} applied to $L_c \phi \in C([0, 1])$ yields $T_{G_c}(L_c \phi) = \phi$ (as the difference $w := T_{G_c}(L_c \phi) - \phi$ satisfies $L_c w = 0$ and $w(0) = w(1) = 0$, forcing $\int_0^1 ((w')^2 + q_c w^2)\,dx = 0$ and hence $w \equiv 0$). Self-adjointness of $T_{G_c}$ gives $\langle f, \phi \rangle = \langle f, T_{G_c}(L_c \phi) \rangle = \langle T_{G_c} f, L_c \phi \rangle = 0$ for all $\phi \in C_c^\infty(0, 1)$, whence $f = 0$ in $L^2([0, 1])$ by density of $C_c^\infty(0, 1)$. By the spectral theorem for compact self-adjoint operators on an infinite-dimensional separable complete inner-product space, $L^2([0, 1])$ has an orthonormal basis $\{u_n\}_{n \ge 1}$ of eigenfunctions of $T_{G_c}$ with nonzero real eigenvalues $\mu_n \to 0$. Since $G_c$ is continuous on $[0, 1]^2$, $T_{G_c}$ maps $L^2([0, 1])$ into $C([0, 1])$, so $u_n = \mu_n^{-1} T_{G_c} u_n \in C([0, 1])$; Proposition~\ref{proposition:shifted-bvp-kernel} then gives $u_n \in C^2([0, 1])$, $u_n(0) = u_n(1) = 0$, and $L_c u_n = \mu_n^{-1} u_n$. Integrating by parts gives $\mu_n^{-1} = \langle L_c u_n, u_n \rangle = \int_0^1 ((u_n')^2 + q_c u_n^2)\,dx \ge 1 > 0$, so $\mu_n > 0$. Setting $\lambda_n := \mu_n^{-1} - c$ gives $L u_n = \lambda_n u_n$ with $\lambda_n \ge 1 - c > -c$ and $\lambda_n \to +\infty$ because $\mu_n > 0$ and $\mu_n \to 0$.

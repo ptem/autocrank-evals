@@ -1,0 +1,34 @@
+title = "Quasi-Coherent Direct Images on Schemes"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Scheme Conventions"
+
+[[sections.items]]
+prose = "p-s1"
+setup = true
+
+[[sections]]
+id = "sec-2"
+title = "Direct Images Along Finiteness Morphisms"
+
+[[sections.items]]
+prose = "p-s2"
+
+[[sections.items]]
+card = "main/qcqs-pushforward-qcoh"
+mode = "full"
+env = "theorem"
+
+[[sections]]
+id = "sec-3"
+title = "Application to Infinite Disjoint Unions"
+
+[[sections.items]]
+prose = "p-s3"
+
+[[sections.items]]
+card = "main/infinite-coproduct-pushforward"
+mode = "full"
+env = "theorem"

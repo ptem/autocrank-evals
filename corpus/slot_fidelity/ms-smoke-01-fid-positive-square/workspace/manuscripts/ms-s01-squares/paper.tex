@@ -1,0 +1,46 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Elementary Integer Bounds}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Setup and Bound}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $n$ denotes a positive integer (that is, an integer satisfying $n \ge 1$). We record a basic monotonicity inequality used in later counting arguments.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/sq-bound slot=main/sq-bound:full mode=full local=a410fbc52216 hash=1ad8189927b3
+\begin{proposition}[Integer Square Lower Bound]\label{proposition:sq-bound}
+We have $n^2 \ge n$.
+\end{proposition}
+\begin{proof}
+Because $n \ge 1$, we have $n - 1 \ge 0$ and $n > 0$, whence $n^2 - n = n(n - 1) \ge 0$.
+\end{proof}
+% autocrank:end main/sq-bound:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

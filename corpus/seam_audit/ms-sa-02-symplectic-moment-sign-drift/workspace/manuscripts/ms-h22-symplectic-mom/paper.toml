@@ -1,0 +1,39 @@
+title = "Equivariant Moment Maps and Bracket Algebra"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Symplectic Conventions"
+
+[[sections.items]]
+prose = "p-s1"
+setup = true
+
+[[sections]]
+id = "sec-2"
+title = "Hamiltonian Vector Fields and Left Actions"
+
+[[sections.items]]
+prose = "p-s2"
+
+[[sections.items]]
+card = "main/bracket-derivation-identities"
+mode = "full"
+env = "lemma"
+
+[[sections.items]]
+card = "main/fundamental-field-bracket"
+mode = "full"
+env = "lemma"
+
+[[sections]]
+id = "sec-3"
+title = "Algebraic Property of the Comoment Map"
+
+[[sections.items]]
+prose = "p-s3"
+
+[[sections.items]]
+card = "main/comoment-homomorphism-claim"
+mode = "full"
+env = "proposition"

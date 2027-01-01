@@ -1,0 +1,97 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Perturbation Alignment of Symmetric Eigenspaces}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Spectral Preliminaries}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-s1
+Throughout this paper, $A$ and $\tilde{A}$ are real symmetric $n \times n$ matrices ($n \ge 2$) with perturbation $E := \tilde{A} - A$ and ordered eigenvalues $\lambda_1 \ge \dots \ge \lambda_n$ and $\tilde{\lambda}_1 \ge \dots \ge \tilde{\lambda}_n$. Fix an integer $1 \le r < n$. Let $[V\; V_\perp], [\tilde{V}\; \tilde{V}_\perp] \in O(n)$ be orthogonal eigenvector matrices of $A$ and $\tilde{A}$, partitioned into $V, \tilde{V} \in \mathbb{R}^{n \times r}$ and $V_\perp, \tilde{V}_\perp \in \mathbb{R}^{n \times (n-r)}$ so that $A V = V \Lambda_1$, $A V_\perp = V_\perp \Lambda_2$, $\tilde{A} \tilde{V} = \tilde{V} \tilde{\Lambda}_1$, and $\tilde{A} \tilde{V}_\perp = \tilde{V}_\perp \tilde{\Lambda}_2$, where $\Lambda_1 = \operatorname{diag}(\lambda_1, \dots, \lambda_r)$, $\Lambda_2 = \operatorname{diag}(\lambda_{r+1}, \dots, \lambda_n)$, $\tilde{\Lambda}_1 = \operatorname{diag}(\tilde{\lambda}_1, \dots, \tilde{\lambda}_r)$, and $\tilde{\Lambda}_2 = \operatorname{diag}(\tilde{\lambda}_{r+1}, \dots, \tilde{\lambda}_n)$ (choosing any such orthonormal eigenbasis if eigenvalues coincide). We write $\|M\|_2 := \sup_{\|x\|_2 = 1} \|Mx\|_2$ for the spectral norm, $\|M\|_E := (\sum_{i,j} M_{ij}^2)^{1/2} = \sqrt{\operatorname{tr}(M^T M)}$ for the entrywise Euclidean matrix norm, and $s(V, \tilde{V}) := \|\tilde{V}_\perp^T V\|_E$ for the subspace sine distance. Note that because $[\tilde{V}\; \tilde{V}_\perp]$ is orthogonal, $\|\tilde{V}^T V\|_E^2 + \|\tilde{V}_\perp^T V\|_E^2 = \|V\|_E^2 = r$.
+% autocrank:end-prose p-s1
+
+% autocrank:begin main/matrix-norm-eig-stability slot=main/matrix-norm-eig-stability:full mode=full local=3ff08d6aa70b hash=0595d2cc9f2e
+\begin{lemma}[Perturbation Norm and Eigenvalue Stability]\label{lemma:matrix-norm-eig-stability}
+(a) $\|E V\|_E \le \min(\sqrt{r}\,\|E\|_2, \|E\|_E)$. (b) For every $1 \le k \le n$, $|\tilde{\lambda}_k - \lambda_k| \le \|E\|_2$.
+\end{lemma}
+\begin{proof}
+(a) If $v_1, \dots, v_r$ are the orthonormal columns of $V$, then $\|EV\|_E^2 = \sum_{j=1}^r \|E v_j\|_2^2 \le r\,\|E\|_2^2$, and since $V$ extends to an orthogonal matrix $[V\; V_\perp]$, $\|EV\|_E^2 \le \|EV\|_E^2 + \|EV_\perp\|_E^2 = \|E\|_E^2$. (b) By the min-max variational characterization of symmetric eigenvalues, $\tilde{\lambda}_k = \max_{\dim U = k} \min_{x \in U, \|x\|_2 = 1} x^T(A + E)x \le \max_{\dim U = k} \min_{x \in U, \|x\|_2 = 1} (x^T A x + \|E\|_2) = \lambda_k + \|E\|_2$; reversing the roles of $A$ and $\tilde{A}$ gives $|\tilde{\lambda}_k - \lambda_k| \le \|E\|_2$.
+\end{proof}
+% autocrank:end main/matrix-norm-eig-stability:full
+
+\section{Mixed-Spectrum Subspace Rotation}
+\label{ac-sec:sec-2}
+
+% autocrank:prose p-s2
+We next bound the subspace sine distance in terms of the mixed separation between perturbed complementary eigenvalues and unperturbed target eigenvalues.
+% autocrank:end-prose p-s2
+
+% autocrank:begin main/mixed-spectrum-rotation slot=main/mixed-spectrum-rotation:full mode=full local=a4a225f43aed hash=80cdceb08f32
+\begin{theorem}[Mixed-Spectrum Subspace Rotation Estimate]\label{theorem:mixed-spectrum-rotation}
+If the mixed spectral separation $\delta_{\mathrm{mix}} := \min_{1 \le j \le r < k \le n} |\tilde{\lambda}_k - \lambda_j|$ is strictly positive, then $s(V, \tilde{V}) \le \frac{\|E V\|_E}{\delta_{\mathrm{mix}}}$.
+\end{theorem}
+\begin{proof}
+Using $\tilde{A} = A + E$, $\tilde{V}_\perp^T \tilde{A} = \tilde{\Lambda}_2 \tilde{V}_\perp^T$, and $A V = V \Lambda_1$, we compute the residual identity
+\[
+\tilde{V}_\perp^T E V = \tilde{V}_\perp^T (\tilde{A} - A) V = \tilde{\Lambda}_2 (\tilde{V}_\perp^T V) - (\tilde{V}_\perp^T V) \Lambda_1.
+\]
+The $(k - r, j)$-entry of the right-hand side ($1 \le j \le r < k \le n$) equals $(\tilde{\lambda}_k - \lambda_j) (\tilde{V}_\perp^T V)_{k-r, j}$. Taking squared entrywise norms gives
+\[
+\|\tilde{V}_\perp^T E V\|_E^2 = \sum_{k=r+1}^n \sum_{j=1}^r (\tilde{\lambda}_k - \lambda_j)^2 (\tilde{V}_\perp^T V)_{k-r, j}^2 \ge \delta_{\mathrm{mix}}^2 \|\tilde{V}_\perp^T V\|_E^2 = \delta_{\mathrm{mix}}^2\, s(V, \tilde{V})^2.
+\]
+Because $\tilde{V}_\perp$ has orthonormal columns, $\|\tilde{V}_\perp^T E V\|_E \le \|E V\|_E$, and dividing by $\delta_{\mathrm{mix}} > 0$ yields $s(V, \tilde{V}) \le \|E V\|_E / \delta_{\mathrm{mix}}$.
+\end{proof}
+% autocrank:end main/mixed-spectrum-rotation:full
+
+\section{Orthogonal Alignment via Unperturbed Separation}
+\label{ac-sec:sec-3}
+
+% autocrank:prose p-s3
+Finally, we convert the subspace sine bound into an orthogonal basis alignment estimate depending only on the unperturbed spectrum of $A$.
+% autocrank:end-prose p-s3
+
+% autocrank:begin main/unperturbed-alignment-claim slot=main/unperturbed-alignment-claim:full mode=full local=6c06064527c0 hash=c1ac8c9b6bd0
+\begin{theorem}[Orthogonal Alignment Under Unperturbed Spectral Separation]\label{theorem:unperturbed-alignment-claim}
+Suppose the unperturbed spectral separation $\gamma := \lambda_r - \lambda_{r+1}$ is strictly positive. Then there exists an orthogonal matrix $Q \in O(r)$ such that
+\[
+\|\tilde{V} Q - V\|_E \le \frac{\sqrt{2}\, \min(\sqrt{r}\,\|E\|_2, \|E\|_E)}{\gamma}.
+\]
+\end{theorem}
+\begin{proof}
+First relate orthogonal alignment to the subspace sine distance. Let $\tilde{V}^T V = W_1 \Sigma W_2^T$ be a singular value decomposition with $W_1, W_2 \in O(r)$ and diagonal entries $\sigma_1, \dots, \sigma_r \in [0, 1]$ (since $\|\tilde{V}^T V\|_2 \le 1$), and set $Q := W_1 W_2^T \in O(r)$. Then $\operatorname{tr}(Q^T \tilde{V}^T V) = \sum_{i=1}^r \sigma_i$, so
+\[
+\|\tilde{V} Q - V\|_E^2 = \|\tilde{V} Q\|_E^2 + \|V\|_E^2 - 2 \operatorname{tr}(Q^T \tilde{V}^T V) = 2 \sum_{i=1}^r (1 - \sigma_i).
+\]
+Since $0 \le \sigma_i \le 1$, we have $1 - \sigma_i \le 1 - \sigma_i^2$, and therefore
+\[
+\|\tilde{V} Q - V\|_E^2 \le 2 \sum_{i=1}^r (1 - \sigma_i^2) = 2\bigl(r - \|\tilde{V}^T V\|_E^2\bigr) = 2\, s(V, \tilde{V})^2,
+\]
+so $\|\tilde{V} Q - V\|_E \le \sqrt{2}\, s(V, \tilde{V})$. Because $\lambda_1 \ge \dots \ge \lambda_r > \lambda_{r+1} \ge \dots \ge \lambda_n$ are separated by $\gamma = \lambda_r - \lambda_{r+1} > 0$, applying Theorem~\ref{theorem:mixed-spectrum-rotation} with separation $\gamma$ together with Lemma~\ref{lemma:matrix-norm-eig-stability}(a) yields $s(V, \tilde{V}) \le \|EV\|_E / \gamma \le \min(\sqrt{r}\|E\|_2, \|E\|_E) / \gamma$. Multiplying by $\sqrt{2}$ completes the proof.
+\end{proof}
+% autocrank:end main/unperturbed-alignment-claim:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,34 @@
+title = "Harmonic Estimates for Primitive Multiplicative Characters"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Primitive Characters and Exponential Sums"
+
+[[sections.items]]
+prose = "p-s1"
+setup = true
+
+[[sections]]
+id = "sec-2"
+title = "Separability and Modulus"
+
+[[sections.items]]
+prose = "p-s2"
+
+[[sections.items]]
+card = "main/character-sum-separability"
+mode = "full"
+env = "lemma"
+
+[[sections]]
+id = "sec-3"
+title = "Partial Sum Estimate"
+
+[[sections.items]]
+prose = "p-s3"
+
+[[sections.items]]
+card = "main/character-partial-sum-bound"
+mode = "full"
+env = "theorem"

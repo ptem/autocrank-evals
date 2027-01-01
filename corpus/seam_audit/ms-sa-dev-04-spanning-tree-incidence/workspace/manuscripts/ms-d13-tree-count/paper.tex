@@ -1,0 +1,82 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Incidence Determinants and Spanning Trees}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Oriented Incidence Factorization}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-s1
+Throughout this paper, $G = (V, E)$ denotes a finite simple connected graph with vertex set $V = \{v_1, \dots, v_n\}$ ($n \ge 2$) and edge set $E$ of size $m = |E| \ge n - 1$. Let $D$ be the $n \times n$ diagonal degree matrix and $A$ the $n \times n$ adjacency matrix of $G$, and set $L := D - A$. Fix an arbitrary orientation on each edge $e \in E$, and let $B \in \{-1, 0, 1\}^{n \times m}$ be the oriented incidence matrix whose $(v, e)$-entry is $+1$ if $v$ is the head of $e$, $-1$ if $v$ is the tail of $e$, and $0$ otherwise. Direct expansion shows that the $(v, v)$-entry of $B B^T$ is $\deg(v)$ while for $u \neq v$ the $(u, v)$-entry is $-1$ if $uv \in E$ and $0$ otherwise; thus $L = B B^T$ independently of the chosen edge orientation. Let $B_0 \in \{-1, 0, 1\}^{(n-1) \times m}$ be obtained from $B$ by deleting the row indexed by $v_n$.
+% autocrank:end-prose p-s1
+
+\section{Determinants of Reduced Submatrices}
+\label{ac-sec:sec-2}
+
+% autocrank:prose p-s2
+We characterize the determinants of all $(n - 1) \times (n - 1)$ column submatrices of $B_0$.
+% autocrank:end-prose p-s2
+
+% autocrank:begin main/cycle-zero-det slot=main/cycle-zero-det:full mode=full local=7143a74c3e45 hash=7083f429ccea
+\begin{lemma}[Singular Submatrices From Non-Trees]\label{lemma:cycle-zero-det}
+Let $S \subseteq E$ be a subset of size $|S| = n - 1$, and let $B_0[S]$ denote the $(n - 1) \times (n - 1)$ submatrix of $B_0$ formed by the columns indexed by $S$. If the spanning subgraph $H = (V, S)$ is not a tree, then $\det(B_0[S]) = 0$.
+\end{lemma}
+\begin{proof}
+Since $H = (V, S)$ has $n$ vertices and $n - 1$ edges and is not a tree, $H$ is disconnected and therefore contains at least one cycle (a forest on $n$ vertices with $c \ge 2$ components has $n - c < n - 1$ edges). Choose a simple cycle $C = (u_0, e_1, u_1, \dots, e_k, u_k = u_0)$ in $H$ with edges $e_1, \dots, e_k \in S$. Define $w \in \mathbb{R}^S$ by setting $w_{e_j} = +1$ if the fixed orientation of $e_j$ agrees with the traversal $u_{j-1} \to u_j$, $w_{e_j} = -1$ if it opposes the traversal, and $w_e = 0$ for $e \in S \setminus E(C)$. For every vertex $v \in V$, the $v$-th entry of $B[S]w$ receives $+1$ and $-1$ canceling at each visit to $v$ on $C$ (and $0$ if $v \notin C$), so $B[S]w = 0$. Deleting the $n$-th row yields $B_0[S]w = 0$ with $w \neq 0$, hence $\det(B_0[S]) = 0$.
+\end{proof}
+% autocrank:end main/cycle-zero-det:full
+
+% autocrank:begin main/tree-unimodular-det slot=main/tree-unimodular-det:full mode=full local=f2a27ea4d124 hash=b6ef1339ecb9
+\begin{lemma}[Unimodularity of Tree Submatrices]\label{lemma:tree-unimodular-det}
+Let $S \subseteq E$ have size $|S| = n - 1$. If $T = (V, S)$ is a spanning tree of $G$, then $\det(B_0[S]) \in \{+1, -1\}$.
+\end{lemma}
+\begin{proof}
+We proceed by induction on $n \ge 2$. When $n = 2$, $T$ has one edge joining $v_1$ and $v_2$, so $B_0[S]$ is the $1 \times 1$ matrix $[\pm 1]$ with determinant $\pm 1$. Assume $n \ge 3$ and the result holds for trees on $n - 1$ vertices. Every tree on $n \ge 2$ vertices has at least two vertices of degree $1$, so there exists a leaf $v_i \neq v_n$ of $T$ incident to a unique edge $e \in S$. In $B_0[S]$, the row indexed by $v_i$ has a single nonzero entry, equal to $\pm 1$ in column $e$. Expanding $\det(B_0[S])$ along row $v_i$ gives $\det(B_0[S]) = \pm \det(B'_0[S \setminus \{e\}])$, where $B'_0[S \setminus \{e\}]$ is the reduced incidence matrix of the spanning tree $T - v_i$ on $V \setminus \{v_i\}$ with root row $v_n$ still deleted. By the induction hypothesis, $\det(B'_0[S \setminus \{e\}]) = \pm 1$, hence $\det(B_0[S]) \in \{+1, -1\}$.
+\end{proof}
+% autocrank:end main/tree-unimodular-det:full
+
+\section{Principal Minor Formula}
+\label{ac-sec:sec-3}
+
+% autocrank:prose p-s3
+Combining the orientation-independent factorization with the submatrix characterization counts all spanning trees of $G$.
+% autocrank:end-prose p-s3
+
+% autocrank:begin main/spanning-tree-minor slot=main/spanning-tree-minor:full mode=full local=23b93e2a27fc hash=c52996f977de
+\begin{theorem}[Spanning-Tree Count via Principal Minors]\label{theorem:spanning-tree-minor}
+Let $L_0$ be the $(n - 1) \times (n - 1)$ principal submatrix obtained from the combinatorial difference matrix $L = D - A$ of $G$ by deleting the $n$-th row and $n$-th column. Then $\det(L_0)$ equals the number $\tau(G)$ of spanning trees of $G$.
+\end{theorem}
+\begin{proof}
+By the Section~1 factorization $L = B B^T$, deleting row $n$ of $B$ yields $L_0 = B_0 B_0^T$, where $B_0$ has dimensions $(n - 1) \times m$. Since $G$ is connected, $m \ge n - 1$, so the rectangular determinant product identity applies and yields
+\[
+\det(L_0) = \det(B_0 B_0^T) = \sum_{\substack{S \subseteq E \\ |S| = n - 1}} \det(B_0[S]) \det(B_0[S]^T) = \sum_{\substack{S \subseteq E \\ |S| = n - 1}} (\det B_0[S])^2.
+\]
+By Lemma~\ref{lemma:cycle-zero-det}, each non-tree subset $S$ contributes $0$. By Lemma~\ref{lemma:tree-unimodular-det}, each spanning tree $S$ contributes $(\pm 1)^2 = 1$. Summing over all $(n - 1)$-edge subsets gives $\det(L_0) = \tau(G)$.
+\end{proof}
+% autocrank:end main/spanning-tree-minor:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

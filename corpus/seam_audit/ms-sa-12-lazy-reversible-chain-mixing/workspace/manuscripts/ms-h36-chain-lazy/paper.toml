@@ -1,0 +1,39 @@
+title = "Spectral Energy Decay for Half-Holding Reversible Kernels"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Reversible Kernels and Energy Form"
+
+[[sections.items]]
+prose = "p-s1"
+setup = true
+
+[[sections.items]]
+card = "main/reversible-kernel-contraction"
+mode = "full"
+env = "lemma"
+
+[[sections]]
+id = "sec-2"
+title = "Variational Characterization and $L^2$ Reduction"
+
+[[sections.items]]
+prose = "p-s2"
+
+[[sections.items]]
+card = "main/variational-sep-tv-bound"
+mode = "full"
+env = "lemma"
+
+[[sections]]
+id = "sec-3"
+title = "Nonnegative Spectrum and Exponential Convergence"
+
+[[sections.items]]
+prose = "p-s3"
+
+[[sections.items]]
+card = "main/lazy-holding-mixing-bound"
+mode = "full"
+env = "theorem"

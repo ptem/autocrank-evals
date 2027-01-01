@@ -1,0 +1,60 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{A Homological Flatness Criterion}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Separatedness and Flatness}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $\varphi : (R, \mathfrak{m}) \to (S, \mathfrak{n})$ denotes a local homomorphism of commutative Noetherian local rings (so $\varphi(\mathfrak{m}) \subseteq \mathfrak{n}$), and $M$ denotes a finitely generated $S$-module.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/local-adic-separated slot=main/local-adic-separated:statement mode=statement local=692e8232709f hash=1e3f08b840a6
+\begin{proposition}[Maximal-Adic Separatedness of Finite Modules]\label{proposition:local-adic-separated}
+Let $(S, \mathfrak{n})$ be a commutative Noetherian local ring and let $N$ be a finitely generated $S$-module. Then $\bigcap_{n=1}^{\infty} \mathfrak{n}^n N = 0$.
+\end{proposition}
+% autocrank:end main/local-adic-separated:statement
+
+% autocrank:begin main/local-flatness-criterion slot=main/local-flatness-criterion:full mode=full local=3438ee4a41e0 hash=a8d92a15a4dc
+\begin{theorem}[Local Tor Criterion for Flatness]\label{theorem:local-flatness-criterion}
+If $\operatorname{Tor}_1^R(R/\mathfrak{m}, M) = 0$, then $M$ is flat as an $R$-module.
+\end{theorem}
+\begin{proof}
+To prove that $M$ is flat over $R$, it suffices to show that $K := \ker(I \otimes_R M \to M)$ vanishes for every ideal $I \subseteq R$.
+First observe that for every ideal $J \subseteq R$ containing a power $\mathfrak{m}^n$, the quotient $R/J$ has finite length as an $R$-module with all composition factors isomorphic to $R/\mathfrak{m}$.
+By induction on length using the long exact sequence for $\operatorname{Tor}_\bullet^R(-, M)$, the assumption $\operatorname{Tor}_1^R(R/\mathfrak{m}, M) = 0$ implies $\operatorname{Tor}_1^R(R/J, M) = 0$, so $J \otimes_R M \to M$ is injective.
+Now fix an arbitrary ideal $I \subseteq R$ and any integer $n \ge 1$, and set $J_n := I + \mathfrak{m}^n$.
+Since $J_n \otimes_R M \to M$ is injective, we have $K = \ker(I \otimes_R M \to J_n \otimes_R M)$.
+Applying $- \otimes_R M$ to the exact sequence $0 \to I \cap \mathfrak{m}^n \to I \oplus \mathfrak{m}^n \to J_n \to 0$ shows that every element $x \in K$ lies in the image of $(I \cap \mathfrak{m}^n) \otimes_R M \to I \otimes_R M$.
+Since every element of $I \cap \mathfrak{m}^n$ belongs to both $I$ and $\mathfrak{m}^n$, it follows that $x$ lies in the image of $(\mathfrak{m}^n I) \otimes_R M \to I \otimes_R M$, and therefore in $\mathfrak{m}^n (I \otimes_R M)$, for every $n \ge 1$.
+Because $\varphi(\mathfrak{m}) \subseteq \mathfrak{n}$, we deduce that $K \subseteq \bigcap_{n=1}^{\infty} \mathfrak{n}^n (I \otimes_R M)$.
+Since $I$ is finitely generated as an $R$-module and $M$ is finitely generated as an $S$-module, $I \otimes_R M$ is a finitely generated $S$-module, so Proposition~\ref{proposition:local-adic-separated} yields $K = 0$.
+\end{proof}
+% autocrank:end main/local-flatness-criterion:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

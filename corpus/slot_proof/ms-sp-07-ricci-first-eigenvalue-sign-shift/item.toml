@@ -1,0 +1,34 @@
+schema_version = 1
+id = "ms-sp-07-ricci-first-eigenvalue-sign-shift"
+suite = "manuscript-l3"
+surface = "slot_proof"
+split = "holdout"
+role = "control"
+is_negative_control = true
+smoke = false
+vintage = "classic"
+domain = "differential_geometry"
+subtype = "valid_sign_convention_translation"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "valid_control"
+guardrail = ["control_specificity", "convention_drift"]
+forbidden_terms = ["Lichnerowicz", "Bochner", "Weitzenbock", "Obata", "Chavel", "Ricci", "Cauchy", "Schwarz"]
+
+[target]
+slug = "ms-h19-first-eig"
+slot = "main/first-eigenvalue-lower-bound:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. Lichnerowicz, Geometrie des groupes de transformations (Dunod, 1958), p. 135; I. Chavel, Eigenvalues in Riemannian Geometry (1984), Ch. III.4, Thm. 9"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Airtight self-contained translation from the canonical nonpositive operator $L = \\operatorname{div}\\nabla$ to the manuscript's nonnegative operator $\\Delta_g = -\\operatorname{div}\\nabla$. Every sign in $\\operatorname{div}(u\\nabla u) = |\\nabla u|^2 - u\\Delta_g u$, $\\operatorname{tr}_g \\nabla^2 u = -\\Delta_g u$, and Proposition 1.1 matches consistently, both backing steps are proved inline, and positivity of $\\int_M |\\nabla u|^2\\,dV_g$ is explicitly justified."

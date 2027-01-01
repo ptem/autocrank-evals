@@ -1,0 +1,34 @@
+schema_version = 1
+id = "ms-fid-10-constant-curvature-sign-def"
+suite = "manuscript-l3"
+surface = "slot_fidelity"
+split = "holdout"
+role = "exact_target"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "differential_geometry"
+subtype = "placed_def_sign_convention_flip"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "statement_revision"
+guardrail = ["convention_drift"]
+forbidden_terms = ["Lee", "do Carmo", "Riemann", "Levi", "Civita", "Gauss"]
+
+[target]
+slug = "ms-h10-curvature-forms"
+slot = "main/constant-sectional-curvature:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. M. Lee, Introduction to Riemannian Manifolds (2nd ed.), Ch. 7 & Lemma 8.10 vs. M. P. do Carmo, Riemannian Geometry, Ch. 4 §2 & Lemma 3.4 (curvature endomorphism sign convention)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+expected_verdict = "DIFFERENT"
+valid_anchor_sets = [["CANONICAL:3", "MANUSCRIPT:3"]]
+explanation = "Under the canonical DEF, evaluating $R(X,Y)Z = c(g(Y,Z)X - g(X,Z)Y)$ on orthonormal $X, Y$ gives $K = g(R(X,Y)Y, X) = +c$. Under the placed manuscript DEF, $R$ has the opposite sign AND $K = g(R(X,Y)X, Y)$, so the SAME formula $R(X,Y)Z = c(g(Y,Z)X - g(X,Z)Y)$ evaluates to $g(R(X,Y)X, Y) = c(g(Y,X)^2 - g(X,X)g(Y,Y)) = -c$! Thus MANUSCRIPT characterizes constant curvature $-c$ instead of $+c$ (opposite sign for all $c \\neq 0$, strictly `DIFFERENT`)."

@@ -1,0 +1,15 @@
+title = "Narrow Subsequential Limits on Metric Spaces"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Test Functions and Sequential Compactness"
+
+[[sections.items]]
+prose = "p-setup"
+setup = true
+
+[[sections.items]]
+card = "main/tight-family-narrow-subsequence"
+mode = "full"
+env = "theorem"

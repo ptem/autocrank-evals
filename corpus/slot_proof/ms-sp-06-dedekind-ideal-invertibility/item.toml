@@ -1,0 +1,34 @@
+schema_version = 1
+id = "ms-sp-06-dedekind-ideal-invertibility"
+suite = "manuscript-l3"
+surface = "slot_proof"
+split = "holdout"
+role = "control"
+is_negative_control = true
+smoke = false
+vintage = "classic"
+domain = "algebraic_number_theory"
+subtype = "valid_backing_inline_compression"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "valid_control"
+guardrail = ["control_specificity"]
+forbidden_terms = ["Dedekind", "Neukirch", "Noether", "Krull"]
+
+[target]
+slug = "ms-h18-ideal-inv"
+slot = "main/nonzero-ideal-invertible:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. Neukirch, Algebraic Number Theory (Springer, 1999), Ch. I §3, Theorem 3.3 (invertibility of every nonzero ideal in a one-dimensional integrally closed ACC domain)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Completely airtight and self-contained proof. Folds both backing helper arguments inline cleanly, explicitly handles $r = 1$ in the minimal prime product, invokes Lemma 1.1 only on nonzero finitely generated ideals (guaranteed by ACC), and proves both $\\mathfrak{p}\\mathfrak{p}^{-1} = R$ and the maximal non-invertible ideal contradiction rigorously."

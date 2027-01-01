@@ -1,0 +1,49 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Conjugate Norm Bounds for Frequency Transforms}
+% autocrank:preamble-end
+\newcommand{\FT}[1]{\mathcal{F}{#1}}
+\newcommand{\Lp}[2]{L^{#1}(\mathbb{R}^{#2})}
+
+\begin{document}
+\maketitle
+
+\section{Normalization and Norm Inequality}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $d \ge 1$ is a fixed dimension, and we use the angular-frequency integral transform $\FT{f}(\xi) := \int_{\mathbb{R}^d} f(x) e^{-i x \cdot \xi}\,dx$ for $f \in \Lp{1}{d}$, with the standard convention $(2\pi)^{d/\infty} := 1$.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/transform-conjugate-bound slot=main/transform-conjugate-bound:full mode=full local=0a7cdbc59108 hash=daa7cd9e150e
+\begin{theorem}[Conjugate-Exponent Transform Estimate]\label{theorem:transform-conjugate-bound}
+Let $1 \le p \le 2$ and $q \in [2, \infty]$ satisfy $p^{-1} + q^{-1} = 1$.
+Then for every $f \in \Lp{1}{d} \cap \Lp{p}{d}$, we have $\|\FT{f}\|_{\Lp{q}{d}} \le (2\pi)^{d/q} \|f\|_{\Lp{p}{d}}$.
+\end{theorem}
+\begin{proof}
+Interpolate between $\|\FT{f}\|_\infty \le \|f\|_1$ and $\|\FT{f}\|_2 = (2\pi)^{d/2} \|f\|_2$.
+\end{proof}
+% autocrank:end main/transform-conjugate-bound:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,53 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Factorization Properties of Local Rings}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Regular Local Preliminaries}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-sec1
+Throughout Section~1, $(R, \mathfrak{m})$ denotes a commutative regular local ring with unique maximal ideal $\mathfrak{m}$.
+% autocrank:end-prose p-sec1
+
+\section{General Local Domains}
+\label{ac-sec:sec-2}
+
+% autocrank:prose p-sec2
+Beginning in Section~2, we drop the regularity hypothesis of Section~1 and assume only that $(R, \mathfrak{m})$ is a commutative Noetherian local integral domain.
+% autocrank:end-prose p-sec2
+
+% autocrank:begin main/local-ring-unique-factorization slot=main/local-ring-unique-factorization:full mode=full local=bfb2ef07ed57 hash=902b330d09ff
+\begin{theorem}[Unique Factorization in Regular Local Rings]\label{theorem:local-ring-unique-factorization}
+The local ring $R$ is a unique factorization domain.
+\end{theorem}
+\begin{proof}
+By induction on the prime-chain dimension of $R$, every height-one prime ideal is principal.
+\end{proof}
+% autocrank:end main/local-ring-unique-factorization:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

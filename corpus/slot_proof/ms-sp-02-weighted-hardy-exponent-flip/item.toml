@@ -1,0 +1,35 @@
+schema_version = 1
+id = "ms-sp-02-weighted-hardy-exponent-flip"
+suite = "manuscript-l3"
+surface = "slot_proof"
+split = "holdout"
+role = "buggy"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "harmonic_analysis"
+subtype = "sign_exponent_flip_adaptation"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "human_erratum"
+guardrail = ["anchor_localization"]
+forbidden_terms = ["Hardy", "Littlewood", "Polya", "Minkowski", "Tonelli", "Fubini"]
+
+[target]
+slug = "ms-h14-averaging-lp"
+slot = "main/weighted-averaging-lp:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "G. H. Hardy, J. E. Littlewood & G. Polya, Inequalities (Cambridge Univ. Press), Theorem 330 (sharp weighted L^p averaging inequality)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL"]
+valid_anchor_sets = [["PROOF:1", "PROOF:3", "PROOF:16", "PROOF:18"]]
+explanation = "Line 1 flips the splitting shift to $\\theta = +1/(pq)$ instead of $-1/(pq)$. While the inner $t$-integral still converges and the formal $t$-powers still cancel, the outer integral $\\int_t^\\infty x^{-\\alpha + 1 - 1/p}\\,dx$ has exponent $-s - 1 = -\\alpha + 1 - 1/p$, i.e., $s = \\alpha - 2 + 1/p$, which is $\\le 0$ (divergent to $+\\infty$) for all $\\alpha \\in (1/p, 2 - 1/p]$ (including $\\alpha = 1$), and even when $\\alpha > 2 - 1/p$ the constant is $(\\alpha + 1/p)^{-(p-1)}(\\alpha - 2 + 1/p)^{-1} \\neq (\\alpha - 1/p)^{-p}$."

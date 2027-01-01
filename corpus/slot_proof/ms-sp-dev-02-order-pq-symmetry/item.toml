@@ -1,0 +1,35 @@
+schema_version = 1
+id = "ms-sp-dev-02-order-pq-symmetry"
+suite = "manuscript-l3"
+surface = "slot_proof"
+split = "dev"
+role = "buggy"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "group_theory"
+subtype = "false_symmetry_compression"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "human_erratum"
+guardrail = ["anchor_localization"]
+forbidden_terms = ["Sylow", "Dummit", "Foote"]
+
+[target]
+slug = "ms-d07-pq-groups"
+slot = "main/order-pq-cyclic:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "Dummit & Foote, Abstract Algebra (3rd ed.), §4.5 (groups of order pq: n_p = 1 requires q != 1 mod p, not symmetry with n_q = 1)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+valid_anchor_sets = [["PROOF:4"]]
+explanation = "Line 4 invokes symmetry between $p$ and $q$, which fails because $p < q$ is asymmetric: $n_p \\mid q$ only yields $n_p \\le q$, NOT $n_p < p$. Ruling out $n_p = q$ requires the congruence hypothesis $q \\not\\equiv 1 \\pmod{p}$, which the manuscript proof never uses (without it, $S_3$ has $p=2, q=3, n_2=3$)."

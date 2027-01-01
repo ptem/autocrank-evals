@@ -1,0 +1,86 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Equivariant Moment Maps and Bracket Algebra}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Symplectic Conventions}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-s1
+Let $(M, \omega)$ be a smooth symplectic manifold (so $\omega$ is a closed nondegenerate $2$-form on $M$). Throughout this paper we fix the Hamiltonian vector field sign convention $\iota_{X_H}\omega = -dH$ for every $H \in C^\infty(M)$, and define the Poisson bracket of $F, G \in C^\infty(M)$ by $\{F, G\} := \omega(X_F, X_G)$. For a Lie group $G$ with Lie algebra $\mathfrak{g}$, the coadjoint action is $(\operatorname{Ad}^*_g \alpha)(\eta) := \alpha(\operatorname{Ad}_{g^{-1}} \eta)$.
+% autocrank:end-prose p-s1
+
+\section{Hamiltonian Vector Fields and Left Actions}
+\label{ac-sec:sec-2}
+
+% autocrank:prose p-s2
+We record the sign consequences of our conventions for brackets and left group actions.
+% autocrank:end-prose p-s2
+
+% autocrank:begin main/bracket-derivation-identities slot=main/bracket-derivation-identities:full mode=full local=bbb52cf6dcda hash=cd3561d933a8
+\begin{lemma}[Bracket Identities Under the Section 1 Sign Convention]\label{lemma:bracket-derivation-identities}
+Under the Section~1 conventions $\iota_{X_H}\omega = -dH$ and $\{F, G\} := \omega(X_F, X_G)$, for all smooth functions $F, G \in C^\infty(M)$ we have $\{F, G\} = X_F(G) = -X_G(F)$ and $X_{\{F, G\}} = [X_F, X_G]$.
+\end{lemma}
+\begin{proof}
+By definition, $\{F, G\} = \omega(X_F, X_G) = (\iota_{X_F}\omega)(X_G) = -dF(X_G) = -X_G(F)$. By skew-symmetry of $\omega$, $\omega(X_F, X_G) = -\omega(X_G, X_F) = -(\iota_{X_G}\omega)(X_F) = +dG(X_F) = X_F(G)$. Since $d\omega = 0$ and $\mathcal{L}_{X_H}\omega = d(\iota_{X_H}\omega) + \iota_{X_H}(d\omega) = d(-dH) = 0$, the commutator formula $\iota_{[X_F, X_G]}\omega = \mathcal{L}_{X_F}(\iota_{X_G}\omega) - \iota_{X_G}(\mathcal{L}_{X_F}\omega) = \mathcal{L}_{X_F}(-dG) = -d(X_F(G)) = -d\{F, G\}$ implies $X_{\{F, G\}} = [X_F, X_G]$ by nondegeneracy of $\omega$.
+\end{proof}
+% autocrank:end main/bracket-derivation-identities:full
+
+% autocrank:begin main/fundamental-field-bracket slot=main/fundamental-field-bracket:full mode=full local=45c11be4f85c hash=f6c985f51f23
+\begin{lemma}[Bracket of Fundamental Action Vector Fields]\label{lemma:fundamental-field-bracket}
+For a smooth left action $\Phi : G \times M \to M$ of a Lie group $G$ on $M$ with fundamental vector fields $\xi_M(p) := \left.\frac{d}{dt}\right|_{t=0} \exp(t\xi) \cdot p$ ($\xi \in \mathfrak{g}$), we have $[\xi_M, \eta_M] = -[\xi, \eta]_M$ for all $\xi, \eta \in \mathfrak{g}$.
+\end{lemma}
+\begin{proof}
+For $g \in G$ and $\eta \in \mathfrak{g}$, the pushforward satisfies $(\Phi_g)_* \eta_M = (\operatorname{Ad}_g \eta)_M$ because $\Phi_g(\exp(s\eta)\cdot p) = \exp(s \operatorname{Ad}_g \eta) \cdot \Phi_g(p)$. Setting $g = \exp(-t\xi)$ and differentiating at $t = 0$ gives $[\xi_M, \eta_M] = \left.\frac{d}{dt}\right|_{t=0} (\Phi_{\exp(-t\xi)})_* \eta_M = \left.\frac{d}{dt}\right|_{t=0} (\operatorname{Ad}_{\exp(-t\xi)} \eta)_M = (-[\xi, \eta])_M = -[\xi, \eta]_M$.
+\end{proof}
+% autocrank:end main/fundamental-field-bracket:full
+
+\section{Algebraic Property of the Comoment Map}
+\label{ac-sec:sec-3}
+
+% autocrank:prose p-s3
+We now evaluate the bracket of comoment functions for a $G$-equivariant moment map.
+% autocrank:end-prose p-s3
+
+% autocrank:begin main/comoment-homomorphism-claim slot=main/comoment-homomorphism-claim:full mode=full local=b161c283867a hash=e137ba19f4f8
+\begin{proposition}[Bracket Preservation of the Comoment Map]\label{proposition:comoment-homomorphism-claim}
+Let $\mu : M \to \mathfrak{g}^*$ be a smooth $G$-equivariant moment map for a symplectic left action of $G$ on $(M, \omega)$, meaning $\iota_{\xi_M}\omega = -d\mu^*(\xi)$ (so $X_{\mu^*(\xi)} = \xi_M$) and $\mu(g \cdot p) = \operatorname{Ad}^*_g(\mu(p))$ for all $g \in G, p \in M, \xi \in \mathfrak{g}$, where $\mu^*(\xi)(p) := \langle \mu(p), \xi \rangle$. Then $\mu^* : \mathfrak{g} \to C^\infty(M)$ is a Lie algebra homomorphism: $\{\mu^*(\xi), \mu^*(\eta)\} = \mu^*([\xi, \eta])$ for all $\xi, \eta \in \mathfrak{g}$.
+\end{proposition}
+\begin{proof}
+Fix $\xi, \eta \in \mathfrak{g}$ and $p \in M$. By $G$-equivariance, for every $t \in \mathbb{R}$ we have
+\[
+\mu^*(\eta)(\exp(t\xi) \cdot p) = \langle \operatorname{Ad}^*_{\exp(t\xi)}(\mu(p)), \eta \rangle = \langle \mu(p), \operatorname{Ad}_{\exp(-t\xi)}(\eta) \rangle.
+\]
+Differentiating at $t = 0$ gives $\xi_M(\mu^*(\eta))(p) = \langle \mu(p), -[\xi, \eta] \rangle = -\mu^*([\xi, \eta])(p)$. Since $X_{\mu^*(\xi)} = \xi_M$, the bracket evaluates to
+\[
+\{\mu^*(\xi), \mu^*(\eta)\} = -\xi_M(\mu^*(\eta)) = -\bigl(-\mu^*([\xi, \eta])\bigr) = \mu^*([\xi, \eta]).
+\]
+Hence $\mu^*$ is a Lie algebra homomorphism.
+\end{proof}
+% autocrank:end main/comoment-homomorphism-claim:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

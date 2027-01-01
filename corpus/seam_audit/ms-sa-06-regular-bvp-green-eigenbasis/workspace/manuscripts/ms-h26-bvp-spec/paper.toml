@@ -1,0 +1,34 @@
+title = "Spectral Decomposition of Regular Second-Order Boundary Problems"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Operator Shift Convention"
+
+[[sections.items]]
+prose = "p-s1"
+setup = true
+
+[[sections]]
+id = "sec-2"
+title = "Fundamental Inverse Kernel"
+
+[[sections.items]]
+prose = "p-s2"
+
+[[sections.items]]
+card = "main/shifted-bvp-kernel"
+mode = "full"
+env = "proposition"
+
+[[sections]]
+id = "sec-3"
+title = "Compactness and Eigenfunction Basis"
+
+[[sections.items]]
+prose = "p-s3"
+
+[[sections.items]]
+card = "main/bvp-orthonormal-eigenbasis"
+mode = "full"
+env = "theorem"

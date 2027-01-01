@@ -1,0 +1,57 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Groups of Semiprime Order}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Structure Theorem}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $p$ and $q$ denote distinct prime integers satisfying $p < q$ and $q \not\equiv 1 \pmod{p}$.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/prime-subgroup-count slot=main/prime-subgroup-count:statement mode=statement local=6e3c07d033b3 hash=57be40eb9202
+\begin{lemma}[Counting Prime-Order Subgroups]\label{lemma:prime-subgroup-count}
+Let $G$ be a finite group and let $r$ be a prime dividing $|G|$ strictly once ($r \mid |G|$ and $r^2 \nmid |G|$). Then the number $n_r$ of subgroups of $G$ of order $r$ satisfies $n_r \mid (|G|/r)$ and $n_r \equiv 1 \pmod{r}$.
+\end{lemma}
+% autocrank:end main/prime-subgroup-count:statement
+
+% autocrank:begin main/order-pq-cyclic slot=main/order-pq-cyclic:full mode=full local=32b50d71d255 hash=28208fab7c9b
+\begin{theorem}[Cyclicity of Groups of Order $pq$]\label{theorem:order-pq-cyclic}
+Every group $G$ of order $pq$ is cyclic.
+\end{theorem}
+\begin{proof}
+Let $n_q$ and $n_p$ denote the numbers of subgroups of $G$ of orders $q$ and $p$, respectively.
+By Lemma~\ref{lemma:prime-subgroup-count}, $n_q \mid p$ and $n_q \equiv 1 \pmod{q}$.
+Since $n_q \le p < q$, the congruence forces $n_q = 1$, so the unique subgroup $Q$ of order $q$ is normal in $G$.
+By the same argument with $p$ and $q$ interchanged, we obtain $n_p = 1$, so the unique subgroup $P$ of order $p$ is also normal in $G$.
+Because $\gcd(|P|, |Q|) = 1$, we have $P \cap Q = \{1\}$, so every commutator $[a, b] = aba^{-1}b^{-1}$ ($a \in P$, $b \in Q$) lies in $P \cap Q = \{1\}$.
+Hence $P$ and $Q$ commute elementwise, giving $G \cong P \times Q \cong \mathbb{Z}/p\mathbb{Z} \times \mathbb{Z}/q\mathbb{Z} \cong \mathbb{Z}/pq\mathbb{Z}$, which is cyclic.
+\end{proof}
+% autocrank:end main/order-pq-cyclic:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

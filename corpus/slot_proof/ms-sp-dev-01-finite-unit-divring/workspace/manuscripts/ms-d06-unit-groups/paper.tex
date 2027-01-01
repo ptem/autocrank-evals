@@ -1,0 +1,55 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Finite Multiplicative Subgroups}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Preliminaries and Structure}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $D$ denotes a division ring (an associative ring with $1 \neq 0$ in which every nonzero element has a two-sided multiplicative inverse, not assumed commutative), and $D^\times = D \setminus \{0\}$ denotes its group of units.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/totient-order-count slot=main/totient-order-count:statement mode=statement local=b6623fbd4129 hash=7b32390550db
+\begin{lemma}[Cyclic Criterion via Element Order Counts]\label{lemma:totient-order-count}
+Let $G$ be a finite group of order $n \ge 1$. If for every divisor $d \mid n$ there are at most $d$ elements $g \in G$ satisfying $g^d = 1$, then $G$ is cyclic.
+\end{lemma}
+% autocrank:end main/totient-order-count:statement
+
+% autocrank:begin main/finite-mult-subgroup slot=main/finite-mult-subgroup:full mode=full local=0e928c39aef3 hash=226fc841fd3e
+\begin{theorem}[Finite Subgroups of Multiplicative Units]\label{theorem:finite-mult-subgroup}
+Every finite subgroup $G \le D^\times$ is cyclic.
+\end{theorem}
+\begin{proof}
+Let $n = |G|$ and let $d$ be any positive divisor of $n$.
+Every element $g \in G$ satisfying $g^d = 1$ is a root of the monic degree-$d$ polynomial $f(x) = x^d - 1$ over $D$.
+Since $D$ has no zero divisors, factoring out linear terms shows that $x^d - 1 = 0$ has at most $d$ solutions in $D$, and hence at most $d$ solutions in $G$.
+Since this holds for every divisor $d \mid n$, Lemma~\ref{lemma:totient-order-count} implies that $G$ is cyclic.
+\end{proof}
+% autocrank:end main/finite-mult-subgroup:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

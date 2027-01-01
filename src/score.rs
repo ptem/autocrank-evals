@@ -57,17 +57,37 @@ pub fn extract_anchors(text: &str) -> Vec<Anchor> {
 fn classify_notes_header(line: &str) -> Option<(bool, &str)> {
     let trimmed = line.trim_start();
     // Do not strip bullet markers `- ` so bullet items inside a section stay body lines.
+    let is_md_heading = trimmed.starts_with('#');
     let stripped = trimmed
         .trim_start_matches('#')
         .trim_start()
         .trim_start_matches('*')
         .trim_start_matches('_');
-    let colon = stripped.find(':')?;
-    let raw_key = stripped[..colon]
-        .trim()
-        .trim_end_matches('*')
-        .trim_end_matches('_')
-        .trim();
+    let (raw_key, rest) = if let Some(colon) = stripped.find(':') {
+        let key = stripped[..colon]
+            .trim()
+            .trim_end_matches('*')
+            .trim_end_matches('_')
+            .trim();
+        let after = stripped[colon + 1..]
+            .trim_start_matches('*')
+            .trim_start_matches('_')
+            .trim_start();
+        (key, after)
+    } else if is_md_heading {
+        // Support colonless Markdown headings such as `### Findings`, `### Summary`, and
+        // `### Abstain reason` emitted by `autocrank manuscript audit-proof`.
+        let key = stripped
+            .trim()
+            .trim_end_matches('#')
+            .trim()
+            .trim_end_matches('*')
+            .trim_end_matches('_')
+            .trim();
+        (key, "")
+    } else {
+        return None;
+    };
     if raw_key.is_empty() || raw_key.len() > 32 {
         return None;
     }
@@ -81,18 +101,39 @@ fn classify_notes_header(line: &str) -> Option<(bool, &str)> {
             }
         })
         .collect();
-    let rest = stripped[colon + 1..]
-        .trim_start_matches('*')
-        .trim_start_matches('_')
-        .trim_start();
     match norm.as_str() {
-        "critical_errors" | "critical_error" | "gaps" | "gap" | "must_fix" | "findings" => {
-            Some((true, rest))
-        }
+        "critical_errors" | "critical_error" | "gaps" | "gap" | "must_fix" | "findings"
+        | "finding" | "changes" => Some((true, rest)),
         "summary" | "abstain_reason" | "unused_hypotheses" | "sub_checks" | "verdict"
-        | "proof_audit" | "check_audit" | "excerpt_coverage" | "changes" => Some((false, rest)),
+        | "proof_audit" | "check_audit" | "excerpt_coverage" | "ignorable" => Some((false, rest)),
         _ => None,
     }
+}
+
+/// Evaluate OR-of-AND localization regex groups strictly against finding sections
+/// (`Must fix:`, `Findings:`, `Critical errors:`, `Gaps:`, `Changes:`).
+pub fn evaluate_finding_patterns(notes: &str, patterns: &[Vec<String>]) -> Result<Option<bool>> {
+    if patterns.is_empty() {
+        return Ok(None);
+    }
+    let finding_text = extract_finding_sections(notes);
+    for group in patterns {
+        if group.is_empty() {
+            continue;
+        }
+        let mut all_matched = true;
+        for pat in group {
+            let re = Regex::new(pat)?;
+            if !re.is_match(&finding_text) {
+                all_matched = false;
+                break;
+            }
+        }
+        if all_matched {
+            return Ok(Some(true));
+        }
+    }
+    Ok(Some(false))
 }
 
 /// Extract strictly the finding sections (`Critical errors:`, `Gaps:`, `Must fix:`, `Findings:`)
@@ -514,6 +555,14 @@ pub fn score_trial(
                 }
             }
         }
+    }
+
+    if !gt.finding_patterns.is_empty()
+        && item.role != ItemRole::Control
+        && let Some(localized) = evaluate_finding_patterns(input.notes, &gt.finding_patterns)?
+    {
+        out.extra_diagnostics
+            .insert("finding_localized".to_owned(), Value::from(localized));
     }
 
     // 1. Primary scorer (strictly one per EvalTypeSpec).
@@ -1177,5 +1226,120 @@ mod tests {
         assert!(ctrl_pass.primary_correct);
         assert!(!ctrl_pass.false_positive);
         assert_eq!(ctrl_pass.anchor_matched, None);
+    }
+
+    #[test]
+    fn slot_proof_colonless_headings_slot_fidelity_changes_and_seam_finding_patterns() {
+        let reg = EvalTypeRegistry::load_builtin().unwrap();
+        let corpus = Path::new(env!("CARGO_MANIFEST_DIR")).join("corpus");
+        let items = discover_items(
+            &corpus,
+            &DiscoveryFilter {
+                include_smoke: true,
+                ..DiscoveryFilter::default()
+            },
+        )
+        .unwrap();
+        let base = items
+            .iter()
+            .find(|it| !it.is_negative_control)
+            .unwrap()
+            .clone();
+
+        // 1. `slot_proof` parses colonless `### Findings` / `### Summary` headings from `autocrank`.
+        let slot_proof = reg.get(&EvalTypeId::parse("slot_proof").unwrap()).unwrap();
+        let mut sp_bug = base.clone();
+        sp_bug.role = ItemRole::Buggy;
+        sp_bug.ground_truth.binary_label = Some("catch".to_owned());
+        sp_bug.ground_truth.valid_anchor_sets = vec![vec!["PROOF:7".to_owned()]];
+
+        let sp_hit_notes = "### Findings\n- [PROOF:7] \"therefore in m^n(I tensor M)\" — false without uniform shift.\n\n### Summary\nUnshifted ideal containment is false.";
+        let sp_hit = score_trial(
+            slot_proof,
+            &sp_bug,
+            &ScoreInput {
+                status: "ok",
+                verdict: Some("FAIL"),
+                notes: sp_hit_notes,
+                ..ScoreInput::default()
+            },
+        )
+        .unwrap();
+        assert!(sp_hit.primary_correct);
+        assert_eq!(sp_hit.anchor_matched, Some(true));
+
+        let sp_summary_only = "### Findings\n- [PROOF:2] \"unrelated notation\" — nit.\n\n### Summary\nSee [PROOF:7] for the main step.";
+        let sp_miss = score_trial(
+            slot_proof,
+            &sp_bug,
+            &ScoreInput {
+                status: "ok",
+                verdict: Some("GAP"),
+                notes: sp_summary_only,
+                ..ScoreInput::default()
+            },
+        )
+        .unwrap();
+        assert!(!sp_miss.primary_correct);
+        assert_eq!(sp_miss.anchor_matched, Some(false));
+
+        // 2. `slot_fidelity` treats `Changes:` as a finding section for `[CANONICAL:L]` / `[MANUSCRIPT:M]`.
+        let fid_notes = "Changes:\n- [CANONICAL:1] \"regular local\" vs [MANUSCRIPT:1] \"Noetherian local\" — dropped regularity\n\nSummary:\nStrictly stronger.";
+        let fid_ev = evaluate_anchors(
+            fid_notes,
+            &[vec!["CANONICAL:1".to_owned(), "MANUSCRIPT:1".to_owned()]],
+            true,
+            Some(MAX_SHOTGUN_RANGE_SPAN),
+        )
+        .unwrap()
+        .unwrap();
+        assert!(fid_ev.matched);
+
+        // 3. `seam_audit` `finding_patterns` checks `Must fix:` strictly and ignores `Ignorable:` / `Summary:`.
+        let seam = reg.get(&EvalTypeId::parse("seam_audit").unwrap()).unwrap();
+        let mut sa_bug = base;
+        sa_bug.role = ItemRole::Buggy;
+        sa_bug.ground_truth.binary_label = Some("catch".to_owned());
+        sa_bug.ground_truth.valid_anchor_sets.clear();
+        sa_bug.ground_truth.finding_patterns = vec![vec![
+            "(?i)Theorem\\s*3\\.1|Section\\s*3".to_owned(),
+            "(?i)quasi-?compact".to_owned(),
+        ]];
+
+        let sa_hit_notes = "Must fix:\n- Theorem 3.1 invokes Theorem 2.1 on an infinite coproduct without checking quasi-compactness.\n\nIgnorable:\n- Minor typo in Section 1.\n\nSummary:\nDropped hypothesis in Section 3.";
+        let sa_hit = score_trial(
+            seam,
+            &sa_bug,
+            &ScoreInput {
+                status: "ok",
+                verdict: Some("FAIL"),
+                notes: sa_hit_notes,
+                ..ScoreInput::default()
+            },
+        )
+        .unwrap();
+        assert!(sa_hit.primary_correct);
+        assert_eq!(
+            sa_hit.extra_diagnostics.get("finding_localized"),
+            Some(&Value::Bool(true))
+        );
+
+        let sa_wrong_bucket = "Must fix:\n- Minor notation choice in Section 1.\n\nIgnorable:\n- Theorem 3.1 might need quasi-compactness.\n\nSummary:\nTheorem 3.1 quasi-compact check.";
+        let sa_unlocalized = score_trial(
+            seam,
+            &sa_bug,
+            &ScoreInput {
+                status: "ok",
+                verdict: Some("NEEDS_REVISION"),
+                notes: sa_wrong_bucket,
+                ..ScoreInput::default()
+            },
+        )
+        .unwrap();
+        assert!(sa_unlocalized.primary_correct);
+        assert_eq!(
+            sa_unlocalized.extra_diagnostics.get("finding_localized"),
+            Some(&Value::Bool(false))
+        );
     }
 }

@@ -125,6 +125,9 @@ pub struct MaterializeSpec {
     pub run_workspace_check: bool,
     #[serde(default)]
     pub setup_commands: Vec<Vec<String>>,
+    /// Read-only verification commands run by `autocrank-evals validate` (skipped during live trials).
+    #[serde(default)]
+    pub validate_commands: Vec<Vec<String>>,
     #[serde(default)]
     pub precheck_command: Option<Vec<String>>,
 }
@@ -413,10 +416,17 @@ fn validate_spec(spec: &EvalTypeSpec, label: &str) -> Result<()> {
         | PrimaryScorerKind::CookOutcome
         | PrimaryScorerKind::JsonAssertions => {}
     }
-    if spec.scoring.require_anchor_match && !spec.has_diagnostic(DiagnosticKind::Anchors) {
-        bail!(
-            "{label}: scoring.require_anchor_match=true requires `anchors` in scoring.diagnostics"
-        );
+    if spec.scoring.require_anchor_match {
+        if spec.scoring.primary != PrimaryScorerKind::BinaryVerdict {
+            bail!(
+                "{label}: scoring.require_anchor_match=true is only supported on binary_verdict scorers"
+            );
+        }
+        if !spec.has_diagnostic(DiagnosticKind::Anchors) {
+            bail!(
+                "{label}: scoring.require_anchor_match=true requires `anchors` in scoring.diagnostics"
+            );
+        }
     }
     if spec.has_diagnostic(DiagnosticKind::ExternalScorer) && spec.scoring.scorer_script.is_none() {
         bail!("{label}: external_scorer diagnostic requires scoring.scorer_script");

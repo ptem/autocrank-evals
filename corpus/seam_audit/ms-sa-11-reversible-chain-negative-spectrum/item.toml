@@ -1,0 +1,33 @@
+schema_version = 1
+id = "ms-sa-11-reversible-chain-negative-spectrum"
+suite = "manuscript-l3"
+surface = "seam_audit"
+split = "holdout"
+role = "buggy"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "stochastic_processes"
+subtype = "cross_section_one_sided_spectrum_drift"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "human_erratum"
+forbidden_terms = ["Markov", "Dirichlet", "Poincare", "Cauchy", "Schwarz", "Jensen", "Perron", "Frobenius", "Levin", "Peres", "Wilmer"]
+
+[target]
+slug = "ms-h35-chain-mix"
+
+[provenance]
+kind = "erratum"
+source_ref = "D. A. Levin, Y. Peres & E. L. Wilmer, Markov Chains and Mixing Times (2nd ed., AMS 2017), Ch. 12 §12.1-12.2, Thm. 12.3 & Remark 12.5 (one-sided gap 1 - lambda_2 fails when -lambda_N > lambda_2 despite P(x,x) > 0)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "NEEDS_REVISION"]
+finding_patterns = [["(?i)Section\\s*3|Theorem\\s*3\\.1", "(?i)negative|\\\\lambda_N|\\\\lambda_i|absolute|modulus|\\|\\\\lambda|\\\\gamma_\\*|1\\s*-\\s*\\\\gamma"]]
+explanation = "Theorem 3.1 proves $-1 < \\lambda_i \\le 1 - \\gamma$ using $P(x, x) > 0$, then illegally squares this one-sided upper bound into $\\lambda_i^{2t} \\le (1 - \\gamma)^{2t}$, overlooking negative eigenvalues satisfying $\\lambda_i < -(1 - \\gamma)$ (or even $1 - \\gamma < 0$). Counterexample: $4$-cycle with holding probability $0.05$, $P = 0.05 I + 0.475 A_{C_4}$ has $P(x, x) = 0.05 > 0$, eigenvalues $\\{1, 0.05, 0.05, -0.90\\}$, $\\gamma = 0.95$, $1 - \\gamma = 0.05$, yet $|\\lambda_4| = 0.90$, violating the bound already at $t = 1$ ($0.45 > \\frac{\\sqrt{3}}{2}(0.05) \\approx 0.0433$)."

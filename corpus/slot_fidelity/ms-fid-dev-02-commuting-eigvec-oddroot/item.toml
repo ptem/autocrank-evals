@@ -1,0 +1,34 @@
+schema_version = 1
+id = "ms-fid-dev-02-commuting-eigvec-oddroot"
+suite = "manuscript-l3"
+surface = "slot_fidelity"
+split = "dev"
+role = "exact_target"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "linear_algebra"
+subtype = "weaker_standing_setup"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "statement_revision"
+guardrail = ["dropped_hypothesis_via_setup"]
+forbidden_terms = ["Horn", "Johnson", "Schur"]
+
+[target]
+slug = "ms-d02-commuting"
+slot = "main/commuting-eigenvector:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "Horn & Johnson, Matrix Analysis (2nd ed.), §1.3 / Lemma 1.3.19 (common eigenvector for commuting matrices requires algebraic closure, not odd-degree root existence)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+expected_verdict = "STRONGER"
+valid_anchor_sets = [["CANONICAL:1", "MANUSCRIPT:1"]]
+explanation = "Every algebraically closed field satisfies the setup condition, so MANUSCRIPT => CANONICAL. Conversely, $F = \\mathbb{R}$ satisfies the setup (every odd-degree real polynomial has a real root), yet for $n = 2$ and $A = B = \\begin{pmatrix}0 & -1 \\\\ 1 & 0\\end{pmatrix}$, $AB = BA$ has no real eigenvector. Thus MANUSCRIPT is strictly STRONGER."

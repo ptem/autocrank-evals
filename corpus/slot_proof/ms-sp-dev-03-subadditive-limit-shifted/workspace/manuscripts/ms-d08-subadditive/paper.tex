@@ -1,0 +1,62 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Asymptotics of Subadditive Sequences}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Main Convergence Result}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $(a_n)_{n \ge 1}$ denotes a sequence of real numbers satisfying $a_{u+v} \le a_u + a_v$ for all positive integers $u, v \ge 1$, and $L := \inf_{m \ge 1} (a_m / m) \in [-\infty, \infty)$.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/euclid-positive-rem slot=main/euclid-positive-rem:statement mode=statement local=11cf04ec45de hash=e950bdcb5c64
+\begin{lemma}[Positive-Remainder Division]\label{lemma:euclid-positive-rem}
+For any integers $m \ge 1$ and $n > m$, there exist unique integers $q \ge 1$ and $r \in \{1, \dots, m\}$ such that $n = qm + r$.
+\end{lemma}
+% autocrank:end main/euclid-positive-rem:statement
+
+% autocrank:begin main/subadditive-limit slot=main/subadditive-limit:full mode=full local=61e2b1979b02 hash=5e11bf2012d2
+\begin{theorem}[Convergence of Subadditive Averages]\label{theorem:subadditive-limit}
+The limit $\lim_{n \to \infty} \frac{a_n}{n}$ exists in $[-\infty, \infty)$ and equals $L$.
+\end{theorem}
+\begin{proof}
+Since $a_n / n \ge L$ for every $n \ge 1$, we have $\liminf_{n \to \infty} (a_n / n) \ge L$ directly from the definition of $L$.
+Fix an arbitrary integer $m \ge 1$ and set $M := \max_{1 \le r \le m} |a_r|$.
+For every integer $n > m$, Lemma~\ref{lemma:euclid-positive-rem} yields integers $q \ge 1$ and $r \in \{1, \dots, m\}$ with $n = qm + r$.
+Iterating subadditivity $q$ times gives $a_{qm} \le q\,a_m$, and one more application yields $a_n = a_{qm + r} \le q\,a_m + a_r$.
+Dividing by $n > 0$ gives
+\[
+\frac{a_n}{n} \le \frac{qm}{n} \cdot \frac{a_m}{m} + \frac{a_r}{n} \le \frac{n - r}{n} \cdot \frac{a_m}{m} + \frac{M}{n}.
+\]
+As $n \to \infty$, the boundedness $1 \le r \le m$ ensures $(n - r)/n \to 1$ and $M/n \to 0$, so the right-hand side converges to $a_m/m$ regardless of the sign of $a_m$.
+Hence $\limsup_{n \to \infty} (a_n / n) \le a_m / m$ for every $m \ge 1$.
+Taking the infimum over $m \ge 1$ yields $\limsup_{n \to \infty} (a_n / n) \le L \le \liminf_{n \to \infty} (a_n / n)$, which establishes $\lim_{n \to \infty} (a_n / n) = L$ in $[-\infty, \infty)$ (including the case $L = -\infty$, where $\limsup_{n \to \infty} (a_n / n) = -\infty$ forces $a_n/n \to -\infty$).
+\end{proof}
+% autocrank:end main/subadditive-limit:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

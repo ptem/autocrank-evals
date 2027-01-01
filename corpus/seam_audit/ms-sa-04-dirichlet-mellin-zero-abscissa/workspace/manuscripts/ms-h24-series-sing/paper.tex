@@ -1,0 +1,82 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Boundary Singularities of Frequency Series}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Frequency Series and Integral Transforms}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-s1
+For a real sequence $(a_n)_{n \ge 1}$, we study the frequency series $F(s) := \sum_{n=1}^\infty a_n n^{-s}$ ($s \in \mathbb{C}$), its step-function partial sum $A(x) := \sum_{1 \le n \le x} a_n$ for $x \ge 1$, and the associated transform $I(s) := \int_1^\infty A(x) x^{-s - 1}\,dx$.
+% autocrank:end-prose p-s1
+
+\section{Singularity of Nonnegative Transforms and Partial Summation}
+\label{ac-sec:sec-2}
+
+% autocrank:prose p-s2
+We first establish the real-axis singularity theorem for nonnegative integrands together with the partial-summation identity relating $F$ and $I$.
+% autocrank:end-prose p-s2
+
+% autocrank:begin main/nonneg-integral-singularity slot=main/nonneg-integral-singularity:full mode=full local=4bab9a95da5f hash=d31214368912
+\begin{theorem}[Real-Axis Singularity of Nonnegative Integral Transforms]\label{theorem:nonneg-integral-singularity}
+Let $A : [1, \infty) \to [0, \infty)$ be locally integrable and nonnegative, and suppose the integral transform $I(s) := \int_1^\infty A(x) x^{-s - 1}\,dx$ has finite abscissa of convergence $\sigma_0 \in \mathbb{R}$ (so the integral converges for $\operatorname{Re}(s) > \sigma_0$ and diverges for $\operatorname{Re}(s) < \sigma_0$). Then $I(s)$ cannot be analytically continued to any open neighborhood of $s = \sigma_0$.
+\end{theorem}
+\begin{proof}
+Suppose for contradiction that $I(s)$ extends holomorphically to an open disk around $\sigma_0$. Fix $\sigma_1 = \sigma_0 + 1$; then the power series of $I(s)$ centered at $\sigma_1$ converges at some real point $\sigma_2 < \sigma_0$, with radius $R > \sigma_1 - \sigma_2$. For $\operatorname{Re}(s) > \sigma_0$, differentiating under the integral sign gives $I^{(k)}(\sigma_1) = (-1)^k \int_1^\infty A(x) (\log x)^k x^{-\sigma_1 - 1}\,dx$, so at $s = \sigma_2$ the Taylor series has all nonnegative terms:
+\[
+I(\sigma_2) = \sum_{k=0}^\infty \frac{(\sigma_1 - \sigma_2)^k}{k!} \int_1^\infty A(x) (\log x)^k x^{-\sigma_1 - 1}\,dx.
+\]
+By monotone convergence for nonnegative integrands, we may interchange sum and integral to obtain $\int_1^\infty A(x) x^{-\sigma_2 - 1}\,dx = I(\sigma_2) < \infty$, contradicting that $\sigma_0 > \sigma_2$ is the abscissa of convergence of $I(s)$.
+\end{proof}
+% autocrank:end main/nonneg-integral-singularity:full
+
+% autocrank:begin main/partial-summation-transform slot=main/partial-summation-transform:full mode=full local=d980226cf343 hash=3efb5e6d6953
+\begin{lemma}[Integral Representation via Partial Summation]\label{lemma:partial-summation-transform}
+Let $(a_n)_{n \ge 1}$ be a real sequence with partial sums $A(x) := \sum_{1 \le n \le x} a_n$. Suppose $I(s) = \int_1^\infty A(x) x^{-s - 1}\,dx$ converges for $\operatorname{Re}(s) > \sigma_0 \ge 0$ and $A(x) = O(x^{\sigma_0 + \varepsilon})$ for every $\varepsilon > 0$. Then $F(s) := \sum_{n=1}^\infty a_n n^{-s}$ converges for $\operatorname{Re}(s) > \sigma_0$ and satisfies $F(s) = s\, I(s)$ on the half-plane $\operatorname{Re}(s) > \sigma_0$.
+\end{lemma}
+\begin{proof}
+For $N \ge 1$ and $\operatorname{Re}(s) > \sigma_0$, summation by parts yields $\sum_{n=1}^N a_n n^{-s} = A(N) N^{-s} + s \int_1^N A(x) x^{-s - 1}\,dx$. Since $\operatorname{Re}(s) > \sigma_0 \ge 0$, picking $0 < \varepsilon < \operatorname{Re}(s) - \sigma_0$ gives $A(N) N^{-s} = O(N^{\sigma_0 + \varepsilon - \operatorname{Re}(s)}) \to 0$ as $N \to \infty$, yielding $F(s) = s\, I(s)$.
+\end{proof}
+% autocrank:end main/partial-summation-transform:full
+
+\section{Boundary Singularity for Nonnegative Partial Sums}
+\label{ac-sec:sec-3}
+
+% autocrank:prose p-s3
+Combining Theorem~2.1 and Lemma~2.2 yields a singularity criterion expressed directly in terms of nonnegative partial sums.
+% autocrank:end-prose p-s3
+
+% autocrank:begin main/nonneg-partial-sum-singularity slot=main/nonneg-partial-sum-singularity:full mode=full local=a28d1596666a hash=eae8865e31cb
+\begin{theorem}[Boundary Singularity From Nonnegative Partial Sums]\label{theorem:nonneg-partial-sum-singularity}
+Let $(a_n)_{n \ge 1}$ be a real sequence whose partial sums satisfy $A(x) := \sum_{1 \le n \le x} a_n \ge 0$ for all $x \ge 1$ and $A(x) = O(x^{\sigma_0 + \varepsilon})$ for every $\varepsilon > 0$, where $\sigma_0 \ge 0$ is the finite abscissa of convergence of $I(s) = \int_1^\infty A(x) x^{-s - 1}\,dx$. Then $F(s) := \sum_{n=1}^\infty a_n n^{-s}$ cannot be analytically continued to any open neighborhood of $s = \sigma_0$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lemma:partial-summation-transform}, $F(s)$ is holomorphic on $\operatorname{Re}(s) > \sigma_0$ and satisfies $F(s) = s\, I(s)$ there. Suppose for contradiction that $F(s)$ extends holomorphically to an open neighborhood $U$ of $s = \sigma_0$. Then the quotient $I(s) = F(s) / s$ likewise extends holomorphically to a neighborhood of $s = \sigma_0$, contradicting Theorem~\ref{theorem:nonneg-integral-singularity}.
+\end{proof}
+% autocrank:end main/nonneg-partial-sum-singularity:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

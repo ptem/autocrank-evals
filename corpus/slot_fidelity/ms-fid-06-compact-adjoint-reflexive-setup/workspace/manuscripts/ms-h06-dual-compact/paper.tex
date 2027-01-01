@@ -1,0 +1,46 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Duality for Compact Linear Operators}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Reflexive Space Conventions and Duality}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $X$ and $Y$ denote reflexive complete normed vector spaces, and $B(X, Y)$ denotes the space of bounded linear operators from $X$ to $Y$.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/compact-operator-adjoint slot=main/compact-operator-adjoint:full mode=full local=deec0645b0f3 hash=9672d3b1ce93
+\begin{theorem}[Compactness of the Dual Operator]\label{theorem:compact-operator-adjoint}
+Let $T \in B(X, Y)$. Then $T$ is compact if and only if its dual operator $T^* \in B(Y^*, X^*)$ is compact.
+\end{theorem}
+\begin{proof}
+Equicontinuity on $\overline{T(B_X)}$ gives compactness of $T^*$, and reflexivity identifies $T^{**}$ with $T$ to yield the converse immediately.
+\end{proof}
+% autocrank:end main/compact-operator-adjoint:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

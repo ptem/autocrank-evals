@@ -1,0 +1,73 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Spectral Decomposition of Regular Second-Order Boundary Problems}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Operator Shift Convention}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-s1
+Fix a real-valued continuous potential $q \in C([0, 1]; \mathbb{R})$, and consider the differential operator $L u := -u'' + q(x) u$ on $[0, 1]$ with zero endpoint conditions $u(0) = u(1) = 0$. To ensure strict coercivity, we fix the explicit shift constant $c := 1 + \max_{x \in [0, 1]} |q(x)|$, set $q_c(x) := q(x) + c \ge 1$, and define $L_c u := -u'' + q_c(x) u = (L + c I) u$. Thus $L u = \lambda u$ if and only if $L_c u = (\lambda + c) u$. All function spaces $C([0, 1])$, $C^2([0, 1])$, $C_c^\infty(0, 1)$, and $L^2([0, 1])$ below consist of real-valued functions, with inner product $\langle f, g \rangle := \int_0^1 f(x) g(x)\,dx$.
+% autocrank:end-prose p-s1
+
+\section{Fundamental Inverse Kernel}
+\label{ac-sec:sec-2}
+
+% autocrank:prose p-s2
+We construct an explicit continuous symmetric integral inverse for the strictly positive operator $L_c$.
+% autocrank:end-prose p-s2
+
+% autocrank:begin main/shifted-bvp-kernel slot=main/shifted-bvp-kernel:full mode=full local=8339f7d3d6fd hash=06b2a3bedf0d
+\begin{proposition}[Symmetric Inverse Kernel for the Shifted Differential Operator]\label{proposition:shifted-bvp-kernel}
+Let $u_1, u_2 \in C^2([0, 1])$ be the unique solutions of $L_c u = -u'' + q_c(x) u = 0$ satisfying $u_1(0) = 0, u_1'(0) = 1$ and $u_2(1) = 0, u_2'(1) = -1$. Then $W := u_1 u_2' - u_1' u_2$ is a strictly negative constant on $[0, 1]$, and defining the continuous symmetric kernel
+\[
+G_c(x, y) := -\frac{u_1(\min(x, y))\, u_2(\max(x, y))}{W} \qquad (x, y \in [0, 1]),
+\]
+the integral operator $(T_{G_c} f)(x) := \int_0^1 G_c(x, y) f(y)\,dy$ maps every $f \in C([0, 1])$ into a function $v = T_{G_c} f \in C^2([0, 1])$ satisfying $L_c v = f$ and $v(0) = v(1) = 0$.
+\end{proposition}
+\begin{proof}
+Differentiating $W = u_1 u_2' - u_1' u_2$ gives $W' = u_1 u_2'' - u_1'' u_2 = u_1 (q_c u_2) - (q_c u_1) u_2 = 0$, so $W$ is constant. Evaluating at $x = 0$ gives $W = -u_2(0)$. We claim $u_2(x) > 0$ on $[0, 1)$: indeed $u_2(1) = 0$ and $u_2'(1) = -1 < 0$, so $u_2 > 0$ near $1$; if $u_2$ vanished at a largest $x_0 \in [0, 1)$, then integrating $0 = \int_{x_0}^1 u_2 (-u_2'' + q_c u_2)\,dx = \int_{x_0}^1 ((u_2')^2 + q_c u_2^2)\,dx$ (using $u_2(x_0) = u_2(1) = 0$) would force $u_2 \equiv 0$ on $[x_0, 1]$ since $q_c \ge 1$, contradicting $u_2'(1) = -1$. Thus $u_2(0) > 0$ and $W = -u_2(0) < 0$. Clearly $G_c \in C([0, 1]^2)$ satisfies $G_c(x, y) = G_c(y, x)$ and $G_c(0, y) = G_c(1, y) = 0$. For $f \in C([0, 1])$, splitting $v(x) = -W^{-1} u_2(x) \int_0^x u_1(y) f(y)\,dy - W^{-1} u_1(x) \int_x^1 u_2(y) f(y)\,dy$ and differentiating twice shows $v \in C^2([0, 1])$, $v(0) = v(1) = 0$, $v'(x) = -W^{-1}(u_2'(x) \int_0^x u_1 f + u_1'(x) \int_x^1 u_2 f)$ (the boundary terms $-W^{-1} u_2 u_1 f + W^{-1} u_1 u_2 f$ cancel), and $v''(x) = q_c(x) v(x) - W^{-1}(u_2'(x) u_1(x) - u_1'(x) u_2(x)) f(x) = q_c(x) v(x) - f(x)$, so $L_c v = -v'' + q_c v = f$.
+\end{proof}
+% autocrank:end main/shifted-bvp-kernel:full
+
+\section{Compactness and Eigenfunction Basis}
+\label{ac-sec:sec-3}
+
+% autocrank:prose p-s3
+Using compactness on the bounded square $[0, 1]^2$, we transfer the spectral theorem from $T_{G_c}$ back to $L$.
+% autocrank:end-prose p-s3
+
+% autocrank:begin main/bvp-orthonormal-eigenbasis slot=main/bvp-orthonormal-eigenbasis:full mode=full local=76c74dbb5767 hash=d8ebb336c007
+\begin{theorem}[Orthonormal Eigenbasis for the Regular Boundary Value Problem]\label{theorem:bvp-orthonormal-eigenbasis}
+The operator $L u = -u'' + q(x) u$ with boundary conditions $u(0) = u(1) = 0$ admits an orthonormal basis $\{u_n\}_{n \ge 1}$ of $L^2([0, 1])$ with $u_n \in C^2([0, 1])$, $u_n(0) = u_n(1) = 0$, $L u_n = \lambda_n u_n$, and real eigenvalues $\lambda_n > -c$ satisfying $\lambda_n \to +\infty$ as $n \to \infty$.
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{proposition:shifted-bvp-kernel}, $G_c$ is continuous and real-symmetric on the compact square $[0, 1]^2$, so $\iint_{[0,1]^2} |G_c(x, y)|^2\,dx\,dy \le (\max_{[0,1]^2} |G_c|)^2 < \infty$. Hence $T_{G_c}$ is a compact self-adjoint operator on $L^2([0, 1])$. We verify that $\ker(T_{G_c}) = \{0\}$ on $L^2([0, 1])$: if $f \in L^2([0, 1])$ satisfies $T_{G_c} f = 0$, then for every test function $\phi \in C_c^\infty(0, 1)$, Proposition~\ref{proposition:shifted-bvp-kernel} applied to $L_c \phi \in C([0, 1])$ yields $T_{G_c}(L_c \phi) = \phi$ (as the difference $w := T_{G_c}(L_c \phi) - \phi$ satisfies $L_c w = 0$ and $w(0) = w(1) = 0$, forcing $\int_0^1 ((w')^2 + q_c w^2)\,dx = 0$ and hence $w \equiv 0$). Self-adjointness of $T_{G_c}$ gives $\langle f, \phi \rangle = \langle f, T_{G_c}(L_c \phi) \rangle = \langle T_{G_c} f, L_c \phi \rangle = 0$ for all $\phi \in C_c^\infty(0, 1)$, whence $f = 0$ in $L^2([0, 1])$ by density of $C_c^\infty(0, 1)$. By the spectral theorem for compact self-adjoint operators on an infinite-dimensional separable complete inner-product space, $L^2([0, 1])$ has an orthonormal basis $\{u_n\}_{n \ge 1}$ of eigenfunctions of $T_{G_c}$ with nonzero real eigenvalues $\mu_n \to 0$. Since $G_c$ is continuous on $[0, 1]^2$, $T_{G_c}$ maps $L^2([0, 1])$ into $C([0, 1])$, so $u_n = \mu_n^{-1} T_{G_c} u_n \in C([0, 1])$; Proposition~\ref{proposition:shifted-bvp-kernel} then gives $u_n \in C^2([0, 1])$, $u_n(0) = u_n(1) = 0$, and $L_c u_n = \mu_n^{-1} u_n$. Integrating by parts gives $\mu_n^{-1} = \langle L_c u_n, u_n \rangle = \int_0^1 ((u_n')^2 + q_c u_n^2)\,dx \ge 1 > 0$, so $\mu_n > 0$. Setting $\lambda_n := \mu_n^{-1} - c$ gives $L u_n = \lambda_n u_n$ with $\lambda_n \ge 1 - c > -c$ and $\lambda_n \to +\infty$ because $\mu_n > 0$ and $\mu_n \to 0$.
+\end{proof}
+% autocrank:end main/bvp-orthonormal-eigenbasis:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

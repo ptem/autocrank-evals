@@ -1,0 +1,34 @@
+schema_version = 1
+id = "ms-fid-07-covering-lift-placed-def"
+suite = "manuscript-l3"
+surface = "slot_fidelity"
+split = "holdout"
+role = "exact_target"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "algebraic_topology"
+subtype = "placed_def_strengthened_hypothesis"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "statement_revision"
+guardrail = ["added_hypothesis_trap"]
+forbidden_terms = ["Hatcher", "Bredon", "Munkres", "Hawaiian"]
+
+[target]
+slug = "ms-h07-cover-lifts"
+slot = "main/covering-lifting-criterion:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. Hatcher, Algebraic Topology, Prop. 1.33 (Lifting Criterion, p. 61: requires path-connected + locally path-connected, NOT semilocally simply connected); G. E. Bredon, Topology and Geometry, Ch. III Thm. 4.1"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+expected_verdict = "WEAKENED"
+valid_anchor_sets = [["CANONICAL:1", "MANUSCRIPT:1"]]
+explanation = "Although the slot text is verbatim identical, the preceding placed DEF adds semilocally simply connected to the definition of admissible space. Since $Y = \\prod_{n=1}^\\infty S^1$ is path-connected and locally path-connected but not semilocally simply connected, strengthening a hypothesis-position definition strictly weakens the theorem (`WEAKENED`)."

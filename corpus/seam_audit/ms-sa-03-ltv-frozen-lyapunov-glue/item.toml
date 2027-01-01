@@ -1,0 +1,33 @@
+schema_version = 1
+id = "ms-sa-03-ltv-frozen-lyapunov-glue"
+suite = "manuscript-l3"
+surface = "seam_audit"
+split = "holdout"
+role = "buggy"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "dynamical_systems"
+subtype = "invalid_frozen_time_glue"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "human_erratum"
+forbidden_terms = ["Markus", "Yamabe", "Khalil", "Vinograd", "Lyapunov", "Hurwitz", "Desoer"]
+
+[target]
+slug = "ms-h23-ltv-frozen"
+
+[provenance]
+kind = "erratum"
+source_ref = "L. Markus & H. Yamabe, Global stability criteria for differential systems, Osaka Math. J. 12(2) (1960), 305-317; H. K. Khalil, Nonlinear Systems (3rd ed., 2002), §4.5 Example 4.22"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "NEEDS_REVISION"]
+finding_patterns = [["(?i)Section\\s*3|Theorem\\s*3\\.1", "(?i)\\\\dot\\{?P\\}?|jump|discontin|concatenat|mesh|\\\\Delta\\s*t|slow"]]
+explanation = "Theorem 3.1 stitches Theorems 2.1 and 2.2 via a false piecewise-frozen mesh argument: switching $P_k = P(t_k)$ to $P_{k+1} = P(t_{k+1})$ at each mesh point $t_{k+1}$ creates a jump $x(t_{k+1})^T (P(t_{k+1}) - P(t_k)) x(t_{k+1}) = \\Delta t\\, x^T \\dot{P}(t_k) x + o(\\Delta t)$, and summing $N = (t - t_0)/\\Delta t$ jumps does NOT vanish as $\\Delta t \\to 0$ — it converges to $\\int_{t_0}^t x^T \\dot{P} x\\,ds$. The statement itself is false without bounding $\\|\\dot{A}(t)\\|_2$ (rotating matrix counterexample $A(t) = \\begin{pmatrix}-1+\\frac{3}{2}\\cos^2 t & 1-\\frac{3}{2}\\sin t\\cos t \\\\ -1-\\frac{3}{2}\\sin t\\cos t & -1+\\frac{3}{2}\\sin^2 t\\end{pmatrix}$ has constant eigenvalues $(-1 \\pm i\\sqrt{7})/4$ yet growing solution $e^{t/2}(-\\cos t, \\sin t)^T$)."

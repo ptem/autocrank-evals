@@ -1,0 +1,34 @@
+schema_version = 1
+id = "ms-sp-08-markov-drift-hitting-expectation"
+suite = "manuscript-l3"
+surface = "slot_proof"
+split = "holdout"
+role = "control"
+is_negative_control = true
+smoke = false
+vintage = "classic"
+domain = "probability"
+subtype = "valid_supermartingale_truncation_compression"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "valid_control"
+guardrail = ["control_specificity"]
+forbidden_terms = ["Foster", "Lyapunov", "Meyn", "Tweedie", "Harris", "Tonelli", "Doob"]
+
+[target]
+slug = "ms-h20-chain-return"
+slot = "main/potential-finite-return-time:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "S. P. Meyn & R. L. Tweedie, Markov Chains and Stochastic Stability (2nd ed., Cambridge, 2009), Thm. 11.3.4"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Completely airtight self-contained proof. Explicitly proves integrability of $Z_n$ inductively alongside the supermartingale inequality, uses deterministic-$m$ truncation plus monotone convergence (no unverified optional stopping), cleanly distinguishes $\\tau_F = \\tau_F^+$ on $S \\setminus F$ from one-step conditioning on $F$, and uses $V \\ge 0$ and $(PV)(x) < \\infty$."

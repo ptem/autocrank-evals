@@ -1,0 +1,39 @@
+title = "Boundary Singularities of Frequency Series"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Frequency Series and Integral Transforms"
+
+[[sections.items]]
+prose = "p-s1"
+setup = true
+
+[[sections]]
+id = "sec-2"
+title = "Singularity of Nonnegative Transforms and Partial Summation"
+
+[[sections.items]]
+prose = "p-s2"
+
+[[sections.items]]
+card = "main/nonneg-integral-singularity"
+mode = "full"
+env = "theorem"
+
+[[sections.items]]
+card = "main/partial-summation-transform"
+mode = "full"
+env = "lemma"
+
+[[sections]]
+id = "sec-3"
+title = "Boundary Singularity for Nonnegative Partial Sums"
+
+[[sections.items]]
+prose = "p-s3"
+
+[[sections.items]]
+card = "main/nonneg-partial-sum-singularity"
+mode = "full"
+env = "theorem"

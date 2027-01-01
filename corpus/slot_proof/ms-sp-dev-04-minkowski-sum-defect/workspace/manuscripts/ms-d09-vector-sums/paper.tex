@@ -1,0 +1,66 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Approximate Convexity of Vector Sums}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Finite-Support Decomposition}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $d, m \ge 1$ are positive integers, $A + B := \{a + b : a \in A,\, b \in B\}$ denotes the vector sum in $\mathbb{R}^d$, and $\operatorname{conv}(S)$ denotes the convex hull of a subset $S \subseteq \mathbb{R}^d$.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/hull-finite-rep slot=main/hull-finite-rep:statement mode=statement local=c429caa177f5 hash=4c0089324c88
+\begin{lemma}[Finite Representation in Convex Hulls]\label{lemma:hull-finite-rep}
+For any nonempty subset $S \subseteq \mathbb{R}^d$, every point $y \in \operatorname{conv}(S)$ can be written as a convex combination of at most $d + 1$ points of $S$.
+\end{lemma}
+% autocrank:end main/hull-finite-rep:statement
+
+% autocrank:begin main/sum-convexity-defect slot=main/sum-convexity-defect:full mode=full local=8e831a73d5cf hash=7c59b713c21e
+\begin{theorem}[Dimension Bound on Non-Extreme Summands]\label{theorem:sum-convexity-defect}
+Let $S_1, \dots, S_m \subseteq \mathbb{R}^d$ be nonempty sets and let $x \in \operatorname{conv}(S_1 + \dots + S_m)$. Then there exist points $x_i \in \operatorname{conv}(S_i)$ ($1 \le i \le m$) such that $x = \sum_{i=1}^m x_i$ and at most $d$ indices $i$ satisfy $x_i \notin S_i$.
+\end{theorem}
+\begin{proof}
+Because every convex combination of points in $S_1 + \dots + S_m$ decomposes coordinatewise into a sum of convex combinations from each $S_i$, we may write $x = \sum_{i=1}^m y_i$ with $y_i \in \operatorname{conv}(S_i)$.
+Applying Lemma~\ref{lemma:hull-finite-rep} to each $y_i$ yields finite subsets $F_i = \{s_{i,1}, \dots, s_{i,r_i}\} \subseteq S_i$ (with $1 \le r_i \le d + 1$) such that $y_i \in \operatorname{conv}(F_i)$.
+Consider all nonnegative weight families $\lambda = (\lambda_{i,j})_{1 \le i \le m,\, 1 \le j \le r_i}$ satisfying the $d + m$ linear equations
+\[
+\sum_{i=1}^m \sum_{j=1}^{r_i} \lambda_{i,j} s_{i,j} = x \qquad \text{and} \qquad \sum_{j=1}^{r_i} \lambda_{i,j} = 1 \quad (1 \le i \le m).
+\]
+This feasible set is nonempty (by choice of the $F_i$), and each weight $\lambda_{i,j}$ has only finitely many coordinates, so we may choose a feasible $\lambda$ minimizing the support size $|\operatorname{supp}(\lambda)|$, where $\operatorname{supp}(\lambda) := \{(i,j) : \lambda_{i,j} > 0\}$.
+We claim that $|\operatorname{supp}(\lambda)| \le d + m$.
+Otherwise, the homogeneous system $\sum_{(i,j) \in \operatorname{supp}(\lambda)} v_{i,j} s_{i,j} = 0$ and $\sum_{j : (i,j) \in \operatorname{supp}(\lambda)} v_{i,j} = 0$ ($1 \le i \le m$) has $d + m$ equations in strictly more than $d + m$ unknowns, hence admits a nonzero solution $v$ supported on $\operatorname{supp}(\lambda)$.
+Since $\sum_j v_{i,j} = 0$ for each $i$ and $v \neq 0$, at least one entry $v_{i,j}$ is strictly negative.
+Setting $t_* := \min\{-\lambda_{i,j} / v_{i,j} : v_{i,j} < 0\} > 0$, the perturbed weights $\lambda' := \lambda + t_* v$ remain nonnegative, satisfy all $d + m$ linear constraints, and vanish at an additional coordinate of $\operatorname{supp}(\lambda)$, contradicting minimality of $|\operatorname{supp}(\lambda)|$.
+Therefore $|\operatorname{supp}(\lambda)| \le d + m$.
+Set $x_i := \sum_{j=1}^{r_i} \lambda_{i,j} s_{i,j} \in \operatorname{conv}(S_i)$, and let $k_i := |\{j : \lambda_{i,j} > 0\}|$.
+Because $\sum_j \lambda_{i,j} = 1$ forces $k_i \ge 1$ for every $i$, we have $\sum_{i=1}^m (k_i - 1) = |\operatorname{supp}(\lambda)| - m \le d$.
+Whenever $x_i \notin S_i$ we must have $k_i \ge 2$, hence $k_i - 1 \ge 1$, so the number of such indices is at most $d$.
+\end{proof}
+% autocrank:end main/sum-convexity-defect:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

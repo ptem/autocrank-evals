@@ -1,0 +1,47 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Base Change of Reduced Algebras}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Standing Conventions and Main Theorem}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, all rings and algebras are assumed commutative with multiplicative identity $1$. We fix a base field $k$ with the property that every finite field extension of $k$ is separable.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/geom-reduced-base-change slot=main/geom-reduced-base-change:full mode=full local=164aa40d97ba hash=98a12dcd21ba
+\begin{theorem}[Reducedness Under Field Extension]\label{theorem:geom-reduced-base-change}
+If $A$ is a reduced $k$-algebra, then $A \otimes_k K$ is reduced
+for every field extension $K/k$.
+\end{theorem}
+\begin{proof}
+Every algebraic extension of $k$ is separable by the standing assumption on $k$, hence $A \otimes_k K$ has no nonzero nilpotent elements for every field extension $K/k$.
+\end{proof}
+% autocrank:end main/geom-reduced-base-change:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

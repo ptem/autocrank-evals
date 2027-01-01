@@ -1,0 +1,78 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Energy Estimates for Non-Autonomous Linear Systems}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Problem Setup and Notation}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-s1
+We study the linear non-autonomous differential equation $\dot{x}(t) = A(t) x(t)$ on $[0, \infty)$ for $x(t) \in \mathbb{R}^n$, where $\|\cdot\|$ denotes the Euclidean norm on $\mathbb{R}^n$, $\|\cdot\|_2$ denotes the induced spectral operator norm on $\mathbb{R}^{n \times n}$, and $X \preceq Y$ denotes the positive semidefinite partial order on symmetric matrices ($Y - X$ positive semidefinite).
+% autocrank:end-prose p-s1
+
+\section{Autonomous and Time-Varying Energy Criteria}
+\label{ac-sec:sec-2}
+
+% autocrank:prose p-s2
+We first establish two standard quadratic energy estimates, one for autonomous matrices and one for smoothly varying quadratic forms.
+% autocrank:end-prose p-s2
+
+% autocrank:begin main/frozen-energy-matrix slot=main/frozen-energy-matrix:full mode=full local=7e063a7b2a41 hash=2271a8c8ff47
+\begin{theorem}[Energy Matrix for Autonomous Exponentially Decaying Systems]\label{theorem:frozen-energy-matrix}
+Let $A \in \mathbb{R}^{n \times n}$ satisfy $\|A\|_2 \le M$ and $\|e^{sA}\|_2 \le K e^{-\beta s}$ for all $s \ge 0$, with $M, K, \beta > 0$. Then $P := \int_0^\infty e^{s A^T} e^{s A}\,ds$ converges absolutely to the unique symmetric positive-definite matrix solving $A^T P + P A = -I$, and satisfies $\frac{1}{2M} I \preceq P \preceq \frac{K^2}{2\beta} I$.
+\end{theorem}
+\begin{proof}
+Since $\|e^{sA^T} e^{sA}\|_2 \le K^2 e^{-2\beta s}$, the integral converges absolutely and satisfies $v^T P v = \int_0^\infty \|e^{sA} v\|^2\,ds \le \frac{K^2}{2\beta} \|v\|^2$. For the lower bound, $\frac{d}{ds}\|e^{sA} v\|^2 = 2 (e^{sA} v)^T A (e^{sA} v) \ge -2M \|e^{sA} v\|^2$ gives $\|e^{sA} v\|^2 \ge e^{-2Ms}\|v\|^2$, integrating to $v^T P v \ge \frac{1}{2M}\|v\|^2$. Integrating $\frac{d}{ds}(e^{sA^T} e^{sA}) = A^T e^{sA^T} e^{sA} + e^{sA^T} e^{sA} A$ over $[0, \infty)$ yields $A^T P + P A = -I$. Uniqueness holds because if $A^T X + X A = 0$, then $\frac{d}{ds}(e^{s A^T} X e^{s A}) = 0$, so $X = \lim_{s \to \infty} e^{s A^T} X e^{s A} = 0$.
+\end{proof}
+% autocrank:end main/frozen-energy-matrix:full
+
+% autocrank:begin main/time-varying-energy-decay slot=main/time-varying-energy-decay:full mode=full local=57dee8ade606 hash=72be90819e61
+\begin{theorem}[Exponential Stability From Uniform Quadratic Energy]\label{theorem:time-varying-energy-decay}
+Let $A \in C^1([0, \infty), \mathbb{R}^{n \times n})$, and suppose there exists a $C^1$ family of symmetric matrices $P(t)$ and constants $c_1, c_2, c_3 > 0$ such that $c_1 I \preceq P(t) \preceq c_2 I$ and $\dot{P}(t) + A(t)^T P(t) + P(t) A(t) \preceq -c_3 I$ for all $t \ge 0$. Then every solution of $\dot{x}(t) = A(t) x(t)$ satisfies $\|x(t)\| \le \sqrt{c_2 / c_1}\, e^{-\frac{c_3}{2 c_2}(t - t_0)} \|x(t_0)\|$ for all $t \ge t_0 \ge 0$.
+\end{theorem}
+\begin{proof}
+Along any solution $x(t)$, set $V(t) := x(t)^T P(t) x(t)$. Differentiating gives $\dot{V}(t) = x(t)^T (\dot{P}(t) + A(t)^T P(t) + P(t) A(t)) x(t) \le -c_3 \|x(t)\|^2 \le -\frac{c_3}{c_2} V(t)$. Integrating gives $V(t) \le e^{-\frac{c_3}{c_2}(t - t_0)} V(t_0)$, and using $c_1 \|x\|^2 \le V \le c_2 \|x\|^2$ yields the stated norm decay.
+\end{proof}
+% autocrank:end main/time-varying-energy-decay:full
+
+\section{Piecewise-Frozen Energy Reduction}
+\label{ac-sec:sec-3}
+
+% autocrank:prose p-s3
+We now combine the two results of Section~2 via a frozen-weight discretization.
+% autocrank:end-prose p-s3
+
+% autocrank:begin main/frozen-spectrum-decay-claim slot=main/frozen-spectrum-decay-claim:full mode=full local=d44003d53744 hash=c2fd08cc7e89
+\begin{theorem}[Uniform Exponential Decay From Frozen-Time Semigroup Bounds]\label{theorem:frozen-spectrum-decay-claim}
+Let $A \in C^1([0, \infty), \mathbb{R}^{n \times n})$ satisfy $\|A(t)\|_2 \le M$ and $\|e^{s A(t)}\|_2 \le K e^{-\beta s}$ for all $t \ge 0$ and $s \ge 0$ (with constants $M, K, \beta > 0$ independent of $t$). Then every solution of $\dot{x}(t) = A(t) x(t)$ satisfies $\|x(t)\| \le \sqrt{c_2 / c_1}\, e^{-\frac{1}{2 c_2}(t - t_0)} \|x(t_0)\|$ for all $t \ge t_0 \ge 0$, where $c_1 := \frac{1}{2M}$ and $c_2 := \frac{K^2}{2\beta}$.
+\end{theorem}
+\begin{proof}
+For each $t \ge 0$, Theorem~\ref{theorem:frozen-energy-matrix} yields the symmetric positive-definite matrix $P(t) := \int_0^\infty e^{s A(t)^T} e^{s A(t)}\,ds$ satisfying $c_1 I \preceq P(t) \preceq c_2 I$ and $A(t)^T P(t) + P(t) A(t) = -I$. To transfer this to the time-varying ODE without restricting $\|\dot{A}(t)\|_2$, partition $[t_0, t]$ into uniform subintervals $[t_k, t_{k+1}]$ of mesh $\Delta t = (t - t_0)/N$. On each subinterval $[t_k, t_{k+1}]$, freeze the quadratic weight to the constant matrix $P_k := P(t_k)$ so that $\dot{P}_k = 0$. Since $A(t)$ is continuous, $A(t)^T P_k + P_k A(t) = -I + O(\Delta t)$ uniformly on $[t_k, t_{k+1}]$, so $V_k(s) := x(s)^T P_k x(s)$ satisfies $\dot{V}_k(s) \le -(1 - O(\Delta t))\|x(s)\|^2 \le -\frac{1 - O(\Delta t)}{c_2} V_k(s)$. Concatenating these subinterval bounds across $k = 0, \dots, N - 1$ and letting the mesh $\Delta t \to 0$ eliminates the $O(\Delta t)$ approximation error and yields the exponential decay of Theorem~\ref{theorem:time-varying-energy-decay} with $c_3 = 1$.
+\end{proof}
+% autocrank:end main/frozen-spectrum-decay-claim:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

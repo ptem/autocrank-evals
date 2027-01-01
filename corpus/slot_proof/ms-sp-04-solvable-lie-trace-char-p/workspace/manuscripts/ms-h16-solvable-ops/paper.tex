@@ -1,0 +1,60 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Simultaneous Eigenvectors of Solvable Operator Algebras}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Solvable Subalgebras and Joint Eigenvectors}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $k$ denotes an arbitrary algebraically closed field, $V$ denotes a nonzero finite-dimensional $k$-vector space, and a subspace $\mathfrak{g} \subseteq \operatorname{End}_k(V)$ closed under the commutator $[x, y] := xy - yx$ is called solvable if its derived series $\mathfrak{g}^{(0)} := \mathfrak{g}$, $\mathfrak{g}^{(r+1)} := [\mathfrak{g}^{(r)}, \mathfrak{g}^{(r)}]$ terminates at $0$.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/solvable-codim-one-ideal slot=main/solvable-codim-one-ideal:statement mode=statement local=b7174ed7d920 hash=d4de230c2620
+\begin{lemma}[Codimension-One Ideal in Solvable Bracket Algebras]\label{lemma:solvable-codim-one-ideal}
+Let $k$ be any field and let $\mathfrak{g} \subseteq \operatorname{End}_k(V)$ be a nonzero finite-dimensional solvable bracket subalgebra (closed under $[x, y] := xy - yx$). Then $\mathfrak{g}$ contains a bracket ideal $I \trianglelefteq \mathfrak{g}$ of codimension $1$.
+\end{lemma}
+% autocrank:end main/solvable-codim-one-ideal:statement
+
+% autocrank:begin main/solvable-common-eigenvector slot=main/solvable-common-eigenvector:full mode=full local=090242741a35 hash=1421de526c9b
+\begin{theorem}[Common Eigenvector for Solvable Subalgebras]\label{theorem:solvable-common-eigenvector}
+Every solvable commutator subalgebra $\mathfrak{g} \subseteq \operatorname{End}_k(V)$ admits a nonzero vector $v \in V$ that is a simultaneous eigenvector for all elements of $\mathfrak{g}$.
+\end{theorem}
+\begin{proof}
+We proceed by induction on $\dim_k \mathfrak{g}$.
+When $\dim_k \mathfrak{g} = 0$, every nonzero vector in $V$ is trivially a common eigenvector.
+Assume $\dim_k \mathfrak{g} \ge 1$. By Lemma~\ref{lemma:solvable-codim-one-ideal}, $\mathfrak{g}$ contains a commutator ideal $I$ of codimension $1$, so we may write $\mathfrak{g} = I \oplus k x$ for some $x \in \mathfrak{g} \setminus I$.
+Since $I$ is solvable with $\dim_k I < \dim_k \mathfrak{g}$, the induction hypothesis supplies a linear functional $\lambda : I \to k$ whose joint eigenspace $W := \{v \in V : yv = \lambda(y)v \text{ for all } y \in I\}$ is nonzero.
+Fix a nonzero $w \in W$, let $m \ge 1$ be the least integer such that $w, xw, \dots, x^m w$ are linearly dependent, and set $W_m := \operatorname{span}_k\{w, xw, \dots, x^{m-1}w\}$.
+Induction on $j$ using $y(x^j w) = x(y x^{j-1} w) - [x, y](x^{j-1} w)$ shows that every $y \in I$ leaves $W_m$ invariant and acts upper-triangularly in the basis $(w, xw, \dots, x^{m-1} w)$ with constant diagonal entry $\lambda(y)$.
+Since $[x, y] \in I$ is a commutator of two operators preserving $W_m$, taking traces on $W_m$ gives $m \lambda([x, y]) = \operatorname{tr}_{W_m}([x, y]) = 0$, whence $\lambda([x, y]) = 0$ for all $y \in I$.
+Therefore $y(xw) = x(yw) - [x, y]w = \lambda(y)(xw)$ for all $y \in I$, showing that $W$ is $x$-invariant.
+Because $k$ is algebraically closed and $W \neq 0$, $x|_W$ has a nonzero eigenvector $v \in W$, which is a simultaneous eigenvector for all of $\mathfrak{g} = I \oplus kx$.
+\end{proof}
+% autocrank:end main/solvable-common-eigenvector:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

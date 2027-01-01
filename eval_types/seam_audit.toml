@@ -1,9 +1,10 @@
 schema_version = 1
 id = "seam_audit"
-description = "Blind manuscript seam verification audit"
+description = "Blind whole-manuscript seam verification audit"
 
 [materialize]
 workspace_mode = "dir_or_inline"
+run_workspace_check = true
 precheck_command = ["--root", "{ws}", "manuscript", "precheck", "{target.slug}", "{?target.path}"]
 
 [invoke]
@@ -25,5 +26,5 @@ json_root = ""
 primary = "binary_verdict"
 catch_verdicts = ["NEEDS_REVISION", "FAIL"]
 pass_verdicts = ["PASS"]
-abstain_verdicts = ["ABSTAIN"]
+abstain_verdicts = []
 diagnostics = ["tool_hygiene", "json_assertions"]

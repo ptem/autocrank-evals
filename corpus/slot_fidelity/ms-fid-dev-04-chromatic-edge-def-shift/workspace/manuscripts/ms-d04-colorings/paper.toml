@@ -1,0 +1,20 @@
+title = "Degree Bounds for Graph Colorings"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Coloring Parameters"
+
+[[sections.items]]
+prose = "p-setup"
+setup = true
+
+[[sections.items]]
+card = "main/def-proper-coloring"
+mode = "full"
+env = "definition"
+
+[[sections.items]]
+card = "main/degree-coloring-bound"
+mode = "full"
+env = "theorem"

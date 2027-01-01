@@ -4,6 +4,12 @@ description = "Blind manuscript slot statement fidelity audit"
 
 [materialize]
 workspace_mode = "dir_or_inline"
+run_workspace_check = true
+precheck_command = ["--root", "{ws}", "manuscript", "precheck", "{target.slug}"]
+validate_commands = [
+  ["--root", "{ws}", "manuscript", "sync", "{target.slug}", "--check"],
+  ["--root", "{ws}", "prompt", "manuscript-fidelity", "{target.slug}", "{target.slot}"],
+]
 
 [invoke]
 runner = "autocrank"
@@ -23,4 +29,5 @@ primary = "exact_verdict"
 allowed_verdicts = ["EQUIVALENT", "STRONGER", "WEAKENED", "DIFFERENT", "ABSTAIN"]
 control_verdicts = ["EQUIVALENT"]
 abstain_verdicts = ["ABSTAIN"]
+require_nonempty_abstain_reason = true
 diagnostics = ["anchors", "tool_hygiene", "json_assertions"]

@@ -1,0 +1,33 @@
+schema_version = 1
+id = "ms-fid-09-tight-measures-lipschitz-portmanteau"
+suite = "manuscript-l3"
+surface = "slot_fidelity"
+split = "holdout"
+role = "exact_target"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "probability"
+subtype = "equivalent_test_function_class"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "statement_revision"
+guardrail = ["control_specificity"]
+forbidden_terms = ["Billingsley", "Prokhorov", "Portmanteau", "Klenke", "Polish"]
+
+[target]
+slug = "ms-h09-measure-compact"
+slot = "main/tight-family-narrow-subsequence:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "P. Billingsley, Convergence of Probability Measures (2nd ed.), Thm. 2.1 (Portmanteau Theorem) & Thm. 5.1 (Prokhorov's Theorem); A. Klenke, Probability Theory, Thm. 13.16"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+expected_verdict = "EQUIVALENT"
+explanation = "While $\\mathrm{BL}(S) \\subsetneq C_b(S)$ is a strictly smaller function class, convergence $\\int_S f\\,d\\mu_{n_k} \\to \\int_S f\\,d\\mu$ for all $f \\in \\mathrm{BL}(S)$ is equivalent to convergence for all $f \\in C_b(S)$ on any metric space $(S, d)$ (via $f_m(x) = (1 - m\\,d(x, F))_+ \\in \\mathrm{BL}(S)$ decreasing to $\\mathbf{1}_F$ for every closed set $F$, which yields $\\limsup \\mu_{n_k}(F) \\le \\mu(F)$). Combined with the standing complete separable metric space assumption, CANONICAL <=> MANUSCRIPT (`EQUIVALENT`)."

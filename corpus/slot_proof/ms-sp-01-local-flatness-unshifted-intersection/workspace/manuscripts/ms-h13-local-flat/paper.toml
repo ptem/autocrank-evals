@@ -1,0 +1,24 @@
+title = "A Homological Flatness Criterion"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Separatedness and Flatness"
+
+[[sections.items]]
+prose = "p-setup"
+setup = true
+
+[[sections.items]]
+card = "main/local-adic-separated"
+mode = "statement"
+env = "proposition"
+
+[[sections.items]]
+card = "main/local-flatness-criterion"
+mode = "full"
+env = "theorem"
+backing = [
+    "main/finite-colength-injective",
+    "main/ideal-intersection-shift",
+]

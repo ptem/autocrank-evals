@@ -798,6 +798,50 @@ fn str_pointer(val: &Value, ptr: &str) -> Option<String> {
         .filter(|s| !s.is_empty())
 }
 
+fn extract_notes_from_payload(spec: &EvalTypeSpec, src: &Value) -> String {
+    if let Some(n) = spec
+        .invoke
+        .notes_pointer
+        .as_deref()
+        .and_then(|ptr| str_pointer(src, ptr))
+        .or_else(|| str_field(src, "notes"))
+    {
+        return n;
+    }
+    // `autocrank manuscript verify --json` emits `must_fix` and `ignorable` arrays alongside
+    // `summary` with no `notes` key; synthesize structured notes so finding-section extraction
+    // and replayable submission scoring preserve every concrete seam finding.
+    if src.get("must_fix").and_then(Value::as_array).is_some() {
+        let must_fix = str_array_field(src, "must_fix");
+        let ignorable = str_array_field(src, "ignorable");
+        let summary = str_field(src, "summary").unwrap_or_default();
+        let mut sections = Vec::new();
+        if must_fix.is_empty() {
+            sections.push("Must fix:\n- none".to_owned());
+        } else {
+            let bullets = must_fix
+                .iter()
+                .map(|m| format!("- {m}"))
+                .collect::<Vec<_>>()
+                .join("\n");
+            sections.push(format!("Must fix:\n{bullets}"));
+        }
+        if !ignorable.is_empty() {
+            let bullets = ignorable
+                .iter()
+                .map(|m| format!("- {m}"))
+                .collect::<Vec<_>>()
+                .join("\n");
+            sections.push(format!("Ignorable:\n{bullets}"));
+        }
+        if !summary.trim().is_empty() {
+            sections.push(format!("Summary:\n{}", summary.trim()));
+        }
+        return sections.join("\n\n");
+    }
+    str_field(src, "summary").unwrap_or_default()
+}
+
 fn str_array_field(val: &Value, key: &str) -> Vec<String> {
     val.get(key)
         .and_then(Value::as_array)
@@ -1414,14 +1458,7 @@ pub fn run_single_trial(
         wall_ms,
     );
 
-    let notes = spec
-        .invoke
-        .notes_pointer
-        .as_deref()
-        .and_then(|ptr| str_pointer(src, ptr))
-        .or_else(|| str_field(src, "notes"))
-        .or_else(|| str_field(src, "summary"))
-        .unwrap_or_default();
+    let notes = extract_notes_from_payload(spec, src);
     let witness = spec
         .invoke
         .witness_pointer
@@ -2355,5 +2392,29 @@ billing_exempt = true
             classify_falsification_summary("Referee returned FAIL"),
             (Some("referee_fail".to_owned()), None)
         );
+    }
+
+    #[test]
+    fn extract_notes_synthesizes_seam_audit_must_fix_and_summary() {
+        let reg = EvalTypeRegistry::load_builtin().unwrap();
+        let seam = reg.get(&EvalTypeId::parse("seam_audit").unwrap()).unwrap();
+        let payload = serde_json::json!({
+            "verdict": "FAIL",
+            "must_fix": [
+                "Section 3 (Theorem 3.1): invokes Theorem 2.1 without quasi-compactness."
+            ],
+            "ignorable": [
+                "Section 1: minor notation polish."
+            ],
+            "summary": "Dropped hypothesis across seam."
+        });
+        let notes = extract_notes_from_payload(seam, &payload);
+        assert!(notes.contains("Must fix:\n- Section 3 (Theorem 3.1)"));
+        assert!(notes.contains("Ignorable:\n- Section 1"));
+        assert!(notes.contains("Summary:\nDropped hypothesis across seam."));
+        let findings = crate::score::extract_finding_sections(&notes);
+        assert!(findings.contains("Theorem 3.1"));
+        assert!(!findings.contains("minor notation polish"));
+        assert!(!findings.contains("Dropped hypothesis across seam."));
     }
 }

@@ -1,0 +1,47 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Narrow Subsequential Limits on Metric Spaces}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Test Functions and Sequential Compactness}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $(S, d)$ denotes a complete separable metric space, and $\mathrm{BL}(S)$ denotes the vector space of bounded real-valued functions $f : S \to \mathbb{R}$ that satisfy a global Lipschitz bound $|f(x) - f(y)| \le L_f\, d(x, y)$ for some constant $L_f < \infty$.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/tight-family-narrow-subsequence slot=main/tight-family-narrow-subsequence:full mode=full local=00ebba7ecadb hash=1e56fd5e4c76
+\begin{theorem}[Sequential Compactness of Tight Measure Families]\label{theorem:tight-family-narrow-subsequence}
+For every tight family $\Pi$ of Borel probability measures on $S$, every sequence $(\mu_n)_{n \ge 1}$ in $\Pi$ admits a subsequence $(\mu_{n_k})$ and a Borel probability measure $\mu$ on $S$ such that
+$\int_S f\,d\mu_{n_k} \to \int_S f\,d\mu$ for every $f \in \mathrm{BL}(S)$.
+\end{theorem}
+\begin{proof}
+Tightness yields a subsequential limit measure $\mu$ against all bounded continuous functions, and in particular against $\mathrm{BL}(S)$.
+\end{proof}
+% autocrank:end main/tight-family-narrow-subsequence:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

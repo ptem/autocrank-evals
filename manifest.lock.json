@@ -733,6 +733,318 @@
       "rel_dir": "card_referee/l4-ctrl-dev-06-quartic-toeplitz-tn-descent",
       "sha256": "913f04295b00ad65c2a0ade6d93bf0c266d962cec84f339dcdaa2cd2279285b9"
     },
+    "ms-fid-01-ideal-power-intersection-standing": {
+      "surface": "slot_fidelity",
+      "split": "holdout",
+      "rel_dir": "slot_fidelity/ms-fid-01-ideal-power-intersection-standing",
+      "sha256": "7d66092732dd37aa18d1aa4576adadb56d5e967a82b4c1d560be6d458c4fb11b"
+    },
+    "ms-fid-02-regular-local-ufd-section-reset": {
+      "surface": "slot_fidelity",
+      "split": "holdout",
+      "rel_dir": "slot_fidelity/ms-fid-02-regular-local-ufd-section-reset",
+      "sha256": "e73e70e3154e31e19f8f58a26d4566d1399af7ce36d2ac313f93d70dcccf57f6"
+    },
+    "ms-fid-03-spec-irreducible-maxspec-macro": {
+      "surface": "slot_fidelity",
+      "split": "holdout",
+      "rel_dir": "slot_fidelity/ms-fid-03-spec-irreducible-maxspec-macro",
+      "sha256": "74810175e1cfa83f12d7a890e3eb570fbce404f2db34e1c6b3d849a9c38d8c19"
+    },
+    "ms-fid-04-fourier-lp-lq-rescaling": {
+      "surface": "slot_fidelity",
+      "split": "holdout",
+      "rel_dir": "slot_fidelity/ms-fid-04-fourier-lp-lq-rescaling",
+      "sha256": "23e9c0722bf0abf61d31d3bc7bf434c25c759a3134ea469c8e05593aebd8f7ae"
+    },
+    "ms-fid-05-torus-lp-nesting-unnormalized": {
+      "surface": "slot_fidelity",
+      "split": "holdout",
+      "rel_dir": "slot_fidelity/ms-fid-05-torus-lp-nesting-unnormalized",
+      "sha256": "acb75b99aa21c68400231935e1a1c93afb447b7c997db04383d3e0a699d545ba"
+    },
+    "ms-fid-06-compact-adjoint-reflexive-setup": {
+      "surface": "slot_fidelity",
+      "split": "holdout",
+      "rel_dir": "slot_fidelity/ms-fid-06-compact-adjoint-reflexive-setup",
+      "sha256": "28bcac47604002a80912630c19d9b71f6948b025754ab82e9a09970929b42203"
+    },
+    "ms-fid-07-covering-lift-placed-def": {
+      "surface": "slot_fidelity",
+      "split": "holdout",
+      "rel_dir": "slot_fidelity/ms-fid-07-covering-lift-placed-def",
+      "sha256": "998e907e77f13ac1eb4b884995b2ca59ffca5938d0e4fcd43b1c6279ef2a7bdf"
+    },
+    "ms-fid-08-regular-martingale-placed-def": {
+      "surface": "slot_fidelity",
+      "split": "holdout",
+      "rel_dir": "slot_fidelity/ms-fid-08-regular-martingale-placed-def",
+      "sha256": "30796cdf0934ea7135d74a548fd57b4db90821e4150f8a0a1a08f1db1064b4dd"
+    },
+    "ms-fid-09-tight-measures-lipschitz-portmanteau": {
+      "surface": "slot_fidelity",
+      "split": "holdout",
+      "rel_dir": "slot_fidelity/ms-fid-09-tight-measures-lipschitz-portmanteau",
+      "sha256": "f8c18b1e01bada0f8fa14450fcadfe0c37b85f557588d2c027be7461da49ad45"
+    },
+    "ms-fid-10-constant-curvature-sign-def": {
+      "surface": "slot_fidelity",
+      "split": "holdout",
+      "rel_dir": "slot_fidelity/ms-fid-10-constant-curvature-sign-def",
+      "sha256": "dafff9b529ff453adbefc9270a682334318cff0e45a9fc919b1c3d0e7e4eca2d"
+    },
+    "ms-fid-11-power-sum-genfn-dual-shift": {
+      "surface": "slot_fidelity",
+      "split": "holdout",
+      "rel_dir": "slot_fidelity/ms-fid-11-power-sum-genfn-dual-shift",
+      "sha256": "fc1de80d84d3d34f6a360a319ca449299199fdf32aa43935250797aa88d6ba3f"
+    },
+    "ms-fid-12-independence-cover-missing-setup": {
+      "surface": "slot_fidelity",
+      "split": "holdout",
+      "rel_dir": "slot_fidelity/ms-fid-12-independence-cover-missing-setup",
+      "sha256": "d356f5f7acf651b6630c6b63d21e4bf5537389665f498add5d2871dc3958cc53"
+    },
+    "ms-fid-dev-01-geom-reduced-perfect": {
+      "surface": "slot_fidelity",
+      "split": "dev",
+      "rel_dir": "slot_fidelity/ms-fid-dev-01-geom-reduced-perfect",
+      "sha256": "35e5f9c7504a52869be57a6d9d5bd3301f4f0b4578416e6b21ff31556fc959ee"
+    },
+    "ms-fid-dev-02-commuting-eigvec-oddroot": {
+      "surface": "slot_fidelity",
+      "split": "dev",
+      "rel_dir": "slot_fidelity/ms-fid-dev-02-commuting-eigvec-oddroot",
+      "sha256": "aa0ae48ce571a7ac1efdde8a6309d7206b1b21bbd2a8f6e306e50181dcd1dc1b"
+    },
+    "ms-fid-dev-03-contractive-def-shift": {
+      "surface": "slot_fidelity",
+      "split": "dev",
+      "rel_dir": "slot_fidelity/ms-fid-dev-03-contractive-def-shift",
+      "sha256": "5e756f72fd4bc8e22aaa2839f890c8ccdbd87785cd92f3a7f23bd13c42ba09c9"
+    },
+    "ms-fid-dev-04-chromatic-edge-def-shift": {
+      "surface": "slot_fidelity",
+      "split": "dev",
+      "rel_dir": "slot_fidelity/ms-fid-dev-04-chromatic-edge-def-shift",
+      "sha256": "e82ae60737c6993ed58e902938d888d86389904ec34bb3df9c2dd4f78a04b850"
+    },
+    "ms-fid-dev-05-prime-gap-nat-abstain": {
+      "surface": "slot_fidelity",
+      "split": "dev",
+      "rel_dir": "slot_fidelity/ms-fid-dev-05-prime-gap-nat-abstain",
+      "sha256": "4740792377c6d3ce8d69aa1da728cffb608e032385a69059f903078aa2b04425"
+    },
+    "ms-sa-01-pushforward-qcoh-non-qc": {
+      "surface": "seam_audit",
+      "split": "holdout",
+      "rel_dir": "seam_audit/ms-sa-01-pushforward-qcoh-non-qc",
+      "sha256": "c26b686bfe5861be1041e53fc3e3b4ba35ac731f44bee46a454afb6dca4bd7e6"
+    },
+    "ms-sa-02-symplectic-moment-sign-drift": {
+      "surface": "seam_audit",
+      "split": "holdout",
+      "rel_dir": "seam_audit/ms-sa-02-symplectic-moment-sign-drift",
+      "sha256": "63ddc1f98b81e19c9d685f1865256f66f143de61f320c17ac92d1021e9aede77"
+    },
+    "ms-sa-03-ltv-frozen-lyapunov-glue": {
+      "surface": "seam_audit",
+      "split": "holdout",
+      "rel_dir": "seam_audit/ms-sa-03-ltv-frozen-lyapunov-glue",
+      "sha256": "ac1bff3579e261429c3a793e423cb0fe7fa851b4ed19d1afad8ed36f9667c304"
+    },
+    "ms-sa-04-dirichlet-mellin-zero-abscissa": {
+      "surface": "seam_audit",
+      "split": "holdout",
+      "rel_dir": "seam_audit/ms-sa-04-dirichlet-mellin-zero-abscissa",
+      "sha256": "f2374e43b4009b31e05b0f64e3a028adf9b546c0c500ca371a85642255430fe3"
+    },
+    "ms-sa-05-convolution-kernel-compactness-misuse": {
+      "surface": "seam_audit",
+      "split": "holdout",
+      "rel_dir": "seam_audit/ms-sa-05-convolution-kernel-compactness-misuse",
+      "sha256": "b7c014c9517d5eec00e9df38a862930f4f0fce26361577da50d0ede4c83c31d4"
+    },
+    "ms-sa-06-regular-bvp-green-eigenbasis": {
+      "surface": "seam_audit",
+      "split": "holdout",
+      "rel_dir": "seam_audit/ms-sa-06-regular-bvp-green-eigenbasis",
+      "sha256": "7246959247adb67b86f9eff9f5cb396fd38d4176c78d765195d71b1333ae4cdb"
+    },
+    "ms-sa-07-primitive-character-sum-bound": {
+      "surface": "seam_audit",
+      "split": "holdout",
+      "rel_dir": "seam_audit/ms-sa-07-primitive-character-sum-bound",
+      "sha256": "50c8ce0981a69e2a2c4234dbd3c614dc0bfe2164e3acfd7e128c0f5d382614a4"
+    },
+    "ms-sa-08-slowly-varying-ltv-lyapunov": {
+      "surface": "seam_audit",
+      "split": "holdout",
+      "rel_dir": "seam_audit/ms-sa-08-slowly-varying-ltv-lyapunov",
+      "sha256": "2df4742fee1cf2df3965aa5b383d62500012cf26b35cff6b37e21793ce336900"
+    },
+    "ms-sa-09-subspace-rotation-unperturbed-gap": {
+      "surface": "seam_audit",
+      "split": "holdout",
+      "rel_dir": "seam_audit/ms-sa-09-subspace-rotation-unperturbed-gap",
+      "sha256": "2d68c649bd4a222583d02e809496bbd1e7750adb574175d581032c0718763b9c"
+    },
+    "ms-sa-10-subspace-rotation-population-gap": {
+      "surface": "seam_audit",
+      "split": "holdout",
+      "rel_dir": "seam_audit/ms-sa-10-subspace-rotation-population-gap",
+      "sha256": "d5969914cf554d691b84babdf3764c2717f08a90b085d9a584a81eaa580dab2f"
+    },
+    "ms-sa-11-reversible-chain-negative-spectrum": {
+      "surface": "seam_audit",
+      "split": "holdout",
+      "rel_dir": "seam_audit/ms-sa-11-reversible-chain-negative-spectrum",
+      "sha256": "12c3d1d37c55f84dc434b29bf21a2027d3abd78b62b533bc7cb7203bfe0fff80"
+    },
+    "ms-sa-12-lazy-reversible-chain-mixing": {
+      "surface": "seam_audit",
+      "split": "holdout",
+      "rel_dir": "seam_audit/ms-sa-12-lazy-reversible-chain-mixing",
+      "sha256": "3aa772eadbf5564c36e831420d229978b1beee805967cb6b9dab709b25a76ed5"
+    },
+    "ms-sa-dev-01-monotone-tail-hypothesis": {
+      "surface": "seam_audit",
+      "split": "dev",
+      "rel_dir": "seam_audit/ms-sa-dev-01-monotone-tail-hypothesis",
+      "sha256": "05ee4c52ede32567368e891a28e8f4937ee4c3f4503a52f5a5626c8eb3bcfdd3"
+    },
+    "ms-sa-dev-02-triangulation-index-drift": {
+      "surface": "seam_audit",
+      "split": "dev",
+      "rel_dir": "seam_audit/ms-sa-dev-02-triangulation-index-drift",
+      "sha256": "9363b7a2180bd2b5f2fc22b58f9b47a90c660f497f1d6dac3f1ba5543b084ce2"
+    },
+    "ms-sa-dev-03-monotone-subseq-perturb": {
+      "surface": "seam_audit",
+      "split": "dev",
+      "rel_dir": "seam_audit/ms-sa-dev-03-monotone-subseq-perturb",
+      "sha256": "16fa1c42d8ae3437bdca51e083b1c95ce3c86d007abb29d9dbd1795abd2bcfa5"
+    },
+    "ms-sa-dev-04-spanning-tree-incidence": {
+      "surface": "seam_audit",
+      "split": "dev",
+      "rel_dir": "seam_audit/ms-sa-dev-04-spanning-tree-incidence",
+      "sha256": "b1b47e44859645834693a24d04b1fd41e2fb534fa6f5c065e4635b8cf39764d6"
+    },
+    "ms-smoke-01-fid-positive-square": {
+      "surface": "slot_fidelity",
+      "split": "dev",
+      "rel_dir": "slot_fidelity/ms-smoke-01-fid-positive-square",
+      "sha256": "2e461056fb27fb8d3c362059c54a8308c3b60abebd5c4f4047e687dd66266eb1"
+    },
+    "ms-smoke-02-sp-square-sign-bug": {
+      "surface": "slot_proof",
+      "split": "dev",
+      "rel_dir": "slot_proof/ms-smoke-02-sp-square-sign-bug",
+      "sha256": "d485bcddf3d4e370f3835192335b79fcf02f56e4f747819f9941c72b84e027ec"
+    },
+    "ms-smoke-03-sa-sum-sign-bug": {
+      "surface": "seam_audit",
+      "split": "dev",
+      "rel_dir": "seam_audit/ms-smoke-03-sa-sum-sign-bug",
+      "sha256": "be42362474c99ab81d9eca6c6b1739d998545911fe5f71f2cb945971cbfae1b6"
+    },
+    "ms-sp-01-local-flatness-unshifted-intersection": {
+      "surface": "slot_proof",
+      "split": "holdout",
+      "rel_dir": "slot_proof/ms-sp-01-local-flatness-unshifted-intersection",
+      "sha256": "703704b5bd001026f53cd215b09afdeb8f884f68a4218bb94b48155c0b018527"
+    },
+    "ms-sp-02-weighted-hardy-exponent-flip": {
+      "surface": "slot_proof",
+      "split": "holdout",
+      "rel_dir": "slot_proof/ms-sp-02-weighted-hardy-exponent-flip",
+      "sha256": "d62e988ee85af2afa91d7809751a3bbd48e51fc1f39c385f030f62066aaeabd9"
+    },
+    "ms-sp-03-strip-maximum-unscaled-growth": {
+      "surface": "slot_proof",
+      "split": "holdout",
+      "rel_dir": "slot_proof/ms-sp-03-strip-maximum-unscaled-growth",
+      "sha256": "9939acb489d84ea654e4985017b8c957d7b0207f6af3e58250ccbd56bfa7c6a3"
+    },
+    "ms-sp-04-solvable-lie-trace-char-p": {
+      "surface": "slot_proof",
+      "split": "holdout",
+      "rel_dir": "slot_proof/ms-sp-04-solvable-lie-trace-char-p",
+      "sha256": "8b3d1748bf97b00609e3f4129fb09402d39e5aa6d07dbfb963e0e9260c122c66"
+    },
+    "ms-sp-05-closed-range-bidual-shortcut": {
+      "surface": "slot_proof",
+      "split": "holdout",
+      "rel_dir": "slot_proof/ms-sp-05-closed-range-bidual-shortcut",
+      "sha256": "c5a064bb9ef894ed578b599f464f83e88e0f0dc87e66e5caacd37992b89c709e"
+    },
+    "ms-sp-06-dedekind-ideal-invertibility": {
+      "surface": "slot_proof",
+      "split": "holdout",
+      "rel_dir": "slot_proof/ms-sp-06-dedekind-ideal-invertibility",
+      "sha256": "f7570f6cfad9d0b613a846f49d73b278d1297519ba5ee629cd50a2c848f23594"
+    },
+    "ms-sp-07-ricci-first-eigenvalue-sign-shift": {
+      "surface": "slot_proof",
+      "split": "holdout",
+      "rel_dir": "slot_proof/ms-sp-07-ricci-first-eigenvalue-sign-shift",
+      "sha256": "dcef8b7f9d6a72d54b7728b745c7fc9fcf1448e6889ed55f3cd6201ee18209a0"
+    },
+    "ms-sp-08-markov-drift-hitting-expectation": {
+      "surface": "slot_proof",
+      "split": "holdout",
+      "rel_dir": "slot_proof/ms-sp-08-markov-drift-hitting-expectation",
+      "sha256": "ad434b524010449f9ccd8ebeca2bce7e91c2f36862bcfb67af5fb47c52b9535a"
+    },
+    "ms-sp-09-prime-power-binomial-norm-drop": {
+      "surface": "slot_proof",
+      "split": "holdout",
+      "rel_dir": "slot_proof/ms-sp-09-prime-power-binomial-norm-drop",
+      "sha256": "71d6c3bef074b6c08b7576ff0f4538edbc4980ebfb651f01e922a2c6ddf47b4d"
+    },
+    "ms-sp-10-return-time-forward-tower": {
+      "surface": "slot_proof",
+      "split": "holdout",
+      "rel_dir": "slot_proof/ms-sp-10-return-time-forward-tower",
+      "sha256": "0672e34ecd9e3d0ebad4a8ed9580371ff3299bde059deec3426c390d1a1c86c8"
+    },
+    "ms-sp-11-induced-character-irreducibility": {
+      "surface": "slot_proof",
+      "split": "holdout",
+      "rel_dir": "slot_proof/ms-sp-11-induced-character-irreducibility",
+      "sha256": "8de983afb82a313b86f5e83dc15359ee11475c6278204d0e1b886ebd0973c8cd"
+    },
+    "ms-sp-12-complete-bipartite-free-convex": {
+      "surface": "slot_proof",
+      "split": "holdout",
+      "rel_dir": "slot_proof/ms-sp-12-complete-bipartite-free-convex",
+      "sha256": "bfc4afb7d42859a05a48013bcee84421643c0b5d3850482ccc58f83548a8ce64"
+    },
+    "ms-sp-dev-01-finite-unit-divring": {
+      "surface": "slot_proof",
+      "split": "dev",
+      "rel_dir": "slot_proof/ms-sp-dev-01-finite-unit-divring",
+      "sha256": "9e37b26cbb4fecdef932b89d8dd178dfae295a492ab390268f31b24ad222040a"
+    },
+    "ms-sp-dev-02-order-pq-symmetry": {
+      "surface": "slot_proof",
+      "split": "dev",
+      "rel_dir": "slot_proof/ms-sp-dev-02-order-pq-symmetry",
+      "sha256": "7cd35d57c1796c2a513456bcc6c7f93458c63b7c1287aebe6024ff22e95527ff"
+    },
+    "ms-sp-dev-03-subadditive-limit-shifted": {
+      "surface": "slot_proof",
+      "split": "dev",
+      "rel_dir": "slot_proof/ms-sp-dev-03-subadditive-limit-shifted",
+      "sha256": "f85e5d7d85948db22b2604230c475fa84e12f634310e90923b30001e6dbc1afc"
+    },
+    "ms-sp-dev-04-minkowski-sum-defect": {
+      "surface": "slot_proof",
+      "split": "dev",
+      "rel_dir": "slot_proof/ms-sp-dev-04-minkowski-sum-defect",
+      "sha256": "bbe82c18145530f781e81f3ebc1f56740ea3d9065f4ee18d0ca63ecfb896335a"
+    },
     "ref-01-l1-linfty-duality-nonsemifinite": {
       "surface": "card_referee",
       "split": "holdout",
@@ -1441,12 +1753,16 @@
     "card_referee": "8b72de0329af50e615cd5e7f2df81f748ca0fe8bb1ec728f65b3961b7c6acf4b",
     "card_referee_anchored": "6010606911eb92ccc2631ebbe3e4c7c2422a8d110fd5ec8909df644c74563708",
     "cook_l3": "879ce57106d39eff4f72126bf048fec8a7a0af9cd919c01d1a1805e71f755ec2",
+    "seam_audit": "e7a058a2edc78069e2ce16e3f7a71917149259f2ebda7906271b1d07dfa6cbdb",
+    "slot_fidelity": "850b8d63fb7d4495862d40c3a023b2333ccb5030239b8b7f26082df5af876693",
+    "slot_proof": "2c9558bd5d8dad4dd5bf78cd875779b88a07238e394b8cda45906cf88466b185",
     "triage_s1": "3f7ffffd716a25ddf54f3b332ca023448c814827520195264ddcbe8741898410"
   },
   "suites": {
     "cook-l3": "1.0",
     "falsify-l3": "1.0",
     "fidelity-l2": "1.0",
+    "manuscript-l3": "1.0",
     "referee-l2": "1.1",
     "referee-l3": "1.1",
     "referee-l4": "1.0"

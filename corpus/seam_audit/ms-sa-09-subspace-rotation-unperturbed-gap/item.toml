@@ -1,0 +1,33 @@
+schema_version = 1
+id = "ms-sa-09-subspace-rotation-unperturbed-gap"
+suite = "manuscript-l3"
+surface = "seam_audit"
+split = "holdout"
+role = "buggy"
+is_negative_control = false
+smoke = false
+vintage = "modern"
+domain = "numerical_linear_algebra"
+subtype = "cross_section_gap_parameter_conflation"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "human_erratum"
+forbidden_terms = ["Davis", "Kahan", "Weyl", "Sylvester", "Procrustes", "Courant", "Fischer", "Samworth", "Stewart", "Frobenius"]
+
+[target]
+slug = "ms-h33-subspace-rot"
+
+[provenance]
+kind = "erratum"
+source_ref = "C. Davis & W. M. Kahan, SIAM J. Numer. Anal. 7 (1970), 1-46; Y. Yu, T. Wang & R. J. Samworth, Biometrika 102(2) (2015), 315-323, Thm. 2 (unperturbed gap requires factor 2)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "NEEDS_REVISION"]
+finding_patterns = [["(?i)Section\\s*3|Theorem\\s*3\\.1", "(?i)\\\\delta_\\{\\\\mathrm\\{mix\\}\\}|mixed|perturbed|\\\\tilde\\{\\\\lambda\\}|unperturbed|\\\\gamma"]]
+explanation = "Theorem 3.1 invokes Theorem 2.1 with the unperturbed separation $\\gamma = \\lambda_r - \\lambda_{r+1}$, silently conflating it with Theorem 2.1's mixed separation $\\delta_{\\mathrm{mix}} = \\min_{j \\le r < k} |\\tilde{\\lambda}_k - \\lambda_j|$ (which involves the PERTURBED eigenvalues $\\tilde{\\lambda}_k$ and can vanish or shrink below $\\gamma$). The bound is literally false without the factor of $2$: take $n = 2, r = 1, A = \\operatorname{diag}(1, 0)$ ($\\gamma = 1, V = e_1$), $\\tilde{A} = \\operatorname{diag}(0.4, 0.6)$ ($\\tilde{V} = e_2$), where $\\min_{q=\\pm 1}\\|q e_2 - e_1\\|_2 = \\sqrt{2}$ while $\\|E\\|_2 = 0.6$, giving RHS $= 0.6\\sqrt{2} < \\sqrt{2}$."

@@ -1,0 +1,3 @@
+[symbols.circle_norm]
+symbol = "\\|f\\|_p"
+definition = "Normalized L^p norm on the circle T = R/2pi Z given by ||f||_p := ((1/(2pi)) \\int_0^{2\\pi} |f(t)|^p dt)^{1/p}."

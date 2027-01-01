@@ -1,0 +1,52 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Degree Bounds for Graph Colorings}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Coloring Parameters}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $G = (V, E)$ denotes a finite simple graph and $\Delta(G)$ denotes its maximum vertex degree.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/def-proper-coloring slot=main/def-proper-coloring:full mode=full local=61898cbd7064 hash=1debb2edfaca
+\begin{definition}[Coloring Number]\label{definition:def-proper-coloring}
+For a finite simple graph $G = (V, E)$, a proper $k$-coloring is a map $c : E \to \{1, \dots, k\}$ such that $c(e) \neq c(e')$ whenever distinct edges $e, e' \in E$ share an endpoint. The coloring number $\chi(G)$ is the least integer $k \ge 0$ for which a proper $k$-coloring exists.
+\end{definition}
+% autocrank:end main/def-proper-coloring:full
+
+% autocrank:begin main/degree-coloring-bound slot=main/degree-coloring-bound:full mode=full local=e7133c3455be hash=b8289b601e91
+\begin{theorem}[Maximum-Degree Coloring Bound]\label{theorem:degree-coloring-bound}
+For every finite simple graph $G$, we have $\chi(G) \le \Delta(G) + 1$.
+\end{theorem}
+\begin{proof}
+By alternating-path fan recoloring on uncolored edges, every finite simple graph admits a proper edge coloring with at most $\Delta(G) + 1$ colors.
+\end{proof}
+% autocrank:end main/degree-coloring-bound:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

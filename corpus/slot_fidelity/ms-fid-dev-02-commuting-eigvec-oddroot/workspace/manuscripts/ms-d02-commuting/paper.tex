@@ -1,0 +1,47 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Simultaneous Invariant Directions}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Setup and Eigenvector Criterion}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $F$ denotes a field in which every polynomial of odd degree in $F[t]$ has at least one root in $F$, and $M_n(F)$ denotes the algebra of $n \times n$ matrices over $F$ for an integer $n \ge 1$.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/commuting-eigenvector slot=main/commuting-eigenvector:full mode=full local=5fd9952f50af hash=42b75a6b4b7c
+\begin{proposition}[Common Eigenvector of Commuting Matrices]\label{proposition:commuting-eigenvector}
+Any two commuting matrices $A, B \in M_n(F)$ possess
+a common nonzero eigenvector $v \in F^n$.
+\end{proposition}
+\begin{proof}
+Take an eigenvalue of $A$ in $F$ and restrict $B$ to the corresponding $B$-invariant eigenspace.
+\end{proof}
+% autocrank:end main/commuting-eigenvector:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

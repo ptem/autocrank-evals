@@ -1,0 +1,72 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Irreducibility of Induced Finite-Group Characters}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Character Inner Product Criterion}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $G$ is a finite group and $H \le G$ is a subgroup. For any subgroup $L \le G$, we endow complex class functions on $L$ with the Hermitian inner product $\langle \alpha, \beta \rangle_L := \frac{1}{|L|} \sum_{x \in L} \alpha(x)\overline{\beta(x)}$. We recall from character orthogonality that for any nonzero finite-dimensional complex representations of $L$ with characters $\chi_1, \chi_2$, $\langle \chi_1, \chi_2 \rangle_L \in \mathbb{Z}_{\ge 0}$ (vanishing iff the representations share no irreducible constituent), and $\langle \chi_1, \chi_1 \rangle_L \in \mathbb{Z}_{\ge 1}$ (equal to $1$ iff the representation is irreducible). For each $s \in G$, we set $H_s := H \cap s H s^{-1}$; given a representation $(W, \rho)$ of $H$ with character $\psi$, we define $\rho^s(x) := \rho(s^{-1} x s)$ on $H_s$ (which satisfies $\rho^s(xy) = \rho(s^{-1} x y s) = \rho^s(x)\rho^s(y)$ and hence defines a representation $W^s$ of $H_s$ with character $\psi^s(x) := \psi(s^{-1} x s)$).
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/induction-adjunction-formula slot=main/induction-adjunction-formula:statement mode=statement local=86a7e9626f7c hash=917624323300
+\begin{lemma}[Induction-Restriction Adjunction and Character Formula]\label{lemma:induction-adjunction-formula}
+For any complex class functions $\psi$ on $H$ and $\chi$ on $G$, we have $\langle \operatorname{Ind}_H^G \psi, \chi \rangle_G = \langle \psi, \operatorname{Res}_H^G \chi \rangle_H$, and for every $x \in G$,
+\[
+(\operatorname{Ind}_H^G \psi)(x) = \frac{1}{|H|} \sum_{\substack{g \in G \\ g^{-1} x g \in H}} \psi(g^{-1} x g).
+\]
+\end{lemma}
+% autocrank:end main/induction-adjunction-formula:statement
+
+% autocrank:begin main/induced-irred-criterion slot=main/induced-irred-criterion:full mode=full local=08806ea08a65 hash=719f708b8576
+\begin{theorem}[Irreducibility Criterion for Induced Representations]\label{theorem:induced-irred-criterion}
+Let $(W, \rho)$ be a nonzero finite-dimensional complex representation of $H$ with character $\psi$. Then $\operatorname{Ind}_H^G W$ is irreducible if and only if $W$ is irreducible and $\langle \psi|_{H_s}, \psi^s \rangle_{H_s} = 0$ for every $s \in G \setminus H$.
+\end{theorem}
+\begin{proof}
+By character orthogonality, $\operatorname{Ind}_H^G W$ is irreducible if and only if $\langle \operatorname{Ind}_H^G \psi, \operatorname{Ind}_H^G \psi \rangle_G = 1$.
+Applying both parts of Lemma~\ref{lemma:induction-adjunction-formula} gives
+\[
+\langle \operatorname{Ind}_H^G \psi, \operatorname{Ind}_H^G \psi \rangle_G = \langle \psi, \operatorname{Res}_H^G \operatorname{Ind}_H^G \psi \rangle_H = \frac{1}{|H|^2} \sum_{x \in H} \sum_{\substack{g \in G \\ g^{-1} x g \in H}} \psi(x)\, \overline{\psi(g^{-1} x g)}.
+\]
+For fixed $g \in G$, the condition $x \in H$ and $g^{-1} x g \in H$ is equivalent to $x \in H \cap g H g^{-1} = H_g$.
+Interchanging the finite sums and recognizing $\psi(g^{-1} x g) = \psi^g(x)$ on $H_g$ therefore yields
+\[
+\langle \operatorname{Ind}_H^G \psi, \operatorname{Ind}_H^G \psi \rangle_G = \frac{1}{|H|^2} \sum_{g \in G} \sum_{x \in H_g} \psi(x)\, \overline{\psi^g(x)} = \frac{1}{|H|^2} \sum_{g \in G} |H_g|\, \langle \psi|_{H_g}, \psi^g \rangle_{H_g}.
+\]
+Split the outer sum into $g \in H$ and $g \in G \setminus H$.
+Whenever $g \in H$, we have $H_g = H$ and $\psi^g(x) = \psi(g^{-1} x g) = \psi(x)$ because $\psi$ is a class function on $H$, so the $|H|$ summands with $g \in H$ contribute $\frac{1}{|H|^2} \cdot |H| \cdot |H|\, \langle \psi, \psi \rangle_H = \langle \psi, \psi \rangle_H$.
+Thus
+\[
+\langle \operatorname{Ind}_H^G \psi, \operatorname{Ind}_H^G \psi \rangle_G = \langle \psi, \psi \rangle_H + \frac{1}{|H|^2} \sum_{g \in G \setminus H} |H_g|\, \langle \psi|_{H_g}, \psi^g \rangle_{H_g}.
+\]
+Since $W$ is nonzero, $\langle \psi, \psi \rangle_H \in \mathbb{Z}_{\ge 1}$, while for every $g \in G \setminus H$ both $\psi|_{H_g}$ and $\psi^g$ are characters of $H_g$ so $\langle \psi|_{H_g}, \psi^g \rangle_{H_g} \in \mathbb{Z}_{\ge 0}$ and $|H_g| \ge 1$.
+Consequently the right-hand side is $\ge 1$, and equality to $1$ holds if and only if $\langle \psi, \psi \rangle_H = 1$ (i.e., $W$ is irreducible) and $\langle \psi|_{H_g}, \psi^g \rangle_{H_g} = 0$ for every $g \in G \setminus H$.
+\end{proof}
+% autocrank:end main/induced-irred-criterion:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

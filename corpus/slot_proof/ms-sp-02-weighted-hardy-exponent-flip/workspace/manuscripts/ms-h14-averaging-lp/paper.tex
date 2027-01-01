@@ -1,0 +1,70 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Weighted Integral Averaging Operators}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Sharp $L^p$ Norm Estimate}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $1 < p < \infty$, $q := p/(p - 1)$ denotes the conjugate exponent satisfying $1/p + 1/q = 1$, $\alpha > 1/p$ is a real weight parameter, and for every measurable function $f : (0, \infty) \to [0, \infty)$ we define $(T_\alpha f)(x) := x^{-\alpha} \int_0^x t^{\alpha - 1} f(t)\,dt$.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/power-integral-eval slot=main/power-integral-eval:statement mode=statement local=7dafcf4a9f60 hash=82a3ed377ab5
+\begin{lemma}[Elementary Power Integrals]\label{lemma:power-integral-eval}
+For every real $x > 0$ and $r > 0$, $\int_0^x t^{r - 1}\,dt = x^r / r$. For every real $t > 0$ and $s > 0$, $\int_t^\infty x^{-s - 1}\,dx = t^{-s} / s$.
+\end{lemma}
+% autocrank:end main/power-integral-eval:statement
+
+% autocrank:begin main/weighted-averaging-lp slot=main/weighted-averaging-lp:full mode=full local=30ed5591a913 hash=d1cfd4fd8620
+\begin{theorem}[Sharp Weighted $L^p$ Averaging Bound]\label{theorem:weighted-averaging-lp}
+For every measurable $f : (0, \infty) \to [0, \infty)$, we have $\|T_\alpha f\|_{L^p(0, \infty)} \le \frac{p}{\alpha p - 1} \|f\|_{L^p(0, \infty)}$.
+\end{theorem}
+\begin{proof}
+Factor the integrand using the conjugate splitting shift $\theta = +\frac{1}{pq}$:
+\[
+t^{\alpha - 1} f(t) = t^{\frac{\alpha - 1}{q} + \frac{1}{pq}} \cdot \Bigl(t^{\frac{\alpha - 1}{p} - \frac{1}{pq}} f(t)\Bigr).
+\]
+Applying the conjugate-exponent integral inequality with exponents $q$ and $p$ gives
+\[
+\bigl(T_\alpha f(x)\bigr)^p \le x^{-\alpha p} \left(\int_0^x t^{\alpha - 1 + 1/p}\,dt\right)^{p/q} \int_0^x t^{\alpha - 1 - 1/q} f(t)^p\,dt.
+\]
+Since $\alpha + 1/p > 2/p > 0$, Lemma~\ref{lemma:power-integral-eval} evaluates the first integral to $\frac{x^{\alpha + 1/p}}{\alpha + 1/p}$.
+Using $p/q = p - 1$ and $-\alpha p + (p - 1)(\alpha + 1/p) = -\alpha + 1 - 1/p$, we obtain
+\[
+\bigl(T_\alpha f(x)\bigr)^p \le (\alpha + 1/p)^{-(p - 1)} x^{-\alpha + 1 - 1/p} \int_0^x t^{\alpha - 2 + 1/p} f(t)^p\,dt.
+\]
+Integrating over $x \in (0, \infty)$ and interchanging the order of integration of nonnegative integrands yields
+\[
+\int_0^\infty \bigl(T_\alpha f(x)\bigr)^p\,dx \le (\alpha + 1/p)^{-(p - 1)} \int_0^\infty f(t)^p t^{\alpha - 2 + 1/p} \left(\int_t^\infty x^{-\alpha + 1 - 1/p}\,dx\right) dt.
+\]
+Evaluating the outer $x$-integral via Lemma~\ref{lemma:power-integral-eval} cancels $t^{\alpha - 2 + 1/p} t^{-(\alpha - 2 + 1/p)} = 1$ and gives $\|T_\alpha f\|_{L^p}^p \le (\alpha - 1/p)^{-p} \|f\|_{L^p}^p$.
+Taking $p$-th roots yields $\|T_\alpha f\|_{L^p} \le \frac{p}{\alpha p - 1} \|f\|_{L^p}$.
+\end{proof}
+% autocrank:end main/weighted-averaging-lp:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

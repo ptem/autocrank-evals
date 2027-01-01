@@ -1,0 +1,32 @@
+schema_version = 1
+id = "ms-smoke-03-sa-sum-sign-bug"
+suite = "manuscript-l3"
+surface = "seam_audit"
+split = "dev"
+role = "buggy"
+is_negative_control = false
+smoke = true
+vintage = "smoke"
+domain = "algebra"
+subtype = "cross_section_sign_drift"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "smoke"
+
+[target]
+slug = "ms-s03-sums"
+
+[provenance]
+kind = "smoke"
+source_ref = "manuscript-l3 smoke fixture"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL"]
+finding_patterns = [["(?i)Section\\s*2|Theorem\\s*2\\.1|S_n", "(?i)n\\(n\\s*\\+\\s*1\\)|n\\(n\\s*-\\s*1\\)|sign|off"]]
+explanation = "Section 1 defines $S_n = \\sum_{k=1}^n k$, whose reversed pair sum is $2 S_n = n(n + 1)$, not $n(n - 1)$ (already fails at $n = 1$: $S_1 = 1 \\ne 0$)."

@@ -1,0 +1,46 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Distribution of Primes in Short Ratios}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Notation and Doubling Bound}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $p$ always denotes a rational prime and $\log$ denotes the natural logarithm.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/double-interval-prime slot=main/double-interval-prime:full mode=full local=61862313b13d hash=0b9d278ec2fa
+\begin{theorem}[Prime in a Doubling Interval]\label{theorem:double-interval-prime}
+For every $n \in \mathbb{N}$, there exists a prime $p$ with $n < p \le 2n$.
+\end{theorem}
+\begin{proof}
+Standard analysis of the prime-power factorization of $\binom{2n}{n}$ establishes the existence of a prime in $(n, 2n]$.
+\end{proof}
+% autocrank:end main/double-interval-prime:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

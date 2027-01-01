@@ -1,0 +1,33 @@
+schema_version = 1
+id = "ms-sa-02-symplectic-moment-sign-drift"
+suite = "manuscript-l3"
+surface = "seam_audit"
+split = "holdout"
+role = "buggy"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "symplectic_geometry"
+subtype = "cross_section_sign_convention_drift"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "human_erratum"
+forbidden_terms = ["McDuff", "Salamon", "Marsden", "Ratiu", "Cartan", "Darboux", "Arnold"]
+
+[target]
+slug = "ms-h22-symplectic-mom"
+
+[provenance]
+kind = "erratum"
+source_ref = "D. McDuff & D. Salamon, Introduction to Symplectic Topology (3rd ed., 2017), §3.1 Remark 3.4 & §5.2; Marsden & Ratiu Table 11.4.1 (comoment homomorphism vs anti-homomorphism sign convention)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "NEEDS_REVISION"]
+finding_patterns = [["(?i)Section\\s*3|Proposition\\s*3\\.1", "(?i)sign|anti-?homomorphism|-\\s*\\\\mu\\^\\*|\\\\xi_M\\(\\\\mu\\^\\*"]]
+explanation = "Section 1 and Lemma 2.1 establish $\\{F, G\\} = +X_F(G)$. In Section 3 (Proposition 3.1), after correctly computing $\\xi_M(\\mu^*(\\eta)) = -\\mu^*([\\xi, \\eta])$, the proof silently flips to the opposite convention $\\{\\mu^*(\\xi), \\mu^*(\\eta)\\} = -\\xi_M(\\mu^*(\\eta))$. Under Section 1-2's convention, $\\{\\mu^*(\\xi), \\mu^*(\\eta)\\} = +X_{\\mu^*(\\xi)}(\\mu^*(\\eta)) = +\\xi_M(\\mu^*(\\eta)) = -\\mu^*([\\xi, \\eta])$ (an anti-homomorphism, matching Lemma 2.1's $X_{\\{F,G\\}} = [X_F, X_G]$ and Lemma 2.2's $[\\xi_M, \\eta_M] = -[\\xi, \\eta]_M$), so Proposition 3.1 is false for every non-abelian $\\mathfrak{g}$."

@@ -1,0 +1,53 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Generating Functions for Finite Power Sums}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Generating Sequence and Summation Formula}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $m \ge 1$ and $n \ge 1$ denote positive integers, and formal power series identities are taken in $\mathbb{Q}[[t]]$.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/def-power-sum-coeffs slot=main/def-power-sum-coeffs:full mode=full local=31930d70400c hash=93f37ff6e75c
+\begin{definition}[Exponential Generating Sequence]\label{definition:def-power-sum-coeffs}
+The rational sequence $(b_k)_{k \ge 0}$ is defined by the formal power series identity $\frac{t}{1 - e^{-t}} = \sum_{k=0}^{\infty} b_k \frac{t^k}{k!}$ (so $b_0 = 1$ and $b_1 = +\tfrac{1}{2}$).
+\end{definition}
+% autocrank:end main/def-power-sum-coeffs:full
+
+% autocrank:begin main/power-sum-polynomial-identity slot=main/power-sum-polynomial-identity:full mode=full local=8ac90ed8b55b hash=de9521e0116b
+\begin{theorem}[Polynomial Formula for Power Sums]\label{theorem:power-sum-polynomial-identity}
+For all integers $m \ge 1$ and $n \ge 1$,
+$\sum_{j=1}^{n} j^m = \frac{1}{m + 1} \sum_{k=0}^{m} \binom{m + 1}{k} b_k \, n^{m + 1 - k}$.
+\end{theorem}
+\begin{proof}
+Extract the coefficient of $t^m / m!$ from $\sum_{j=1}^{n} e^{jt} = \frac{e^{nt} - 1}{1 - e^{-t}} = \frac{e^{nt} - 1}{t} \cdot \frac{t}{1 - e^{-t}}$.
+\end{proof}
+% autocrank:end main/power-sum-polynomial-identity:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

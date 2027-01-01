@@ -1,0 +1,24 @@
+title = "Finite Arithmetic Sums"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Notation"
+
+[[sections.items]]
+prose = "p-intro"
+setup = true
+
+[[sections.items]]
+card = "main/sum-def"
+mode = "full"
+env = "definition"
+
+[[sections]]
+id = "sec-2"
+title = "Evaluation"
+
+[[sections.items]]
+card = "main/sum-formula"
+mode = "full"
+env = "theorem"

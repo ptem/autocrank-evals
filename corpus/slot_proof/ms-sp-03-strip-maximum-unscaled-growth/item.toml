@@ -1,0 +1,35 @@
+schema_version = 1
+id = "ms-sp-03-strip-maximum-unscaled-growth"
+suite = "manuscript-l3"
+surface = "slot_proof"
+split = "holdout"
+role = "buggy"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "complex_analysis"
+subtype = "adapted_parameter_missing_rescale"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "human_erratum"
+guardrail = ["anchor_localization", "backing_hypothesis_mismatch"]
+forbidden_terms = ["Phragmen", "Lindelof", "Stein", "Shakarchi", "Conway"]
+
+[target]
+slug = "ms-h15-strip-growth"
+slot = "main/strip-boundary-domination:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "E. M. Stein & R. Shakarchi, Complex Analysis (2003), Ch. 4; J. B. Conway, Functions of One Complex Variable, Ch. VI §4 (strip half-width h requires alpha < pi/(2h); sharpness exp(e^{z/2}) on |Im z| < pi)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL"]
+valid_anchor_sets = [["PROOF:4"]]
+explanation = "The manuscript generalizes the strip to arbitrary half-width $h > 0$ without rescaling the growth threshold $\\alpha < \\frac{\\pi}{2h}$. On line 4, $\\cos(\\beta y) \\ge \\delta > 0$ on $[-h, h]$ requires $\\beta h < \\pi/2$, which fails whenever $h > \\pi/2$ and $\\alpha \\ge \\pi/(2h)$ (then $\\beta h > \\pi/2$, $\\cos(\\beta y)$ turns negative near $y = \\pm h$, and the damping explodes). The adapted statement itself is false: for $h = \\pi$ and $\\alpha = 1/2$, $f(z) = \\exp(e^{z/2})$ satisfies $|f(x \\pm i\\pi)| = 1$ on $\\partial S_\\pi$ yet $f(x) = \\exp(e^{x/2}) \\to \\infty$."

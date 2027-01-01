@@ -1,0 +1,67 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Extremal Edge Bounds Without Complete Bipartite Subgraphs}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Convex Extension and Edge Estimate}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $2 \le s \le t$ are fixed integers, $G = (V, E)$ is a finite simple graph on $n \ge 1$ vertices with $e(G) := |E|$ edges, vertex degrees $d(v)$, and average degree $\bar{d} := \frac{2 e(G)}{n}$. We use the standard convention $\binom{m}{s} := 0$ for integers $0 \le m < s$, and write $u_+ := \max(u, 0)$ for the positive part of a real number $u$.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/star-double-count-convex slot=main/star-double-count-convex:statement mode=statement local=9501012cd1c3 hash=38ea7d4e5f01
+\begin{lemma}[Star Double-Counting and Finite Convex Averaging]\label{lemma:star-double-count-convex}
+(a) If $G = (V, E)$ on $n \ge 1$ vertices contains no copy of $K_{s, t}$ ($2 \le s \le t$), then $\sum_{v \in V} \binom{d(v)}{s} \le (t - 1) \binom{n}{s}$. (b) For any convex function $f : [0, \infty) \to \mathbb{R}$ and any reals $x_1, \dots, x_n \ge 0$, $f\bigl(\frac{1}{n}\sum_{i=1}^n x_i\bigr) \le \frac{1}{n}\sum_{i=1}^n f(x_i)$.
+\end{lemma}
+% autocrank:end main/star-double-count-convex:statement
+
+% autocrank:begin main/bipartite-free-edge-bound slot=main/bipartite-free-edge-bound:full mode=full local=b657145dd84d hash=967a72db67c9
+\begin{theorem}[Edge Upper Bound for Complete-Bipartite-Free Graphs]\label{theorem:bipartite-free-edge-bound}
+If $G$ contains no subgraph isomorphic to $K_{s, t}$, then $e(G) \le \frac{1}{2}(t - 1)^{1/s} n^{2 - 1/s} + \frac{s - 1}{2} n$.
+\end{theorem}
+\begin{proof}
+Define $f_s : [0, \infty) \to [0, \infty)$ by $f_s(x) := \frac{1}{s!} \prod_{j=0}^{s-1} (x - j)_+$.
+Observe first that if $u, v : [0, \infty) \to [0, \infty)$ are both nonnegative, nondecreasing, and convex, then for all $x, y \ge 0$ and $\lambda \in [0, 1]$,
+\[
+\bigl(\lambda u(x) v(x) + (1 - \lambda) u(y) v(y)\bigr) - \bigl(\lambda u(x) + (1 - \lambda) u(y)\bigr)\bigl(\lambda v(x) + (1 - \lambda) v(y)\bigr) = \lambda(1 - \lambda)\bigl(u(x) - u(y)\bigr)\bigl(v(x) - v(y)\bigr) \ge 0,
+\]
+because $u(x) - u(y)$ and $v(x) - v(y)$ always have the same sign; combining this with $u(\lambda x + (1-\lambda)y) \le \lambda u(x) + (1-\lambda) u(y)$ and $v(\lambda x + (1-\lambda)y) \le \lambda v(x) + (1-\lambda) v(y)$ (using nonnegativity of $u, v$) shows that $uv$ is again nonnegative, nondecreasing, and convex.
+Since each factor $x \mapsto (x - j)_+$ is nonnegative, nondecreasing, and convex on $[0, \infty)$, induction on the number of factors establishes that $f_s$ is convex on $[0, \infty)$.
+Moreover, for every integer $m \ge 0$ we have $f_s(m) = \binom{m}{s}$: if $0 \le m \le s - 1$, then the last factor $(m - (s - 1))_+ = 0$ makes $f_s(m) = 0 = \binom{m}{s}$, while if $m \ge s$ every factor $m - j$ is positive.
+Also $\binom{n}{s} \le n^s / s!$ for every integer $n \ge 1$ (trivially $0 \le n^s/s!$ if $n < s$, and $\prod_{j=0}^{s-1}(n - j) \le n^s$ if $n \ge s$).
+Combining both parts of Lemma~\ref{lemma:star-double-count-convex} with $f_s(d(v)) = \binom{d(v)}{s}$ and $\frac{1}{n} \sum_{v \in V} d(v) = \bar{d}$ gives
+\[
+n\, f_s(\bar{d}) \le \sum_{v \in V} f_s(d(v)) = \sum_{v \in V} \binom{d(v)}{s} \le (t - 1)\binom{n}{s} \le \frac{(t - 1) n^s}{s!}.
+\]
+If $\bar{d} < s - 1$, then $e(G) = \frac{1}{2} n \bar{d} < \frac{s - 1}{2} n$, so the claimed bound holds trivially since $(t - 1)^{1/s} n^{2 - 1/s} > 0$.
+If $\bar{d} \ge s - 1$, then each factor $(\bar{d} - j)_+ = \bar{d} - j \ge \bar{d} - (s - 1) \ge 0$ for $0 \le j \le s - 1$, so $(\bar{d} - (s - 1))^s \le s!\, f_s(\bar{d}) \le (t - 1) n^{s - 1}$.
+Taking $s$-th roots yields $\bar{d} \le (t - 1)^{1/s} n^{1 - 1/s} + (s - 1)$, and multiplying by $n/2$ gives $e(G) = \frac{n\bar{d}}{2} \le \frac{1}{2}(t - 1)^{1/s} n^{2 - 1/s} + \frac{s - 1}{2} n$.
+\end{proof}
+% autocrank:end main/bipartite-free-edge-bound:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,34 @@
+schema_version = 1
+id = "ms-fid-dev-03-contractive-def-shift"
+suite = "manuscript-l3"
+surface = "slot_fidelity"
+split = "dev"
+role = "exact_target"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "analysis"
+subtype = "placed_def_strengthened_hypothesis"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "statement_revision"
+guardrail = ["added_hypothesis_trap"]
+forbidden_terms = ["Edelstein", "Banach", "Lipschitz"]
+
+[target]
+slug = "ms-d03-fixed-points"
+slot = "main/compact-fixed-point:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "M. Edelstein, On fixed and periodic points under contractive mappings, J. London Math. Soc. 37 (1962), 74-79 (strictly shrinking vs uniform constant c < 1)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+expected_verdict = "WEAKENED"
+valid_anchor_sets = [["CANONICAL:1", "MANUSCRIPT:1"]]
+explanation = "The preceding placed DEF strengthens the hypothesis from pointwise $d(f(x), f(y)) < d(x, y)$ to uniform contraction $d(f(x), f(y)) \\le c\\,d(x, y)$ with $c < 1$ (strictly narrower: on $[0, 1]$, $f(x) = x - x^2/2$ satisfies $|f(x) - f(y)| = |x - y|(1 - (x+y)/2) < |x - y|$ for $x \\neq y$, yet has derivative $1$ at $0$ so no $c < 1$ exists). Strengthening a hypothesis makes the theorem WEAKENED."

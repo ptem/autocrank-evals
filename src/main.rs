@@ -7,8 +7,10 @@ use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 
 use autocrank_evals::compare::format_comparison;
-use autocrank_evals::eval_type::{EvalTypeId, EvalTypeRegistry};
-use autocrank_evals::materialize::{MaterializeOptions, materialize_item};
+use autocrank_evals::eval_type::{EvalTypeId, EvalTypeRegistry, render_invoke_argv};
+use autocrank_evals::materialize::{
+    MaterializeOptions, build_materialize_vars, materialize_item, run_validate_commands,
+};
 use autocrank_evals::matrix::{MatrixRunOptions, run_matrix};
 use autocrank_evals::oracle::{DEFAULT_ORACLE_TIMEOUT_SECS, run_oracle_self_test};
 use autocrank_evals::runner::{EvalMode, RunOptions, check_bwrap_preflight, run_suite};
@@ -398,6 +400,19 @@ fn cmd_validate(args: ValidateArgs) -> Result<()> {
             errors.push(format!("{}: {err}", item.id));
         }
 
+        let mut dry_vars = build_materialize_vars(item, &std::path::PathBuf::from("/tmp/ws"));
+        dry_vars.driver = Some("validate-driver".to_owned());
+        dry_vars.referee_driver = Some("validate-referee".to_owned());
+        dry_vars.effort = Some("high".to_owned());
+        dry_vars.eval_mode = Some("off".to_owned());
+        dry_vars.max_eval_rounds = Some(3);
+        if let Err(err) = render_invoke_argv(spec, &dry_vars) {
+            errors.push(format!(
+                "{}: invoke template missing required target fields: {err}",
+                item.id
+            ));
+        }
+
         let mut variants = vec![Variant::Canonical];
         if item.has_alpha_rename_variant {
             variants.push(Variant::AlphaRename);
@@ -407,20 +422,16 @@ fn cmd_validate(args: ValidateArgs) -> Result<()> {
             let tmp = tempfile::Builder::new()
                 .prefix(&format!("ac-eval-val-{}-", item.id))
                 .tempdir()?;
-            let mat = match materialize_item(
-                spec,
-                item,
-                tmp.path(),
-                &MaterializeOptions {
-                    autocrank_bin: &autocrank_bin,
-                    variant,
-                    eval_mode: "off",
-                    max_eval_rounds: 3,
-                    drivers_toml: None,
-                    allow_api_billing: false,
-                    extra_scrub_env_vars: &[],
-                },
-            ) {
+            let mat_opts = MaterializeOptions {
+                autocrank_bin: &autocrank_bin,
+                variant,
+                eval_mode: "off",
+                max_eval_rounds: 3,
+                drivers_toml: None,
+                allow_api_billing: false,
+                extra_scrub_env_vars: &[],
+            };
+            let mat = match materialize_item(spec, item, tmp.path(), &mat_opts) {
                 Ok(m) => m,
                 Err(err) => {
                     errors.push(format!(
@@ -447,6 +458,8 @@ fn cmd_validate(args: ValidateArgs) -> Result<()> {
                     item.id
                 ));
             }
+
+            errors.extend(run_validate_commands(spec, item, &mat, &mat_opts)?);
         }
     }
 

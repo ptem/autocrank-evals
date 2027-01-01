@@ -1,0 +1,32 @@
+schema_version = 1
+id = "ms-sa-10-subspace-rotation-population-gap"
+suite = "manuscript-l3"
+surface = "seam_audit"
+split = "holdout"
+role = "control"
+is_negative_control = true
+smoke = false
+vintage = "modern"
+domain = "numerical_linear_algebra"
+subtype = "valid_two_regime_perturbation_chain"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "valid_control"
+forbidden_terms = ["Davis", "Kahan", "Weyl", "Sylvester", "Procrustes", "Courant", "Fischer", "Samworth", "Stewart", "Frobenius"]
+
+[target]
+slug = "ms-h34-subspace-pop"
+
+[provenance]
+kind = "erratum"
+source_ref = "Y. Yu, T. Wang & R. J. Samworth, A useful variant of the Davis-Kahan theorem for statisticians, Biometrika 102(2) (2015), 315-323, Theorem 2"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Completely airtight 3-section contrast twin to ms-sa-09. Explicitly certifies $\\delta_{\\mathrm{mix}} > \\gamma/2 > 0$ via Lemma 1.1(b) when $\\|E\\|_2 < \\gamma/2$ before invoking Theorem 2.1, and closes the complementary regime $\\|E\\|_2 \\ge \\gamma/2$ unconditionally via $s(V, \\tilde{V}) \\le \\sqrt{r} \\le 2\\sqrt{r}\\|E\\|_2/\\gamma$."

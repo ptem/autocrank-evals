@@ -1,0 +1,32 @@
+schema_version = 1
+id = "ms-sa-dev-03-monotone-subseq-perturb"
+suite = "manuscript-l3"
+surface = "seam_audit"
+split = "dev"
+role = "control"
+is_negative_control = true
+smoke = false
+vintage = "classic"
+domain = "combinatorics"
+subtype = "valid_perturbation_glue"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "valid_control"
+forbidden_terms = ["Erdos", "Szekeres", "Seidenberg"]
+
+[target]
+slug = "ms-d12-monotone-seq"
+
+[provenance]
+kind = "erratum"
+source_ref = "P. Erdos & G. Szekeres, Compositio Math. 2 (1935), 463-470; A. Seidenberg, J. London Math. Soc. 34 (1959), 352"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Completely airtight 3-section paper. Handles the all-equal boundary case explicitly, proves pairwise distinctness of $y_k = x_k + k\\varepsilon$, verifies both tie-breaking implications in the exact direction matching nondecreasing vs strictly decreasing, and satisfies all hypotheses of Lemma 2.1."

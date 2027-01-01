@@ -1,0 +1,34 @@
+title = "Polygon Dissections and Nonassociative Products"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Combinatorial Numbers"
+
+[[sections.items]]
+prose = "p-s1"
+setup = true
+
+[[sections]]
+id = "sec-2"
+title = "Polygon Triangulations"
+
+[[sections.items]]
+prose = "p-s2"
+
+[[sections.items]]
+card = "main/polygon-triangulations"
+mode = "full"
+env = "proposition"
+
+[[sections]]
+id = "sec-3"
+title = "Parenthesizations of Products"
+
+[[sections.items]]
+prose = "p-s3"
+
+[[sections.items]]
+card = "main/parenthesization-count"
+mode = "full"
+env = "theorem"

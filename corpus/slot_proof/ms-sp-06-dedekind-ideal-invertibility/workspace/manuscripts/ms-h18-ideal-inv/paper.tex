@@ -1,0 +1,66 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Invertibility of Ideals in One-Dimensional Domains}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Ideal Inversion}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $R$ denotes an integrally closed integral domain with the ascending chain condition on ideals in which every nonzero prime ideal is maximal, $K$ denotes its fraction field, and for any nonzero ideal $\mathfrak{a} \subseteq R$ we set $\mathfrak{a}^{-1} := \{x \in K : x \mathfrak{a} \subseteq R\}$.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/integrality-determinant slot=main/integrality-determinant:statement mode=statement local=2a1b2877ff77 hash=aab551258f9f
+\begin{lemma}[Integrality via Finitely Generated Invariant Submodules]\label{lemma:integrality-determinant}
+Let $R$ be an integrally closed integral domain with fraction field $K$. If $x \in K$ satisfies $x M \subseteq M$ for a nonzero finitely generated $R$-submodule $M \subseteq K$, then $x \in R$.
+\end{lemma}
+% autocrank:end main/integrality-determinant:statement
+
+% autocrank:begin main/nonzero-ideal-invertible slot=main/nonzero-ideal-invertible:full mode=full local=8723b77a16e3 hash=04edbf80edb9
+\begin{theorem}[Invertibility of All Nonzero Ideals]\label{theorem:nonzero-ideal-invertible}
+Every nonzero ideal $\mathfrak{a} \subseteq R$ satisfies $\mathfrak{a} \mathfrak{a}^{-1} = R$.
+\end{theorem}
+\begin{proof}
+We first show that every nonzero ideal $\mathfrak{b} \subseteq R$ contains a finite product of nonzero prime ideals (taking the empty product to be $R$).
+Otherwise, by the ascending chain condition on ideals, there is a maximal counterexample $\mathfrak{b} \subsetneq R$.
+Then $\mathfrak{b}$ is not prime, so there exist $x, y \in R \setminus \mathfrak{b}$ with $xy \in \mathfrak{b}$; by maximality both $\mathfrak{b} + (x)$ and $\mathfrak{b} + (y)$ contain products of nonzero prime ideals, hence so does their product $(\mathfrak{b} + (x))(\mathfrak{b} + (y)) \subseteq \mathfrak{b}$, a contradiction.
+Next, let $\mathfrak{p} \subset R$ be any nonzero prime (hence maximal) ideal, and pick a nonzero element $a \in \mathfrak{p}$.
+Choose a minimal integer $r \ge 1$ such that $(a)$ contains a product $\mathfrak{p}_1 \cdots \mathfrak{p}_r$ of nonzero prime ideals.
+Since $\mathfrak{p}_1 \cdots \mathfrak{p}_r \subseteq (a) \subseteq \mathfrak{p}$ and $\mathfrak{p}$ is prime, some factor satisfies $\mathfrak{p}_i \subseteq \mathfrak{p}$, whence $\mathfrak{p}_i = \mathfrak{p}$ by maximality of $\mathfrak{p}_i$.
+By minimality of $r$, the product $\prod_{j \neq i} \mathfrak{p}_j$ (interpreted as $R$ when $r = 1$) is not contained in $(a)$; pick $b \in \prod_{j \neq i} \mathfrak{p}_j \setminus (a)$.
+Then $b\mathfrak{p} \subseteq \mathfrak{p}_1 \cdots \mathfrak{p}_r \subseteq (a)$, so $x := b/a \in \mathfrak{p}^{-1} \setminus R$.
+Observe that $\mathfrak{p} \subseteq \mathfrak{p}\mathfrak{p}^{-1} \subseteq R$. Since $\mathfrak{p}$ is a nonzero finitely generated $R$-module and $x \in \mathfrak{p}^{-1} \setminus R$, Lemma~\ref{lemma:integrality-determinant} rules out $x\mathfrak{p} \subseteq \mathfrak{p}$, hence $\mathfrak{p}\mathfrak{p}^{-1} \neq \mathfrak{p}$; maximality of $\mathfrak{p}$ therefore forces $\mathfrak{p}\mathfrak{p}^{-1} = R$.
+Finally, suppose for contradiction that the set of nonzero ideals $\mathfrak{a} \subseteq R$ with $\mathfrak{a}\mathfrak{a}^{-1} \neq R$ is nonempty, and choose a maximal such ideal $\mathfrak{a}$.
+Since $R R^{-1} = R$, we have $\mathfrak{a} \subsetneq R$, so $\mathfrak{a}$ is contained in some nonzero maximal ideal $\mathfrak{p}$.
+Then $\mathfrak{a} \subseteq \mathfrak{a}\mathfrak{p}^{-1} \subseteq \mathfrak{p}\mathfrak{p}^{-1} = R$, so $\mathfrak{a}\mathfrak{p}^{-1}$ is an ideal of $R$.
+If $\mathfrak{a}\mathfrak{p}^{-1} = \mathfrak{a}$, then every $x \in \mathfrak{p}^{-1}$ would satisfy $x\mathfrak{a} \subseteq \mathfrak{a}$, forcing $\mathfrak{p}^{-1} \subseteq R$ by Lemma~\ref{lemma:integrality-determinant} (as $\mathfrak{a}$ is nonzero and finitely generated), contradicting $\mathfrak{p}^{-1} \supsetneq R$.
+Hence $\mathfrak{a} \subsetneq \mathfrak{a}\mathfrak{p}^{-1} \subseteq R$. By maximality of $\mathfrak{a}$, the ideal $\mathfrak{c} := \mathfrak{a}\mathfrak{p}^{-1}$ satisfies $\mathfrak{c}\mathfrak{c}^{-1} = R$.
+Since $\mathfrak{p}^{-1}\mathfrak{c}^{-1}\mathfrak{a} = \mathfrak{c}^{-1}\mathfrak{c} = R$, we have $\mathfrak{p}^{-1}\mathfrak{c}^{-1} \subseteq \mathfrak{a}^{-1}$, giving $R = \mathfrak{a}(\mathfrak{p}^{-1}\mathfrak{c}^{-1}) \subseteq \mathfrak{a}\mathfrak{a}^{-1} \subseteq R$, contradicting $\mathfrak{a}\mathfrak{a}^{-1} \neq R$.
+\end{proof}
+% autocrank:end main/nonzero-ideal-invertible:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

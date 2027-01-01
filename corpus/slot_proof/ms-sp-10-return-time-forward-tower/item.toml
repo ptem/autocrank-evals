@@ -1,0 +1,35 @@
+schema_version = 1
+id = "ms-sp-10-return-time-forward-tower"
+suite = "manuscript-l3"
+surface = "slot_proof"
+split = "holdout"
+role = "buggy"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "ergodic_theory"
+subtype = "dropped_invertibility_forward_tower"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "human_erratum"
+guardrail = ["anchor_localization", "backing_hypothesis_mismatch"]
+forbidden_terms = ["Kac", "Poincare", "Kakutani", "Rokhlin", "Petersen", "Einsiedler", "Thomas Ward", "Walters"]
+
+[target]
+slug = "ms-h30-return-int"
+slot = "main/mean-return-time-measure:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "M. Kac, Bull. Amer. Math. Soc. 53 (1947), 1002-1010; K. Petersen, Ergodic Theory (1983), §2.4 (forward-image tower fails for non-invertible measure-preserving maps such as x -> 2x mod 1)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+valid_anchor_sets = [["PROOF:3", "PROOF:4", "PROOF:5", "PROOF:6"]]
+explanation = "Lines 3-6 replace the preimage recursion by forward-image tower sets $C_k := T^k(R_k)$, which fails completely without invertibility/bimeasurability of $T$: (1) forward images $T^k(R_k)$ need not be measurable; (2) $\\mu(T^k(R_k)) = \\mu(R_k)$ fails for non-injective $T$; (3) pairwise disjointness fails (if $T^j(x) = T^k(x')$ without injectivity, $T^{k-j}(x')$ need not equal $x$); and (4) the forward tower need not cover $U_A$ if $T$ is non-surjective. Concrete counterexample: $X = [0,1)$, $T(x) = 2x \\bmod 1$, $A = [0, 1/2)$, where $R_1 = [1/4, 1/2)$ has $\\mu(R_1) = 1/4$ while $C_1 = T(R_1) = [1/2, 1)$ has $\\mu(C_1) = 1/2 \\neq 1/4$ and $C_2 = T^2([3/8, 1/2)) = [1/2, 1) = C_1$."

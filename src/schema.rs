@@ -245,6 +245,10 @@ pub struct GroundTruth {
     pub expected_subchecks: BTreeMap<String, String>,
     #[serde(default)]
     pub valid_anchor_sets: Vec<Vec<String>>,
+    /// Optional OR-of-AND regex groups checked against finding sections (`Must fix:` / `Findings:`)
+    /// to verify bug localization on surfaces without `[TAG:L]` line anchors (e.g. `seam_audit`).
+    #[serde(default)]
+    pub finding_patterns: Vec<Vec<String>>,
     #[serde(default)]
     pub explanation: String,
     #[serde(default)]
@@ -730,6 +734,16 @@ fn validate_ground_truth(
         Regex::new(pat).with_context(|| {
             format!("{label}: invalid regex `{pat}` in ground_truth.abstain_reason_patterns")
         })?;
+    }
+    for group in &gt.finding_patterns {
+        if group.is_empty() {
+            bail!("{label}: ground_truth.finding_patterns must not contain an empty group");
+        }
+        for pat in group {
+            Regex::new(pat).with_context(|| {
+                format!("{label}: invalid regex `{pat}` in ground_truth.finding_patterns")
+            })?;
+        }
     }
     for (gi, group) in gt.valid_anchor_sets.iter().enumerate() {
         if group.is_empty() {
@@ -1722,10 +1736,20 @@ pub fn check_anonymization(item: &BenchmarkItem) -> Result<Vec<String>> {
             }
             for root in scan_roots {
                 for path in walk_files_sorted(&root)? {
+                    let rel = to_posix_rel(&path, &item.item_dir);
+                    let rel_lower = rel.to_ascii_lowercase();
+                    for term in &item.forbidden_terms {
+                        let needle = term.trim();
+                        if !needle.is_empty() && rel_lower.contains(&needle.to_ascii_lowercase()) {
+                            findings.push(format!(
+                                "{}:{rel}: path matched forbidden_term ({needle:?})",
+                                item.id
+                            ));
+                        }
+                    }
                     let Ok(text) = fs::read_to_string(&path) else {
                         continue;
                     };
-                    let rel = to_posix_rel(&path, &item.item_dir);
                     scan_text_for_anonymization(item, &rel, &text, &mut findings);
                 }
             }

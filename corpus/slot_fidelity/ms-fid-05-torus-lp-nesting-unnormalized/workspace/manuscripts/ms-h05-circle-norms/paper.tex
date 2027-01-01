@@ -1,0 +1,48 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Integrability Norms on Periodic Domains}
+% autocrank:preamble-end
+\newcommand{\Tnorm}[2]{\left(\int_0^{2\pi} |#1(t)|^{#2}\,dt\right)^{1/#2}}
+
+\begin{document}
+\maketitle
+
+\section{Periodic Norm Comparison}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $\mathbb{T} := \mathbb{R}/2\pi\mathbb{Z}$ denotes the circle of circumference $2\pi$, identified with $[0, 2\pi)$ equipped with Lebesgue measure $dt$.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/circle-norm-nesting slot=main/circle-norm-nesting:full mode=full local=00b1fd7f3f76 hash=374a83e2dd53
+\begin{proposition}[Monotonicity of Circle $L^p$ Norms]\label{proposition:circle-norm-nesting}
+Let $1 \le p < q < \infty$.
+For every measurable function $f : \mathbb{T} \to \mathbb{C}$, we have $\Tnorm{f}{p} \le \Tnorm{f}{q}$.
+\end{proposition}
+\begin{proof}
+By convexity of $u \mapsto u^{q/p}$ applied to $|f|^p$ on $[0, 2\pi]$, the $L^p$ norm is bounded by the $L^q$ norm.
+\end{proof}
+% autocrank:end main/circle-norm-nesting:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

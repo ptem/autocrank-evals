@@ -1,0 +1,39 @@
+title = "Incidence Determinants and Spanning Trees"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Oriented Incidence Factorization"
+
+[[sections.items]]
+prose = "p-s1"
+setup = true
+
+[[sections]]
+id = "sec-2"
+title = "Determinants of Reduced Submatrices"
+
+[[sections.items]]
+prose = "p-s2"
+
+[[sections.items]]
+card = "main/cycle-zero-det"
+mode = "full"
+env = "lemma"
+
+[[sections.items]]
+card = "main/tree-unimodular-det"
+mode = "full"
+env = "lemma"
+
+[[sections]]
+id = "sec-3"
+title = "Principal Minor Formula"
+
+[[sections.items]]
+prose = "p-s3"
+
+[[sections.items]]
+card = "main/spanning-tree-minor"
+mode = "full"
+env = "theorem"

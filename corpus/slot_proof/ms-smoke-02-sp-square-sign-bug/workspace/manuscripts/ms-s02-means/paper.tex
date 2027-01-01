@@ -1,0 +1,55 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Quadratic Inequalities}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Main Inequality}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this note, $a$ and $b$ denote arbitrary real numbers.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/real-sq-nonneg slot=main/real-sq-nonneg:statement mode=statement local=f69c4c00869f hash=4fafb1fe577f
+\begin{lemma}[Nonnegativity of Real Squares]\label{lemma:real-sq-nonneg}
+For every real number $t \in \mathbb{R}$, we have $t^2 \ge 0$.
+\end{lemma}
+% autocrank:end main/real-sq-nonneg:statement
+
+% autocrank:begin main/am-gm-two slot=main/am-gm-two:full mode=full local=1a810f157244 hash=09b91e3ee461
+\begin{proposition}[Two-Variable Mean Inequality]\label{proposition:am-gm-two}
+For all $a, b \in \mathbb{R}$, we have $a^2 + b^2 \ge 2ab$.
+\end{proposition}
+\begin{proof}
+Consider the difference $t = a - b \in \mathbb{R}$.
+By Lemma~\ref{lemma:real-sq-nonneg}, we know that $t^2 \ge 0$.
+Expanding the square gives $(a - b)^2 = a^2 + 2ab + b^2 \ge 0$.
+Rearranging this inequality immediately yields $a^2 + b^2 \ge 2ab$.
+\end{proof}
+% autocrank:end main/am-gm-two:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,34 @@
+title = "Tail Decay and Weighted Means of Convergent Series"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Conventions"
+
+[[sections.items]]
+prose = "p-conv"
+setup = true
+
+[[sections]]
+id = "sec-2"
+title = "Pointwise Tail Estimate"
+
+[[sections.items]]
+prose = "p-s2"
+
+[[sections.items]]
+card = "main/tail-decay"
+mode = "full"
+env = "lemma"
+
+[[sections]]
+id = "sec-3"
+title = "Average Decay for Square-Summable Sequences"
+
+[[sections.items]]
+prose = "p-s3"
+
+[[sections.items]]
+card = "main/weighted-average-zero"
+mode = "full"
+env = "theorem"

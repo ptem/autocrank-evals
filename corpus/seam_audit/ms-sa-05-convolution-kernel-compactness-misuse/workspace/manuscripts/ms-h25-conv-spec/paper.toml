@@ -1,0 +1,34 @@
+title = "Spectral Decomposition of Smooth Integral Operators"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Integral Operators and Boundedness"
+
+[[sections.items]]
+prose = "p-s1"
+setup = true
+
+[[sections]]
+id = "sec-2"
+title = "Smooth Even Convolution Kernels"
+
+[[sections.items]]
+prose = "p-s2"
+
+[[sections.items]]
+card = "main/convolution-slice-bound"
+mode = "full"
+env = "proposition"
+
+[[sections]]
+id = "sec-3"
+title = "Compactness and Spectral Basis"
+
+[[sections.items]]
+prose = "p-s3"
+
+[[sections.items]]
+card = "main/convolution-eigenbasis-claim"
+mode = "full"
+env = "theorem"

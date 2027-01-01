@@ -1,0 +1,73 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Quasi-Coherent Direct Images on Schemes}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Scheme Conventions}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-s1
+All rings are commutative with $1$. A morphism of schemes $f : X \to Y$ is \emph{quasi-compact} if the preimage of every affine open subscheme of $Y$ is quasi-compact, and \emph{quasi-separated} if its diagonal $\Delta_{X/Y} : X \to X \times_Y X$ is quasi-compact. On an affine scheme $Y = \operatorname{Spec} A$, an $\mathcal{O}_Y$-module $\mathcal{G}$ is quasi-coherent (equivalently $\mathcal{G} \cong \widetilde{\Gamma(Y, \mathcal{G})}$) if and only if for every $a \in A$ the restriction map induces an isomorphism $\Gamma(Y, \mathcal{G})_a \xrightarrow{\sim} \Gamma(D(a), \mathcal{G})$.
+% autocrank:end-prose p-s1
+
+\section{Direct Images Along Finiteness Morphisms}
+\label{ac-sec:sec-2}
+
+% autocrank:prose p-s2
+We first establish preservation of quasi-coherence under morphisms satisfying both finiteness conditions.
+% autocrank:end-prose p-s2
+
+% autocrank:begin main/qcqs-pushforward-qcoh slot=main/qcqs-pushforward-qcoh:full mode=full local=d0755ecab2bd hash=dbbafc791157
+\begin{theorem}[Direct Image Along Quasi-Compact Quasi-Separated Morphisms]\label{theorem:qcqs-pushforward-qcoh}
+Let $f : X \to Y$ be a quasi-compact and quasi-separated morphism of schemes, and let $\mathcal{F}$ be a quasi-coherent $\mathcal{O}_X$-module. Then the direct image $f_* \mathcal{F}$ is a quasi-coherent $\mathcal{O}_Y$-module.
+\end{theorem}
+\begin{proof}
+The question is local on $Y$, so we may assume $Y = \operatorname{Spec} A$ is affine. Since $f$ is quasi-compact, $X = f^{-1}(Y)$ is covered by finitely many affine open subschemes $U_1, \dots, U_r$. Because $f$ is quasi-separated, each intersection $U_i \cap U_j$ is quasi-compact and therefore covered by finitely many affine open subschemes $V_{ijk}$ ($1 \le k \le m_{ij}$). For every $a \in A$, the sheaf condition on the cover $\{U_i\}$ yields an exact sequence
+\[
+0 \to \Gamma(X, \mathcal{F}) \to \prod_{i=1}^r \Gamma(U_i, \mathcal{F}) \rightrightarrows \prod_{i,j,k} \Gamma(V_{ijk}, \mathcal{F})
+\]
+and an analogous exact sequence over $f^{-1}(D(a))$ with each open set replaced by its intersection with $f^{-1}(D(a))$. Since each $U_i$ and $V_{ijk}$ is affine and $\mathcal{F}$ is quasi-coherent, we have $\Gamma(U_i \cap f^{-1}(D(a)), \mathcal{F}) \cong \Gamma(U_i, \mathcal{F})_a$ and similarly on $V_{ijk}$. Because localization at $a$ is exact and commutes with \emph{finite} products, tensoring the global exact sequence with $A_a$ produces an isomorphism $\Gamma(X, \mathcal{F})_a \xrightarrow{\sim} \Gamma(f^{-1}(D(a)), \mathcal{F}) = \Gamma(D(a), f_* \mathcal{F})$ for every $a \in A$. Thus $f_* \mathcal{F} \cong \widetilde{\Gamma(X, \mathcal{F})}$ is quasi-coherent.
+\end{proof}
+% autocrank:end main/qcqs-pushforward-qcoh:full
+
+\section{Application to Infinite Disjoint Unions}
+\label{ac-sec:sec-3}
+
+% autocrank:prose p-s3
+We next apply Section~2 to a countable disjoint union of affine schemes over an affine base.
+% autocrank:end-prose p-s3
+
+% autocrank:begin main/infinite-coproduct-pushforward slot=main/infinite-coproduct-pushforward:full mode=full local=10e995403e43 hash=0d8d51a00db0
+\begin{theorem}[Direct Image From Countable Disjoint Unions of Affine Schemes]\label{theorem:infinite-coproduct-pushforward}
+Let $Y = \operatorname{Spec} A$ be an affine scheme, let $\{X_n = \operatorname{Spec} B_n\}_{n \ge 1}$ be a countable family of affine $Y$-schemes with structure morphisms $f_n : X_n \to Y$, and let $f : X := \coprod_{n=1}^{\infty} X_n \to Y$ be the induced morphism on their disjoint union. For any quasi-coherent $\mathcal{O}_X$-module $\mathcal{F}$, the direct image $f_* \mathcal{F}$ is quasi-coherent on $Y$ and isomorphic to $\widetilde{M}$, where $M := \prod_{n=1}^{\infty} \Gamma(X_n, \mathcal{F}|_{X_n})$.
+\end{theorem}
+\begin{proof}
+First verify that $f$ is separated (and hence quasi-separated): the diagonal $\Delta_{X/Y} : X \to X \times_Y X = \coprod_{m,n \ge 1} (X_m \times_Y X_n)$ maps each component $X_n$ via the diagonal $\Delta_{X_n/Y} : X_n \to X_n \times_Y X_n$, which is a closed immersion because $X_n$ and $Y$ are affine, and misses all cross-components $X_m \times_Y X_n$ ($m \neq n$), which are open and closed in $X \times_Y X$. Thus $\Delta_{X/Y}$ is a closed immersion, so $f$ is separated and therefore quasi-separated. Applying Theorem~\ref{theorem:qcqs-pushforward-qcoh} yields that $f_* \mathcal{F}$ is quasi-coherent on $Y = \operatorname{Spec} A$. Since $\Gamma(Y, f_* \mathcal{F}) = \Gamma(X, \mathcal{F}) = \prod_{n=1}^{\infty} \Gamma(X_n, \mathcal{F}|_{X_n}) = M$, we conclude $f_* \mathcal{F} \cong \widetilde{M}$.
+\end{proof}
+% autocrank:end main/infinite-coproduct-pushforward:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

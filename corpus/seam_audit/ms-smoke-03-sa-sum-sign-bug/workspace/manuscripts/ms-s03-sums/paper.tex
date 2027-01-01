@@ -1,0 +1,55 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Finite Arithmetic Sums}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Notation}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-intro
+We examine finite sums of consecutive positive integers and record an explicit formula for their values.
+% autocrank:end-prose p-intro
+
+% autocrank:begin main/sum-def slot=main/sum-def:full mode=full local=c84e9b7f2d0e hash=a612105bdf3a
+\begin{definition}[Triangular Sum]\label{definition:sum-def}
+For every positive integer $n \ge 1$, define $S_n := \sum_{k=1}^{n} k$.
+\end{definition}
+% autocrank:end main/sum-def:full
+
+\section{Evaluation}
+\label{ac-sec:sec-2}
+
+% autocrank:begin main/sum-formula slot=main/sum-formula:full mode=full local=06f4c8e3d34f hash=f89907675386
+\begin{theorem}[Closed Form for Triangular Sums]\label{theorem:sum-formula}
+For every integer $n \ge 1$, $S_n = \frac{n(n - 1)}{2}$.
+\end{theorem}
+\begin{proof}
+Adding $S_n$ to its reversal gives $2 S_n = n(n - 1)$, so $S_n = n(n - 1)/2$.
+\end{proof}
+% autocrank:end main/sum-formula:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

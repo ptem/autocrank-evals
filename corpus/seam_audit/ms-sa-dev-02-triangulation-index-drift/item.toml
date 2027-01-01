@@ -1,0 +1,33 @@
+schema_version = 1
+id = "ms-sa-dev-02-triangulation-index-drift"
+suite = "manuscript-l3"
+surface = "seam_audit"
+split = "dev"
+role = "buggy"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "combinatorics"
+subtype = "cross_section_index_drift"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "human_erratum"
+forbidden_terms = ["Catalan", "Stanley", "Euler", "Segner"]
+
+[target]
+slug = "ms-d11-triangulations"
+
+[provenance]
+kind = "erratum"
+source_ref = "R. P. Stanley, Enumerative Combinatorics Vol. 2, Exercise 6.19(a)-(b) (triangulations of an (m+2)-gon vs full parenthesizations of n factors = C_{n-1})"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "NEEDS_REVISION"]
+finding_patterns = [["(?i)Section\\s*3|Theorem\\s*3\\.1", "(?i)n\\s*\\+\\s*1|n\\s*-\\s*1|C_\\{?n-1\\}?|off\\s*by\\s*one|n\\s*=\\s*2|n\\s*=\\s*3"]]
+explanation = "Section 3 labels $n$ sides by the factors $x_1, \\dots, x_n$ and $1$ base edge by the output, which gives an $(n + 1)$-gon, NOT an $(n + 2)$-gon. Applying Proposition 2.1 with $m + 2 = n + 1$ yields $m = n - 1$ and $C_{n-1}$ parenthesizations (at $n = 3$, there are $2 = C_2$ parenthesizations $(x_1 x_2)x_3$ and $x_1(x_2 x_3)$, whereas $C_3 = 5$)."

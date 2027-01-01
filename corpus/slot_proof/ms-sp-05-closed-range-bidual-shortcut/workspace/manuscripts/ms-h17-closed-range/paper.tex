@@ -1,0 +1,61 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Duality of Closed Operator Ranges}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Main Duality Equivalence}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $X$ and $Y$ denote real or complex complete normed vector spaces, $B_E := \{e \in E : \|e\| \le 1\}$ denotes the closed unit ball of a normed space $E$, $T^* : Y^* \to X^*$ denotes the dual operator of $T \in B(X, Y)$, and $J_X : X \hookrightarrow X^{**}$, $J_Y : Y \hookrightarrow Y^{**}$ denote the canonical isometric embeddings into the biduals.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/open-mapping-inverse slot=main/open-mapping-inverse:statement mode=statement local=73e52639dbe9 hash=29b30f235e5e
+\begin{proposition}[Bounded Inverse and Functional Extension]\label{proposition:open-mapping-inverse}
+Every continuous linear surjection $S : E \to F$ between complete normed spaces is open (there exists $c > 0$ with $S(B_E) \supseteq c B_F$), and every bounded linear functional on a subspace of a normed space extends to the whole space with the same norm.
+\end{proposition}
+% autocrank:end main/open-mapping-inverse:statement
+
+% autocrank:begin main/closed-range-duality slot=main/closed-range-duality:full mode=full local=2a04650fd4c6 hash=ad30857e7fb2
+\begin{theorem}[Equivalence of Closed Range for an Operator and Its Dual]\label{theorem:closed-range-duality}
+For any bounded linear operator $T \in B(X, Y)$, $\operatorname{Ran}(T)$ is closed in $Y$ if and only if $\operatorname{Ran}(T^*)$ is closed in $X^*$.
+\end{theorem}
+\begin{proof}
+Suppose first that $Z := \operatorname{Ran}(T)$ is closed in $Y$.
+Then $Z$ is a complete normed space and $T : X \to Z$ is a continuous linear surjection, so Proposition~\ref{proposition:open-mapping-inverse} gives $c > 0$ such that $T(B_X) \supseteq c B_Z$.
+Let $x^* \in \overline{\operatorname{Ran}(T^*)}$, and pick $y_n^* \in Y^*$ with $T^* y_n^* \to x^*$.
+For every $x \in X$ and every $u \in \ker(T)$, we have $\langle x^*, u \rangle = \lim_n \langle y_n^*, Tu \rangle = 0$, so $y_0^*(Tx) := \langle x^*, x \rangle$ is a well-defined linear functional on $Z$.
+Moreover, for each $z \in Z$ with $\|z\| \le c$, there exists $x \in B_X$ with $Tx = z$, whence $|y_0^*(z)| = |\langle x^*, x \rangle| \le \|x^*\|$, so $\|y_0^*\| \le c^{-1} \|x^*\|$.
+By Proposition~\ref{proposition:open-mapping-inverse}, $y_0^*$ extends to a functional $y^* \in Y^*$, which satisfies $(T^* y^*)(x) = y^*(Tx) = \langle x^*, x \rangle$ for all $x \in X$; thus $x^* = T^* y^* \in \operatorname{Ran}(T^*)$ and $\operatorname{Ran}(T^*)$ is closed.
+Conversely, suppose $\operatorname{Ran}(T^*)$ is closed in $X^*$.
+Applying the forward direction just proved to the bounded operator $T^* : Y^* \to X^*$ between the complete normed spaces $Y^*$ and $X^*$ implies that $\operatorname{Ran}(T^{**})$ is closed in $Y^{**}$.
+Since $J_Y$ is an isometry on the complete space $Y$, $J_Y(Y)$ is closed in $Y^{**}$, and because $T^{**} \circ J_X = J_Y \circ T$ we have $J_Y(\operatorname{Ran}(T)) = \operatorname{Ran}(T^{**}) \cap J_Y(Y)$.
+As the intersection of two closed subspaces of $Y^{**}$, $J_Y(\operatorname{Ran}(T))$ is closed in $J_Y(Y)$, hence $\operatorname{Ran}(T)$ is closed in $Y$.
+\end{proof}
+% autocrank:end main/closed-range-duality:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

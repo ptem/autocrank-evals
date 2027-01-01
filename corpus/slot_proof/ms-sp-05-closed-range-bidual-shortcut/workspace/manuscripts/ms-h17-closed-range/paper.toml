@@ -1,0 +1,24 @@
+title = "Duality of Closed Operator Ranges"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Main Duality Equivalence"
+
+[[sections.items]]
+prose = "p-setup"
+setup = true
+
+[[sections.items]]
+card = "main/open-mapping-inverse"
+mode = "statement"
+env = "proposition"
+
+[[sections.items]]
+card = "main/closed-range-duality"
+mode = "full"
+env = "theorem"
+backing = [
+    "main/adjoint-ball-closure",
+    "main/iterative-ball-lift",
+]

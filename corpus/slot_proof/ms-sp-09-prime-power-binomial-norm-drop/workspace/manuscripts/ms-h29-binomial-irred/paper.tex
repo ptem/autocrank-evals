@@ -1,0 +1,61 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Irreducibility of Prime-Power Binomials}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Norms and Prime-Power Criteria}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $K$ denotes an arbitrary field (of any characteristic), $p$ is a prime number, $r \ge 1$ is an integer, and $a \in K^\times$. For any finite field extension $F/E$ and $\theta \in F$, we define the field norm $N_{F/E}(\theta) := \det(m_\theta) \in E$, where $m_\theta : F \to F$ is multiplication by $\theta$ as an $E$-linear endomorphism.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/prime-binomial-irred slot=main/prime-binomial-irred:statement mode=statement local=4af40859f74f hash=c51d0fe2a88a
+\begin{lemma}[Prime-Degree Binomial Irreducibility]\label{lemma:prime-binomial-irred}
+Let $E$ be a field, $p$ a prime, and $c \in E^\times$. Then $X^p - c$ is irreducible over $E$ if and only if $c \notin E^p$.
+\end{lemma}
+% autocrank:end main/prime-binomial-irred:statement
+
+% autocrank:begin main/prime-power-binomial-irred slot=main/prime-power-binomial-irred:full mode=full local=344d21d79882 hash=f18a7eca2874
+\begin{theorem}[Prime-Power Binomial Irreducibility Criterion]\label{theorem:prime-power-binomial-irred}
+Suppose $a \notin K^p$, and when $p = 2$ and $r \ge 2$ assume also that $a \notin -4 K^4$. Then the polynomial $X^{p^r} - a$ is irreducible in $K[X]$.
+\end{theorem}
+\begin{proof}
+We proceed by induction on $r \ge 1$.
+For $r = 1$, Lemma~\ref{lemma:prime-binomial-irred} gives the claim directly since $a \notin K^p$.
+Assume $r \ge 2$ and the result holds for $r - 1$. Let $\alpha$ be a root of $X^{p^{r-1}} - a$ in an algebraic closure of $K$; by the induction hypothesis, $X^{p^{r-1}} - a$ is irreducible over $K$, so $[K(\alpha) : K] = p^{r-1}$ and $N_{K(\alpha)/K}(\alpha) = (-1)^{p^{r-1} + 1} a$.
+A root $\beta$ of $X^p - \alpha$ satisfies $\beta^{p^r} = a$ and $[K(\beta) : K] = [K(\beta) : K(\alpha)] \cdot p^{r-1}$, so $X^{p^r} - a$ is irreducible over $K$ if and only if $X^p - \alpha$ is irreducible over $K(\alpha)$; by Lemma~\ref{lemma:prime-binomial-irred}, it suffices to show $\alpha \notin K(\alpha)^p$.
+Suppose for contradiction that $\alpha = \gamma^p$ for some $\gamma \in K(\alpha)$.
+Case 1 ($p$ odd): Since $p^{r-1} + 1$ is even, taking $N_{K(\alpha)/K}$ yields $a = N_{K(\alpha)/K}(\alpha) = N_{K(\alpha)/K}(\gamma)^p \in K^p$, contradicting $a \notin K^p$.
+Case 2 ($p = 2$, $r = 2$): Here $\alpha^2 = a$ with $a \notin K^2$, so writing $\gamma = u + v\alpha$ ($u, v \in K$) gives $\alpha = (u^2 + v^2 a) + 2uv\alpha$; linear independence of $1, \alpha$ yields $u^2 + v^2 a = 0$ and $2uv = 1$, forcing $\operatorname{char}(K) \neq 2$ and $a = -u^2/v^2 = -4 (u/(2v))^2 = -4 (1/(2v))^4 \in -4K^4$, a contradiction.
+Case 3 ($p = 2$, $r \ge 3$): Taking the total norm $N_{K(\alpha)/K}$ of $\alpha = \gamma^2$ yields $-a = (-1)^{2^{r-1} + 1} a = c^2$, where $c := N_{K(\alpha)/K}(\gamma) \in K^\times$, so $a = -c^2$.
+Set $\alpha_1 := \alpha^{2^{r-2}} \in K(\alpha)$, so that $\alpha_1^2 = a = -c^2$ and $X^4 - a = (X^2 - \alpha_1)(X^2 + \alpha_1)$ over $K(\alpha_1)$.
+Since $\alpha_1$ satisfies the same quadratic equation $\alpha_1^2 = a = -c^2$ over $K$, applying the $r = 2$ computation to $\alpha_1$ yields $a \in -4 K^4$, contradicting the hypothesis.
+\end{proof}
+% autocrank:end main/prime-power-binomial-irred:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

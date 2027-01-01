@@ -1,0 +1,21 @@
+title = "Asymptotics of Subadditive Sequences"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Main Convergence Result"
+
+[[sections.items]]
+prose = "p-setup"
+setup = true
+
+[[sections.items]]
+card = "main/euclid-positive-rem"
+mode = "statement"
+env = "lemma"
+
+[[sections.items]]
+card = "main/subadditive-limit"
+mode = "full"
+env = "theorem"
+backing = ["main/subadditive-iteration"]

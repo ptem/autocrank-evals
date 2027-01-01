@@ -1,0 +1,20 @@
+title = "Algebraic Characterization of Constant Curvature"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Curvature Conventions and Constant-Curvature Identity"
+
+[[sections.items]]
+prose = "p-setup"
+setup = true
+
+[[sections.items]]
+card = "main/def-curvature-endomorphism"
+mode = "full"
+env = "definition"
+
+[[sections.items]]
+card = "main/constant-sectional-curvature"
+mode = "full"
+env = "proposition"

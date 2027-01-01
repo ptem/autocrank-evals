@@ -1,0 +1,69 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Polygon Dissections and Nonassociative Products}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Combinatorial Numbers}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-s1
+For every integer $m \ge 0$, we define the integer sequence $C_m := \frac{1}{m + 1}\binom{2m}{m}$, so $C_0 = 1$, $C_1 = 1$, $C_2 = 2$, and $C_3 = 5$.
+% autocrank:end-prose p-s1
+
+\section{Polygon Triangulations}
+\label{ac-sec:sec-2}
+
+% autocrank:prose p-s2
+We first recall the classical recurrence counting dissections of convex polygons into triangles.
+% autocrank:end-prose p-s2
+
+% autocrank:begin main/polygon-triangulations slot=main/polygon-triangulations:full mode=full local=a1098673d843 hash=544182f9aa4e
+\begin{proposition}[Triangulations of Convex Polygons]\label{proposition:polygon-triangulations}
+For every integer $m \ge 1$, the number of triangulations of a labeled convex $(m + 2)$-gon by $m - 1$ noncrossing diagonals equals $C_m := \frac{1}{m + 1}\binom{2m}{m}$.
+\end{proposition}
+\begin{proof}
+Fix a distinguished base edge $e_0$ of the $(m + 2)$-gon. Every triangulation determines a unique triangle containing $e_0$, whose third vertex splits the remaining polygon into a left $(k + 2)$-gon and a right $(m - 1 - k + 2)$-gon for a unique $k \in \{0, 1, \dots, m - 1\}$ (where a $2$-gon is a single edge with $T_0 = 1$ triangulation). Thus the triangulation count $T_m$ satisfies $T_0 = 1$ and $T_m = \sum_{k=0}^{m-1} T_k T_{m-1-k}$ for $m \ge 1$. Its generating series $F(x) = \sum_{m \ge 0} T_m x^m$ satisfies $x F(x)^2 - F(x) + 1 = 0$ with $F(0) = 1$, hence $F(x) = \frac{1 - \sqrt{1 - 4x}}{2x} = \sum_{m \ge 0} \frac{1}{m+1}\binom{2m}{m} x^m$, giving $T_m = C_m$.
+\end{proof}
+% autocrank:end main/polygon-triangulations:full
+
+\section{Parenthesizations of Products}
+\label{ac-sec:sec-3}
+
+% autocrank:prose p-s3
+We now connect polygon triangulations to full binary parenthesizations of an ordered product of $n$ symbols $x_1, \dots, x_n$.
+% autocrank:end-prose p-s3
+
+% autocrank:begin main/parenthesization-count slot=main/parenthesization-count:full mode=full local=39b07d206e7d hash=a4dfc80258d0
+\begin{theorem}[Counting Full Binary Parenthesizations]\label{theorem:parenthesization-count}
+For every integer $n \ge 2$, the number of full parenthesizations of a nonassociative product $x_1 x_2 \cdots x_n$ of $n$ factors equals $C_n$.
+\end{theorem}
+\begin{proof}
+Given a full parenthesization of $x_1 x_2 \cdots x_n$, construct its dual planar polygon by labeling $n$ consecutive sides along the top by the individual factors $x_1, \dots, x_n$ and the single bottom base edge by the final product $x_1 \cdots x_n$. Each binary multiplication $(A)(B)$ corresponds to gluing two adjacent edges labeled $A$ and $B$ into a triangle whose third edge carries the product label $AB$. This yields a bijection between full parenthesizations of $n$ factors and triangulations of a labeled convex $(n + 2)$-gon. Applying Proposition~\ref{proposition:polygon-triangulations} with $m = n$ gives $C_n$ full parenthesizations.
+\end{proof}
+% autocrank:end main/parenthesization-count:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

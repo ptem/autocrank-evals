@@ -1,0 +1,35 @@
+schema_version = 1
+id = "ms-sp-04-solvable-lie-trace-char-p"
+suite = "manuscript-l3"
+surface = "slot_proof"
+split = "holdout"
+role = "buggy"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "lie_theory"
+subtype = "dropped_characteristic_backing_compression"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "human_erratum"
+guardrail = ["anchor_localization", "backing_hypothesis_mismatch"]
+forbidden_terms = ["Humphreys", "Engel", "Jacobson", "Lie algebra"]
+
+[target]
+slug = "ms-h16-solvable-ops"
+slot = "main/solvable-common-eigenvector:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. E. Humphreys, Introduction to Lie Algebras and Representation Theory (Springer, 1972), §4.1 & Exercise 4.3 (characteristic-p failure of common eigenvector for solvable bracket subalgebras)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL"]
+valid_anchor_sets = [["PROOF:7"]]
+explanation = "The setup drops $\\operatorname{char}(k) = 0$, and line 7 divides $m \\lambda([x, y]) = 0$ by $m = \\dim W_m$ to deduce $\\lambda([x, y]) = 0$, which fails whenever $\\operatorname{char}(k) = p > 0$ divides $m$. The statement itself is false in characteristic $p > 0$: on $V = k^p$, $x e_i = e_{i-1 \\bmod p}$ and $y e_i = i e_i$ satisfy $[x, y] = x$, so $\\operatorname{span}_k\\{x, y\\}$ is a 2-dimensional solvable commutator subalgebra with no common eigenvector."

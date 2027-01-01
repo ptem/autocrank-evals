@@ -1,0 +1,90 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Exponential Stability of Slowly Varying Linear Systems}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Uniform Semigroup and Slow-Variation Hypotheses}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-s1
+Throughout this paper, $A \in C^1([0, \infty), \mathbb{R}^{n \times n})$ satisfies three uniform bounds with positive constants $M, K, \beta, \varepsilon > 0$: $\|A(t)\|_2 \le M$ for all $t \ge 0$, the frozen-time matrix exponential decays as $\|e^{s A(t)}\|_2 \le K e^{-\beta s}$ for all $t, s \ge 0$, and the time derivative satisfies the slow-variation condition $\|\dot{A}(t)\|_2 \le \varepsilon < \frac{2\beta^2}{K^4}$ for all $t \ge 0$. We write $\|\cdot\|$ for the Euclidean norm on $\mathbb{R}^n$, $\|\cdot\|_2$ for the induced operator norm, and $X \preceq Y$ for the positive semidefinite partial order on symmetric matrices ($Y - X$ positive semidefinite).
+% autocrank:end-prose p-s1
+
+\section{Energy Matrix Family and Derivative Estimate}
+\label{ac-sec:sec-2}
+
+% autocrank:prose p-s2
+We construct a smoothly varying family of quadratic energy matrices and bound the norm of its time derivative explicitly.
+% autocrank:end-prose p-s2
+
+% autocrank:begin main/uniform-energy-family slot=main/uniform-energy-family:full mode=full local=912a153ae14b hash=95a1ed9871c9
+\begin{lemma}[Uniformly Coercive Frozen-Time Energy Matrices]\label{lemma:uniform-energy-family}
+For each $t \ge 0$, the integral $P(t) := \int_0^\infty e^{s A(t)^T} e^{s A(t)}\,ds$ converges absolutely to the unique symmetric positive-definite solution of $A(t)^T P(t) + P(t) A(t) = -I$, and satisfies $c_1 I \preceq P(t) \preceq c_2 I$ with $c_1 := \frac{1}{2M}$ and $c_2 := \frac{K^2}{2\beta}$.
+\end{lemma}
+\begin{proof}
+For any fixed $t \ge 0$ and unit vector $v \in \mathbb{R}^n$, the semigroup bound gives $\int_0^\infty \|e^{s A(t)} v\|^2\,ds \le \int_0^\infty K^2 e^{-2\beta s}\,ds = \frac{K^2}{2\beta} = c_2$. Conversely, $\frac{d}{ds}\|e^{s A(t)} v\|^2 = 2 (e^{s A(t)} v)^T A(t) (e^{s A(t)} v) \ge -2M \|e^{s A(t)} v\|^2$ gives $\|e^{s A(t)} v\|^2 \ge e^{-2Ms}$, integrating to $v^T P(t) v \ge \frac{1}{2M} = c_1$. Integrating $\frac{d}{ds}(e^{s A(t)^T} e^{s A(t)}) = A(t)^T e^{s A(t)^T} e^{s A(t)} + e^{s A(t)^T} e^{s A(t)} A(t)$ over $[0, \infty)$ yields $A(t)^T P(t) + P(t) A(t) = -I$. Uniqueness holds because if $A(t)^T X + X A(t) = 0$, then $\frac{d}{ds}(e^{s A(t)^T} X e^{s A(t)}) = 0$, so $X = \lim_{s \to \infty} e^{s A(t)^T} X e^{s A(t)} = 0$.
+\end{proof}
+% autocrank:end main/uniform-energy-family:full
+
+% autocrank:begin main/energy-derivative-bound slot=main/energy-derivative-bound:full mode=full local=6a90e7f109cd hash=7adb1af1ee54
+\begin{lemma}[Differentiability and Norm Bound for $\dot{P}(t)$]\label{lemma:energy-derivative-bound}
+The map $t \mapsto P(t)$ is continuously differentiable on $[0, \infty)$, and its derivative satisfies $\|\dot{P}(t)\|_2 \le 2 c_2^2 \varepsilon$ for every $t \ge 0$.
+\end{lemma}
+\begin{proof}
+For each $t \ge 0$, consider the linear operator $\mathcal{T}_t(X) := A(t)^T X + X A(t)$ on the finite-dimensional space of symmetric $n \times n$ matrices. By the uniqueness proved in Lemma~\ref{lemma:uniform-energy-family}, $\ker(\mathcal{T}_t) = \{0\}$, so $\mathcal{T}_t$ is invertible for every $t \ge 0$. Since $t \mapsto A(t)$ is $C^1$, the matrix representation of $\mathcal{T}_t$ is $C^1$ and invertible everywhere, hence $t \mapsto P(t) = \mathcal{T}_t^{-1}(-I)$ is $C^1$ on $[0, \infty)$. Differentiating $A(t)^T P(t) + P(t) A(t) = -I$ yields
+\[
+A(t)^T \dot{P}(t) + \dot{P}(t) A(t) = -Q(t), \qquad Q(t) := \dot{A}(t)^T P(t) + P(t) \dot{A}(t).
+\]
+By uniqueness of solutions to $\mathcal{T}_t(X) = -Q(t)$, we have the integral representation $\dot{P}(t) = \int_0^\infty e^{s A(t)^T} Q(t) e^{s A(t)}\,ds$ (verified by integrating $\frac{d}{ds}(e^{sA(t)^T} \dot{P}(t) e^{sA(t)}) = -e^{sA(t)^T} Q(t) e^{sA(t)}$). Since $P(t)$ is symmetric with $\|P(t)\|_2 \le c_2$ and $\|\dot{A}(t)\|_2 \le \varepsilon$, we have $\|Q(t)\|_2 \le 2 c_2 \varepsilon$. For any unit vector $v \in \mathbb{R}^n$,
+\[
+|v^T \dot{P}(t) v| \le \int_0^\infty |(e^{s A(t)} v)^T Q(t) (e^{s A(t)} v)|\,ds \le \|Q(t)\|_2 \int_0^\infty \|e^{s A(t)} v\|^2\,ds = \|Q(t)\|_2 (v^T P(t) v) \le 2 c_2^2 \varepsilon.
+\]
+Because $\dot{P}(t)$ is symmetric, $\|\dot{P}(t)\|_2 = \sup_{\|v\|=1} |v^T \dot{P}(t) v| \le 2 c_2^2 \varepsilon$.
+\end{proof}
+% autocrank:end main/energy-derivative-bound:full
+
+\section{Global Exponential Decay}
+\label{ac-sec:sec-3}
+
+% autocrank:prose p-s3
+Under the slow-variation threshold, the energy derivative is dominated by the negative frozen-time term.
+% autocrank:end-prose p-s3
+
+% autocrank:begin main/slowly-varying-decay slot=main/slowly-varying-decay:full mode=full local=95663a832d19 hash=dc0cf9db9cf4
+\begin{theorem}[Exponential Decay of Slowly Varying Linear Systems]\label{theorem:slowly-varying-decay}
+Under the Section~1 slow-variation hypothesis $\varepsilon < \frac{2\beta^2}{K^4} = \frac{1}{2 c_2^2}$, set $c_3 := 1 - 2 c_2^2 \varepsilon > 0$. Then every solution of $\dot{x}(t) = A(t) x(t)$ satisfies $\|x(t)\| \le \sqrt{c_2 / c_1}\, e^{-\frac{c_3}{2 c_2}(t - t_0)} \|x(t_0)\|$ for all $t \ge t_0 \ge 0$.
+\end{theorem}
+\begin{proof}
+Let $x(t)$ solve $\dot{x}(t) = A(t) x(t)$, and define the $C^1$ scalar energy $V(t) := x(t)^T P(t) x(t)$. By Lemmas~\ref{lemma:uniform-energy-family} and~\ref{lemma:energy-derivative-bound}, $c_1 \|x(t)\|^2 \le V(t) \le c_2 \|x(t)\|^2$ and
+\[
+\dot{V}(t) = x(t)^T \bigl(\dot{P}(t) + A(t)^T P(t) + P(t) A(t)\bigr) x(t) = x(t)^T (\dot{P}(t) - I) x(t) \le (2 c_2^2 \varepsilon - 1)\|x(t)\|^2 = -c_3 \|x(t)\|^2.
+\]
+Since $c_3 > 0$ and $\|x(t)\|^2 \ge V(t)/c_2$, we obtain $\dot{V}(t) \le -\frac{c_3}{c_2} V(t)$. Integrating $\frac{d}{dt}(e^{\frac{c_3}{c_2} t} V(t)) \le 0$ from $t_0$ to $t$ yields $V(t) \le e^{-\frac{c_3}{c_2}(t - t_0)} V(t_0)$. Combining with $c_1 \|x(t)\|^2 \le V(t)$ and $V(t_0) \le c_2 \|x(t_0)\|^2$ gives $\|x(t)\| \le \sqrt{c_2 / c_1}\, e^{-\frac{c_3}{2 c_2}(t - t_0)} \|x(t_0)\|$.
+\end{proof}
+% autocrank:end main/slowly-varying-decay:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

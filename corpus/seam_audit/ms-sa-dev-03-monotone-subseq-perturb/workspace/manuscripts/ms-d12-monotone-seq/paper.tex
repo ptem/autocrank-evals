@@ -1,0 +1,69 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Ordered Subsequences of Finite Real Lists}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Terminology}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-s1
+For a finite real sequence $(z_1, \dots, z_N)$, a subsequence $(z_{k_1}, \dots, z_{k_t})$ with $1 \le k_1 < \dots < k_t \le N$ is called \emph{strictly increasing} if $z_{k_1} < \dots < z_{k_t}$, \emph{nondecreasing} if $z_{k_1} \le \dots \le z_{k_t}$, and \emph{strictly decreasing} if $z_{k_1} > \dots > z_{k_t}$.
+% autocrank:end-prose p-s1
+
+\section{The Distinct-Entry Case}
+\label{ac-sec:sec-2}
+
+% autocrank:prose p-s2
+We first establish the length threshold under the assumption that all entries of the sequence are pairwise distinct.
+% autocrank:end-prose p-s2
+
+% autocrank:begin main/distinct-monotone-subseq slot=main/distinct-monotone-subseq:full mode=full local=c5a238b7ff83 hash=985eb5aec7de
+\begin{lemma}[Monotone Subsequences of Distinct Sequences]\label{lemma:distinct-monotone-subseq}
+Let $r, s \ge 1$ be integers, and let $y_1, y_2, \dots, y_{rs+1}$ be pairwise distinct real numbers. Then the sequence contains either a strictly increasing subsequence of length $r + 1$ or a strictly decreasing subsequence of length $s + 1$.
+\end{lemma}
+\begin{proof}
+For each index $k \in \{1, \dots, rs + 1\}$, let $i_k$ be the maximum length of a strictly increasing subsequence ending at $y_k$, and let $d_k$ be the maximum length of a strictly decreasing subsequence ending at $y_k$. Suppose for contradiction that $i_k \le r$ and $d_k \le s$ for all $k$. Then there are at most $rs$ possible pairs $(i_k, d_k) \in \{1, \dots, r\} \times \{1, \dots, s\}$. By the pigeonhole principle, there exist indices $1 \le j < k \le rs + 1$ with $(i_j, d_j) = (i_k, d_k)$. Since $y_j \neq y_k$, either $y_j < y_k$ (in which case appending $y_k$ to a length-$i_j$ increasing subsequence ending at $y_j$ yields $i_k \ge i_j + 1$, contradiction) or $y_j > y_k$ (similarly yielding $d_k \ge d_j + 1$, contradiction).
+\end{proof}
+% autocrank:end main/distinct-monotone-subseq:full
+
+\section{Tie-Breaking Perturbation for General Sequences}
+\label{ac-sec:sec-3}
+
+% autocrank:prose p-s3
+We now remove the distinctness assumption via a small strictly increasing linear perturbation that resolves ties asymmetrically.
+% autocrank:end-prose p-s3
+
+% autocrank:begin main/general-monotone-subseq slot=main/general-monotone-subseq:full mode=full local=890b614777f7 hash=330c065de096
+\begin{theorem}[Monotone Subsequences With Repeated Values]\label{theorem:general-monotone-subseq}
+Let $r, s \ge 1$ be integers, and let $x_1, x_2, \dots, x_{rs+1}$ be arbitrary real numbers (not necessarily distinct). Then the sequence contains either a nondecreasing subsequence of length $r + 1$ or a strictly decreasing subsequence of length $s + 1$.
+\end{theorem}
+\begin{proof}
+Set $N := rs + 1$. If all values $x_1, \dots, x_N$ are equal, set $\varepsilon := 1$; otherwise let $g := \min\{|x_a - x_b| : 1 \le a, b \le N,\; x_a \neq x_b\} > 0$ and choose $\varepsilon > 0$ satisfying $N \varepsilon < g$. Define $y_k := x_k + k \varepsilon$ for $1 \le k \le N$. We verify first that $y_1, \dots, y_N$ are pairwise distinct: for any $1 \le j < k \le N$, if $x_j = x_k$ then $y_k - y_j = (k - j)\varepsilon > 0$, while if $x_j \neq x_k$ then $|y_k - y_j| \ge |x_k - x_j| - (k - j)\varepsilon > g - N\varepsilon > 0$. Moreover, for $1 \le j < k \le N$: if $y_j < y_k$, we cannot have $x_j > x_k$ (for that would give $y_j - y_k = (x_j - x_k) - (k - j)\varepsilon \ge g - N\varepsilon > 0$), so $x_j \le x_k$; and if $y_j > y_k$, we cannot have $x_j \le x_k$ (for that would give $y_k - y_j = (x_k - x_j) + (k - j)\varepsilon > 0$), so $x_j > x_k$. Applying Lemma~\ref{lemma:distinct-monotone-subseq} to the distinct sequence $y_1, \dots, y_N$ yields either indices $k_1 < \dots < k_{r+1}$ with $y_{k_1} < \dots < y_{k_{r+1}}$ (hence $x_{k_1} \le \dots \le x_{k_{r+1}}$) or indices $\ell_1 < \dots < \ell_{s+1}$ with $y_{\ell_1} > \dots > y_{\ell_{s+1}}$ (hence $x_{\ell_1} > \dots > x_{\ell_{s+1}}$).
+\end{proof}
+% autocrank:end main/general-monotone-subseq:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

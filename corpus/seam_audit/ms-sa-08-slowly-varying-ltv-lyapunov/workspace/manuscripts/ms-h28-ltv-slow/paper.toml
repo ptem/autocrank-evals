@@ -1,0 +1,39 @@
+title = "Exponential Stability of Slowly Varying Linear Systems"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Uniform Semigroup and Slow-Variation Hypotheses"
+
+[[sections.items]]
+prose = "p-s1"
+setup = true
+
+[[sections]]
+id = "sec-2"
+title = "Energy Matrix Family and Derivative Estimate"
+
+[[sections.items]]
+prose = "p-s2"
+
+[[sections.items]]
+card = "main/uniform-energy-family"
+mode = "full"
+env = "lemma"
+
+[[sections.items]]
+card = "main/energy-derivative-bound"
+mode = "full"
+env = "lemma"
+
+[[sections]]
+id = "sec-3"
+title = "Global Exponential Decay"
+
+[[sections.items]]
+prose = "p-s3"
+
+[[sections.items]]
+card = "main/slowly-varying-decay"
+mode = "full"
+env = "theorem"

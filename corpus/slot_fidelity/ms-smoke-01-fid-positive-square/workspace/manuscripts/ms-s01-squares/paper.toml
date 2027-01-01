@@ -1,0 +1,15 @@
+title = "Elementary Integer Bounds"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Setup and Bound"
+
+[[sections.items]]
+prose = "p-setup"
+setup = true
+
+[[sections.items]]
+card = "main/sq-bound"
+mode = "full"
+env = "proposition"

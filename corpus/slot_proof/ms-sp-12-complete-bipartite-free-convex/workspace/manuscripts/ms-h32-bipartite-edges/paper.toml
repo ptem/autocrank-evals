@@ -1,0 +1,24 @@
+title = "Extremal Edge Bounds Without Complete Bipartite Subgraphs"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Convex Extension and Edge Estimate"
+
+[[sections.items]]
+prose = "p-setup"
+setup = true
+
+[[sections.items]]
+card = "main/star-double-count-convex"
+mode = "statement"
+env = "lemma"
+
+[[sections.items]]
+card = "main/bipartite-free-edge-bound"
+mode = "full"
+env = "theorem"
+backing = [
+    "main/piecewise-binomial-convex",
+    "main/falling-factorial-estimates",
+]

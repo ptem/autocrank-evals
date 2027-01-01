@@ -1,0 +1,35 @@
+schema_version = 1
+id = "ms-sp-01-local-flatness-unshifted-intersection"
+suite = "manuscript-l3"
+surface = "slot_proof"
+split = "holdout"
+role = "buggy"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "commutative_algebra"
+subtype = "overcompressed_backing_shift"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "human_erratum"
+guardrail = ["anchor_localization", "backing_hypothesis_mismatch"]
+forbidden_terms = ["Artin-Rees", "Krull", "Matsumura", "Stacks", "00MK", "Nakayama"]
+
+[target]
+slug = "ms-h13-local-flat"
+slot = "main/local-flatness-criterion:full"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 00MK (Lemma 10.99.7, local criterion for flatness); H. Matsumura, Commutative Ring Theory, Thm. 22.3"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+valid_anchor_sets = [["PROOF:7"]]
+explanation = "Line 7 asserts $I \\cap \\mathfrak{m}^n \\subseteq \\mathfrak{m}^n I$ (claiming membership in both $I$ and $\\mathfrak{m}^n$ implies membership in $\\mathfrak{m}^n I$), which is literally false (e.g., $R = k[[t]]$, $I = \\mathfrak{m} = (t)$, where $I \\cap \\mathfrak{m}^n = (t^n) \\not\\subseteq (t^{n+1}) = \\mathfrak{m}^n I$). Repairing the step requires the non-trivial uniform-shift containment $I \\cap \\mathfrak{m}^n \\subseteq \\mathfrak{m}^{n-c} I$ for $n \\ge c$."

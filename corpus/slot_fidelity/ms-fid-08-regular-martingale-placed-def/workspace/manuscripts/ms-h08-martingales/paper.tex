@@ -1,0 +1,53 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Closure of Discrete-Time Martingales}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Regularity and Convergence}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $(\Omega, \mathcal{F}, (\mathcal{F}_n)_{n \ge 0}, \mathbb{P})$ denotes a filtered probability space.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/def-regular-martingale slot=main/def-regular-martingale:full mode=full local=5bda5e63bb1f hash=f60931e68944
+\begin{definition}[Regular Martingale]\label{definition:def-regular-martingale}
+A martingale $(X_n)_{n \ge 0}$ with respect to a filtration $(\mathcal{F}_n)_{n \ge 0}$ on a probability space $(\Omega, \mathcal{F}, \mathbb{P})$ is called \emph{regular} if $\sup_{n \ge 0} \mathbb{E}[|X_n|] < \infty$.
+\end{definition}
+% autocrank:end main/def-regular-martingale:full
+
+% autocrank:begin main/regular-martingale-closure slot=main/regular-martingale-closure:full mode=full local=461e7564bc5f hash=d2ebade6a87b
+\begin{theorem}[Almost Sure and $L^1$ Closure of Regular Martingales]\label{theorem:regular-martingale-closure}
+Every regular martingale $(X_n)_{n \ge 0}$ converges almost surely and in $L^1$ to an integrable random variable $X_\infty$,
+and satisfies $X_n = \mathbb{E}[X_\infty \mid \mathcal{F}_n]$ almost surely for every $n \ge 0$.
+\end{theorem}
+\begin{proof}
+By the upcrossing inequality, $X_n$ converges almost surely and in $L^1$ to $X_\infty$ with $X_n = \mathbb{E}[X_\infty \mid \mathcal{F}_n]$.
+\end{proof}
+% autocrank:end main/regular-martingale-closure:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

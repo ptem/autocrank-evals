@@ -1,0 +1,34 @@
+schema_version = 1
+id = "ms-sp-dev-04-minkowski-sum-defect"
+suite = "manuscript-l3"
+surface = "slot_proof"
+split = "dev"
+role = "control"
+is_negative_control = true
+smoke = false
+vintage = "classic"
+domain = "convex_geometry"
+subtype = "valid_backing_inline_compression"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "valid_control"
+guardrail = ["control_specificity"]
+forbidden_terms = ["Shapley", "Folkman", "Starr", "Caratheodory", "Minkowski", "Econometrica"]
+
+[target]
+slug = "ms-d09-vector-sums"
+slot = "main/sum-convexity-defect:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "R. M. Starr, Quasi-Equilibria in Markets with Non-Convex Preferences, Econometrica 37(1) (1969), Appendix 2, pp. 35-37"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Completely self-contained proof folding the polytope support bound inline via direct support-size minimization: $\\sum_j v_{i,j} = 0$ guarantees a negative entry of $v$ whenever $v \\neq 0$, so $t_* > 0$ is well-defined and strictly shrinks the support without breaking feasibility."

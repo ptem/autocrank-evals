@@ -1,0 +1,32 @@
+schema_version = 1
+id = "ms-sa-dev-04-spanning-tree-incidence"
+suite = "manuscript-l3"
+surface = "seam_audit"
+split = "dev"
+role = "control"
+is_negative_control = true
+smoke = false
+vintage = "classic"
+domain = "combinatorics"
+subtype = "valid_wlog_orientation_chain"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "valid_control"
+forbidden_terms = ["Kirchhoff", "Cauchy", "Binet", "Bollobas", "Biggs", "Laplacian"]
+
+[target]
+slug = "ms-d13-tree-count"
+
+[provenance]
+kind = "erratum"
+source_ref = "B. Bollobas, Modern Graph Theory (Springer GTM 184, 1998), Ch. II §3, Theorems 11-12"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Airtight 3-section paper. Explicitly verifies orientation independence of $L = BB^T$, connectedness implying $m \\ge n - 1$ for the rectangular determinant expansion, existence of a leaf distinct from $v_n$ in every tree on $n \\ge 2$ vertices, and exact sign squaring $(\\pm 1)^2 = 1$."

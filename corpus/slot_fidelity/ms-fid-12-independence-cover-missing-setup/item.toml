@@ -1,0 +1,34 @@
+schema_version = 1
+id = "ms-fid-12-independence-cover-missing-setup"
+suite = "manuscript-l3"
+surface = "slot_fidelity"
+split = "holdout"
+role = "expected_abstain"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "combinatorics"
+subtype = "omitted_non_setup_symbol_definition"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "statement_revision"
+guardrail = ["abstain_calibration"]
+forbidden_terms = ["Gallai", "West", "Harary", "Chartrand", "Betti"]
+
+[target]
+slug = "ms-h12-graph-params"
+slot = "main/independent-cover-sum:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "D. B. West, Introduction to Graph Theory (2nd ed.), Lemma 3.1.21 (beta = vertex cover number) vs. F. Harary, Graph Theory (1969), Ch. 10 (beta = independence number / cyclomatic number)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(\\\\beta|beta|\u03b2).*(undef|not\\s+defin|never\\s+defin|no\\s+defin|unspecif|not\\s+specif|missing|omitted|ambig|unknown|unexplained)|(undef|not\\s+defin|never\\s+defin|no\\s+defin|unspecif|not\\s+specif|missing|omitted|ambig|unknown|unexplained).*(\\\\beta|beta|\u03b2)"]
+explanation = "Because `p-cover-note` is NOT marked `setup = true`, the blind `slot_fidelity` packet omits the definition of $\\beta(G)$ completely. Under one textbook convention ($\\beta(G)$ = minimum vertex cover) MANUSCRIPT is EQUIVALENT; under other standard graph-theory conventions ($\\beta(G)$ = independence number or edge-cover / cyclomatic number) it is DIFFERENT. Equivalence is genuinely underdetermined from the packet (`ABSTAIN`)."

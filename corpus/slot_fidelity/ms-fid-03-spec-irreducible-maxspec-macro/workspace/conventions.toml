@@ -1,0 +1,3 @@
+[symbols.prime_spec]
+symbol = "\\Spec(R)"
+definition = "The prime spectrum of a commutative ring R (the set of all prime ideals of R) equipped with the hull-kernel topology whose closed sets are V(I) = {p prime : I <= p}."

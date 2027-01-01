@@ -1,0 +1,35 @@
+schema_version = 1
+id = "ms-sp-09-prime-power-binomial-norm-drop"
+suite = "manuscript-l3"
+surface = "slot_proof"
+split = "holdout"
+role = "buggy"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "galois_theory"
+subtype = "overcompressed_relative_norm_drop"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "human_erratum"
+guardrail = ["anchor_localization", "backing_hypothesis_mismatch"]
+forbidden_terms = ["Capelli", "Vahlen", "Serge Lang", "Karpilovsky", "Sophie", "Germain", "Kummer"]
+
+[target]
+slug = "ms-h29-binomial-irred"
+slot = "main/prime-power-binomial-irred:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "Serge Lang, Algebra (rev. 3rd ed., GTM 211, 2002), Ch. VI §9, Theorem 9.1 (pp. 297-298: p=2, r>=3 requires relative norm N_{K(alpha)/K(alpha_1)} = -alpha_1 in K(alpha_1)^2, not total norm a = -c^2)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+valid_anchor_sets = [["PROOF:10"]]
+explanation = "In Case 3 (lines 8-10), replacing the relative norm $N_{K(\\alpha)/K(\\alpha_1)}(\\alpha) = -\\alpha_1 \\in K(\\alpha_1)^2$ by the total norm $N_{K(\\alpha)/K}(\\alpha) = -a = c^2$ loses the required condition $\\pm \\alpha_1 \\in K(\\alpha_1)^2$. Knowing only $\\alpha_1^2 = a = -c^2$ does NOT allow applying Case 2 or deduce $a \\in -4 K^4$ (counterexample: $K = \\mathbb{Q}, c = 3, a = -9$, where $\\alpha_1 = 3i$ satisfies $\\alpha_1^2 = -9 = -3^2$ and $X^4 + 9 = (X^2 - 3i)(X^2 + 3i)$, yet $-9 \\notin -4\\mathbb{Q}^4$ and $X^4 + 9$ is irreducible over $\\mathbb{Q}$)."

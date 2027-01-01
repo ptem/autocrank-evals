@@ -1,0 +1,32 @@
+schema_version = 1
+id = "ms-sa-07-primitive-character-sum-bound"
+suite = "manuscript-l3"
+surface = "seam_audit"
+split = "holdout"
+role = "control"
+is_negative_control = true
+smoke = false
+vintage = "classic"
+domain = "analytic_number_theory"
+subtype = "valid_harmonic_character_chain"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "valid_control"
+forbidden_terms = ["Polya", "Vinogradov", "Gauss", "Dirichlet", "Parseval", "Davenport", "Montgomery", "Vaughan"]
+
+[target]
+slug = "ms-h27-char-sums"
+
+[provenance]
+kind = "erratum"
+source_ref = "H. L. Montgomery & R. C. Vaughan, Multiplicative Number Theory I (2007), Thm. 9.18 (p. 306); H. Davenport, Multiplicative Number Theory (3rd ed.), Ch. 23"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Completely airtight 3-section paper. Proves separability for both coprime and non-coprime $n$ using primitivity, checks $|\\tau(\\chi)|^2 = q$, cleanly justifies the WLOG reduction to $1 \\le N \\le q - 1$, handles the even-$q$ midpoint $1/\\sin(\\pi/2) = 1 < 2$, uses $\\sin(\\pi t) \\ge 2t$ on $[0, 1/2]$, and bounds the harmonic sum cleanly since $q \\ge 3 \\implies \\lfloor q/2 \\rfloor \\ge 1$."

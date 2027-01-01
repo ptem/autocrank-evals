@@ -1,0 +1,24 @@
+title = "Curvature Lower Bounds for the First Eigenvalue"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Curvature Identity and Eigenvalue Estimate"
+
+[[sections.items]]
+prose = "p-setup"
+setup = true
+
+[[sections.items]]
+card = "main/integrated-curvature-identity"
+mode = "statement"
+env = "proposition"
+
+[[sections.items]]
+card = "main/first-eigenvalue-lower-bound"
+mode = "full"
+env = "theorem"
+backing = [
+    "main/hessian-trace-ineq",
+    "main/green-gradient-energy",
+]

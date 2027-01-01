@@ -1,0 +1,23 @@
+title = "Factorization Properties of Local Rings"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Regular Local Preliminaries"
+
+[[sections.items]]
+prose = "p-sec1"
+setup = true
+
+[[sections]]
+id = "sec-2"
+title = "General Local Domains"
+
+[[sections.items]]
+prose = "p-sec2"
+setup = true
+
+[[sections.items]]
+card = "main/local-ring-unique-factorization"
+mode = "full"
+env = "theorem"

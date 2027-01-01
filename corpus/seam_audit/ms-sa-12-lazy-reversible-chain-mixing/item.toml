@@ -1,0 +1,32 @@
+schema_version = 1
+id = "ms-sa-12-lazy-reversible-chain-mixing"
+suite = "manuscript-l3"
+surface = "seam_audit"
+split = "holdout"
+role = "control"
+is_negative_control = true
+smoke = false
+vintage = "classic"
+domain = "stochastic_processes"
+subtype = "valid_lazy_spectrum_positivity_chain"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "valid_control"
+forbidden_terms = ["Markov", "Dirichlet", "Poincare", "Cauchy", "Schwarz", "Jensen", "Perron", "Frobenius", "Levin", "Peres", "Wilmer"]
+
+[target]
+slug = "ms-h36-chain-lazy"
+
+[provenance]
+kind = "erratum"
+source_ref = "D. A. Levin, Y. Peres & E. L. Wilmer, Markov Chains and Mixing Times (2nd ed., AMS 2017), Ch. 12 §12.1-12.2, Thm. 12.3 & Eq. (12.11)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Completely airtight 3-section contrast twin to ms-sa-11. Explicitly verifies that $\\tilde{P} = 2P - I$ has nonnegative entries, row sums $1$, and reversibility with respect to $\\pi$ (matching Lemma 1.1's exact hypotheses without requiring irreducibility of $\\tilde{P}$), deduces $0 \\le \\lambda_i \\le 1 - \\gamma$, and handles $t \\ge 1$ cleanly (including $\\lambda_2 = 0$)."

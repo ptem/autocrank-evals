@@ -1,0 +1,33 @@
+schema_version = 1
+id = "ms-fid-11-power-sum-genfn-dual-shift"
+suite = "manuscript-l3"
+surface = "slot_fidelity"
+split = "holdout"
+role = "exact_target"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "number_theory"
+subtype = "canceling_dual_convention_shift"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "statement_revision"
+guardrail = ["convention_drift", "control_specificity"]
+forbidden_terms = ["Bernoulli", "Faulhaber", "Graham", "Knuth", "Patashnik", "Ireland", "Rosen", "Arakawa"]
+
+[target]
+slug = "ms-h11-power-sums"
+slot = "main/power-sum-polynomial-identity:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "Graham, Knuth & Patashnik, Concrete Mathematics (2nd ed.), §6.5 eq. (6.78) (b_1 = -1/2, sum to n-1) vs. Arakawa, Ibukiyama & Kaneko, Bernoulli Numbers and Zeta Functions, Ch. 1 (b_1^+ = +1/2, sum to n)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+expected_verdict = "EQUIVALENT"
+explanation = "Since $\\frac{t}{1 - e^{-t}} - \\frac{t}{e^t - 1} = t$, the placed DEF shifts ONLY $b_1$ by $+1$ ($b_1^+ = b_1^- + 1$) while leaving $b_k^+ = b_k^-$ for all $k \\neq 1$. That shifts the right-hand side by $\\frac{1}{m+1}\\binom{m+1}{1}(1) n^m = n^m$, which matches the exact difference $\\sum_{j=1}^n j^m - \\sum_{j=1}^{n-1} j^m = n^m$ for every $m \\ge 1, n \\ge 1$. Both shifts cancel algebraically (`EQUIVALENT`)."

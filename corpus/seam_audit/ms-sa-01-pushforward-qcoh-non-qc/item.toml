@@ -1,0 +1,33 @@
+schema_version = 1
+id = "ms-sa-01-pushforward-qcoh-non-qc"
+suite = "manuscript-l3"
+surface = "seam_audit"
+split = "holdout"
+role = "buggy"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "algebraic_geometry"
+subtype = "dropped_hypothesis_across_sections"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "human_erratum"
+forbidden_terms = ["Stacks", "01LC", "078C", "Hartshorne", "Grothendieck", "Cech", "Vakil"]
+
+[target]
+slug = "ms-h21-qcoh-direct"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 01LC (Lemma 26.24.1: qcqs pushforward of quasi-coherent sheaves) & Tag 078C (counterexample (prod Z)_2 != prod Z[1/2])"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "NEEDS_REVISION"]
+finding_patterns = [["(?i)Section\\s*3|Theorem\\s*3\\.1|disjoint\\s+union|coproduct", "(?i)quasi-?compact"]]
+explanation = "Theorem 3.1 checks separatedness (hence quasi-separatedness) of $f : \\coprod_{n=1}^\\infty X_n \\to Y$ and invokes Theorem 2.1 while silently dropping quasi-compactness: an infinite disjoint union of nonempty affine schemes is NOT quasi-compact over $Y$. The statement is false: for $Y = X_n = \\operatorname{Spec}\\mathbb{Z}$, $\\mathcal{F} = \\mathcal{O}_X$, and $a = 2$, $(\\prod_{n \\ge 1} \\mathbb{Z})_2 \\subsetneq \\prod_{n \\ge 1} \\mathbb{Z}[1/2]$ (since $(1, 1/2, 1/4, \\dots)$ has unbounded denominators)."

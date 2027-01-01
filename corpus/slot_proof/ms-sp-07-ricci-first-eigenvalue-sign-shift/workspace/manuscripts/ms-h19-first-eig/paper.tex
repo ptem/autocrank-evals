@@ -1,0 +1,67 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Curvature Lower Bounds for the First Eigenvalue}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Curvature Identity and Eigenvalue Estimate}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $(M, g)$ denotes a closed connected smooth $n$-dimensional manifold ($n \ge 2$) with metric tensor $g$ and trace curvature tensor $\mathrm{Rc}_g$ satisfying $\mathrm{Rc}_g(v, v) \ge \kappa |v|_g^2$ for a constant $\kappa > 0$ and all tangent vectors $v$. We adopt the nonnegative second-order operator $\Delta_g u := -\operatorname{div}_g(\nabla u) = -\operatorname{tr}_g(\nabla^2 u)$.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/integrated-curvature-identity slot=main/integrated-curvature-identity:statement mode=statement local=b3ea0392c469 hash=0190caa28889
+\begin{proposition}[Integrated Second-Derivative Curvature Identity]\label{proposition:integrated-curvature-identity}
+For every smooth function $u \in C^\infty(M)$ on a closed connected $n$-dimensional manifold $(M, g)$ equipped with the nonnegative operator $\Delta_g u := -\operatorname{div}_g(\nabla u)$, we have $\int_M \bigl(|\nabla^2 u|^2 - \langle \nabla u, \nabla(\Delta_g u) \rangle + \mathrm{Rc}_g(\nabla u, \nabla u)\bigr)\,dV_g = 0$.
+\end{proposition}
+% autocrank:end main/integrated-curvature-identity:statement
+
+% autocrank:begin main/first-eigenvalue-lower-bound slot=main/first-eigenvalue-lower-bound:full mode=full local=89c8e55afa90 hash=c1bdcf628ee0
+\begin{theorem}[Lower Bound for the First Positive Eigenvalue]\label{theorem:first-eigenvalue-lower-bound}
+Every nonzero eigenvalue $\lambda > 0$ of $\Delta_g$ on $(M, g)$ (that is, $\Delta_g u = \lambda u$ for some nonconstant $u \in C^\infty(M)$) satisfies $\lambda \ge \frac{n}{n - 1} \kappa$.
+\end{theorem}
+\begin{proof}
+Let $u \in C^\infty(M)$ be a nonconstant eigenfunction satisfying $\Delta_g u = \lambda u$ with $\lambda > 0$.
+Because $u$ is nonconstant on the connected manifold $M$, its gradient $\nabla u$ is not identically zero, so $\int_M |\nabla u|^2\,dV_g > 0$.
+Integrating $\operatorname{div}_g(u \nabla u) = |\nabla u|^2 - u \Delta_g u$ over the closed manifold $M$ yields
+\[
+\int_M |\nabla u|^2\,dV_g = \int_M u \Delta_g u\,dV_g = \lambda \int_M u^2\,dV_g.
+\]
+At every point $p \in M$, the Hessian $\nabla^2 u(p)$ is a symmetric bilinear form on $T_p M$ with real eigenvalues $\mu_1, \dots, \mu_n$ summing to $\operatorname{tr}_g(\nabla^2 u) = -\Delta_g u$; since $n\sum_{i=1}^n \mu_i^2 - (\sum_{i=1}^n \mu_i)^2 = \sum_{1 \le i < j \le n} (\mu_i - \mu_j)^2 \ge 0$, we have the pointwise inequality
+\[
+|\nabla^2 u|^2 \ge \frac{1}{n} (\operatorname{tr}_g \nabla^2 u)^2 = \frac{1}{n} (-\Delta_g u)^2 = \frac{\lambda^2}{n} u^2.
+\]
+Substituting $\nabla(\Delta_g u) = \lambda \nabla u$, the pointwise Hessian bound, and the curvature hypothesis $\mathrm{Rc}_g(\nabla u, \nabla u) \ge \kappa |\nabla u|^2$ into Proposition~\ref{proposition:integrated-curvature-identity} yields
+\[
+\lambda \int_M |\nabla u|^2\,dV_g = \int_M |\nabla^2 u|^2\,dV_g + \int_M \mathrm{Rc}_g(\nabla u, \nabla u)\,dV_g \ge \frac{\lambda^2}{n} \int_M u^2\,dV_g + \kappa \int_M |\nabla u|^2\,dV_g.
+\]
+Replacing $\lambda \int_M u^2\,dV_g$ by $\int_M |\nabla u|^2\,dV_g$ gives $\lambda \int_M |\nabla u|^2\,dV_g \ge (\frac{\lambda}{n} + \kappa) \int_M |\nabla u|^2\,dV_g$.
+Dividing both sides by $\int_M |\nabla u|^2\,dV_g > 0$ yields $(1 - \frac{1}{n})\lambda \ge \kappa$, hence $\lambda \ge \frac{n}{n - 1}\kappa$.
+\end{proof}
+% autocrank:end main/first-eigenvalue-lower-bound:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

@@ -1,9 +1,15 @@
 schema_version = 1
 id = "slot_proof"
-description = "Blind manuscript slot proof audit"
+description = "Anchor-gated blind manuscript slot proof audit"
 
 [materialize]
 workspace_mode = "dir_or_inline"
+run_workspace_check = true
+precheck_command = ["--root", "{ws}", "manuscript", "precheck", "{target.slug}"]
+validate_commands = [
+  ["--root", "{ws}", "manuscript", "sync", "{target.slug}", "--check"],
+  ["--root", "{ws}", "prompt", "manuscript-proof", "{target.slug}", "{target.slot}"],
+]
 
 [invoke]
 runner = "autocrank"
@@ -23,4 +29,7 @@ primary = "binary_verdict"
 catch_verdicts = ["GAP", "FAIL"]
 pass_verdicts = ["PASS"]
 abstain_verdicts = ["ABSTAIN"]
-diagnostics = ["anchors", "subchecks", "tool_hygiene", "json_assertions"]
+require_nonempty_abstain_reason = true
+require_anchor_match = true
+anchor_findings_only = true
+diagnostics = ["anchors", "tool_hygiene", "json_assertions"]

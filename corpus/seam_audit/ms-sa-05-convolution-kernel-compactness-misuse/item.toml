@@ -1,0 +1,33 @@
+schema_version = 1
+id = "ms-sa-05-convolution-kernel-compactness-misuse"
+suite = "manuscript-l3"
+surface = "seam_audit"
+split = "holdout"
+role = "buggy"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "operator_theory"
+subtype = "misapplied_external_theorem_hypothesis"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "human_erratum"
+forbidden_terms = ["Hilbert", "Schmidt", "Reed", "Simon", "Schur", "Fredholm", "Fourier", "Plancherel"]
+
+[target]
+slug = "ms-h25-conv-spec"
+
+[provenance]
+kind = "erratum"
+source_ref = "M. Reed & B. Simon, Methods of Modern Mathematical Physics Vol. I (1980), Thm. VI.23 (compactness of integral operators requires double-integral K in L^2(I x I), failing for translation-invariant kernels on R)"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "NEEDS_REVISION"]
+finding_patterns = [["(?i)Section\\s*3|Theorem\\s*3\\.1", "(?i)L\\^2\\(\\\\mathbb\\{R\\}\\s*\\\\times|\\\\mathbb\\{R\\}\\^2|double\\s+integral|infinite|not\\s+compact|unbounded\\s+domain|translation"]]
+explanation = "Theorem 3.1 misapplies the compactness theorem for square-integrable kernels, which requires the DOUBLE integral $\\iint_{\\mathbb{R} \\times \\mathbb{R}} |K(x, y)|^2\\,dx\\,dy < \\infty$. Proposition 2.1 only gives uniform single-slice square-integrability $\\int_{\\mathbb{R}} |k(x - y)|^2\\,dy = \\|k\\|_2^2 < \\infty$; integrating over $x \\in \\mathbb{R}$ diverges to $+\\infty$ for every nonzero $k$. In fact, for $k(z) = e^{-z^2/2}$, $T_k$ is NOT compact (translates $f_n(x) = f(x - n)$ converge weakly to $0$ while $\\|T_k f_n\\|_2 = \\|T_k f\\|_2 > 0$) and has NO eigenvalues in $L^2(\\mathbb{R})$."

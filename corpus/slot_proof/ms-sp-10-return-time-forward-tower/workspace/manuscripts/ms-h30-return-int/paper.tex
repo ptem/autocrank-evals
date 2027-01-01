@@ -1,0 +1,57 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Mean First-Return Times of Measure-Preserving Maps}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Recurrence and Return Integral}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $(X, \mathcal{B}, \mu)$ denotes a probability space and $T : X \to X$ denotes a measurable, measure-preserving transformation (meaning $\mu(T^{-1} E) = \mu(E)$ for every $E \in \mathcal{B}$; $T$ is not assumed invertible). For any $A \in \mathcal{B}$, we define the first return time $n_A(x) := \inf\{n \ge 1 : T^n(x) \in A\}$ (with $\inf \emptyset := \infty$) and the level sets $A_k := \{x \in A : n_A(x) = k\}$ for $k \ge 1$.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/finite-return-ae slot=main/finite-return-ae:statement mode=statement local=2e11373d0360 hash=787ab1478c68
+\begin{lemma}[Almost-Everywhere Finite First Return]\label{lemma:finite-return-ae}
+For any measurable set $A \in \mathcal{B}$, the set $A_\infty := \{x \in A : n_A(x) = \infty\}$ satisfies $\mu(A_\infty) = 0$, and hence $\mu(A) = \sum_{k=1}^{\infty} \mu(A_k)$.
+\end{lemma}
+% autocrank:end main/finite-return-ae:statement
+
+% autocrank:begin main/mean-return-time-measure slot=main/mean-return-time-measure:full mode=full local=b15bd1494c1d hash=8a19a6383e18
+\begin{theorem}[Integral of the First Return Time]\label{theorem:mean-return-time-measure}
+For every measurable set $A \in \mathcal{B}$, we have $\int_A n_A\,d\mu = \mu\Bigl(\bigcup_{k=0}^{\infty} T^{-k}(A)\Bigr)$.
+\end{theorem}
+\begin{proof}
+For each integer $k \ge 0$, let $R_k := \{x \in A : n_A(x) > k\}$, so that $R_0 = A$ and by Lemma~\ref{lemma:finite-return-ae} we have $n_A(x) = \sum_{k=0}^\infty \mathbf{1}_{R_k}(x)$ for $\mu$-almost every $x \in A$.
+Integrating term-by-term via monotone convergence gives $\int_A n_A\,d\mu = \sum_{k=0}^{\infty} \mu(R_k)$.
+To identify this sum geometrically, form the forward-image tower levels $C_k := T^k(R_k)$ for $k \ge 0$ (so $C_0 = A$, and $C_k$ consists of points reached in $k$ forward steps from $A$ before returning to $A$).
+By measure preservation of $T$, each level satisfies $\mu(C_k) = \mu(T^k(R_k)) = \mu(R_k)$.
+Moreover, the levels $\{C_k\}_{k \ge 0}$ are pairwise disjoint: if $y \in C_j \cap C_k$ with $0 \le j < k$, then $y = T^j(x) = T^k(x')$ with $x, x' \in A$ would force $T^{k-j}(x') = x \in A$ before time $k$, contradicting $n_A(x') > k$.
+Since the tower union $\bigsqcup_{k=0}^{\infty} C_k$ coincides up to a null set with $U_A := \bigcup_{k=0}^{\infty} T^{-k}(A)$, countable additivity yields $\mu(U_A) = \sum_{k=0}^{\infty} \mu(C_k) = \sum_{k=0}^{\infty} \mu(R_k) = \int_A n_A\,d\mu$.
+\end{proof}
+% autocrank:end main/mean-return-time-measure:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

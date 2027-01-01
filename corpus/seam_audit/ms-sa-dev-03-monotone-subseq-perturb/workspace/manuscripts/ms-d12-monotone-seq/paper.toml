@@ -1,0 +1,34 @@
+title = "Ordered Subsequences of Finite Real Lists"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Terminology"
+
+[[sections.items]]
+prose = "p-s1"
+setup = true
+
+[[sections]]
+id = "sec-2"
+title = "The Distinct-Entry Case"
+
+[[sections.items]]
+prose = "p-s2"
+
+[[sections.items]]
+card = "main/distinct-monotone-subseq"
+mode = "full"
+env = "lemma"
+
+[[sections]]
+id = "sec-3"
+title = "Tie-Breaking Perturbation for General Sequences"
+
+[[sections.items]]
+prose = "p-s3"
+
+[[sections.items]]
+card = "main/general-monotone-subseq"
+mode = "full"
+env = "theorem"

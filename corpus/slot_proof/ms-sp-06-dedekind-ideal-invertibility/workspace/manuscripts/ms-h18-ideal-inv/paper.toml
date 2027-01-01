@@ -1,0 +1,24 @@
+title = "Invertibility of Ideals in One-Dimensional Domains"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Ideal Inversion"
+
+[[sections.items]]
+prose = "p-setup"
+setup = true
+
+[[sections.items]]
+card = "main/integrality-determinant"
+mode = "statement"
+env = "lemma"
+
+[[sections.items]]
+card = "main/nonzero-ideal-invertible"
+mode = "full"
+env = "theorem"
+backing = [
+    "main/ideal-contains-prime-product",
+    "main/maximal-inverse-strict",
+]

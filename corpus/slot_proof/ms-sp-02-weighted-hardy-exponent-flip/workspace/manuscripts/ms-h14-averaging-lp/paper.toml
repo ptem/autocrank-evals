@@ -1,0 +1,21 @@
+title = "Weighted Integral Averaging Operators"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Sharp $L^p$ Norm Estimate"
+
+[[sections.items]]
+prose = "p-setup"
+setup = true
+
+[[sections.items]]
+card = "main/power-integral-eval"
+mode = "statement"
+env = "lemma"
+
+[[sections.items]]
+card = "main/weighted-averaging-lp"
+mode = "full"
+env = "theorem"
+backing = ["main/conjugate-weight-balance"]

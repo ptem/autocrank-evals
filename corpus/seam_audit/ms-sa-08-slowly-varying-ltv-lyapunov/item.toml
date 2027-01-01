@@ -1,0 +1,32 @@
+schema_version = 1
+id = "ms-sa-08-slowly-varying-ltv-lyapunov"
+suite = "manuscript-l3"
+surface = "seam_audit"
+split = "holdout"
+role = "control"
+is_negative_control = true
+smoke = false
+vintage = "classic"
+domain = "dynamical_systems"
+subtype = "valid_differentiated_energy_chain"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "valid_control"
+forbidden_terms = ["Desoer", "Khalil", "Lyapunov", "Hurwitz", "Markus", "Yamabe", "Coppel"]
+
+[target]
+slug = "ms-h28-ltv-slow"
+
+[provenance]
+kind = "erratum"
+source_ref = "C. A. Desoer, Slowly varying system x' = A(t)x, IEEE Trans. Autom. Control 14(6) (1969), 780-781; H. K. Khalil, Nonlinear Systems (3rd ed., 2002), §9.6 Thm. 9.3"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Completely airtight 3-section paper (structural contrast twin to ms-sa-03). Explicitly justifies $C^1$ regularity of $P(t) = \\mathcal{T}_t^{-1}(-I)$ via invertibility of $\\mathcal{T}_t$, proves the integral formula for $\\dot{P}(t)$, bounds $|v^T \\dot{P}(t) v| \\le \\|Q(t)\\|_2 (v^T P(t) v) \\le 2 c_2^2 \\varepsilon$, checks $\\frac{2\\beta^2}{K^4} = \\frac{1}{2 c_2^2}$, and closes the energy differential inequality cleanly."

@@ -1,0 +1,89 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Spectral Energy Decay for Half-Holding Reversible Kernels}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Reversible Kernels and Energy Form}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-s1
+Throughout this paper, $S$ is a finite state space of size $N = |S| \ge 2$, and $P = (P(x, y))_{x, y \in S}$ is an irreducible transition kernel ($P(x, y) \ge 0$, $\sum_{y \in S} P(x, y) = 1$) that is reversible with respect to a strictly positive stationary probability distribution $\pi$ on $S$, meaning $\pi(x) P(x, y) = \pi(y) P(y, x)$ for all $x, y \in S$. We equip $\mathbb{R}^S$ with the weighted inner product $\langle f, g \rangle_\pi := \sum_{x \in S} f(x) g(x) \pi(x)$ and norm $\|f\|_{2, \pi} := \sqrt{\langle f, f \rangle_\pi}$, denote $(Qf)(x) := \sum_{y \in S} Q(x, y) f(y)$ for any transition kernel $Q$, and define the variance $\operatorname{Var}_\pi(f) := \|f - \langle f, \mathbf{1} \rangle_\pi \mathbf{1}\|_{2, \pi}^2$ and the quadratic energy form
+\[
+\mathcal{E}(f, f) := \langle (I - P) f, f \rangle_\pi = \frac{1}{2} \sum_{x, y \in S} \bigl(f(x) - f(y)\bigr)^2 \pi(x) P(x, y).
+\]
+For two probability distributions $\mu, \nu$ on $S$, their total variation distance is $\|\mu - \nu\|_{\mathrm{TV}} := \frac{1}{2} \sum_{y \in S} |\mu(y) - \nu(y)|$.
+% autocrank:end-prose p-s1
+
+% autocrank:begin main/reversible-kernel-contraction slot=main/reversible-kernel-contraction:full mode=full local=99e8ba430336 hash=dfccb4e394cf
+\begin{lemma}[Self-Adjointness and Contraction of Reversible Kernels]\label{lemma:reversible-kernel-contraction}
+Let $Q$ be any transition kernel on $S$ (not necessarily irreducible) satisfying $\pi(x) Q(x, y) = \pi(y) Q(y, x)$ for all $x, y \in S$. Then $Q$ is self-adjoint on $(\mathbb{R}^S, \langle \cdot, \cdot \rangle_\pi)$ and satisfies $\|Q f\|_{2, \pi} \le \|f\|_{2, \pi}$ for every $f \in \mathbb{R}^S$, so all eigenvalues of $Q$ are real and lie in $[-1, 1]$. Moreover, because $P$ is irreducible, its eigenvalues satisfy $1 = \lambda_1 > \lambda_2 \ge \dots \ge \lambda_N \ge -1$ with unit eigenvector $u_1 = \mathbf{1}$.
+\end{lemma}
+\begin{proof}
+Self-adjointness is immediate from $\langle Qf, g \rangle_\pi = \sum_{x,y} \pi(x) Q(x, y) f(y) g(x) = \sum_{x,y} \pi(y) Q(y, x) f(y) g(x) = \langle f, Qg \rangle_\pi$. For each $x \in S$, convexity of $t \mapsto t^2$ applied to the probability weights $Q(x, \cdot)$ gives $((Qf)(x))^2 \le \sum_y Q(x, y) f(y)^2$; multiplying by $\pi(x)$ and summing over $x$ yields $\|Qf\|_{2, \pi}^2 \le \sum_y f(y)^2 \sum_x \pi(x) Q(x, y) = \sum_y f(y)^2 \pi(y) = \|f\|_{2, \pi}^2$ (using $\sum_x \pi(x) Q(x, y) = \sum_x \pi(y) Q(y, x) = \pi(y)$). Hence every real eigenvalue $\lambda$ of $Q$ obeys $|\lambda| \le 1$. Clearly $P \mathbf{1} = \mathbf{1}$; if $P f = f$, then $\mathcal{E}(f, f) = 0$ forces $f(x) = f(y)$ whenever $P(x, y) > 0$, so irreducibility of $P$ forces $f$ to be constant, hence $\lambda_1 = 1 > \lambda_2$.
+\end{proof}
+% autocrank:end main/reversible-kernel-contraction:full
+
+\section{Variational Characterization and $L^2$ Reduction}
+\label{ac-sec:sec-2}
+
+% autocrank:prose p-s2
+We next relate the quadratic energy form to the second eigenvalue and bound total-variation distance by the $L^2(\pi)$ norm.
+% autocrank:end-prose p-s2
+
+% autocrank:begin main/variational-sep-tv-bound slot=main/variational-sep-tv-bound:full mode=full local=1c3813a7a943 hash=f42ace2fe5e8
+\begin{lemma}[Variational Spectral Separation and $L^2$-to-TV Bound]\label{lemma:variational-sep-tv-bound}
+Define the one-sided spectral separation $\gamma := 1 - \lambda_2 > 0$. Then: (a) $\gamma = \inf_{\operatorname{Var}_\pi(f) > 0} \frac{\mathcal{E}(f, f)}{\operatorname{Var}_\pi(f)}$, and $\lambda_i \le 1 - \gamma$ for all $2 \le i \le N$; (b) for every $x \in S$ and every integer $t \ge 1$, defining $h_x(z) := \frac{\mathbf{1}_{z = x}}{\pi(x)} - 1$, we have $h_x \perp_\pi \mathbf{1}$, $\|h_x\|_{2, \pi} = \sqrt{\frac{1 - \pi(x)}{\pi(x)}}$, and $\|P^t(x, \cdot) - \pi\|_{\mathrm{TV}} \le \frac{1}{2} \|P^t h_x\|_{2, \pi}$.
+\end{lemma}
+\begin{proof}
+Let $u_1 = \mathbf{1}, u_2, \dots, u_N$ be an orthonormal eigenbasis of $P$ in $(\mathbb{R}^S, \langle \cdot, \cdot \rangle_\pi)$ with $P u_i = \lambda_i u_i$. For any $f = \sum_{i=1}^N c_i u_i$, $\operatorname{Var}_\pi(f) = \sum_{i=2}^N c_i^2$ and $\mathcal{E}(f, f) = \sum_{i=2}^N (1 - \lambda_i) c_i^2 \ge (1 - \lambda_2) \sum_{i=2}^N c_i^2$ (attained at $f = u_2$), proving (a). For (b), induction on $t \ge 1$ using reversibility of $P$ gives $\pi(x) P^t(x, y) = \pi(y) P^t(y, x)$, so $(P^t h_x)(y) = \sum_z P^t(y, z) (\frac{\mathbf{1}_{z=x}}{\pi(x)} - 1) = \frac{P^t(y, x)}{\pi(x)} - 1 = \frac{P^t(x, y)}{\pi(y)} - 1$. Direct computation gives $\langle h_x, \mathbf{1} \rangle_\pi = 1 - 1 = 0$ and $\|h_x\|_{2, \pi}^2 = \pi(x) (\frac{1}{\pi(x)} - 1)^2 + (1 - \pi(x)) = \frac{1 - \pi(x)}{\pi(x)}$. Finally, applying the inner-product inequality $\sum_y |g(y)| \pi(y) \le \|g\|_{2, \pi}$ to $g = P^t h_x$ yields $\|P^t(x, \cdot) - \pi\|_{\mathrm{TV}} = \frac{1}{2} \sum_{y \in S} \left|\frac{P^t(x, y)}{\pi(y)} - 1\right| \pi(y) \le \frac{1}{2} \|P^t h_x\|_{2, \pi}$.
+\end{proof}
+% autocrank:end main/variational-sep-tv-bound:full
+
+\section{Nonnegative Spectrum and Exponential Convergence}
+\label{ac-sec:sec-3}
+
+% autocrank:prose p-s3
+When every holding probability satisfies $P(x, x) \ge 1/2$, we prove spectral nonnegativity via $2P - I$ and close the exponential total-variation bound.
+% autocrank:end-prose p-s3
+
+% autocrank:begin main/lazy-holding-mixing-bound slot=main/lazy-holding-mixing-bound:full mode=full local=f0f4b74d9b49 hash=4af468c5edd8
+\begin{theorem}[Total-Variation Mixing Under Half-Holding Probabilities]\label{theorem:lazy-holding-mixing-bound}
+Assume in addition that the irreducible reversible kernel $P$ satisfies $P(x, x) \ge \frac{1}{2}$ for every $x \in S$. Then all eigenvalues of $P$ are nonnegative, $0 \le 1 - \gamma < 1$, and for every starting state $x \in S$ and every integer $t \ge 1$,
+\[
+\|P^t(x, \cdot) - \pi\|_{\mathrm{TV}} \le \frac{1}{2} \sqrt{\frac{1 - \pi(x)}{\pi(x)}}\, (1 - \gamma)^t.
+\]
+\end{theorem}
+\begin{proof}
+Define the matrix $\tilde{P} := 2 P - I$. For every $x \in S$, $\tilde{P}(x, x) = 2 P(x, x) - 1 \ge 0$, and for $x \neq y$, $\tilde{P}(x, y) = 2 P(x, y) \ge 0$; each row sum equals $\sum_y (2 P(x, y) - \mathbf{1}_{y=x}) = 2 - 1 = 1$, and for all $x, y \in S$ we have $\pi(x) \tilde{P}(x, y) = 2 \pi(x) P(x, y) - \pi(x) \mathbf{1}_{x=y} = 2 \pi(y) P(y, x) - \pi(y) \mathbf{1}_{y=x} = \pi(y) \tilde{P}(y, x)$. Thus $\tilde{P}$ is a reversible transition kernel with respect to $\pi$. Let $u_1 = \mathbf{1}, u_2, \dots, u_N$ be an orthonormal eigenbasis of $P$ in $(\mathbb{R}^S, \langle \cdot, \cdot \rangle_\pi)$ with $P u_i = \lambda_i u_i$. Then $\tilde{P} u_i = (2\lambda_i - 1) u_i$, so Lemma~\ref{lemma:reversible-kernel-contraction} applied to $\tilde{P}$ gives $|2\lambda_i - 1| \le 1$, hence $\lambda_i \ge 0$ for every $1 \le i \le N$. In particular $0 \le \lambda_i \le \lambda_2 = 1 - \gamma < 1$ for all $2 \le i \le N$ by Lemma~\ref{lemma:variational-sep-tv-bound}(a). Expanding $h_x \in \mathbf{1}^\perp$ as $h_x = \sum_{i=2}^N c_i u_i$ gives $P^t h_x = \sum_{i=2}^N \lambda_i^t c_i u_i$; since $0 \le \lambda_i \le 1 - \gamma$ and $t \ge 1$, we have $0 \le \lambda_i^{2t} \le (1 - \gamma)^{2t}$ for all $2 \le i \le N$, whence
+\[
+\|P^t h_x\|_{2, \pi}^2 = \sum_{i=2}^N \lambda_i^{2t} c_i^2 \le (1 - \gamma)^{2t} \sum_{i=2}^N c_i^2 = (1 - \gamma)^{2t} \|h_x\|_{2, \pi}^2.
+\]
+Taking square roots and substituting into Lemma~\ref{lemma:variational-sep-tv-bound}(b) yields $\|P^t(x, \cdot) - \pi\|_{\mathrm{TV}} \le \frac{1}{2} \sqrt{\frac{1 - \pi(x)}{\pi(x)}}\, (1 - \gamma)^t$.
+\end{proof}
+% autocrank:end main/lazy-holding-mixing-bound:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

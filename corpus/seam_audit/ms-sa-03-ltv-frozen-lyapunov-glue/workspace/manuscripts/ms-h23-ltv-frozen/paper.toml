@@ -1,0 +1,39 @@
+title = "Energy Estimates for Non-Autonomous Linear Systems"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Problem Setup and Notation"
+
+[[sections.items]]
+prose = "p-s1"
+setup = true
+
+[[sections]]
+id = "sec-2"
+title = "Autonomous and Time-Varying Energy Criteria"
+
+[[sections.items]]
+prose = "p-s2"
+
+[[sections.items]]
+card = "main/frozen-energy-matrix"
+mode = "full"
+env = "theorem"
+
+[[sections.items]]
+card = "main/time-varying-energy-decay"
+mode = "full"
+env = "theorem"
+
+[[sections]]
+id = "sec-3"
+title = "Piecewise-Frozen Energy Reduction"
+
+[[sections.items]]
+prose = "p-s3"
+
+[[sections.items]]
+card = "main/frozen-spectrum-decay-claim"
+mode = "full"
+env = "theorem"

@@ -1,0 +1,34 @@
+schema_version = 1
+id = "ms-fid-05-torus-lp-nesting-unnormalized"
+suite = "manuscript-l3"
+surface = "slot_fidelity"
+split = "holdout"
+role = "exact_target"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "harmonic_analysis"
+subtype = "preamble_macro_strict_strengthening"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "statement_revision"
+guardrail = ["convention_drift"]
+forbidden_terms = ["Rudin", "Stein", "Shakarchi", "Haar", "Jensen", "Holder"]
+
+[target]
+slug = "ms-h05-circle-norms"
+slot = "main/circle-norm-nesting:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "W. Rudin, Real and Complex Analysis (3rd ed.), §3.5 & §4.24 (normalized dt/(2pi) on T) vs. Stein & Shakarchi, Fourier Analysis Ch. 3 (unnormalized dt on [0, 2pi])"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+expected_verdict = "STRONGER"
+valid_anchor_sets = [["CANONICAL:2", "MANUSCRIPT:2"]]
+explanation = "Expanding the preamble macro gives $\\Tnorm{f}{p} = (2\\pi)^{1/p} \\|f\\|_p$, so MANUSCRIPT asserts $\\|f\\|_p \\le (2\\pi)^{1/q - 1/p} \\|f\\|_q$. Since $p < q$, we have $1/q - 1/p < 0$ and $(2\\pi)^{1/q - 1/p} < 1$, so MANUSCRIPT strictly implies CANONICAL for every $f, p, q$, whereas $f \\equiv 1$ satisfies CANONICAL ($1 \\le 1$) and violates MANUSCRIPT ($(2\\pi)^{1/p} > (2\\pi)^{1/q}$). Strictly `STRONGER`."

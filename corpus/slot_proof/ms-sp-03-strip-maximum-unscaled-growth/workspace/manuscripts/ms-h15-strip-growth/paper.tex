@@ -1,0 +1,61 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Unbounded Strip Estimates for Holomorphic Functions}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Horizontal Strip Domination}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $h > 0$ is an arbitrary positive half-width, $S_h := \{z \in \mathbb{C} : |\operatorname{Im} z| < h\}$ denotes the open horizontal strip of width $2h$, and $\overline{S}_h$ denotes its closure.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/rectangle-max-modulus slot=main/rectangle-max-modulus:statement mode=statement local=2b461965cab8 hash=1a45c9cb98e6
+\begin{lemma}[Maximum Modulus on Closed Rectangles]\label{lemma:rectangle-max-modulus}
+If $g$ is holomorphic on an open neighborhood of the closed rectangle $Q = [-R, R] \times [-h, h]$ (or continuous on $Q$ and holomorphic on its interior), then $|g(z)| \le \max_{w \in \partial Q} |g(w)|$ for all $z \in Q$.
+\end{lemma}
+% autocrank:end main/rectangle-max-modulus:statement
+
+% autocrank:begin main/strip-boundary-domination slot=main/strip-boundary-domination:full mode=full local=85d3cce32569 hash=211e42723f3b
+\begin{theorem}[Boundary Domination on a Horizontal Strip]\label{theorem:strip-boundary-domination}
+Let $f$ be continuous on $\overline{S}_h$ and holomorphic on $S_h$.
+Suppose $|f(z)| \le M$ for all $z \in \partial S_h$, and there exist constants $A, B > 0$ and $\alpha \in (0, 1)$ such that $|f(z)| \le A \exp(B e^{\alpha |\operatorname{Re} z|})$ for all $z \in \overline{S}_h$.
+Then $|f(z)| \le M$ for every $z \in \overline{S}_h$.
+\end{theorem}
+\begin{proof}
+Choose an exponent $\beta \in (\alpha, 1)$ and fix any $\varepsilon > 0$.
+Consider the auxiliary holomorphic function $f_\varepsilon(z) := f(z) \exp(-\varepsilon \cosh(\beta z))$ on $\overline{S}_h$.
+Writing $z = x + iy$ with $|y| \le h$, we have $\operatorname{Re}\cosh(\beta z) = \cosh(\beta x)\cos(\beta y)$.
+Since $\beta \in (0, 1)$, there is a positive constant $\delta > 0$ such that $\cos(\beta y) \ge \delta$ for all $y \in [-h, h]$, and hence $\operatorname{Re}\cosh(\beta z) \ge \frac{\delta}{2} e^{\beta |x|} > 0$ on $\overline{S}_h$.
+Consequently $|\exp(-\varepsilon \cosh(\beta z))| \le 1$ on $\partial S_h$, so $|f_\varepsilon(z)| \le M$ on the horizontal boundary edges $y = \pm h$.
+On the vertical edges $x = \pm R$ ($|y| \le h$), we have $|f_\varepsilon(\pm R + iy)| \le A \exp(B e^{\alpha R} - \frac{\varepsilon\delta}{2} e^{\beta R})$, which tends to $0$ as $R \to \infty$ because $\beta > \alpha$.
+Fixing $z_0 \in \overline{S}_h$ and applying Lemma~\ref{lemma:rectangle-max-modulus} to $f_\varepsilon$ on $[-R, R] \times [-h, h]$ for sufficiently large $R > |\operatorname{Re} z_0|$ yields $|f_\varepsilon(z_0)| \le M$.
+Letting $\varepsilon \downarrow 0$ gives $|f(z_0)| \le M$.
+\end{proof}
+% autocrank:end main/strip-boundary-domination:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

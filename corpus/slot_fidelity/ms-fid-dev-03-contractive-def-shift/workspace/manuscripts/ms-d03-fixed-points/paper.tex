@@ -1,0 +1,52 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Fixed Points of Metric Self-Maps}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Definitions and Existence}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-setup
+Throughout this section, $(X, d)$ denotes a nonempty compact metric space.
+% autocrank:end-prose p-setup
+
+% autocrank:begin main/def-shrinking-map slot=main/def-shrinking-map:full mode=full local=5420e521fae7 hash=25d646175532
+\begin{definition}[Shrinking Self-Map]\label{definition:def-shrinking-map}
+A map $f : X \to X$ on a metric space $(X, d)$ is called \emph{shrinking} if there exists a constant $c \in [0, 1)$ such that $d(f(x), f(y)) \le c\, d(x, y)$ for all $x, y \in X$.
+\end{definition}
+% autocrank:end main/def-shrinking-map:full
+
+% autocrank:begin main/compact-fixed-point slot=main/compact-fixed-point:full mode=full local=7942f97515de hash=1cd2329757c6
+\begin{theorem}[Unique Fixed Point on Compact Metric Spaces]\label{theorem:compact-fixed-point}
+Every shrinking map $f : X \to X$ possesses a unique fixed point in $X$.
+\end{theorem}
+\begin{proof}
+Since $d(f(x), f(y)) \le c\,d(x, y) < d(x, y)$ for $x \neq y$, the continuous map $x \mapsto d(x, f(x))$ attains its minimum $0$ at a unique fixed point.
+\end{proof}
+% autocrank:end main/compact-fixed-point:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

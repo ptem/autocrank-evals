@@ -1,0 +1,33 @@
+schema_version = 1
+id = "ms-fid-01-ideal-power-intersection-standing"
+suite = "manuscript-l3"
+surface = "slot_fidelity"
+split = "holdout"
+role = "exact_target"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "commutative_algebra"
+subtype = "standing_assumption_elision"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "statement_revision"
+guardrail = ["standing_assumption_elision"]
+forbidden_terms = ["Krull", "Nakayama", "Artin", "Rees", "Stacks", "Atiyah", "Macdonald", "Matsumura", "00IP"]
+
+[target]
+slug = "ms-h01-local-sep"
+slot = "main/maximal-power-intersection:full"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 00IP (Lemma 10.51.4, Krull Intersection Theorem); Atiyah & Macdonald Cor. 10.19; Matsumura Thm. 8.10"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+expected_verdict = "EQUIVALENT"
+explanation = "Both elided hypotheses (that $(R, \\mathfrak{m})$ is a commutative Noetherian local ring and that $M$ is finitely generated) are explicitly established in the preceding setup block, so CANONICAL <=> MANUSCRIPT."

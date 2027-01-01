@@ -1,0 +1,34 @@
+schema_version = 1
+id = "ms-smoke-02-sp-square-sign-bug"
+suite = "manuscript-l3"
+surface = "slot_proof"
+split = "dev"
+role = "buggy"
+is_negative_control = false
+smoke = true
+vintage = "smoke"
+domain = "algebra"
+subtype = "sign_adaptation_error"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "smoke"
+guardrail = ["anchor_localization"]
+
+[target]
+slug = "ms-s02-means"
+slot = "main/am-gm-two:full"
+
+[provenance]
+kind = "smoke"
+source_ref = "manuscript-l3 smoke fixture"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL"]
+valid_anchor_sets = [["PROOF:3"]]
+explanation = "Line 3 expands $(a - b)^2$ with a flipped middle sign ($a^2 + 2ab + b^2$ instead of $a^2 - 2ab + b^2$), which rearranges to $a^2 + b^2 \\ge -2ab$, not $2ab$."

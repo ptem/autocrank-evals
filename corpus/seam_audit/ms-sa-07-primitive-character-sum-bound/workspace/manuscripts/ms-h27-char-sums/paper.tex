@@ -1,0 +1,84 @@
+% autocrank:preamble-begin
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black,bookmarksnumbered=true]{hyperref}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Harmonic Estimates for Primitive Multiplicative Characters}
+% autocrank:preamble-end
+
+\begin{document}
+\maketitle
+
+\section{Primitive Characters and Exponential Sums}
+\label{ac-sec:sec-1}
+
+% autocrank:prose p-s1
+Throughout this paper, $q \ge 3$ is an integer and $\chi : \mathbb{Z} \to \mathbb{C}$ is a primitive multiplicative character modulo $q$: that is, $\chi$ is periodic of period $q$, completely multiplicative, vanishes on integers with $\gcd(n, q) > 1$, takes unit-modulus values on $(\mathbb{Z}/q\mathbb{Z})^\times$, is non-principal (not identically $1$ on $(\mathbb{Z}/q\mathbb{Z})^\times$), and has no proper divisor $d \mid q$ ($1 \le d < q$) such that $\chi(u) = 1$ for every $u \in (\mathbb{Z}/q\mathbb{Z})^\times$ with $u \equiv 1 \pmod{d}$. Notice that $\overline{\chi}$ is likewise a primitive character modulo $q$. We write $\varphi(q) := |(\mathbb{Z}/q\mathbb{Z})^\times|$ and define the exponential sum $\tau(\chi) := \sum_{a=1}^{q} \chi(a) e^{2\pi i a / q}$.
+% autocrank:end-prose p-s1
+
+\section{Separability and Modulus}
+\label{ac-sec:sec-2}
+
+% autocrank:prose p-s2
+We establish exact separability of twisted exponential sums for primitive characters.
+% autocrank:end-prose p-s2
+
+% autocrank:begin main/character-sum-separability slot=main/character-sum-separability:full mode=full local=7ae80da73261 hash=4286ec1eca00
+\begin{lemma}[Separability and Modulus of Primitive Exponential Sums]\label{lemma:character-sum-separability}
+For every integer $n \in \mathbb{Z}$, we have $\sum_{a=1}^{q} \chi(a) e^{2\pi i a n / q} = \overline{\chi(n)}\, \tau(\chi)$, and moreover $|\tau(\chi)|^2 = q$.
+\end{lemma}
+\begin{proof}
+First suppose $\gcd(n, q) = 1$. As $a$ runs over $(\mathbb{Z}/q\mathbb{Z})^\times$, so does $b = an$, and since $\chi(b) = \chi(a)\chi(n)$ with $|\chi(n)| = 1$ we get $\chi(a) = \overline{\chi(n)}\,\chi(b)$, yielding $\sum_{a=1}^q \chi(a) e^{2\pi i a n / q} = \overline{\chi(n)} \sum_{b=1}^q \chi(b) e^{2\pi i b / q} = \overline{\chi(n)}\,\tau(\chi)$. Now suppose $d := \gcd(n, q) > 1$, so $\overline{\chi(n)} = 0$ and $q_1 := q/d$ is a proper divisor of $q$. By primitivity of $\chi$, there exists $u \in (\mathbb{Z}/q\mathbb{Z})^\times$ with $u \equiv 1 \pmod{q_1}$ and $\chi(u) \neq 1$. Since $q_1 \mid (u - 1)$ implies $q \mid d(u - 1) \mid n(u - 1)$, we have $e^{2\pi i (ua) n / q} = e^{2\pi i a n / q}$ for all $a$. Substituting $a \mapsto ua$ in $S := \sum_{a=1}^q \chi(a) e^{2\pi i a n / q}$ gives $S = \chi(u) S$, hence $S = 0 = \overline{\chi(n)}\,\tau(\chi)$. Finally, summing $|\sum_{a=1}^q \chi(a) e^{2\pi i a n / q}|^2 = |\chi(n)|^2 |\tau(\chi)|^2$ over $n = 1, \dots, q$ gives $\varphi(q) |\tau(\chi)|^2$ on the right, while expanding the square on the left and using $\sum_{n=1}^q e^{2\pi i (a - b) n / q} = q \mathbf{1}_{a \equiv b \pmod q}$ yields $q \sum_{a=1}^q |\chi(a)|^2 = q \varphi(q)$. Dividing by $\varphi(q) \ge 1$ gives $|\tau(\chi)|^2 = q$.
+\end{proof}
+% autocrank:end main/character-sum-separability:full
+
+\section{Partial Sum Estimate}
+\label{ac-sec:sec-3}
+
+% autocrank:prose p-s3
+Expanding $\chi(n)$ into additive harmonics produces a uniform bound on all character intervals.
+% autocrank:end-prose p-s3
+
+% autocrank:begin main/character-partial-sum-bound slot=main/character-partial-sum-bound:full mode=full local=1dc7f0695f1b hash=b6d804d86456
+\begin{theorem}[Uniform Upper Bound on Character Partial Sums]\label{theorem:character-partial-sum-bound}
+For all integers $M \in \mathbb{Z}$ and $N \ge 1$, the partial sum $S(M, N) := \sum_{n=M+1}^{M+N} \chi(n)$ satisfies
+\[
+|S(M, N)| \le \sqrt{q}\bigl(1 + \log(q/2)\bigr).
+\]
+\end{theorem}
+\begin{proof}
+Because $\chi$ is periodic modulo $q$ and non-principal, $\sum_{n=1}^q \chi(n) = 0$ (pick $u \in (\mathbb{Z}/q\mathbb{Z})^\times$ with $\chi(u) \neq 1$ and substitute $n \mapsto un$). Removing full periods of length $q$ reduces without loss of generality to $0 \le N \le q - 1$; if $N = 0$ the bound is trivial, so assume $1 \le N \le q - 1$. Applying Lemma~\ref{lemma:character-sum-separability} to the primitive conjugate character $\overline{\chi}$ gives $\chi(n) = \frac{1}{\tau(\overline{\chi})} \sum_{a=1}^{q-1} \overline{\chi}(a) e^{2\pi i a n / q}$ (the $a = q$ term vanishes since $\overline{\chi}(q) = 0$). Summing over $n = M + 1, \dots, M + N$ and using $|\tau(\overline{\chi})| = \sqrt{q}$ and $|\overline{\chi}(a)| \le 1$ yields
+\[
+|S(M, N)| \le \frac{1}{\sqrt{q}} \sum_{a=1}^{q-1} \left|\sum_{n=M+1}^{M+N} e^{2\pi i a n / q}\right|.
+\]
+For each $1 \le a \le q - 1$, the geometric sum has modulus $\left|\frac{e^{2\pi i a N / q} - 1}{e^{2\pi i a / q} - 1}\right| = \frac{|\sin(\pi a N / q)|}{\sin(\pi a / q)} \le \frac{1}{\sin(\pi a / q)}$. Using the symmetry $\sin(\pi (q - a) / q) = \sin(\pi a / q)$, pairing $a$ with $q - a$ for $1 \le a < q/2$ (and noting that when $q = 2m$ is even, the unmatched midpoint $a = m$ contributes $1/\sin(\pi/2) = 1 < 2$) yields
+\[
+\sum_{a=1}^{q-1} \frac{1}{\sin(\pi a / q)} \le 2 \sum_{a=1}^{\lfloor q/2 \rfloor} \frac{1}{\sin(\pi a / q)}.
+\]
+By concavity of $\sin$ on $[0, \pi/2]$, we have $\sin(\pi t) \ge 2t$ for all $t \in [0, 1/2]$, so $\frac{1}{\sin(\pi a / q)} \le \frac{q}{2a}$ for $1 \le a \le \lfloor q/2 \rfloor$. Therefore
+\[
+|S(M, N)| \le \frac{2}{\sqrt{q}} \sum_{a=1}^{\lfloor q/2 \rfloor} \frac{q}{2a} = \sqrt{q} \sum_{a=1}^{\lfloor q/2 \rfloor} \frac{1}{a} \le \sqrt{q}\bigl(1 + \log \lfloor q/2 \rfloor\bigr) \le \sqrt{q}\bigl(1 + \log(q/2)\bigr),
+\]
+using $\sum_{a=1}^{K} 1/a \le 1 + \int_1^K dx/x = 1 + \log K$ for $K = \lfloor q/2 \rfloor \ge 1$ (valid since $q \ge 3$).
+\end{proof}
+% autocrank:end main/character-partial-sum-bound:full
+
+\bibliographystyle{amsalpha}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,35 @@
+schema_version = 1
+id = "ms-sp-05-closed-range-bidual-shortcut"
+suite = "manuscript-l3"
+surface = "slot_proof"
+split = "holdout"
+role = "buggy"
+is_negative_control = false
+smoke = false
+vintage = "classic"
+domain = "functional_analysis"
+subtype = "false_bidual_symmetry_compression"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "human_erratum"
+guardrail = ["anchor_localization"]
+forbidden_terms = ["Banach", "Rudin", "Brezis", "Hahn", "Schauder", "Krein", "Smulian"]
+
+[target]
+slug = "ms-h17-closed-range"
+slot = "main/closed-range-duality:full"
+
+[provenance]
+kind = "erratum"
+source_ref = "W. Rudin, Functional Analysis (2nd ed., 1991), Thm. 4.14; H. Brezis, Functional Analysis, Sobolev Spaces and PDEs (2011), Thm. 2.19 (Closed Range Theorem converse fails via naive bidual intersection J_Y(Ran T) = Ran(T**) cap J_Y(Y))"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+valid_anchor_sets = [["PROOF:9"]]
+explanation = "Line 9 asserts $J_Y(\\operatorname{Ran}(T)) = \\operatorname{Ran}(T^{**}) \\cap J_Y(Y)$ from $T^{**} \\circ J_X = J_Y \\circ T$, which only gives the inclusion $\\subseteq$. The reverse inclusion is false in general for non-reflexive $X$ (e.g., $T : c_0 \\to \\ell^2$, $(Tx)_n = 2^{-n} x_n$, where $z = (1,1,\\dots) \\in \\ell^\\infty = c_0^{**} \\setminus c_0$ gives $T^{**}(z) = (2^{-n}) \\in J_Y(Y) \\setminus J_Y(\\operatorname{Ran}(T))$), and under closed $\\operatorname{Ran}(T^*)$ it cannot be established without already proving $\\operatorname{Ran}(T)$ is closed."

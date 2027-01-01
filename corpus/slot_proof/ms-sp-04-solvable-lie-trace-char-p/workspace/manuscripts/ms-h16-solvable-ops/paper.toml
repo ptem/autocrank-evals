@@ -1,0 +1,21 @@
+title = "Simultaneous Eigenvectors of Solvable Operator Algebras"
+engine = "tex"
+
+[[sections]]
+id = "sec-1"
+title = "Solvable Subalgebras and Joint Eigenvectors"
+
+[[sections.items]]
+prose = "p-setup"
+setup = true
+
+[[sections.items]]
+card = "main/solvable-codim-one-ideal"
+mode = "statement"
+env = "lemma"
+
+[[sections.items]]
+card = "main/solvable-common-eigenvector"
+mode = "full"
+env = "theorem"
+backing = ["main/ideal-weight-invariance"]

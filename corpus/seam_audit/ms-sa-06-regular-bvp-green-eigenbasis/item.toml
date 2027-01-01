@@ -1,0 +1,32 @@
+schema_version = 1
+id = "ms-sa-06-regular-bvp-green-eigenbasis"
+suite = "manuscript-l3"
+surface = "seam_audit"
+split = "holdout"
+role = "control"
+is_negative_control = true
+smoke = false
+vintage = "classic"
+domain = "operator_theory"
+subtype = "valid_bounded_domain_kernel_chain"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "valid_control"
+forbidden_terms = ["Sturm", "Liouville", "Green", "Wronskian", "Coddington", "Levinson", "Hilbert", "Schmidt", "Reed", "Simon"]
+
+[target]
+slug = "ms-h26-bvp-spec"
+
+[provenance]
+kind = "erratum"
+source_ref = "E. A. Coddington & N. Levinson, Theory of Ordinary Differential Equations (1955), Ch. 7 §2-3; M. Reed & B. Simon Vol. I Thms. VI.16 & VI.23"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "Completely airtight 3-section paper. Explicitly declares the shift $L_c = L + cI$, proves $W = -u_2(0) < 0$ via energy integration using $q_c \\ge 1$, checks $\\iint_{[0,1]^2}|G_c|^2 < \\infty$ on the bounded domain, verifies $\\ker(T_{G_c}) = \\{0\\}$ via dense duality against $C_c^\\infty(0,1)$, proves $C^2$ regularity via bootstrap $L^2 \\to C \\to C^2$, proves $\\mu_n > 0$, and shifts eigenvalues back cleanly."

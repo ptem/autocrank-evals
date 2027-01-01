@@ -319,7 +319,7 @@ fn verify_card_proof_free(ws_dir: &Path, thread: &str, claim: &str) -> Result<()
     Ok(())
 }
 
-fn build_materialize_vars(item: &BenchmarkItem, ws_dir: &Path) -> TemplateVars {
+pub fn build_materialize_vars(item: &BenchmarkItem, ws_dir: &Path) -> TemplateVars {
     TemplateVars {
         ws: ws_dir.to_string_lossy().into_owned(),
         item_id: item.id.clone(),
@@ -538,6 +538,127 @@ pub fn materialize_item(
         precheck_stdout,
         precheck_stderr,
     })
+}
+
+/// Run read-only validation commands declared on `spec.materialize.validate_commands`, plus
+/// automatic manuscript sync/inspect hygiene checks whenever `target.slug` names a workspace
+/// manuscript (`manuscripts/<slug>/paper.toml`).
+pub fn run_validate_commands(
+    spec: &EvalTypeSpec,
+    item: &BenchmarkItem,
+    mat: &MaterializedWorkspace,
+    opts: &MaterializeOptions<'_>,
+) -> Result<Vec<String>> {
+    let env_map = build_isolated_env_with_scrub(
+        &mat.config_dir,
+        &mat.spool_dir,
+        opts.allow_api_billing,
+        opts.extra_scrub_env_vars,
+    );
+    let vars = build_materialize_vars(item, &mat.ws_dir);
+    let mut errors = Vec::new();
+    let mut ran_manuscript_sync_check = false;
+
+    for cmd_tmpl in &spec.materialize.validate_commands {
+        let args = render_argv_template(cmd_tmpl, &vars)?;
+        if args.iter().any(|a| a == "sync") && args.iter().any(|a| a == "--check") {
+            ran_manuscript_sync_check = true;
+        }
+        let res = run_command_capture(opts.autocrank_bin, &args, None, Some(&env_map), None)?;
+        if res.exit_code != Some(0) {
+            errors.push(format!(
+                "{} ({}): validate command {:?} failed:\nstdout:\n{}\nstderr:\n{}",
+                item.id, opts.variant, args, res.stdout, res.stderr
+            ));
+        } else if args.iter().any(|a| a == "prompt") && res.stdout.contains("... [truncated ") {
+            errors.push(format!(
+                "{} ({}): rendered prompt contains unexpected truncation marker",
+                item.id, opts.variant
+            ));
+        }
+    }
+
+    if let Some(slug) = item.target.slug.as_deref()
+        && mat
+            .ws_dir
+            .join("manuscripts")
+            .join(slug)
+            .join("paper.toml")
+            .is_file()
+    {
+        let ws_str = mat.ws_dir.to_string_lossy().into_owned();
+        if !ran_manuscript_sync_check {
+            let sync_args = vec![
+                "--root".to_owned(),
+                ws_str.clone(),
+                "manuscript".to_owned(),
+                "sync".to_owned(),
+                slug.to_owned(),
+                "--check".to_owned(),
+            ];
+            let res =
+                run_command_capture(opts.autocrank_bin, &sync_args, None, Some(&env_map), None)?;
+            if res.exit_code != Some(0) {
+                errors.push(format!(
+                    "{} ({}): `manuscript sync {slug} --check` failed:\nstdout:\n{}\nstderr:\n{}",
+                    item.id, opts.variant, res.stdout, res.stderr
+                ));
+            }
+        }
+
+        let insp_args = vec![
+            "--root".to_owned(),
+            ws_str,
+            "manuscript".to_owned(),
+            "inspect".to_owned(),
+            slug.to_owned(),
+            "--json".to_owned(),
+        ];
+        let insp_res =
+            run_command_capture(opts.autocrank_bin, &insp_args, None, Some(&env_map), None)?;
+        if insp_res.exit_code != Some(0) {
+            errors.push(format!(
+                "{} ({}): `manuscript inspect {slug} --json` failed:\nstdout:\n{}\nstderr:\n{}",
+                item.id, opts.variant, insp_res.stdout, insp_res.stderr
+            ));
+        } else if let Ok(val) = serde_json::from_str::<serde_json::Value>(&insp_res.stdout) {
+            if let Some(slots) = val.get("slots").and_then(serde_json::Value::as_array) {
+                for slot in slots {
+                    let sid = slot
+                        .get("slot")
+                        .and_then(serde_json::Value::as_str)
+                        .unwrap_or("<unknown>");
+                    let st = slot
+                        .get("state")
+                        .and_then(serde_json::Value::as_str)
+                        .unwrap_or("");
+                    if matches!(st, "missing_card" | "clean_update" | "local_conflict") {
+                        errors.push(format!(
+                            "{} ({}): manuscript slot `{sid}` has invalid sync state `{st}`",
+                            item.id, opts.variant
+                        ));
+                    }
+                    if slot
+                        .get("raw_wrapper_fallback")
+                        .and_then(serde_json::Value::as_bool)
+                        == Some(true)
+                    {
+                        errors.push(format!(
+                            "{} ({}): manuscript slot `{sid}` fell back to raw_wrapper_fallback",
+                            item.id, opts.variant
+                        ));
+                    }
+                }
+            }
+        } else {
+            errors.push(format!(
+                "{} ({}): `manuscript inspect {slug} --json` produced non-JSON output",
+                item.id, opts.variant
+            ));
+        }
+    }
+
+    Ok(errors)
 }
 
 #[cfg(test)]

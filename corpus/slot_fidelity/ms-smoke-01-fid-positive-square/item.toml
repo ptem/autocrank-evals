@@ -1,0 +1,32 @@
+schema_version = 1
+id = "ms-smoke-01-fid-positive-square"
+suite = "manuscript-l3"
+surface = "slot_fidelity"
+split = "dev"
+role = "exact_target"
+is_negative_control = false
+smoke = true
+vintage = "smoke"
+domain = "algebra"
+subtype = "standing_assumption_elision"
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+difficulty = "L3"
+scope = "manuscript"
+origin = "smoke"
+guardrail = ["standing_assumption_elision"]
+
+[target]
+slug = "ms-s01-squares"
+slot = "main/sq-bound:full"
+
+[provenance]
+kind = "smoke"
+source_ref = "manuscript-l3 smoke fixture"
+verified_by = "shadowcouncil+audit"
+verified_at = "2026-12-31"
+
+[ground_truth]
+expected_verdict = "EQUIVALENT"
+explanation = "The hypothesis that $n$ is a positive integer is fixed explicitly in the preceding setup block, so eliding it in the manuscript slot preserves exact mathematical equivalence."

@@ -75,3 +75,12 @@ target_difficulty = "L3"
 eval_types = ["cook_l3"]
 difficulty_band = ["L3"]
 description = "Bounded unattended cook loop repair and false-claim trap benchmark with fail-closed drift and check-crash guards"
+
+[[suites]]
+id = "manuscript-l3"
+version = "1.0"
+family = "manuscript"
+target_difficulty = "L3"
+eval_types = ["slot_fidelity", "slot_proof", "seam_audit"]
+difficulty_band = ["L3"]
+description = "Blind manuscript slot statement fidelity, anchor-gated slot proof adaptation, and multi-section whole-manuscript seam verification benchmark"
