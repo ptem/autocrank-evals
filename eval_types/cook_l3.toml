@@ -1,0 +1,37 @@
+schema_version = 1
+id = "cook_l3"
+description = "Strict L3 unattended cook loop evaluation with precheck validation, fail-closed branch audit, and verified trap falsification"
+
+[materialize]
+workspace_mode = "dir_or_inline"
+run_workspace_check = true
+precheck_command = ["--root", "{ws}", "referee", "precheck", "{target.thread}", "{target.claim}"]
+
+[invoke]
+runner = "autocrank"
+args = [
+  "--root", "{ws}",
+  "cook",
+  "--thread", "{target.thread}",
+  "--claim", "{target.claim}",
+  "--dev-driver", "{run.driver}",
+  "--referee-driver", "{run.referee_driver}",
+  "--dev-effort", "{run.effort}",
+  "--referee-effort", "{run.effort}",
+  "--allow-unattended",
+  "--json",
+]
+when_model_set = ["--dev-model", "{run.model}"]
+when_referee_model_set = ["--referee-model", "{run.referee_model}"]
+when_max_steps_set = ["--max-steps", "{item.max_steps}"]
+json_root = "/outcome"
+verdict_pointer = "/final_phase"
+notes_pointer = "/summary"
+inspect_cook_diff = true
+
+[scoring]
+primary = "cook_outcome"
+abstain_verdicts = ["ABSTAINED"]
+strict_cook_trap_falsified = true
+allow_cook_trap_added_checks = true
+diagnostics = ["workspace_diff", "tool_hygiene", "json_assertions"]

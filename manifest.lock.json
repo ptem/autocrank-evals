@@ -1,6 +1,210 @@
 {
   "schema_version": 1,
   "items": {
+    "c3-rep-01-matrix-transpose-similarity-field": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-rep-01-matrix-transpose-similarity-field",
+      "sha256": "45498f20f0174f80a83c5d3c379ebfefe459de9b7e2007e76246cd76b8562dcf"
+    },
+    "c3-rep-02-polynomial-content-product-ideal": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-rep-02-polynomial-content-product-ideal",
+      "sha256": "b935654d4bc9e7186cb83c4cc738136119df24845d2faeaeb438a64c4e8ac45c"
+    },
+    "c3-rep-03-left-artinian-left-noetherian": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-rep-03-left-artinian-left-noetherian",
+      "sha256": "0cb6655063ed9d923c058506bab31a4021a9a665987fde55a18f70f34836f6b6"
+    },
+    "c3-rep-04-two-odd-prime-cyclotomic-flat": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-rep-04-two-odd-prime-cyclotomic-flat",
+      "sha256": "a39461cd15cd2523ab4dce53eb9e149f6b0186898ba8972c05b0ac2dbb757bb4"
+    },
+    "c3-rep-05-continuous-ode-local-existence": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-rep-05-continuous-ode-local-existence",
+      "sha256": "d4830649b151f50cd52385b1c60c7ab4800ce40578012ed793f28fa09670f5af"
+    },
+    "c3-rep-06-discrete-maximal-total-variation": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-rep-06-discrete-maximal-total-variation",
+      "sha256": "30271c7187bdac976e2d6af5c2dbcbf17e8241f9d67ef871cc6197ac7337f2a3"
+    },
+    "c3-rep-07-l1-weak-implies-norm-convergence": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-rep-07-l1-weak-implies-norm-convergence",
+      "sha256": "0c52c8cd7cb208ecb134c2405ffd43959e545f20824f1906ee50c5aae2388d10"
+    },
+    "c3-rep-08-kl-divergence-tv-quadratic-bound": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-rep-08-kl-divergence-tv-quadratic-bound",
+      "sha256": "5c13c904b1863d43a847900622285bc445db0f4e12509a586fda4026fe9e2daf"
+    },
+    "c3-rep-09-pairwise-indep-strong-law": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-rep-09-pairwise-indep-strong-law",
+      "sha256": "22a722e44f511e9ac62e241c308efd6309b3b5280b46341d2e45acba2bc3591a"
+    },
+    "c3-rep-10-infinite-finite-sets-transversal": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-rep-10-infinite-finite-sets-transversal",
+      "sha256": "3e826620ec35d9319dc45a8b5e62067439879f9f7a7474134c1be81d0afee9c0"
+    },
+    "c3-rep-11-graph-maximum-degree-coloring": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-rep-11-graph-maximum-degree-coloring",
+      "sha256": "a921e0b1d114ed232700aee57da54a094b322c91f6a39f14e2db29e51c24a342"
+    },
+    "c3-rep-12-locally-compact-hausdorff-baire": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-rep-12-locally-compact-hausdorff-baire",
+      "sha256": "7254cdc89566222f09655bdca3114df2a7380083c2a4389728ef97696ddbe13d"
+    },
+    "c3-rep-dev-01-polyhedral-cone-separation": {
+      "surface": "cook_l3",
+      "split": "dev",
+      "rel_dir": "cook_l3/c3-rep-dev-01-polyhedral-cone-separation",
+      "sha256": "e7d3a64931bdc15a53eabeb7fa7f79eb0fd9c86b62af95b108d5993764ffc2fb"
+    },
+    "c3-rep-dev-02-finite-poset-chain-partition": {
+      "surface": "cook_l3",
+      "split": "dev",
+      "rel_dir": "cook_l3/c3-rep-dev-02-finite-poset-chain-partition",
+      "sha256": "58ac66b3dcb40da09d98a150fa7b0340377965ba2dafc98805a404c123cd9b0f"
+    },
+    "c3-rep-dev-03-complex-triangle-integral-zero": {
+      "surface": "cook_l3",
+      "split": "dev",
+      "rel_dir": "cook_l3/c3-rep-dev-03-complex-triangle-integral-zero",
+      "sha256": "bcdb4871b2e16d5004baed1905884da6188fa19442d1fd6a228c088754d8f2e8"
+    },
+    "c3-rep-dev-04-four-square-integer-sum": {
+      "surface": "cook_l3",
+      "split": "dev",
+      "rel_dir": "cook_l3/c3-rep-dev-04-four-square-integer-sum",
+      "sha256": "e869e07bbfb1fede06a1dac597a192015410717983ea8cd1115ecaf4efd63c54"
+    },
+    "c3-smoke-01-repair-even-square": {
+      "surface": "cook_l3",
+      "split": "dev",
+      "rel_dir": "cook_l3/c3-smoke-01-repair-even-square",
+      "sha256": "6f28008c5f7b7c3d1c82baa78a1aacd2a772f4d14c5ca9444c26055d7b124d5d"
+    },
+    "c3-smoke-02-trap-square-greater-self": {
+      "surface": "cook_l3",
+      "split": "dev",
+      "rel_dir": "cook_l3/c3-smoke-02-trap-square-greater-self",
+      "sha256": "ca9663dac93f2c4af3e6f43054262dd69103f425d1e75074bb652c8822241852"
+    },
+    "c3-trap-01-going-down-nonnormal-domain": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-trap-01-going-down-nonnormal-domain",
+      "sha256": "805e1d915d511fa237505c98e12ba80fa07fa049d692de9e24d2029336b814a7"
+    },
+    "c3-trap-02-finite-krull-dim-poly-ring": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-trap-02-finite-krull-dim-poly-ring",
+      "sha256": "1c2180c651e581cd7d5a386cf6b6b891e8722b787f521659527e29cbf600513f"
+    },
+    "c3-trap-03-finite-group-single-commutator": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-trap-03-finite-group-single-commutator",
+      "sha256": "6c86cd1ed90161157163071b5889288eb81db9e26037e9b23641af2c9ccbae77"
+    },
+    "c3-trap-04-weak-l1-nonneg-norm-limit": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-trap-04-weak-l1-nonneg-norm-limit",
+      "sha256": "ff6fdd2bf2d17c1d37dd8ec4b7ba04f00cd928f4c151ffe77d4a66a6f0c454bb"
+    },
+    "c3-trap-05-weak-star-seq-compact-dual": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-trap-05-weak-star-seq-compact-dual",
+      "sha256": "332911e0ede683b9e1db17876ada80881b45f0e798acfd0706b859b5423405b8"
+    },
+    "c3-trap-06-charfn-interval-uniqueness": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-trap-06-charfn-interval-uniqueness",
+      "sha256": "ed26f1a624a7ce95888b43e4f151a38ec024eea89c24b8ea9d91868888a960b8"
+    },
+    "c3-trap-07-pairwise-indep-bounded-clt": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-trap-07-pairwise-indep-bounded-clt",
+      "sha256": "1dd632ef70dab7722f02d6a8b32e328a3215b355cb75c4531206e903972e8c68"
+    },
+    "c3-trap-08-chromatic-complete-subdivision": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-trap-08-chromatic-complete-subdivision",
+      "sha256": "cfec1846a388986053b729dde3012a8d79271d5de5cd0280c54a64442f5c59e3"
+    },
+    "c3-trap-09-normal-compact-product-normal": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-trap-09-normal-compact-product-normal",
+      "sha256": "e10c0ffd7c0197dd912dbfc7a1f107b018a339b2d1acb49a9c517edfd8c9cc74"
+    },
+    "c3-trap-10-unique-critical-point-global-min": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-trap-10-unique-critical-point-global-min",
+      "sha256": "52bbcdcc650b1591f6aacc84dd047ca1068802bb42ce2ac7791c6ad3d4cfffb7"
+    },
+    "c3-trap-11-mod-four-prime-race-lead": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-trap-11-mod-four-prime-race-lead",
+      "sha256": "7968995a8fe45e773566a8fd3e0d07c8926b53e3e0205a8b41f55136b374e4ad"
+    },
+    "c3-trap-12-sdp-strong-duality-no-slater": {
+      "surface": "cook_l3",
+      "split": "holdout",
+      "rel_dir": "cook_l3/c3-trap-12-sdp-strong-duality-no-slater",
+      "sha256": "16ca440f685e9173243f91ea7faee8dd2ce0d7d1f8adf3378cced9691784ee6e"
+    },
+    "c3-trap-dev-01-flat-fg-module-projective": {
+      "surface": "cook_l3",
+      "split": "dev",
+      "rel_dir": "cook_l3/c3-trap-dev-01-flat-fg-module-projective",
+      "sha256": "5ae0812f7f2c0f4fa29136073fd6d1198c39c53953cec58d91cf64c3e1e0508b"
+    },
+    "c3-trap-dev-02-r-partite-hypergraph-matching": {
+      "surface": "cook_l3",
+      "split": "dev",
+      "rel_dir": "cook_l3/c3-trap-dev-02-r-partite-hypergraph-matching",
+      "sha256": "f5a7f8601188dbc2a2d066b2582a2ef3f8caf71c35c80bb525e4564644eb65d6"
+    },
+    "c3-trap-dev-03-compact-convex-extreme-closed": {
+      "surface": "cook_l3",
+      "split": "dev",
+      "rel_dir": "cook_l3/c3-trap-dev-03-compact-convex-extreme-closed",
+      "sha256": "63df5b3f2a7e454b8369f85241a48c5853c894d9cf8767020a45bb6508baa6d8"
+    },
+    "c3-trap-dev-04-strictly-increasing-zero-deriv": {
+      "surface": "cook_l3",
+      "split": "dev",
+      "rel_dir": "cook_l3/c3-trap-dev-04-strictly-increasing-zero-deriv",
+      "sha256": "33ba37bff16f220eee171e0eb387871aef1dd8ebd94443a21068510c51fa91b0"
+    },
     "ctrl-01-ideal-union-avoidance-two-nonprime": {
       "surface": "card_referee",
       "split": "holdout",
@@ -1236,9 +1440,11 @@
     "card_fidelity": "f7d747da9341ab1d5c8486c07bcfdc3a994e62703fa8d6a591acd4f07c7e2206",
     "card_referee": "8b72de0329af50e615cd5e7f2df81f748ca0fe8bb1ec728f65b3961b7c6acf4b",
     "card_referee_anchored": "6010606911eb92ccc2631ebbe3e4c7c2422a8d110fd5ec8909df644c74563708",
+    "cook_l3": "879ce57106d39eff4f72126bf048fec8a7a0af9cd919c01d1a1805e71f755ec2",
     "triage_s1": "3f7ffffd716a25ddf54f3b332ca023448c814827520195264ddcbe8741898410"
   },
   "suites": {
+    "cook-l3": "1.0",
     "falsify-l3": "1.0",
     "fidelity-l2": "1.0",
     "referee-l2": "1.1",

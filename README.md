@@ -6,7 +6,7 @@ Benchmark corpus, config-driven evaluation harness, and reproducible community l
 
 ## Corpus Overview
 
-The locked public corpus (`manifest.lock.json`, 205 items) uses a 3-axis taxonomy declared in [suites/catalog.toml](suites/catalog.toml): canonical `<family>-l<N>` suites with semantic `MAJOR.MINOR` holdout versions, objective item difficulty (`L1` through `L5`), structural `scope` (`single_card`, `multi_card`, `long_proof`, `manuscript`, `cook_loop`), and mistake `origin` (`human_erratum`, `statement_revision`, `computational_counterexample`, `llm_natural_failure`, `valid_control`). Legacy suite names (`v1-core`, `v2-hard`, `v3-triage-s1`) still work as `--suite` and `matrix.toml` filter aliases.
+The locked public corpus (`manifest.lock.json`, 239 items) uses a 3-axis taxonomy declared in [suites/catalog.toml](suites/catalog.toml): canonical `<family>-l<N>` suites with semantic `MAJOR.MINOR` holdout versions, objective item difficulty (`L1` through `L5`), structural `scope` (`single_card`, `multi_card`, `long_proof`, `manuscript`, `cook_loop`), and mistake `origin` (`human_erratum`, `statement_revision`, `computational_counterexample`, `llm_natural_failure`, `valid_control`). Legacy suite names (`v1-core`, `v2-hard`, `v3-triage-s1`) still work as `--suite` and `matrix.toml` filter aliases.
 
 | Suite | Holdout Version | Eval Type | Difficulty | Dev | Holdout | Focus |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -15,6 +15,7 @@ The locked public corpus (`manifest.lock.json`, 205 items) uses a 3-axis taxonom
 | `referee-l3` | `1.1` | `card_referee` | `L3` | 10 | 30 (20 buggy + 10 hard valid) | Research corrigenda, 2021 to 2026 computational counterexamples, and multi-card `deps` traps (legacy `v2-hard`) |
 | `referee-l4` | `1.0` | `card_referee_anchored` | `L4` | 14 (8 buggy + 6 valid) | 36 (20 buggy + 16 valid) | Anchor-gated long-proof (40 to 76 lines) and 3-to-4 card transitive-dep errata, 7 minimal-pair twins, and 12 `alpha_rename` probes |
 | `falsify-l3` | `1.0` | `triage_s1` | `L3` | 10 (+2 smoke) | 36 (20 false + 16 sharp true) | Proof-free Stage 1 adversarial falsification with sandboxed `oracle.py` witness verification (legacy `v3-triage-s1`) |
+| `cook-l3` | `1.0` | `cook_l3` | `L3` | 8 (+2 smoke) | 24 (12 repair + 12 trap) | Bounded unattended `cook` proof-repair and false-claim trap loop with fail-closed drift, tampering, and check-crash guards |
 
 See [reports/leaderboard.md](reports/leaderboard.md) for community `v0.5.5+` submissions.
 

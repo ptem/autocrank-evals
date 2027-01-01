@@ -65,4 +65,13 @@ family = "referee"
 target_difficulty = "L4"
 eval_types = ["card_referee_anchored"]
 difficulty_band = ["L4"]
-description = "Anchor-gated long-proof (60-150 line) and multi-card dependency referee benchmark with minimal-pair bug/control twins"
+description = "Anchor-gated long-proof (40-120 line) and multi-card dependency referee benchmark with minimal-pair bug/control twins"
+
+[[suites]]
+id = "cook-l3"
+version = "1.0"
+family = "cook"
+target_difficulty = "L3"
+eval_types = ["cook_l3"]
+difficulty_band = ["L3"]
+description = "Bounded unattended cook loop repair and false-claim trap benchmark with fail-closed drift and check-crash guards"

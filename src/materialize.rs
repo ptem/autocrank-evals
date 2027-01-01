@@ -451,6 +451,16 @@ pub fn materialize_item(
         }
     }
 
+    // Fold materialized `.evidence/` check receipts into the fixture base commit so git-worktree
+    // commands (`cook`) start from a clean HEAD without shifting `HEAD~1` for `card_fidelity`.
+    if !item.target.run_checks.is_empty() {
+        let post_checks = run_git(&ws_dir, &["status", "--porcelain"])?;
+        if !post_checks.stdout.trim().is_empty() {
+            run_git(&ws_dir, &["add", "-A"])?;
+            run_git(&ws_dir, &["commit", "--amend", "-q", "--no-edit"])?;
+        }
+    }
+
     let vars = build_materialize_vars(item, &ws_dir);
 
     // Run optional declarative setup commands (e.g. `lock-statement`) and commit any changes so

@@ -81,7 +81,7 @@ impl ItemRole {
     pub fn infer_from_legacy(surface: &str, is_negative_control: bool) -> Self {
         match surface {
             "card_fidelity" | "slot_fidelity" => Self::ExactTarget,
-            "cook_pilot" => {
+            "cook_pilot" | "cook_l3" => {
                 if is_negative_control {
                     Self::CookTrap
                 } else {

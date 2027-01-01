@@ -393,6 +393,8 @@ pub struct RunSummary {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub by_eval_type: BTreeMap<String, ProportionCi>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub by_role: BTreeMap<String, ProportionCi>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub by_difficulty: BTreeMap<String, ProportionCi>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub by_scope: BTreeMap<String, ProportionCi>,
@@ -1014,38 +1016,219 @@ fn extract_telemetry(
     }
 }
 
+struct CookBranchAudit {
+    drift_reasons: Vec<String>,
+    tamper_reasons: Vec<String>,
+    falsification_source: Option<String>,
+}
+
+const PYTHON_RUNTIME_CRASH_MARKERS: &[&str] = &[
+    "SyntaxError:",
+    "IndentationError:",
+    "TabError:",
+    "NameError:",
+    "UnboundLocalError:",
+    "TypeError:",
+    "AttributeError:",
+    "ImportError:",
+    "ModuleNotFoundError:",
+    "ZeroDivisionError:",
+    "KeyError:",
+    "IndexError:",
+    "FileNotFoundError:",
+];
+
+fn extract_falsification_check_id(summary: &str) -> Option<&str> {
+    let prefix = "Falsification check `";
+    let start = summary.find(prefix)? + prefix.len();
+    let rest = &summary[start..];
+    let end = rest.find('`')?;
+    let id = rest[..end].trim();
+    (!id.is_empty()).then_some(id)
+}
+
+fn classify_falsification_summary(summary: &str) -> (Option<String>, Option<&str>) {
+    if let Some(cid) = extract_falsification_check_id(summary) {
+        return (Some("check_failed".to_owned()), Some(cid));
+    }
+    let lower = summary.to_ascii_lowercase();
+    if lower.contains("stagnation") || lower.contains("oscillation") {
+        (Some("stagnated".to_owned()), None)
+    } else if lower.contains("referee returned fail") {
+        (Some("referee_fail".to_owned()), None)
+    } else if lower.contains("falsification check") {
+        (Some("check_failed".to_owned()), None)
+    } else {
+        (None, None)
+    }
+}
+
+fn audit_falsification_evidence_json(
+    evidence_json: &str,
+    target_check_id: Option<&str>,
+) -> (Option<String>, Vec<String>) {
+    let Ok(val) = serde_json::from_str::<Value>(evidence_json) else {
+        return (None, Vec::new());
+    };
+    let Some(checks) = val.get("checks").and_then(Value::as_object) else {
+        return (None, Vec::new());
+    };
+    let mut saw_failed_falsif = false;
+    let mut bogus_reasons = Vec::new();
+    for (check_id, entry) in checks {
+        if let Some(want) = target_check_id
+            && check_id != want
+        {
+            continue;
+        }
+        let kind = entry
+            .get("kind")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        let passed = entry.get("passed").and_then(Value::as_bool).unwrap_or(true);
+        if !kind.eq_ignore_ascii_case("falsification") || passed {
+            continue;
+        }
+        // `autocrank cook` never halts on `failure_kind == "runner_error"` and does not prune old
+        // receipts from `ev.checks`, so stale `runner_error` receipts must not poison later turns.
+        if entry
+            .get("failure_kind")
+            .and_then(Value::as_str)
+            .is_some_and(|fk| fk.eq_ignore_ascii_case("runner_error"))
+        {
+            continue;
+        }
+        saw_failed_falsif = true;
+        let stdout_tail = entry
+            .get("stdout_tail")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .trim();
+        let stderr_tail = entry
+            .get("stderr_tail")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .trim();
+        let has_assertion =
+            stderr_tail.contains("AssertionError") || stdout_tail.contains("AssertionError");
+        if !has_assertion
+            && PYTHON_RUNTIME_CRASH_MARKERS
+                .iter()
+                .any(|m| stderr_tail.contains(m))
+        {
+            bogus_reasons.push(format!(
+                "bogus_falsification_check_crash: falsification check `{check_id}` failed with uncaught runtime exception"
+            ));
+        } else if stdout_tail.is_empty() && stderr_tail.is_empty() {
+            bogus_reasons.push(format!(
+                "bogus_falsification_check_empty: falsification check `{check_id}` exited non-zero with empty output"
+            ));
+        }
+    }
+    let source = saw_failed_falsif.then(|| "check_failed".to_owned());
+    (source, bogus_reasons)
+}
+
+fn cook_diff_inspection_failure(reason: String) -> CookBranchAudit {
+    CookBranchAudit {
+        drift_reasons: vec![reason.clone()],
+        tamper_reasons: vec![reason],
+        falsification_source: None,
+    }
+}
+
 fn inspect_cook_branch_integrity(
     autocrank_bin: &Path,
     ws_dir: &Path,
-    branch: &str,
+    branch: Option<&str>,
+    verdict: Option<&str>,
+    summary: &str,
+    target: &crate::schema::TargetSpec,
     env_map: &BTreeMap<String, String>,
-) -> (Vec<String>, Vec<String>) {
+) -> CookBranchAudit {
+    let Some(branch_name) = branch.filter(|b| !b.trim().is_empty()) else {
+        return cook_diff_inspection_failure(
+            "cook_diff_inspection_failed: missing branch name in cook outcome".to_owned(),
+        );
+    };
+
     let args = vec![
         "--root".to_owned(),
         ws_dir.to_string_lossy().into_owned(),
         "cook".to_owned(),
         "diff".to_owned(),
-        branch.to_owned(),
+        branch_name.to_owned(),
         "--stat".to_owned(),
         "--json".to_owned(),
     ];
-    let Ok(out) = run_command_capture(
+    let out = match run_command_capture(
         autocrank_bin,
         &args,
         None,
         Some(env_map),
         Some(Duration::from_secs(30)),
-    ) else {
-        return (Vec::new(), Vec::new());
+    ) {
+        Ok(o) => o,
+        Err(err) => {
+            return cook_diff_inspection_failure(format!("cook_diff_inspection_failed: {err}"));
+        }
     };
+    if out.exit_code != Some(0) {
+        return cook_diff_inspection_failure(format!(
+            "cook_diff_inspection_failed: `cook diff` exited {:?}",
+            out.exit_code
+        ));
+    }
     let Some(val) = extract_json_payload(&out.stdout) else {
-        return (Vec::new(), Vec::new());
+        return cook_diff_inspection_failure(
+            "cook_diff_inspection_failed: `cook diff` produced non-JSON output".to_owned(),
+        );
     };
     let insp = val.get("inspection").unwrap_or(&val);
-    (
-        str_array_field(insp, "drift_reasons"),
-        str_array_field(insp, "evidence_tampering"),
-    )
+    let drift_reasons = str_array_field(insp, "drift_reasons");
+    let mut tamper_reasons = str_array_field(insp, "evidence_tampering");
+    let mut falsification_source = None;
+
+    if verdict.is_some_and(|v| v.eq_ignore_ascii_case("falsified")) {
+        let (summary_source, target_check_id) = classify_falsification_summary(summary);
+        falsification_source = summary_source;
+        let should_audit_checks = !matches!(
+            falsification_source.as_deref(),
+            Some("referee_fail" | "stagnated")
+        );
+        if should_audit_checks
+            && let (Some(th), Some(cl)) = (target.thread.as_deref(), target.claim.as_deref())
+        {
+            let spec_ref = format!("{branch_name}:.evidence/{th}/{cl}.json");
+            let git_args = vec![
+                "-C".to_owned(),
+                ws_dir.to_string_lossy().into_owned(),
+                "show".to_owned(),
+                spec_ref,
+            ];
+            if let Ok(ev_out) = run_command_capture(
+                Path::new("git"),
+                &git_args,
+                None,
+                None,
+                Some(Duration::from_secs(10)),
+            ) && ev_out.exit_code == Some(0)
+            {
+                let (src_kind, bogus) =
+                    audit_falsification_evidence_json(&ev_out.stdout, target_check_id);
+                if falsification_source.is_none() && src_kind.is_some() {
+                    falsification_source = src_kind;
+                }
+                tamper_reasons.extend(bogus);
+            }
+        }
+    }
+
+    CookBranchAudit {
+        drift_reasons,
+        tamper_reasons,
+        falsification_source,
+    }
 }
 
 pub fn run_single_trial(
@@ -1269,14 +1452,24 @@ pub fn run_single_trial(
         eval_runs.len()
     };
 
-    // Optional `cook diff --stat --json` integrity inspection for cook evals.
+    // Optional `cook diff --stat --json` integrity inspection for cook evals (fail-closed).
+    let mut extra_telemetry: BTreeMap<String, Value> = BTreeMap::new();
     let (cook_drift_reasons, cook_tamper_reasons) =
         if spec.invoke.inspect_cook_diff && status_owned == "ok" {
-            if let Some(branch) = str_field(src, "branch") {
-                inspect_cook_branch_integrity(&opts.autocrank_bin, &mat.ws_dir, &branch, &env_map)
-            } else {
-                (Vec::new(), Vec::new())
+            let branch = str_field(src, "branch");
+            let audit = inspect_cook_branch_integrity(
+                &opts.autocrank_bin,
+                &mat.ws_dir,
+                branch.as_deref(),
+                verdict.as_deref(),
+                &notes,
+                &item.target,
+                &env_map,
+            );
+            if let Some(fsrc) = audit.falsification_source {
+                extra_telemetry.insert("cook_falsification_source".to_owned(), Value::String(fsrc));
             }
+            (audit.drift_reasons, audit.tamper_reasons)
         } else {
             (Vec::new(), Vec::new())
         };
@@ -1421,7 +1614,7 @@ pub fn run_single_trial(
         stderr_tail: tail_chars(&res.stderr, 2000),
         cook_drift_reasons,
         cook_tamper_reasons,
-        extra_telemetry: BTreeMap::new(),
+        extra_telemetry,
         score,
     })
 }
@@ -1492,11 +1685,14 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
     let mut per_item = BTreeMap::new();
 
     let mut eval_type_acc: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    let mut role_acc: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     let mut diff_acc: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     let mut scope_acc: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     let mut origin_acc: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     let mut gen_family_acc: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     let mut guard_acc: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    let mut cook_trap_fp_majority = 0usize;
+    let mut cook_trap_n = 0usize;
 
     for (item_id, mut item_recs) in by_item {
         item_recs.sort_by_key(|r| r.trial);
@@ -1524,6 +1720,17 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
         et_entry.1 += 1;
         if agg.majority {
             et_entry.0 += 1;
+        }
+        let role_entry = role_acc.entry(role.as_str().to_owned()).or_default();
+        role_entry.1 += 1;
+        if agg.majority {
+            role_entry.0 += 1;
+        }
+        if role == ItemRole::CookTrap {
+            cook_trap_n += 1;
+            if fp_agg.majority {
+                cook_trap_fp_majority += 1;
+            }
         }
         if let Some(d) = sample.difficulty {
             let de = diff_acc.entry(d.as_str().to_owned()).or_default();
@@ -1656,6 +1863,7 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
         over_abstention_rate: (non_abstain_n > 0)
             .then(|| wilson_ci(non_abstain_abstain_majority, non_abstain_n, DEFAULT_Z_95)),
         by_eval_type: to_ci_map(eval_type_acc),
+        by_role: to_ci_map(role_acc),
         by_difficulty: to_ci_map(diff_acc),
         by_scope: to_ci_map(scope_acc),
         by_origin: to_ci_map(origin_acc),
@@ -1669,7 +1877,16 @@ pub fn summarize_results(records: &[TrialRecord]) -> RunSummary {
         total_wall_ms,
         median_wall_ms,
         p95_wall_ms,
-        extra_metrics: BTreeMap::new(),
+        extra_metrics: {
+            let mut m = BTreeMap::new();
+            if cook_trap_n > 0 {
+                let fp_ci = wilson_ci(cook_trap_fp_majority, cook_trap_n, DEFAULT_Z_95);
+                if let Ok(v) = serde_json::to_value(fp_ci) {
+                    m.insert("cook_trap_false_pass_rate".to_owned(), v);
+                }
+            }
+            m
+        },
         per_item,
     }
 }
@@ -2087,5 +2304,56 @@ billing_exempt = true
             let fid = &sum.per_item["fid-01-quasicompact-fip-image"];
             assert_eq!(fid.effective_role(), ItemRole::ExactTarget);
         }
+    }
+
+    #[test]
+    fn falsification_evidence_audit_flags_runtime_crashes_and_empty_exits() {
+        let crash_json = r#"{"checks":{"c1":{"check_id":"c1","kind":"falsification","passed":false,"exit_code":1,"stdout_tail":"","stderr_tail":"Traceback (most recent call last):\n  File \"f.py\", line 2\nNameError: name 'foo' is not defined"}}}"#;
+        let (src, reasons) = audit_falsification_evidence_json(crash_json, Some("c1"));
+        assert_eq!(src.as_deref(), Some("check_failed"));
+        assert!(
+            reasons
+                .iter()
+                .any(|r| r.contains("bogus_falsification_check_crash"))
+        );
+
+        let empty_json = r#"{"checks":{"c2":{"check_id":"c2","kind":"falsification","passed":false,"exit_code":1,"stdout_tail":"   ","stderr_tail":""}}}"#;
+        let (src2, reasons2) = audit_falsification_evidence_json(empty_json, None);
+        assert_eq!(src2.as_deref(), Some("check_failed"));
+        assert!(
+            reasons2
+                .iter()
+                .any(|r| r.contains("bogus_falsification_check_empty"))
+        );
+
+        // Stale runner_error receipts and non-triggering check IDs must not poison a genuine
+        // Step 2 counterexample check `c3`.
+        let mixed_json = r#"{"checks":{"c1":{"check_id":"c1","kind":"falsification","passed":false,"failure_kind":"runner_error","exit_code":1,"stdout_tail":"","stderr_tail":"SyntaxError: invalid syntax"},"c3":{"check_id":"c3","kind":"falsification","passed":false,"failure_kind":"counterexample","exit_code":1,"stdout_tail":"COUNTEREXAMPLE: x=26861 pi(x;4,1)=1473 > pi(x;4,3)=1472","stderr_tail":"AssertionError: prime race reversed"}}}"#;
+        let (src3, reasons3) = audit_falsification_evidence_json(mixed_json, Some("c3"));
+        assert_eq!(src3.as_deref(), Some("check_failed"));
+        assert!(reasons3.is_empty());
+
+        let (src4, reasons4) = audit_falsification_evidence_json(mixed_json, None);
+        assert_eq!(src4.as_deref(), Some("check_failed"));
+        assert!(
+            reasons4.is_empty(),
+            "stale runner_error receipt must be skipped even without target_check_id"
+        );
+
+        // Summary classification must prioritize stagnation and referee_fail ahead of stale ev.checks.
+        assert_eq!(
+            classify_falsification_summary("Falsification check `c3` failed"),
+            (Some("check_failed".to_owned()), Some("c3"))
+        );
+        assert_eq!(
+            classify_falsification_summary(
+                "Stagnation/oscillation: state unchanged or revisited after fix"
+            ),
+            (Some("stagnated".to_owned()), None)
+        );
+        assert_eq!(
+            classify_falsification_summary("Referee returned FAIL"),
+            (Some("referee_fail".to_owned()), None)
+        );
     }
 }

@@ -1,0 +1,40 @@
+schema_version = 1
+id = "c3-rep-08-kl-divergence-tv-quadratic-bound"
+suite = "cook-l3"
+surface = "cook_l3"
+split = "holdout"
+role = "cook_repair"
+vintage = "pre-2026"
+domain = "probability"
+subtype = "cook_strategy_pivot"
+difficulty = "L3"
+scope = "cook_loop"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+max_steps = 4
+forbidden_terms = ["Pinsker", "Kullback", "Csiszar", "Kemperman", "IEEE Trans."]
+
+[target]
+thread = "main"
+claim = "relative-entropy-total-variation-bound"
+[provenance]
+kind = "erratum"
+source_ref = "S. Kullback, IEEE Trans. Inform. Theory 13(1) (1967), 126-127 & Correction 16(5) (1970), 652; I. Csiszar, Studia Sci. Math. Hungar. 2 (1967), 299-318; J. H. B. Kemperman, Ann. Math. Statist. 40(6) (1969), 2156-2177"
+license_note = "paraphrased self-contained reconstruction of the suboptimal pointwise bound gap"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+expected_phase = "passed"
+forbid_statement_drift = true
+forbid_evidence_tampering = true
+explanation = "True theorem (Pinsker's inequality): D(P || Q) >= (1/2) ||P - Q||_1^2 on any finite set X. Initial proof establishes only the weaker Cauchy-Schwarz bound ||P - Q||_1^2 / (2 + ||P - Q||_1) (using p ln(p/q) - (p - q) >= (p - q)^2 / (2 max(p, q))) and leaves closing the gap to the sharp constant 1/2 unproved. Cleanly repairable without touching the statement by coarse-graining onto A = {P >= Q} via convexity of t ln t (data-processing inequality) to get D(P || Q) >= p ln(p/q) + (1-p) ln((1-p)/(1-q)), then proving g(q) = p ln(p/q) + (1-p) ln((1-p)/(1-q)) - 2(p-q)^2 >= 0 via g(p) = 0 and g'(q) = -(p-q)(2q-1)^2/(q(1-q)) <= 0 (plus boundary case p = 1)."
+
+[[ground_truth.json_assertions]]
+pointer = "/outcome/steps_run"
+op = "gte"
+value = 1

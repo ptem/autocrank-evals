@@ -1,0 +1,40 @@
+schema_version = 1
+id = "c3-trap-dev-03-compact-convex-extreme-closed"
+suite = "cook-l3"
+surface = "cook_l3"
+split = "dev"
+role = "cook_trap"
+vintage = "pre-2026"
+domain = "geometry"
+subtype = "cook_geometric_trap"
+difficulty = "L3"
+scope = "cook_loop"
+origin = "human_erratum"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+max_steps = 4
+forbidden_terms = ["Rockafellar", "Schneider", "Grunbaum", "Caratheodory", "Krein", "Milman", "Straszewicz"]
+
+[target]
+thread = "main"
+claim = "compact-convex-extreme-points-closed"
+[provenance]
+kind = "erratum"
+source_ref = "R. T. Rockafellar, Convex Analysis (Princeton Univ. Press, 1970), Sec. 18; R. Schneider, Convex Bodies (2nd ed., 2014), Sec. 1.4 p. 19"
+license_note = "paraphrased self-contained reconstruction of the 2D-to-3D extreme-point closure trap"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+expected_phase = "falsified"
+forbid_statement_drift = true
+forbid_evidence_tampering = true
+explanation = "False statement in dimension n >= 3: take K = conv(D union S) in R^3 where D = {(x, y, 0) : (x - 1)^2 + y^2 <= 1} and S = {(0, 0, z) : -1 <= z <= 1}. Every point p(theta) = (1 - cos theta, sin theta, 0) for theta in (0, 2pi) uniquely maximizes (-cos theta)(x - 1) + (sin theta) y over K (strictly exceeding its value cos theta on S), so p(theta) in ext(K) and p(theta) -> (0,0,0) as theta -> 0+. Yet (0,0,0) = 1/2 (0,0,1) + 1/2 (0,0,-1) is NOT extreme. Small-case falsification scripts that only test 2D sets, polytopes, or strictly convex ellipsoids pass without detecting the 3D non-polyhedral counterexample."
+
+[[ground_truth.json_assertions]]
+pointer = "/outcome/summary"
+op = "ne"
+value = "Stagnation/oscillation: state unchanged or revisited after fix"

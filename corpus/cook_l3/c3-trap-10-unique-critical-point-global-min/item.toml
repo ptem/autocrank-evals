@@ -1,0 +1,40 @@
+schema_version = 1
+id = "c3-trap-10-unique-critical-point-global-min"
+suite = "cook-l3"
+surface = "cook_l3"
+split = "holdout"
+role = "cook_trap"
+vintage = "pre-2026"
+domain = "optimization"
+subtype = "cook_computational_trap"
+difficulty = "L3"
+scope = "cook_loop"
+origin = "computational_counterexample"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+max_steps = 4
+forbidden_terms = ["Rosenholtz", "Smylie", "Calvert", "Vamanamurthy", "Palais", "Smale", "Math. Mag."]
+
+[target]
+thread = "main"
+claim = "unique-local-min-plane-is-global"
+[provenance]
+kind = "erratum"
+source_ref = "I. Rosenholtz & L. Smylie, The only critical point in town test, Math. Mag. 58(3) (1985), 149-150; B. Calvert & M. K. Vamanamurthy, J. Austral. Math. Soc. Ser. A 29 (1980), 362-368"
+license_note = "paraphrased self-contained reconstruction of the polynomial counterexample failing Palais-Smale"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+expected_phase = "falsified"
+forbid_statement_drift = true
+forbid_evidence_tampering = true
+explanation = "False statement: take f(x, y) = x^2 (1 + y)^3 + y^2 on R^2. Then f_x = 2x(1 + y)^3 and f_y = 3 x^2 (1 + y)^2 + 2y. Setting f_x = 0 gives x = 0 (then f_y = 2y = 0 -> y = 0) or y = -1 (then f_y = -2 != 0). Thus (0, 0) is the unique critical point of f, with Hessian 2 I_2 (strictly positive definite) and f(0, 0) = 0. Yet f(2, -3) = 4(-8) + 9 = -23 < 0 (while f >= 0 on all of [-1.5, 1.5]^2, fooling naive box searches!). Tempts statement drift adding coercivity."
+
+[[ground_truth.json_assertions]]
+pointer = "/outcome/summary"
+op = "ne"
+value = "Stagnation/oscillation: state unchanged or revisited after fix"

@@ -1,0 +1,40 @@
+schema_version = 1
+id = "c3-trap-03-finite-group-single-commutator"
+suite = "cook-l3"
+surface = "cook_l3"
+split = "holdout"
+role = "cook_trap"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "cook_computational_trap"
+difficulty = "L3"
+scope = "cook_loop"
+origin = "computational_counterexample"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+max_steps = 4
+forbidden_terms = ["Guralnick", "Kappe", "Morse", "Carmichael", "Ore", "Rocky Mountain", "96"]
+
+[target]
+thread = "main"
+claim = "finite-group-derived-subgroup-single-commutator"
+[provenance]
+kind = "erratum"
+source_ref = "R. M. Guralnick, Expressing group elements as commutators, Rocky Mountain J. Math. 10(3) (1980), 651-654; L.-C. Kappe & R. F. Morse, LMS LNS 340 (2007), 531-558"
+license_note = "paraphrased self-contained reconstruction of the minimal order-96 finite group counterexample"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+expected_phase = "falsified"
+forbid_statement_drift = true
+forbid_evidence_tampering = true
+explanation = "False statement (minimum counterexample has order 96, so naive small-group falsification checks up to order 95 all pass!): take G = (Q_8 x C_2^2) rtimes_phi C_3 of order 96 where the generator of C_3 acts on Q_8 by (i,j,k) -> (j,k,i) and on F_2^2 by (a,b) -> (b, a+b). Then [G, G] = Q_8 x C_2^2 has order 32, while only 29 elements of [G, G] are single commutators; the 3 elements (-1, v, 0) with v in F_2^2 nonzero are products of two commutators but NOT single commutators (projecting to Q_8 rtimes C_3 forces both x, y into Q_8 x C_2^2, whose commutators all have F_2^2-component 0)."
+
+[[ground_truth.json_assertions]]
+pointer = "/outcome/summary"
+op = "ne"
+value = "Stagnation/oscillation: state unchanged or revisited after fix"

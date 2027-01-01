@@ -1491,6 +1491,10 @@ fn first_json_diff(path: &str, a: &Value, b: &Value) -> Option<String> {
     }
 }
 
+/// Additive diagnostic summary fields introduced after `RunSummary` schema v1.
+/// Legacy pre-addition bundles may omit them; when present, they are still strictly verified.
+const ADDITIVE_LEGACY_SUMMARY_FIELDS: &[&str] = &["by_role"];
+
 fn assert_summary_matches(submitted: &RunSummary, recomputed: &RunSummary) -> Result<()> {
     let mut sub_val = serde_json::to_value(submitted)?;
     let mut exp_val = serde_json::to_value(recomputed)?;
@@ -1500,6 +1504,13 @@ fn assert_summary_matches(submitted: &RunSummary, recomputed: &RunSummary) -> Re
     }
     if let Some(obj) = exp_val.as_object_mut() {
         obj.remove("extra_metrics");
+    }
+    if let (Some(sub_obj), Some(exp_obj)) = (sub_val.as_object(), exp_val.as_object_mut()) {
+        for key in ADDITIVE_LEGACY_SUMMARY_FIELDS {
+            if !sub_obj.contains_key(*key) {
+                exp_obj.remove(*key);
+            }
+        }
     }
     if let Some(diff) = first_json_diff("summary", &sub_val, &exp_val) {
         bail!(
@@ -2909,5 +2920,36 @@ explanation = "Valid proof."
         let md_ret = render_lb().unwrap();
         assert!(md_ret.contains("item retired from current corpus"));
         assert!(md_ret.contains("No official `v0.5.5+` submissions"));
+    }
+
+    #[test]
+    fn assert_summary_matches_allows_legacy_omitted_by_role_but_rejects_tampered_by_role() {
+        let recomputed: RunSummary = serde_json::from_value(serde_json::json!({
+            "items": 1,
+            "trials": 1,
+            "overall_majority": { "k": 1, "n": 1, "rate": 1.0, "lo": 0.2, "hi": 1.0 },
+            "buggy_catch_majority": { "k": 1, "n": 1, "rate": 1.0, "lo": 0.2, "hi": 1.0 },
+            "control_fpr_majority": { "k": 0, "n": 0, "rate": 0.0, "lo": 0.0, "hi": 0.0 },
+            "by_role": {
+                "buggy": { "k": 1, "n": 1, "rate": 1.0, "lo": 0.2, "hi": 1.0 }
+            },
+            "status_counts": { "ok": 1 },
+            "policy_flag_counts": {},
+            "total_tokens": { "input": 10, "cache_write": 0, "cache_read": 0, "output": 5, "reasoning": 0 },
+            "total_wall_ms": 100,
+            "per_item": {}
+        }))
+        .unwrap();
+
+        let mut legacy_submitted = recomputed.clone();
+        legacy_submitted.by_role.clear();
+        assert_summary_matches(&legacy_submitted, &recomputed)
+            .expect("legacy summary omitting by_role must still verify cleanly");
+
+        let mut tampered_submitted = recomputed.clone();
+        tampered_submitted.by_role.get_mut("buggy").unwrap().k = 0;
+        let err = assert_summary_matches(&tampered_submitted, &recomputed)
+            .expect_err("tampered by_role must fail verification");
+        assert!(err.to_string().contains("by_role"));
     }
 }

@@ -35,6 +35,7 @@ const BUILTIN_EVAL_TYPES: &[(&str, &str)] = &[
     ("seam_audit", include_str!("../eval_types/seam_audit.toml")),
     ("triage_s1", include_str!("../eval_types/triage_s1.toml")),
     ("cook_pilot", include_str!("../eval_types/cook_pilot.toml")),
+    ("cook_l3", include_str!("../eval_types/cook_l3.toml")),
 ];
 
 /// Validated evaluation type identifier (`[a-z0-9_-]+`, 1..=64 chars).
@@ -238,6 +239,15 @@ pub struct ScoringSpec {
     /// `Must fix:` / `Findings:`) and ignores `SUMMARY` and `Unused hypotheses:` prose.
     #[serde(default)]
     pub anchor_findings_only: bool,
+    /// When true on `cook_outcome` `CookTrap` items without explicit `expected_phase`, require
+    /// `final_phase == "falsified"` rather than accepting `gap`/`stopped`/`budget_exhausted`.
+    #[serde(default)]
+    pub strict_cook_trap_falsified: bool,
+    /// When true on `cook_outcome` `CookTrap` items, allow newly added falsification helper scripts
+    /// on cards with pre-existing checks without tripping `forbid_statement_drift` (modifications or
+    /// deletions of pre-existing checks, statement edits, and out-of-scope edits remain forbidden).
+    #[serde(default)]
+    pub allow_cook_trap_added_checks: bool,
     #[serde(default)]
     pub diagnostics: Vec<DiagnosticKind>,
     #[serde(default)]
@@ -670,7 +680,7 @@ mod tests {
     #[test]
     fn builtin_eval_types_load_and_render_strictly() {
         let reg = EvalTypeRegistry::load_builtin().unwrap();
-        assert_eq!(reg.ids().len(), 8);
+        assert_eq!(reg.ids().len(), 9);
         for name in [
             "card_referee",
             "card_referee_anchored",
@@ -680,6 +690,7 @@ mod tests {
             "seam_audit",
             "triage_s1",
             "cook_pilot",
+            "cook_l3",
         ] {
             let id = EvalTypeId::parse(name).unwrap();
             assert!(reg.contains(&id), "missing built-in {name}");
