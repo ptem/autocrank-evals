@@ -1,0 +1,3 @@
+title = "Discrete Valuation Subrings"
+question = "Establish that the nonnegative locus of a discrete valuation forms a local subring."
+mode = "informal"

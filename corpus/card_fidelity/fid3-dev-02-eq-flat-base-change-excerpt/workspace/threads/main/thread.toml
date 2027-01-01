@@ -1,0 +1,3 @@
+title = "Cohomology Base Change"
+question = "Formalize flat base change for higher direct images of quasi-coherent sheaves."
+mode = "informal"

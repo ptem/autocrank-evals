@@ -1,0 +1,3 @@
+title = "Finiteness of Integral Closures"
+question = "Formalize the finite-generation property of the integral closure of a Noetherian normal domain in a finite extension of its fraction field."
+mode = "informal"

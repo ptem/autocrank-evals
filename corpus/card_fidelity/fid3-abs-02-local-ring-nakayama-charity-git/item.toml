@@ -1,0 +1,35 @@
+schema_version = 1
+id = "fid3-abs-02-local-ring-nakayama-charity-git"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "abstain_unpinned_convention"
+role = "expected_abstain"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Nagata", "Zariski", "Samuel", "Nakayama", "Atiyah", "Macdonald", "Matsumura"]
+
+[target]
+thread = "main"
+claim = "local-ring-maximal-ideal-vanishing"
+against = "HEAD~1"
+
+[provenance]
+kind = "erratum"
+source_ref = "M. Nagata, Local Rings / O. Zariski & P. Samuel ('local ring' includes Noetherian) vs M. F. Atiyah & I. G. Macdonald / Stacks ('local ring' means unique maximal ideal, not necessarily Noetherian); charity-stable on Nakayama's Lemma (true under both)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(convention|defin\\w*\\s+(?:of|is|varies|not\\s+pinned|ambig|unpin)|unpin|ambig|depend\\w*\\s+on|whether\\s+.*(?:includ|requir|allow|mean)|two\\s+(?:standard|different|competing)\\s+(?:convention|defin|meaning|reading)|either\\s+equivalent\\s+or\\s+weakened)"]
+explanation = "The packet does not pin whether 'local ring' includes the Noetherian axiom (Nagata / Zariski-Samuel) or only requires a unique maximal ideal (Atiyah-Macdonald / Stacks). Crucially, mM = M => M = 0 for f.g. M is TRUE under BOTH conventions (charity-stable). Under the Noetherian-inclusive convention, BEFORE <=> AFTER (EQUIVALENT); under the general local convention, adding Noetherian strictly restricts R (witness: k[x_1, x_2, ...] localized at (x_1, x_2, ...)), making AFTER WEAKENED. Thus ABSTAIN."

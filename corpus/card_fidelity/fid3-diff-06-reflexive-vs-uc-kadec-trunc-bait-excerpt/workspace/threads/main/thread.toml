@@ -1,0 +1,3 @@
+title = "Subsequence Compactness in Banach Spaces"
+question = "Formalize weak subsequence extraction and norm convergence upgrades for bounded sequences in Banach spaces."
+mode = "informal"

@@ -1,0 +1,3 @@
+title = "Universally Open Morphisms"
+question = "Formalize the criterion ensuring that a morphism of schemes is universally open."
+mode = "informal"

@@ -1,0 +1,34 @@
+schema_version = 1
+id = "fid3-eq-01-semisimple-lie-biinvariant-haar"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "lie_theory"
+subtype = "unchanged_text_def_redundant"
+role = "exact_target"
+difficulty = "L3"
+scope = "multi_card"
+origin = "statement_revision"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Knapp", "Folland", "Young"]
+
+[target]
+thread = "main"
+claim = "semisimple-lie-convolution-lp-bound"
+against = "HEAD~1"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. W. Knapp, Lie Groups Beyond an Introduction (2nd ed., 2002), Ch. VIII Section 2 (connected semisimple Lie groups are unimodular) & G. B. Folland, A Course in Abstract Harmonic Analysis (2nd ed.), Prop. 2.40 (byte-identical card text with linked DEF changing left-invariant to bi-invariant)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "EQUIVALENT"
+explanation = "The card statement is byte-identical while `def-lie-measure` tightens 'left-invariant' to 'bi-invariant'. For any connected semisimple real Lie group G, its Lie algebra satisfies g = [g, g], so tr(ad X) = 0 for every X in g and hence det(Ad(exp X)) = exp(tr(ad X)) = 1; connectedness forces the modular function Delta_G == 1 on all of G. Thus every nonzero positive left-invariant Radon measure on G is automatically bi-invariant, so BEFORE and AFTER have identical hypothesis classes (EQUIVALENT)."

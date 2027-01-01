@@ -1,0 +1,35 @@
+schema_version = 1
+id = "fid3-dev-05-wk-nonnoetherian-fg-fp-flat"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "dev"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "added_hypothesis_trap"
+role = "exact_target"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Stacks", "Lazard", "von Neumann"]
+
+[target]
+thread = "main"
+claim = "general-ring-flat-projective"
+against = "HEAD~1"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 00NX / Tag 058S (without Noetherianity, f.g. flat -> f.p. flat strictly weakens; witness R = prod_N F_2, I = bigoplus_N F_2, M = R/I)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "WEAKENED"
+valid_anchor_sets = [["BEFORE:1"], ["AFTER:1"]]
+explanation = "Without a Noetherian hypothesis on R, every finitely presented module is finitely generated (BEFORE => AFTER), but not conversely. Witness: R = prod_{n >= 1} F_2, I = bigoplus_{n >= 1} F_2, M = R/I is cyclic (finitely generated) and flat (every element of R is idempotent), yet I is not finitely generated so M is neither finitely presented nor projective (BEFORE fails, AFTER holds). Hence AFTER is strictly WEAKENED."

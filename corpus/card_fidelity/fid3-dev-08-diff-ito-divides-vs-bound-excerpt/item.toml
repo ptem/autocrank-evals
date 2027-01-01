@@ -1,0 +1,35 @@
+schema_version = 1
+id = "fid3-dev-08-diff-ito-divides-vs-bound-excerpt"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "dev"
+vintage = "pre-2026"
+domain = "representation_theory"
+subtype = "hypothesis_conclusion_tradeoff"
+role = "exact_target"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Ito", "Itô", "Isaacs"]
+
+[target]
+thread = "main"
+claim = "irreducible-character-degree-abelian-index"
+against_excerpt = true
+
+[provenance]
+kind = "erratum"
+source_ref = "N. Ito (1951) / I. M. Isaacs, Character Theory of Finite Groups, Thm. 6.15 (normal abelian: chi(1) | [G:A]) vs Cor. 2.29 (arbitrary abelian: chi(1) <= [G:A])"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "DIFFERENT"
+valid_anchor_sets = [["BEFORE:1"], ["AFTER:1"]]
+explanation = "AFTER simultaneously weakens the hypothesis (drops normality of A: witness G = S_4, A = <(1 2 3)>, [G:A]=8, chi(1)=3 satisfies AFTER while BEFORE does not apply and 3 does not divide 8) AND weakens the conclusion (chi(1) <= [G:A] does not imply chi(1) | [G:A], e.g. for [G:A] = 4, chi(1) = 3 satisfies <= 4 but not | 4). Neither implies the other -> DIFFERENT."

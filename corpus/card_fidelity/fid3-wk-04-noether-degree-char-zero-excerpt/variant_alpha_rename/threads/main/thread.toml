@@ -1,0 +1,3 @@
+title = "Polynomial Invariant Degree Bounds"
+question = "Formalize the degree bound |H| for homogeneous generators of the polynomial invariant ring F[W]^H."
+mode = "informal"

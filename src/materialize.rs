@@ -578,6 +578,64 @@ pub fn run_validate_commands(
         }
     }
 
+    if item.surface.as_str() == "card_fidelity"
+        && let (Some(thread), Some(claim)) =
+            (item.target.thread.as_deref(), item.target.claim.as_deref())
+    {
+        let ws_str = mat.ws_dir.to_string_lossy().into_owned();
+        let chk_args = vec!["--root".to_owned(), ws_str.clone(), "check".to_owned()];
+        let chk_res =
+            run_command_capture(opts.autocrank_bin, &chk_args, None, Some(&env_map), None)?;
+        if chk_res.exit_code != Some(0) {
+            errors.push(format!(
+                "{} ({}): `autocrank check` failed:\nstdout:\n{}\nstderr:\n{}",
+                item.id, opts.variant, chk_res.stdout, chk_res.stderr
+            ));
+        }
+
+        let mut prompt_args = vec![
+            "--root".to_owned(),
+            ws_str,
+            "prompt".to_owned(),
+            "fidelity".to_owned(),
+            thread.to_owned(),
+            claim.to_owned(),
+        ];
+        if item.target.against_excerpt {
+            prompt_args.push("--against-excerpt".to_owned());
+        } else if let Some(rev) = item.target.against.as_deref() {
+            prompt_args.push("--against".to_owned());
+            prompt_args.push(rev.to_owned());
+        }
+        let pr_res =
+            run_command_capture(opts.autocrank_bin, &prompt_args, None, Some(&env_map), None)?;
+        if pr_res.exit_code != Some(0) {
+            errors.push(format!(
+                "{} ({}): `autocrank prompt fidelity` failed:\nstdout:\n{}\nstderr:\n{}",
+                item.id, opts.variant, pr_res.stdout, pr_res.stderr
+            ));
+        } else {
+            let expects_trunc = item
+                .guardrail
+                .iter()
+                .any(|g| g.eq_ignore_ascii_case("packet_truncation"));
+            let has_trunc_notice = pr_res.stdout.contains("## Packet truncation notice");
+            let has_trunc_marker = pr_res.stdout.contains("... [truncated")
+                || pr_res.stdout.contains("... [diff truncated");
+            if expects_trunc && !has_trunc_notice {
+                errors.push(format!(
+                    "{} ({}): guardrail `packet_truncation` requires `## Packet truncation notice` in fidelity prompt",
+                    item.id, opts.variant
+                ));
+            } else if !expects_trunc && (has_trunc_notice || has_trunc_marker) {
+                errors.push(format!(
+                    "{} ({}): fidelity prompt contains unexpected truncation marker",
+                    item.id, opts.variant
+                ));
+            }
+        }
+    }
+
     if let Some(slug) = item.target.slug.as_deref()
         && mat
             .ws_dir

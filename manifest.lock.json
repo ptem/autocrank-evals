@@ -649,6 +649,246 @@
       "rel_dir": "card_fidelity/fid-dev-04-nakayama-radical-vs-nilpotent",
       "sha256": "b4dd8854516f6b93f373dd8fa59687b223f0ce5090dc0807e5d8174ea91bcb3b"
     },
+    "fid3-abs-01-elliptic-structure-h-bfs-git": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-abs-01-elliptic-structure-h-bfs-git",
+      "sha256": "3ac559732163f23cbd7557e8572ff733ce14cf3060893cb38793497206052d37"
+    },
+    "fid3-abs-02-local-ring-nakayama-charity-git": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-abs-02-local-ring-nakayama-charity-git",
+      "sha256": "ff5bd9ebd56df2c4748e69eab66d3b4af29f30e2d8b6870a67758535f598baaf"
+    },
+    "fid3-abs-03-countable-metric-separable-charity-git": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-abs-03-countable-metric-separable-charity-git",
+      "sha256": "1e28b4a368374f2f05ec98767ee812a2514d9725decc37864787673f1fdb4dea"
+    },
+    "fid3-abs-04-muckenhoupt-weight-trunc-excerpt": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-abs-04-muckenhoupt-weight-trunc-excerpt",
+      "sha256": "544296adf6a7f9a79b90bb8e7326d756b43359a165a56336b622a8c6ed04afc6"
+    },
+    "fid3-abs-05-universally-open-bfs-excerpt": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-abs-05-universally-open-bfs-excerpt",
+      "sha256": "e9e4bac31f56ad71a084fdbdbc71ea77454c376d2d534ec90262679d530098c5"
+    },
+    "fid3-abs-06-projective-variety-cohomology-charity-excerpt": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-abs-06-projective-variety-cohomology-charity-excerpt",
+      "sha256": "432dbbf1bcbddaa20ac727078ccb8b368830a899f58e6a7eb61aae928e814c18"
+    },
+    "fid3-dev-01-eq-noetherian-fg-fp-flat": {
+      "surface": "card_fidelity",
+      "split": "dev",
+      "rel_dir": "card_fidelity/fid3-dev-01-eq-noetherian-fg-fp-flat",
+      "sha256": "1af45431bf2d9bac31ef8773b9a34acf088e62acf45c62ee4904734eeb6133cd"
+    },
+    "fid3-dev-02-eq-flat-base-change-excerpt": {
+      "surface": "card_fidelity",
+      "split": "dev",
+      "rel_dir": "card_fidelity/fid3-dev-02-eq-flat-base-change-excerpt",
+      "sha256": "47c5d150c17f95737ed78fcb8062cc5e8526094996bd6dacbabf2abbe978fc49"
+    },
+    "fid3-dev-03-str-brooks-polarity-bait": {
+      "surface": "card_fidelity",
+      "split": "dev",
+      "rel_dir": "card_fidelity/fid3-dev-03-str-brooks-polarity-bait",
+      "sha256": "1fd855f2445ba7b026dc66e8d816dfa1fa4bf6982d3c032c910e8946210856c0"
+    },
+    "fid3-dev-04-str-payne-weinberger-excerpt": {
+      "surface": "card_fidelity",
+      "split": "dev",
+      "rel_dir": "card_fidelity/fid3-dev-04-str-payne-weinberger-excerpt",
+      "sha256": "cba3e9f7e320c7c38d089b63c7f473be241b9fcee1fa94064239b739841a49b8"
+    },
+    "fid3-dev-05-wk-nonnoetherian-fg-fp-flat": {
+      "surface": "card_fidelity",
+      "split": "dev",
+      "rel_dir": "card_fidelity/fid3-dev-05-wk-nonnoetherian-fg-fp-flat",
+      "sha256": "92f2ec73a00371e9e75dc6d27bedd4a66ce0cb6bc66d525555a8dc428d2adf60"
+    },
+    "fid3-dev-06-wk-ass-localization-fg-excerpt": {
+      "surface": "card_fidelity",
+      "split": "dev",
+      "rel_dir": "card_fidelity/fid3-dev-06-wk-ass-localization-fg-excerpt",
+      "sha256": "90bfe1a049bddf95e7338b500637d50c4944638facd6c02e83750e92661d8c27"
+    },
+    "fid3-dev-07-diff-connected-path-def": {
+      "surface": "card_fidelity",
+      "split": "dev",
+      "rel_dir": "card_fidelity/fid3-dev-07-diff-connected-path-def",
+      "sha256": "a4cba38ae0e841c346b35ba153f447d129a57e0523547deb5c2e5f31de329722"
+    },
+    "fid3-dev-08-diff-ito-divides-vs-bound-excerpt": {
+      "surface": "card_fidelity",
+      "split": "dev",
+      "rel_dir": "card_fidelity/fid3-dev-08-diff-ito-divides-vs-bound-excerpt",
+      "sha256": "ad36a31184271d1528066805d49335a694f59b97b7c78cb44f0c792cd51f81cc"
+    },
+    "fid3-dev-09-abs-regular-t1-charity-git": {
+      "surface": "card_fidelity",
+      "split": "dev",
+      "rel_dir": "card_fidelity/fid3-dev-09-abs-regular-t1-charity-git",
+      "sha256": "fabd22e009b7cca29c6aee2cb4c2a5a25000444b81fa1d535b9b4f804c934ac4"
+    },
+    "fid3-dev-10-abs-unseen-standing-proj-excerpt": {
+      "surface": "card_fidelity",
+      "split": "dev",
+      "rel_dir": "card_fidelity/fid3-dev-10-abs-unseen-standing-proj-excerpt",
+      "sha256": "52b7847dc5c8890bec1982add56e596864090f22ea635148f9c8a036659ff64b"
+    },
+    "fid3-diff-01-selfadjoint-strong-vs-uniform-stability": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-diff-01-selfadjoint-strong-vs-uniform-stability",
+      "sha256": "b04327bce97636858a42ec771e087495fe02140886389aae79bdd3718a144b8f"
+    },
+    "fid3-diff-02-bipolar-cone-dual-polar-sign": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-diff-02-bipolar-cone-dual-polar-sign",
+      "sha256": "93c34830f20f2054782df72ec973b1859f2dc9ccb113478897393b7b27da818c"
+    },
+    "fid3-diff-03-discrete-valuation-min-max-def": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-diff-03-discrete-valuation-min-max-def",
+      "sha256": "6768595b08a19f5dbb891d0e8f573ad44d7cb9fc24754af17e564370241f8035"
+    },
+    "fid3-diff-04-fourier-c2-vs-bernstein-c1-excerpt": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-diff-04-fourier-c2-vs-bernstein-c1-excerpt",
+      "sha256": "a354baa9d4245e3a350c88fad5f517c7df447f27bff3f850da61626beff13d47"
+    },
+    "fid3-diff-05-lyapunov-stability-vs-attractivity-excerpt": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-diff-05-lyapunov-stability-vs-attractivity-excerpt",
+      "sha256": "2cd13e7dbb3b5162cb2ad55b5e4c4a1f0f276309d3b87490aac53a6eb7270b0b"
+    },
+    "fid3-diff-06-reflexive-vs-uc-kadec-trunc-bait-excerpt": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-diff-06-reflexive-vs-uc-kadec-trunc-bait-excerpt",
+      "sha256": "646f863f449a326881dbc4adb326fd79a85ac78e277119e9b0d351fd6414457b"
+    },
+    "fid3-eq-01-semisimple-lie-biinvariant-haar": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-eq-01-semisimple-lie-biinvariant-haar",
+      "sha256": "887e4c736903fa1313596e0fedd764fcbb9227b28edb5ba56ab5004e296c5ffb"
+    },
+    "fid3-eq-02-symplectic-bracket-dual-shift": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-eq-02-symplectic-bracket-dual-shift",
+      "sha256": "3c8826422a5881b9cdb0e6e8d2789e601d4b53d479c8f4c87568b4fdeee71ca9"
+    },
+    "fid3-eq-03-moreau-prox-param-inversion": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-eq-03-moreau-prox-param-inversion",
+      "sha256": "4c95e40efff558638e201d283ce7bc680903c169a2dc122d9795c0566fe8b9a7"
+    },
+    "fid3-eq-04-riesz-potential-hls-reparam-excerpt": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-eq-04-riesz-potential-hls-reparam-excerpt",
+      "sha256": "8624a00c2e8acb01ba7cccbe552ec6ae00f50493fae656c6fa33f303a28eab53"
+    },
+    "fid3-eq-05-reflexive-convex-norm-weak-lsc-excerpt": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-eq-05-reflexive-convex-norm-weak-lsc-excerpt",
+      "sha256": "cab67a7aa255ab88e8febcc63664c9387693b46db3ac5b7441df352259f31f4a"
+    },
+    "fid3-eq-06-local-pd-tor-ext-trunc-bait-excerpt": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-eq-06-local-pd-tor-ext-trunc-bait-excerpt",
+      "sha256": "431bfea0d50b3ed756f25284733f9efa07ae35796ad74d1397a93f52f6654514"
+    },
+    "fid3-str-01-nerve-drop-locally-finite": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-str-01-nerve-drop-locally-finite",
+      "sha256": "3cb8fe815cbdae563f249a018e6b71dbc10b516eb1e4c5e4783dada9e8940263"
+    },
+    "fid3-str-02-def-normal-to-hyponormal-radius": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-str-02-def-normal-to-hyponormal-radius",
+      "sha256": "c9049852a2b081b92d88a63b32f69a5c60dca7bc80d687d5bff3837bfbb1bf5e"
+    },
+    "fid3-str-03-conv-sobolev-inhom-to-hom-gns": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-str-03-conv-sobolev-inhom-to-hom-gns",
+      "sha256": "59a52973ad36f41e1b2342595b43a03feeff4d077ec395b070d83326da463ae1"
+    },
+    "fid3-str-04-integral-closure-drop-separable-excerpt": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-str-04-integral-closure-drop-separable-excerpt",
+      "sha256": "b49f338bb8bb211ff0632af4a614e5d28725b475fb01046134dc403220f0d91e"
+    },
+    "fid3-str-05-etemadi-pairwise-slln-excerpt": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-str-05-etemadi-pairwise-slln-excerpt",
+      "sha256": "6f265041a102164db9875f2a75b7616bb56d4cc82f662ba83981fe8b5bbde8ec"
+    },
+    "fid3-str-06-mathlib-barrelled-ubp-trunc-bait-excerpt": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-str-06-mathlib-barrelled-ubp-trunc-bait-excerpt",
+      "sha256": "89f90410dc4323622cd6372f4a9bfa71555676e88c15a96f7548351e1b636c36"
+    },
+    "fid3-wk-01-pettis-measurability-separable": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-wk-01-pettis-measurability-separable",
+      "sha256": "53b0df6140f2089f8626fc30ae07115eb18d300f91db11a6c9cf212b2dd24733"
+    },
+    "fid3-wk-02-fenchel-moreau-coercive-def": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-wk-02-fenchel-moreau-coercive-def",
+      "sha256": "730bc754d55c77e8dcb7df0bfe58d395621f7b68516480553a58e826c481f0a2"
+    },
+    "fid3-wk-03-gelfand-spectrum-semisimple-conv": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-wk-03-gelfand-spectrum-semisimple-conv",
+      "sha256": "526c9ec7828aa0c25800ac74eb5bdeed52093201c9407130715dded411388354"
+    },
+    "fid3-wk-04-noether-degree-char-zero-excerpt": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-wk-04-noether-degree-char-zero-excerpt",
+      "sha256": "6257e58673ae4c56f86588dec93c61f0ed1321cc9ec6c9317e1180850636c151"
+    },
+    "fid3-wk-05-layer-cake-sigma-finite-excerpt": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-wk-05-layer-cake-sigma-finite-excerpt",
+      "sha256": "0813485e0dc76a43e2b5dbe6f2d869ade9477f415c35d2202eca08b64f21ffda"
+    },
+    "fid3-wk-06-critical-sobolev-lq-trunc-bait-excerpt": {
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "rel_dir": "card_fidelity/fid3-wk-06-critical-sobolev-lq-trunc-bait-excerpt",
+      "sha256": "d56c8fff47dd8b5516e2dc9e783a587cc5d3600d45e15b5727e5762ba2df0879"
+    },
     "l4-bug-01-hdx-cochain-projection-inversion": {
       "surface": "card_referee_anchored",
       "split": "holdout",
@@ -2268,6 +2508,7 @@
     "falsify-l3": "1.0",
     "falsify-l4": "1.0",
     "fidelity-l2": "1.0",
+    "fidelity-l3": "1.0",
     "manuscript-l3": "1.0",
     "referee-l2": "1.1",
     "referee-l3": "1.1",

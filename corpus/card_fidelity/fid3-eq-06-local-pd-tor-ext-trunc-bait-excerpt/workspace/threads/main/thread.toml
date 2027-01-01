@@ -1,0 +1,3 @@
+title = "Depth and Homological Dimension"
+question = "Formalize the depth lower bound for finitely generated modules of finite projective dimension over Noetherian local rings."
+mode = "informal"

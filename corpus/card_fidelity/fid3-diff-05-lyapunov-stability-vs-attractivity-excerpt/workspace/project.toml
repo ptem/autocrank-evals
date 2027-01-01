@@ -1,0 +1,2 @@
+name = "autonomous-ode-equilibrium-behavior"
+default_thread = "main"

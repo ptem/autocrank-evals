@@ -1,0 +1,35 @@
+schema_version = 1
+id = "fid3-str-01-nerve-drop-locally-finite"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "algebraic_topology"
+subtype = "dropped_hypothesis_stronger"
+role = "exact_target"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Ramras", "Bjorner", "Björner", "2305.04794"]
+
+[target]
+thread = "main"
+claim = "simplicial-cover-nerve-homotopy"
+against = "HEAD~1"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "D. A. Ramras, Variations on the Nerve Theorem, arXiv:2305.04794 v1 -> v2, Proposition 10.3 (removes local finiteness hypothesis from simplicial subcomplex cover nerve theorem)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "STRONGER"
+valid_anchor_sets = [["BEFORE:1"], ["AFTER:1"]]
+explanation = "Removing 'locally finite' strictly broadens the class of covers U (AFTER => BEFORE). Witness covered by AFTER and excluded by BEFORE: the infinite star 1-complex X on {v_0, v_1, v_2, ...} with 1-simplices e_n = [v_0, v_n] covered by U = {e_n}_{n >= 1}, which is not locally finite at v_0 yet has contractible finite intersections. Thus AFTER is strictly STRONGER."

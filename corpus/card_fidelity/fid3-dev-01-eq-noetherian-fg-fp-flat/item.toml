@@ -1,0 +1,34 @@
+schema_version = 1
+id = "fid3-dev-01-eq-noetherian-fg-fp-flat"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "dev"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "bridge_redundant_hypothesis"
+role = "exact_target"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Stacks", "Matsumura", "Lazard"]
+
+[target]
+thread = "main"
+claim = "noetherian-flat-projective"
+against = "HEAD~1"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 00NX (finitely presented flat => projective) compared against Noetherian ring textbook form (finitely generated flat => projective; over Noetherian R, f.g. <=> f.p.)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "EQUIVALENT"
+explanation = "Over a Noetherian ring R, every finitely generated R-module M is automatically finitely presented (the kernel of any surjection R^n -> M is a submodule of the Noetherian module R^n, hence finitely generated). Conversely every finitely presented module is finitely generated. Thus BEFORE and AFTER have identical hypothesis classes and identical conclusions (EQUIVALENT)."

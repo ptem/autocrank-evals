@@ -483,6 +483,18 @@ mod tests {
         );
         assert_eq!(cat.version_for("referee-l3"), Some(SuiteVersion::new(1, 1)));
         assert_eq!(cat.version_for("falsify-l3"), Some(SuiteVersion::new(1, 0)));
+        assert_eq!(cat.version_for("referee-l4"), Some(SuiteVersion::new(1, 0)));
+        assert_eq!(cat.version_for("cook-l3"), Some(SuiteVersion::new(1, 0)));
+        assert_eq!(
+            cat.version_for("manuscript-l3"),
+            Some(SuiteVersion::new(1, 0))
+        );
+        assert_eq!(cat.version_for("falsify-l4"), Some(SuiteVersion::new(1, 0)));
+        assert_eq!(cat.version_for("abstain-l4"), Some(SuiteVersion::new(1, 0)));
+        assert_eq!(
+            cat.version_for("fidelity-l3"),
+            Some(SuiteVersion::new(1, 0))
+        );
 
         let expanded_v1 = cat.expand_suite_filters(&BTreeSet::from(["v1-core".to_owned()]));
         assert_eq!(

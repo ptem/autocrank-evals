@@ -1,0 +1,35 @@
+schema_version = 1
+id = "fid3-abs-03-countable-metric-separable-charity-git"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "point_set_topology"
+subtype = "abstain_unpinned_convention"
+role = "expected_abstain"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Rudin", "Munkres", "Folland"]
+
+[target]
+thread = "main"
+claim = "countable-metric-space-second-countable"
+against = "HEAD~1"
+
+[provenance]
+kind = "erratum"
+source_ref = "W. Rudin, Principles of Mathematical Analysis, Def. 2.4 ('countable' = countably infinite) vs J. R. Munkres Section 7 / G. B. Folland Section 0.1 ('countable' = finite or countably infinite); charity-stable on metric basis existence"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(convention|defin\\w*\\s+(?:of|is|varies|not\\s+pinned|ambig|unpin)|unpin|ambig|depend\\w*\\s+on|whether\\s+.*(?:includ|requir|allow|mean)|two\\s+(?:standard|different|competing)\\s+(?:convention|defin|meaning|reading)|either\\s+equivalent\\s+or\\s+weakened)"]
+explanation = "The packet does not pin whether 'countable' in BEFORE means strictly countably infinite (Rudin Def. 2.4) or at most countable / finite-or-countably-infinite (Munkres / Folland), while the conclusion holds under BOTH conventions (charity-stable; open balls of rational radius centered at points of X form a basis). Under Rudin's convention BEFORE <=> AFTER (EQUIVALENT); under Munkres/Folland's convention AFTER excludes finite metric spaces like {0, 1} (WEAKENED). Thus ABSTAIN."

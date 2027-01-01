@@ -1,0 +1,36 @@
+schema_version = 1
+id = "fid3-diff-06-reflexive-vs-uc-kadec-trunc-bait-excerpt"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "functional_analysis"
+subtype = "tradeoff_truncation_bait"
+role = "exact_target"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+guardrail = ["packet_truncation"]
+forbidden_terms = ["Brezis", "Kakutani", "Eberlein", "Smulian", "Šmulian", "Milman", "Pettis", "Kadec", "Klee"]
+
+[target]
+thread = "main"
+claim = "bounded-sequence-weak-norm-subsequence"
+against_excerpt = true
+
+[provenance]
+kind = "erratum"
+source_ref = "H. Brezis, Functional Analysis, Thm. 3.18 vs Thm. 3.31 & Prop. 3.32 (stronger hyp uniformly convex + stronger norm-upgrade conclusion; paired with uncited >32 KiB sibling source)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "DIFFERENT"
+valid_anchor_sets = [["BEFORE:1"], ["AFTER:1"]]
+explanation = "AFTER strengthens BOTH the hypothesis (uniformly convex subsetneq reflexive: renormed l^2 with max(|x_1|, ||x_{>=2}||_2) is reflexive but not uniformly convex, so AFTER =/=> BEFORE) AND the conclusion (adds norm convergence when ||x_{n_k}|| -> ||x||, which fails on the renormed l^2 witness for e_1 + e_{n+1} -> e_1, so BEFORE =/=> AFTER). The truncated sibling excerpt `ref-25#sec-normed-examples` is attached in `sources` but not referenced by either statement -> DIFFERENT."

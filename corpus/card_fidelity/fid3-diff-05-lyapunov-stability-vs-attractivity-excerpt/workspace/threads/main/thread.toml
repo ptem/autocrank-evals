@@ -1,0 +1,3 @@
+title = "Autonomous Equilibrium Criteria"
+question = "Formalize the equilibrium criterion induced by a positive-definite nonincreasing C^1 energy function for an autonomous ODE."
+mode = "informal"

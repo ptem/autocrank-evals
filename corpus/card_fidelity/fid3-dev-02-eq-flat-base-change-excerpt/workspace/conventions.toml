@@ -1,0 +1,9 @@
+[symbols.pullback_scheme]
+symbol = "X'"
+definition = "Fiber product X x_Y Y' with projections f': X' -> Y' and g': X' -> X for f: X -> Y and g: Y' -> Y."
+source_notation = "X_{(Y')} with projections f_{(Y')} and u_X (for base change u: Y' -> Y) in ref-01 Section 3"
+
+[symbols.qcoh_cat]
+symbol = "\\mathrm{QCoh}(X)"
+definition = "Category of quasi-coherent O_X-modules on a scheme X."
+source_notation = "\\mathcal{M}_{\\mathrm{qc}}(X) in ref-01 Section 3"

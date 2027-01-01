@@ -1,0 +1,4 @@
+[symbols.int_clos]
+symbol = "B"
+definition = "Integral closure of an integral domain A inside a finite extension L of its fraction field K."
+source_notation = "\\widetilde{A}_L in ref-09 Section 2.2"

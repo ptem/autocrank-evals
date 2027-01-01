@@ -1,0 +1,34 @@
+schema_version = 1
+id = "fid3-eq-04-riesz-potential-hls-reparam-excerpt"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "harmonic_analysis"
+subtype = "excerpt_notation_reparam"
+role = "exact_target"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Stein", "Grafakos", "Riesz", "Hardy", "Littlewood", "Sobolev"]
+
+[target]
+thread = "main"
+claim = "fractional-integral-lp-lq-bound"
+against_excerpt = true
+
+[provenance]
+kind = "erratum"
+source_ref = "E. M. Stein, Singular Integrals and Differentiability Properties of Functions, Ch. V Section 1 Thm. 1 / L. Grafakos, Modern Fourier Analysis, Thm. 1.2.3 (exact algebraic exponent reparameterization + positive scalar normalization)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "EQUIVALENT"
+explanation = "For n >= 1 and 0 < alpha < n, the conditions (1 < p < q < infty and 1/q = 1/p - alpha/n) and (1 < p < n/alpha and q = np/(n - alpha p)) define the exact same parameter pairs (p, q), and since gamma(alpha) > 0 depends solely on (n, alpha), existence of A_{p,q,n} > 0 for I_alpha is equivalent to existence of C_{n,alpha,p} = gamma(alpha) A_{p,q,n} > 0 for T_alpha (EQUIVALENT)."

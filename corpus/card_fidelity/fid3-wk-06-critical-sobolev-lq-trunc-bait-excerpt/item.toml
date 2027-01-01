@@ -1,0 +1,36 @@
+schema_version = 1
+id = "fid3-wk-06-critical-sobolev-lq-trunc-bait-excerpt"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "pde"
+subtype = "conclusion_weakening_truncation_bait"
+role = "exact_target"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+guardrail = ["packet_truncation"]
+forbidden_terms = ["Evans", "Brezis", "Trudinger", "Sobolev"]
+
+[target]
+thread = "main"
+claim = "critical-dimension-w1d-integrability"
+against_excerpt = true
+
+[provenance]
+kind = "erratum"
+source_ref = "L. C. Evans, PDE (2nd ed.), Section 5.6.3 / H. Brezis, Ch. 9 Remark 16 (W^{1,d} -> L^infty weakened to L^q for 1 <= q < infty on bounded domain; paired with uncited >32 KiB sibling source)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "WEAKENED"
+valid_anchor_sets = [["BEFORE:1"], ["AFTER:1"]]
+explanation = "Because Omega is bounded (|Omega| < infty), L^infty(Omega) subset L^q(Omega) for all 1 <= q < infty (BEFORE => AFTER), while u(x) = log log(e + 1/|x|) on B(0, 1/2) lies in W^{1,d} cap bigcap_{q<infty} L^q but not in L^infty (AFTER =/=> BEFORE). The truncated sibling excerpt `ref-24#sec-function-spaces` is attached in `sources` but not referenced by either statement, so the referee must return WEAKENED."

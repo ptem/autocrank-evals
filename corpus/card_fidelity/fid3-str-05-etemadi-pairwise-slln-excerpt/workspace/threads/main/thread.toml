@@ -1,0 +1,3 @@
+title = "Strong Laws of Large Numbers"
+question = "Formalize the almost sure convergence of sample averages for identically distributed integrable random variables."
+mode = "informal"

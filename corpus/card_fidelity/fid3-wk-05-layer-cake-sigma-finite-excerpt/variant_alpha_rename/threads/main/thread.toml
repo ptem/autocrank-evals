@@ -1,0 +1,3 @@
+title = "Superlevel Integral Identities"
+question = "Formalize the superlevel-set integral identity for nonnegative measurable functions."
+mode = "informal"

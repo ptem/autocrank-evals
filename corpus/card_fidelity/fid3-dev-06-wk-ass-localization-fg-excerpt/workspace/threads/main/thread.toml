@@ -1,0 +1,3 @@
+title = "Associated Primes and Localization"
+question = "Formalize the localization formula for associated primes of modules over Noetherian rings."
+mode = "informal"

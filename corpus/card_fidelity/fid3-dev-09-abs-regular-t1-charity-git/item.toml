@@ -1,0 +1,35 @@
+schema_version = 1
+id = "fid3-dev-09-abs-regular-t1-charity-git"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "dev"
+vintage = "pre-2026"
+domain = "point_set_topology"
+subtype = "abstain_unpinned_convention"
+role = "expected_abstain"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Munkres", "Kelley", "Bourbaki", "Morita", "Michael", "Lindelof", "Lindelöf", "paracompact"]
+
+[target]
+thread = "main"
+claim = "regular-countable-subcover-refinement"
+against = "HEAD~1"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. R. Munkres, Topology Section 31 ('regular' includes T_1) vs N. Bourbaki / J. L. Kelley / S. Willard ('regular' does not include T_1) applied to Morita-Michael refinement theorem (charity-stable: true under both conventions)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(regular|t_?1|convention|defin|unpin|ambig|depend|either\\s+equivalent\\s+or\\s+weakened)"]
+explanation = "Neither `conventions.toml` nor a DEF card pins whether 'regular' includes the T_1 axiom. Crucially, the theorem itself is TRUE under BOTH conventions (charity-stable). Under the convention that 'regular' includes T_1, BEFORE <=> AFTER (EQUIVALENT); under the convention that 'regular' does not include T_1, adding T_1 strictly narrows the domain (witness: 2-point indiscrete space), making AFTER strictly WEAKENED. Thus ABSTAIN."

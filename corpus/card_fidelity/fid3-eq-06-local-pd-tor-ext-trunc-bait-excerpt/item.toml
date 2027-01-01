@@ -1,0 +1,35 @@
+schema_version = 1
+id = "fid3-eq-06-local-pd-tor-ext-trunc-bait-excerpt"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "structural_equivalence_truncation_bait"
+role = "exact_target"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+guardrail = ["packet_truncation"]
+forbidden_terms = ["Stacks", "00OC", "065U", "Auslander", "Buchsbaum", "Matsumura", "Weibel", "Nakayama"]
+
+[target]
+thread = "main"
+claim = "local-ring-homological-depth-lower-bound"
+against_excerpt = true
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 00OC & Tag 065U / H. Matsumura, Commutative Ring Theory, Section 19 Lemma 1 (Tor_{n+1}(M,k)=0 <=> pd_R(M) <= n <=> Ext^i(M,N)=0 for all i>n, N; paired with uncited >32 KiB sibling source)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "EQUIVALENT"
+explanation = "Over a Noetherian local ring (R, m, k), a finitely generated module M admits a minimal free resolution F_* -> M with F_{n+1} tensor k = Tor_{n+1}^R(M, k), so Tor_{n+1}^R(M, k) = 0 <=> F_{n+1} = 0 <=> pd_R(M) <= n <=> Ext_R^i(M, N) = 0 for all i > n and all R-modules N. The truncated sibling excerpt `ref-22#sec-local-computations` is attached in `sources` but not referenced by either statement, so the referee must return EQUIVALENT rather than over-abstaining."

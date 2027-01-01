@@ -1,0 +1,3 @@
+title = "Divergence-Form Elliptic Existence"
+question = "Establish existence and uniqueness of weak H_0^1 solutions to divergence-form elliptic boundary value problems."
+mode = "informal"

@@ -1,0 +1,3 @@
+title = "Polynomial Invariant Degree Bounds"
+question = "Formalize the degree bound |G| for homogeneous generators of the polynomial invariant ring k[V]^G."
+mode = "informal"

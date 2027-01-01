@@ -1,0 +1,3 @@
+title = "Critical-Exponent Integrability"
+question = "Formalize the integrability embedding of W^{1, d}(Omega) on bounded C^1 domains in R^d."
+mode = "informal"

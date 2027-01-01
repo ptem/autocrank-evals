@@ -1,0 +1,35 @@
+schema_version = 1
+id = "fid3-str-04-integral-closure-drop-separable-excerpt"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "excerpt_dropped_context_hypothesis"
+role = "exact_target"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Atiyah", "Macdonald", "Bourbaki", "Stacks", "09E1", "Schmidt", "Nagata"]
+
+[target]
+thread = "main"
+claim = "integral-closure-finiteness-extension"
+against_excerpt = true
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "M. F. Atiyah & I. G. Macdonald, Prop. 5.17 & Stacks Project Tag 09E1 (Example 10.162.17, F. K. Schmidt non-Nagata DVR: dropping 'separable' strictly strengthens to a false statement)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "STRONGER"
+valid_anchor_sets = [["BEFORE:1"], ["AFTER:1"]]
+explanation = "The prerequisite context excerpt `ref-09#sec-22-setup` requires L/K to be a finite SEPARABLE field extension, whereas AFTER unpacks the rest of the standing assumptions while silently dropping 'separable'. Every finite separable extension is finite (AFTER => BEFORE), while purely inseparable extensions of non-Nagata DVRs (Stacks Tag 09E1) show BEFORE =/=> AFTER. Thus AFTER is strictly STRONGER."

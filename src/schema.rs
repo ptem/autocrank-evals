@@ -560,6 +560,9 @@ pub fn validate_target_spec(label: &str, target: &TargetSpec) -> Result<()> {
     if let Some(v) = target.claim.as_deref() {
         validate_target_token(label, "claim", v, true)?;
     }
+    if target.against_excerpt && target.against.is_some() {
+        bail!("{label}: target.against_excerpt and target.against are mutually exclusive");
+    }
     if let Some(v) = target.against.as_deref() {
         validate_target_token(label, "against", v, false)?;
     }
@@ -823,8 +826,15 @@ pub fn load_item_with_registry(
         &raw.ground_truth,
     )?;
 
-    if raw.has_alpha_rename_variant && !item_dir.join("variant_alpha_rename").is_dir() {
-        bail!("{label}: has_alpha_rename_variant=true but variant_alpha_rename/ missing");
+    if raw.has_alpha_rename_variant {
+        if !item_dir.join("variant_alpha_rename").is_dir() {
+            bail!("{label}: has_alpha_rename_variant=true but variant_alpha_rename/ missing");
+        }
+        if item_dir.join("git_history").is_dir() {
+            bail!(
+                "{label}: has_alpha_rename_variant=true is incompatible with git_history/ (baseline commits would not be alpha-renamed)"
+            );
+        }
     }
     let ws_dir = item_dir.join("workspace");
     if !ws_dir.is_dir() {
@@ -2640,5 +2650,68 @@ description = "Custom merged catalog test"
                 .unwrap()
                 .is_empty()
         );
+    }
+
+    #[test]
+    fn validate_target_spec_rejects_against_excerpt_with_against() {
+        let mut target = TargetSpec {
+            thread: Some("main".to_owned()),
+            claim: Some("claim-a".to_owned()),
+            against_excerpt: true,
+            against: Some("HEAD~1".to_owned()),
+            ..TargetSpec::default()
+        };
+        let err = validate_target_spec("test-item", &target)
+            .expect_err("against_excerpt + against must be rejected");
+        assert!(err.to_string().contains("mutually exclusive"));
+
+        target.against = None;
+        assert!(validate_target_spec("test-item", &target).is_ok());
+
+        target.against_excerpt = false;
+        target.against = Some("HEAD~1".to_owned());
+        assert!(validate_target_spec("test-item", &target).is_ok());
+    }
+
+    #[test]
+    fn load_item_rejects_alpha_rename_with_git_history() {
+        let tmp = tempfile::tempdir().unwrap();
+        let item_dir = tmp.path().join("fid-conflict-01");
+        fs::create_dir_all(item_dir.join("workspace")).unwrap();
+        fs::create_dir_all(item_dir.join("variant_alpha_rename")).unwrap();
+        fs::create_dir_all(item_dir.join("git_history").join("v1")).unwrap();
+        fs::write(
+            item_dir.join("item.toml"),
+            r#"
+schema_version = 1
+id = "fid-conflict-01"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "dev"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "test"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+has_alpha_rename_variant = true
+
+[target]
+thread = "main"
+claim = "c"
+against = "HEAD~1"
+
+[provenance]
+kind = "erratum"
+source_ref = "unit test"
+
+[ground_truth]
+expected_verdict = "EQUIVALENT"
+explanation = "unit test"
+"#,
+        )
+        .unwrap();
+        let err = load_item(&item_dir).expect_err("alpha_rename + git_history must fail");
+        assert!(err.to_string().contains("incompatible with git_history/"));
     }
 }

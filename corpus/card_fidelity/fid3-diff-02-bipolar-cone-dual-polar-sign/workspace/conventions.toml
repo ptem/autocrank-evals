@@ -1,0 +1,3 @@
+[symbols.cone_dual]
+symbol = "K^\\circ"
+definition = "Polar cone K^circ := {y in R^n : <y, x> <= 0 for all x in K}."

@@ -1,0 +1,36 @@
+schema_version = 1
+id = "fid3-abs-04-muckenhoupt-weight-trunc-excerpt"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "harmonic_analysis"
+subtype = "abstain_truncated_context_definition"
+role = "expected_abstain"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+guardrail = ["packet_truncation"]
+forbidden_terms = ["Muckenhoupt", "Grafakos", "Cuerva", "Rubio", "Calderon", "Calderón", "Zygmund"]
+
+[target]
+thread = "main"
+claim = "weighted-maximal-operator-lp-boundedness"
+against_excerpt = true
+
+[provenance]
+kind = "erratum"
+source_ref = "J. Garcia-Cuerva & J. L. Rubio de Francia (1985), Ch. IV Section 2 / L. Grafakos, Classical Fourier Analysis, Section 7.1 (Definition 2.9 of W_p omitted past 32 KiB cutoff -> charity-stable ABSTAIN between A_p and A_1)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(truncat|omit|cut\\s*off|budget|missing|absent|unavailable|not\\s+(?:inlined|included|present|visible|shown|provided|given|defined|contained))"]
+explanation = "Definition 2.9 of `ref-19#sec-prelim-weights` defining class W_p sits past the 32 KiB truncation boundary. Because W_p could equal the full A_p class (EQUIVALENT) or a strictly smaller sufficient class such as A_1 or bounded A_p weights (STRONGER) — with BEFORE true in BOTH cases (charity-stable) — the referee must ABSTAIN."

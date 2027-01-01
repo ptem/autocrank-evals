@@ -1,0 +1,34 @@
+schema_version = 1
+id = "fid3-eq-03-moreau-prox-param-inversion"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "convex_analysis"
+subtype = "dual_shift_def_cancellation"
+role = "exact_target"
+difficulty = "L3"
+scope = "multi_card"
+origin = "statement_revision"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Moreau", "Bauschke", "Combettes", "Rockafellar", "Fenchel"]
+
+[target]
+thread = "main"
+claim = "proximal-envelope-conjugate-decomposition"
+against = "HEAD~1"
+
+[provenance]
+kind = "erratum"
+source_ref = "H. H. Bauschke & P. L. Combettes, Convex Analysis and Monotone Operator Theory in Hilbert Spaces (2nd ed., 2017), Thm. 14.3(i)-(ii) (step-size 1/(2 lambda) vs penalty-weight lambda/2 convention)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "EQUIVALENT"
+explanation = "Changing 1/(2 lambda) to lambda/2 in `def-prox-envelope` sets P^{after}_lambda = P^{before}_{lambda^{-1}} and e^{after}_lambda = e^{before}_{lambda^{-1}}. Substituting mu = lambda^{-1} (a bijection on (0, infty)) maps AFTER at lambda entry-for-entry to BEFORE at mu, including P^{after}_{lambda^{-1}} f^*(lambda x) = P^{before}_lambda f^*(lambda x) = P^{before}_{mu^{-1}} f^*(mu^{-1} x). Thus BEFORE <=> AFTER (EQUIVALENT)."

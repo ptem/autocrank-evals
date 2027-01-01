@@ -1,0 +1,36 @@
+schema_version = 1
+id = "fid3-str-02-def-normal-to-hyponormal-radius"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "operator_theory"
+subtype = "unchanged_text_def_broadening"
+role = "exact_target"
+difficulty = "L3"
+scope = "multi_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Stampfli", "Halmos", "Loewner", "normaloid"]
+
+[target]
+thread = "main"
+claim = "class-c-operator-norm-spectral-radius"
+against = "HEAD~1"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. G. Stampfli, Hyponormal operators, Pacific J. Math. 12 (1962), 1453-1458 / P. R. Halmos, A Hilbert Space Problem Book (2nd ed.), Problem 205 (normal => hyponormal broadening under byte-identical card text)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "STRONGER"
+valid_anchor_sets = [["BEFORE:1"], ["AFTER:1"]]
+finding_patterns = [["(?i)(T\\^?(?:\\*|\\{\\*\\}|\\\\ast)\\s*T\\s*(?:\\\\ge|>=|≥)|\\\\?\\|T\\^?(?:\\*|\\{\\*\\}|\\\\ast)\\s*x\\\\?\\|\\s*(?:\\\\le|<=|≤)|hyponormal|broaden|relax|weaker\\s+hyp|strictly\\s+larger\\s+class|equalit(?:y|ies)\\s+(?:to|->|replaced\\s+by)\\s+inequalit)"]]
+explanation = "The card statement is byte-identical, while `def-operator-class-c` relaxes T^*T = TT^* to T^*T >= TT^* in hypothesis position (strictly broadening class C: the unilateral right shift S on l^2(N) satisfies ||S^*x|| <= ||Sx|| with ||S^* e_0|| = 0 < 1 = ||S e_0||). Weakening a hypothesis makes the universal statement strictly STRONGER."

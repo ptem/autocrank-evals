@@ -1,0 +1,3 @@
+title = "Bounded Idempotent Operators"
+question = "Formalize the closed-range property for bounded idempotent linear operators."
+mode = "informal"

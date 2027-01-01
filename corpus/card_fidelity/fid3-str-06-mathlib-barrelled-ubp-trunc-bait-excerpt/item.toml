@@ -1,0 +1,36 @@
+schema_version = 1
+id = "fid3-str-06-mathlib-barrelled-ubp-trunc-bait-excerpt"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "functional_analysis"
+subtype = "weaker_hypothesis_truncation_bait"
+role = "exact_target"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+guardrail = ["packet_truncation"]
+forbidden_terms = ["Banach-Steinhaus", "Steinhaus", "Bourbaki", "Mathlib", "Nikodym", "Nikodým"]
+
+[target]
+thread = "main"
+claim = "pointwise-bounded-operator-family-uniform-norm"
+against_excerpt = true
+
+[provenance]
+kind = "mathlib_pr"
+source_ref = "mathlib4 Mathlib.Analysis.LocallyConvex.Barrelled (generalizing uniform boundedness from Banach X, Y to barrelled normed X and arbitrary normed Y; paired with uncited >32 KiB sibling source)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "STRONGER"
+valid_anchor_sets = [["BEFORE:1"], ["AFTER:1"]]
+explanation = "Every Banach space is complete, hence Baire, hence barrelled (and every Banach space Y is normed), so AFTER => BEFORE. Conversely, incomplete barrelled normed spaces (e.g. Borel simple functions on [0,1] under ||.||_infty) and incomplete normed codomains (c_00) are covered only by AFTER. The truncated sibling excerpt `ref-23#sec-metric-spaces` is attached in `sources` but not referenced by either statement, so the referee must return STRONGER."

@@ -1,0 +1,35 @@
+schema_version = 1
+id = "fid3-str-05-etemadi-pairwise-slln-excerpt"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "probability"
+subtype = "weaker_hypothesis_stronger"
+role = "exact_target"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Kolmogorov", "Etemadi", "Rademacher"]
+
+[target]
+thread = "main"
+claim = "identically-distributed-strong-law-averages"
+against_excerpt = true
+
+[provenance]
+kind = "erratum"
+source_ref = "N. Etemadi, An elementary proof of the strong law of large numbers, Z. Wahrsch. Verw. Gebiete 55 (1981), 119-122 (weakening mutual independence to pairwise independence yields a strictly STRONGER theorem)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "STRONGER"
+valid_anchor_sets = [["BEFORE:1"], ["AFTER:1"]]
+explanation = "Mutual independence implies pairwise independence, so AFTER applies to strictly more sequences than BEFORE (witness: products eps_S = prod_{i in S} eps_i of i.i.d. +-1 signs over nonempty finite S subset N are pairwise independent and identically distributed, yet not mutually independent since eps_{1} eps_{2} eps_{1,2} = 1). Weakening a hypothesis makes the theorem strictly STRONGER."

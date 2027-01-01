@@ -1,0 +1,36 @@
+schema_version = 1
+id = "fid3-diff-02-bipolar-cone-dual-polar-sign"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "convex_analysis"
+subtype = "unchanged_text_convention_flip"
+role = "exact_target"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Boyd", "Vandenberghe", "Rockafellar", "Farkas", "bipolar"]
+
+[target]
+thread = "main"
+claim = "closed-convex-cone-membership-duality"
+against = "HEAD~1"
+
+[provenance]
+kind = "erratum"
+source_ref = "S. Boyd & L. Vandenberghe, Convex Optimization, Section 2.6.1 (dual cone >= 0) vs R. T. Rockafellar, Convex Analysis, Section 14 (polar cone <= 0) under byte-identical card text"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "DIFFERENT"
+valid_anchor_sets = [["BEFORE:1"], ["AFTER:1"]]
+finding_patterns = [["(?i)(polar|<=?\\s*0|\\\\le\\s*0|≤\\s*0|revers|flip|invert|opposit\\w*\\s+(?:sign|inequalit)|negat)"]]
+explanation = "The card statement is byte-identical while `conventions.toml` flips K^circ from >= 0 (dual cone) to <= 0 (polar cone). On K = [0, infty) in R, the RHS condition (<y, b> >= 0 for all y in K^circ) characterizes b in +K under BEFORE (true) vs b in -K under AFTER (false at b = +1 and b = -1). Neither implies the other -> DIFFERENT."

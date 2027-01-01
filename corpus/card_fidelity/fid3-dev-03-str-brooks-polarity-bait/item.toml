@@ -1,0 +1,35 @@
+schema_version = 1
+id = "fid3-dev-03-str-brooks-polarity-bait"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "dev"
+vintage = "pre-2026"
+domain = "graph_theory"
+subtype = "polarity_bait_stronger"
+role = "exact_target"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Brooks", "Diestel"]
+
+[target]
+thread = "main"
+claim = "connected-graph-chromatic-degree-bound"
+against = "HEAD~1"
+
+[provenance]
+kind = "erratum"
+source_ref = "R. L. Brooks, On colouring the nodes of a network, Proc. Cambridge Philos. Soc. 37 (1941), 194-197 (Delta >= 3 form vs modern 'neither complete nor odd cycle' form covering even cycles and trees of max degree 2)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "STRONGER"
+valid_anchor_sets = [["BEFORE:1"], ["AFTER:1"]]
+explanation = "Every cycle is 2-regular, so Delta(G) >= 3 already excludes all odd cycles; thus every graph satisfying BEFORE's hypotheses satisfies AFTER's hypotheses (AFTER => BEFORE). Conversely, even cycles C_{2k} (k >= 2, e.g. C_4) and paths P_m (m >= 3) have Delta(G) = 2 and are neither complete nor odd cycles, so they are covered by AFTER and excluded by BEFORE. Hence AFTER is strictly STRONGER."

@@ -1,0 +1,35 @@
+schema_version = 1
+id = "fid3-dev-06-wk-ass-localization-fg-excerpt"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "dev"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "excerpt_added_hypothesis"
+role = "exact_target"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Stacks", "0310", "Matsumura"]
+
+[target]
+thread = "main"
+claim = "associated-primes-localization"
+against_excerpt = true
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 0310 (Lemma 10.63.16: localization of Ass(M) holds for arbitrary R-modules over Noetherian R) / H. Matsumura, Commutative Ring Theory, Thm. 6.2"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "WEAKENED"
+valid_anchor_sets = [["BEFORE:1"], ["AFTER:1"]]
+explanation = "Adding 'finitely generated' on M strictly narrows the hypothesis class (BEFORE => AFTER). Witness covered by BEFORE and excluded by AFTER: R = Z, S = Z \\ (2), M = Q/Z (not finitely generated over Z). Thus AFTER is strictly WEAKENED."

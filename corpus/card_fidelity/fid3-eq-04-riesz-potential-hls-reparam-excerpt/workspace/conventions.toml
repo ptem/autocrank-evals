@@ -1,0 +1,4 @@
+[symbols.frac_op]
+symbol = "T_\\alpha"
+definition = "Unnormalized fractional integral operator (T_alpha f)(x) := int_{R^n} |x - y|^{alpha - n} f(y) dy for 0 < alpha < n."
+source_notation = "I_alpha(f) = gamma(alpha)^{-1} T_alpha f in ref-06 Section 2.1, where gamma(alpha) = pi^{n/2} 2^alpha Gamma(alpha/2) / Gamma((n - alpha)/2) > 0"

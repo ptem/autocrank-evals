@@ -1,0 +1,35 @@
+schema_version = 1
+id = "fid3-diff-05-lyapunov-stability-vs-attractivity-excerpt"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "dynamical_systems"
+subtype = "incomparable_conclusion_predicates"
+role = "exact_target"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Lyapunov", "Khalil", "Hahn", "Mendelson", "Vinograd"]
+
+[target]
+thread = "main"
+claim = "autonomous-ode-equilibrium-behavior"
+against_excerpt = true
+
+[provenance]
+kind = "erratum"
+source_ref = "H. K. Khalil, Nonlinear Systems (3rd ed.), Section 4.1 Thm. 4.1 & P. Mendelson (1960) (Lyapunov stability vs local attractivity are logically incomparable conclusion predicates)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "DIFFERENT"
+valid_anchor_sets = [["BEFORE:1"], ["AFTER:1"]]
+explanation = "The hypotheses are identical, while the two conclusion predicates are incomparable: (1) harmonic oscillator x_1' = x_2, x_2' = -x_1 with V = x_1^2 + x_2^2 is stable (BEFORE holds) but not locally attractive (AFTER fails); (2) the polar flow r' = r(1-r), theta' = 1 - cos(theta) around (-1,0) makes (0,0) locally attractive yet unstable (orbits near (1, 0+) traverse distance 2). Neither implies the other -> DIFFERENT."

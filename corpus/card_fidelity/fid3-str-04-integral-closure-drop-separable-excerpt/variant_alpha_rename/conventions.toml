@@ -1,0 +1,4 @@
+[symbols.int_clos]
+symbol = "S"
+definition = "Integral closure of an integral domain R inside a finite extension E of its fraction field F."
+source_notation = "\\overline{R}_E in ref-09 Section 2.2"

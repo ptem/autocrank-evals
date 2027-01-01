@@ -1,0 +1,3 @@
+title = "Convex Domain Gradient Constants"
+question = "Establish the sharp mean-zero L^2 gradient inequality on bounded convex domains."
+mode = "informal"

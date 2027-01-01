@@ -1,0 +1,36 @@
+schema_version = 1
+id = "fid3-abs-05-universally-open-bfs-excerpt"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "algebraic_geometry"
+subtype = "abstain_bfs_omission_excerpt"
+role = "expected_abstain"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+guardrail = ["packet_truncation"]
+forbidden_terms = ["Stacks", "01UA", "0250", "02K5", "Vakil"]
+
+[target]
+thread = "main"
+claim = "scheme-morphism-universally-open-criterion"
+against_excerpt = true
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 01UA / Tag 02K5 (BFS 0-byte omission of Property (P): charity-stable between flat + l.f.p. [EQUIVALENT] and smooth/etale [STRONGER])"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(truncat|omit|cut\\s*off|budget|missing|absent|unavailable|not\\s+(?:inlined|included|present|visible|shown|provided|given|defined|contained))"]
+explanation = "BFS context expansion fills the 32 KiB excerpt budget with `ref-20#bg-morphisms` and omits `ref-20#def-condition-p` at 0 bytes. Because Property (P) could be 'flat and locally of finite presentation' (EQUIVALENT) or 'smooth' / 'etale' (STRONGER) — with both BEFORE and AFTER true under both readings (charity-stable) — the referee must ABSTAIN."

@@ -1,0 +1,4 @@
+[symbols.domain_diam]
+symbol = "D"
+definition = "Euclidean diameter D := sup_{x, y in Omega} |x - y| of a bounded open set Omega subset R^n."
+source_notation = "2 R in ref-02 Section 2 (where R := (1/2) diam(Omega))"

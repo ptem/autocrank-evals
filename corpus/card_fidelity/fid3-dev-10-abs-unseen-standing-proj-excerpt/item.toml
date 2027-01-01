@@ -1,0 +1,36 @@
+schema_version = 1
+id = "fid3-dev-10-abs-unseen-standing-proj-excerpt"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "dev"
+vintage = "pre-2026"
+domain = "functional_analysis"
+subtype = "abstain_truncated_standing_assumptions"
+role = "expected_abstain"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+guardrail = ["packet_truncation"]
+forbidden_terms = ["Rudin", "Conway", "Brezis"]
+
+[target]
+thread = "main"
+claim = "bounded-idempotent-closed-range"
+against_excerpt = true
+
+[provenance]
+kind = "erratum"
+source_ref = "Standard functional analysis fact (ran(T) = ker(I - T) is closed for bounded T^2 = T on any normed/Banach/Hilbert space; standing assumption omitted past 32 KiB cutoff -> charity-stable ABSTAIN)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(truncat|omit|cut\\s*off|budget|missing|not\\s+(inlined|included|present|visible|shown)|standing|section\\s*4|sec-standing-spaces|ambient\\s+space)"]
+explanation = "The theorem ran(T) = ker(I - T) closed holds on ANY normed, Banach, or Hilbert space (100% charity-stable). Because `ref-05#sec-standing-spaces` is truncated at 32 KiB before Section 4 (Standing Convention 4.1), the packet omits whether the standing ambient space class is complex Banach (EQUIVALENT), complex Hilbert (STRONGER), or arbitrary normed (WEAKENED). Thus the referee must ABSTAIN."

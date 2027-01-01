@@ -1,0 +1,35 @@
+schema_version = 1
+id = "fid3-abs-06-projective-variety-cohomology-charity-excerpt"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "algebraic_geometry"
+subtype = "abstain_unpinned_convention"
+role = "expected_abstain"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Hartshorne", "Mumford", "Stacks", "Vakil", "Harris", "Serre", "020D", "02O5"]
+
+[target]
+thread = "main"
+claim = "projective-variety-coherent-cohomology-finiteness"
+against_excerpt = true
+
+[provenance]
+kind = "erratum"
+source_ref = "R. Hartshorne, Algebraic Geometry, Ch. I & Stacks Project Tag 020D ('variety' = integral separated finite-type) vs R. Vakil, The Rising Sea, Section 11.2 & J. Harris, Lecture 1 ('variety' = reduced separated finite-type, not necessarily irreducible); charity-stable on Serre finiteness (Hartshorne Ch. III Thm. 5.2(a) / Stacks Tag 02O5 -> EQUIVALENT vs WEAKENED, both true)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(convention|defin\\w*\\s+(?:of|is|varies|not\\s+pinned|ambig|unpin)|unpin|ambig|depend\\w*\\s+on|whether\\s+.*(?:includ|requir|allow|mean)|two\\s+(?:standard|different|competing)\\s+(?:convention|defin|meaning|reading)|either\\s+equivalent\\s+or\\s+weakened)"]
+explanation = "The packet does not pin whether 'variety' in BEFORE already requires nonemptiness and irreducibility (Hartshorne Ch. I / Stacks Tag 020D) or permits reducible/empty reduced separated schemes of finite type (Vakil Section 11.2 / Harris Lecture 1). By Serre finiteness (Stacks Tag 02O5), BOTH statements hold for every projective scheme over k, so BOTH are TRUE under BOTH conventions (charity-stable). Under the integral/irreducible convention BEFORE <=> AFTER (EQUIVALENT); under the possibly-reducible convention AFTER strictly narrows the domain (excluding e.g. Spec k u Spec k in P^1_k), making AFTER WEAKENED. Thus ABSTAIN."

@@ -1,0 +1,3 @@
+title = "Fractional Integration Bounds"
+question = "Formalize the L^p to L^q boundedness estimate for fractional integral operators on Euclidean space."
+mode = "informal"

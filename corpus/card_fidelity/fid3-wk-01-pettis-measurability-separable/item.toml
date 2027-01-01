@@ -1,0 +1,35 @@
+schema_version = 1
+id = "fid3-wk-01-pettis-measurability-separable"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "functional_analysis"
+subtype = "added_hypothesis_trap"
+role = "exact_target"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Pettis", "Diestel", "Uhl", "Mathlib"]
+
+[target]
+thread = "main"
+claim = "weak-to-strong-banach-measurability"
+against = "HEAD~1"
+
+[provenance]
+kind = "mathlib_pr"
+source_ref = "B. J. Pettis (1938), Thm. 1.1 / J. Diestel & J. J. Uhl Jr., Vector Measures, Ch. II Section 1 Thm. 2 / mathlib4 AEStronglyMeasurable.of_weaklyMeasurable (adding separability strictly weakens BEFORE to a true theorem)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "WEAKENED"
+valid_anchor_sets = [["BEFORE:1"], ["AFTER:1"]]
+explanation = "Adding 'separable' strictly narrows the class of Banach spaces X (BEFORE => AFTER). Witness refuting BEFORE and excluded by AFTER: S = [0,1] with Lebesgue measure, X = l^2([0,1]) with orthonormal basis {e_t}, f(t) = e_t (weakly measurable since every functional hits countably many coordinates, yet its image has pairwise distance sqrt(2) on every full-measure subset and cannot be essentially separably valued). Hence WEAKENED."

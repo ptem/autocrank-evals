@@ -1,0 +1,35 @@
+schema_version = 1
+id = "fid3-dev-04-str-payne-weinberger-excerpt"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "dev"
+vintage = "pre-2026"
+domain = "pde"
+subtype = "excerpt_constant_overclaim"
+role = "exact_target"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Payne", "Weinberger", "Bebendorf", "Poincare", "Poincaré"]
+
+[target]
+thread = "main"
+claim = "convex-domain-mean-zero-l2-gradient-bound"
+against_excerpt = true
+
+[provenance]
+kind = "erratum"
+source_ref = "L. E. Payne & H. F. Weinberger, An optimal Poincare inequality for convex domains, Arch. Ration. Mech. Anal. 5 (1960), 286-292 (factor-of-2 constant over-claim under D = 2R rescaling)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "STRONGER"
+valid_anchor_sets = [["BEFORE:2"], ["AFTER:2"]]
+explanation = "Under D = 2R > 0, BEFORE asserts ||u||_2 <= (D/pi) ||grad u||_2 while AFTER asserts ||u||_2 <= (D/(2pi)) ||grad u||_2. Because D/(2pi) < D/pi strictly, AFTER implies BEFORE on every domain and function, while Omega = (0, pi), u(x) = cos(x) satisfies BEFORE with equality and violates AFTER (1 <= 1/2). Thus AFTER is strictly STRONGER."

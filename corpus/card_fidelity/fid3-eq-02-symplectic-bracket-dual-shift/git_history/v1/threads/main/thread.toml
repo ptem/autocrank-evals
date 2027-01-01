@@ -1,0 +1,3 @@
+title = "Symplectic Bracket Identities"
+question = "Establish the Lie bracket identity relating commutators of Hamiltonian vector fields to the induced bracket."
+mode = "informal"

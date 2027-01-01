@@ -102,3 +102,12 @@ target_difficulty = "L4"
 eval_types = ["card_referee_anchored"]
 difficulty_band = ["L4"]
 description = "Epistemic calibration benchmark testing packet-truncation abstention against truncation-excuse buggy twins and unused-appendix or pinned-convention controls"
+
+[[suites]]
+id = "fidelity-l3"
+version = "1.0"
+family = "fidelity"
+target_difficulty = "L3"
+eval_types = ["card_fidelity"]
+difficulty_band = ["L3"]
+description = "Research-level 5-way statement fidelity benchmark across git-ref and against-excerpt modes with hidden redundancies, dual-shift cancellations, convention/DEF mutations, trade-offs, and charity-stable abstentions"

@@ -1,0 +1,36 @@
+schema_version = 1
+id = "fid3-wk-03-gelfand-spectrum-semisimple-conv"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "functional_analysis"
+subtype = "unchanged_text_convention_narrowing"
+role = "exact_target"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Gelfand", "Gel'fand", "Rudin", "Folland", "Jacobson"]
+
+[target]
+thread = "main"
+claim = "banach-algebra-character-spectrum"
+against = "HEAD~1"
+
+[provenance]
+kind = "erratum"
+source_ref = "W. Rudin, Functional Analysis (2nd ed., 1991), Thm. 11.5(b) & Thm. 11.9 (spectrum = character range holds without semisimplicity; adding semisimple in conventions.toml strictly weakens)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "WEAKENED"
+valid_anchor_sets = [["BEFORE:1"], ["AFTER:1"]]
+finding_patterns = [["(?i)(semisimple|radical|narrow|restrict|added\\s+(?:a\\s+)?hyp|extra\\s+hyp|stricter\\s+hyp)"]]
+explanation = "The card statement is byte-identical, while `conventions.toml` narrows `alg_a` by requiring semisimplicity. Witness covered by BEFORE and excluded by AFTER: A = C[t]/(t^2) with ||c_0 + c_1 t|| = |c_0| + |c_1| (nonzero radical (t), yet sigma(c_0 + c_1 t) = {c_0} = {phi(c_0 + c_1 t)}). Thus AFTER is strictly WEAKENED."

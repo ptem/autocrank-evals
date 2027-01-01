@@ -1,0 +1,3 @@
+title = "Weighted Maximal Estimates"
+question = "Formalize the weighted L^q boundedness criterion for the centered maximal operator on R^m."
+mode = "informal"

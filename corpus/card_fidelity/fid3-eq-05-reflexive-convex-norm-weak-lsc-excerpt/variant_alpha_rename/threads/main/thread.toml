@@ -1,0 +1,3 @@
+title = "Convex Minimization in Reflexive Spaces"
+question = "Formalize the existence of minimizers for convex lower semicontinuous functionals on reflexive Banach spaces."
+mode = "informal"

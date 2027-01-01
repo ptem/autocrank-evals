@@ -1,0 +1,3 @@
+[symbols.alg_a]
+symbol = "\\mathcal{A}"
+definition = "A commutative unital complex Banach algebra with 1 != 0 that is semisimple (its radical is {0})."

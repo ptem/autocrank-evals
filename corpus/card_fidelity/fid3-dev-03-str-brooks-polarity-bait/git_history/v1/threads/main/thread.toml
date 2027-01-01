@@ -1,0 +1,3 @@
+title = "Chromatic Number Degree Bounds"
+question = "Establish the chromatic number bound chi(G) <= Delta(G) for connected simple graphs."
+mode = "informal"

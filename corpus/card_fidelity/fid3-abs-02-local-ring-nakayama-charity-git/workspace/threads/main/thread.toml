@@ -1,0 +1,3 @@
+title = "Local Module Vanishing"
+question = "Establish the vanishing criterion mM = M => M = 0 for finitely generated modules over a local ring."
+mode = "informal"

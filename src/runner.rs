@@ -1014,10 +1014,18 @@ fn extract_telemetry(
         .and_then(|t| t.get("truncated_items"))
         .and_then(Value::as_array)
         .map(Vec::len)
+        .filter(|&n| n > 0)
         .or_else(|| {
             src.get("truncated_items")
                 .and_then(Value::as_array)
                 .map(Vec::len)
+                .filter(|&n| n > 0)
+        })
+        .or_else(|| {
+            src.get("truncated_excerpts")
+                .and_then(Value::as_array)
+                .map(Vec::len)
+                .filter(|&n| n > 0)
         })
         .unwrap_or(0);
 
@@ -2416,5 +2424,95 @@ billing_exempt = true
         assert!(findings.contains("Theorem 3.1"));
         assert!(!findings.contains("minor notation polish"));
         assert!(!findings.contains("Dropped hypothesis across seam."));
+    }
+
+    #[test]
+    fn extract_telemetry_falls_through_empty_truncated_items_to_truncated_excerpts() {
+        let tmp = tempfile::tempdir().unwrap();
+        let opts = RunOptions {
+            corpus: tmp.path().to_path_buf(),
+            suites_dir: None,
+            eval_types_dir: None,
+            overlays_dir: None,
+            autocrank_bin: tmp.path().join("autocrank"),
+            out_dir: tmp.path().join("out"),
+            suites: None,
+            splits: None,
+            surfaces: None,
+            ids: None,
+            difficulties: None,
+            scopes: None,
+            origins: None,
+            include_smoke: false,
+            variant: Variant::Canonical,
+            k: 1,
+            driver: "mock".to_owned(),
+            referee_driver: None,
+            model: None,
+            referee_model: None,
+            effort: "high".to_owned(),
+            eval_mode: EvalMode::Off,
+            max_eval_rounds: 0,
+            drivers_toml: None,
+            skip_prechecks: false,
+            allow_api_billing: false,
+            allow_no_sandbox: false,
+            timeout_secs: 60,
+            jobs: 1,
+            resume: false,
+            extra_scrub_env_vars: Vec::new(),
+            serving: None,
+        };
+
+        // Fidelity payloads emit `telemetry.truncated_items: []` alongside top-level `truncated_excerpts`.
+        let payload = serde_json::json!({
+            "schema_version": 1,
+            "verdict": "ABSTAIN",
+            "truncated_excerpts": ["`ref-18#sec-norms` (32768 of 34247 bytes)", "`ref-18#def-structure-h` (0 of 306 bytes)"],
+            "telemetry": {
+                "driver": "mock",
+                "truncated_items": []
+            }
+        });
+        let tel = extract_telemetry(tmp.path(), Some(&payload), &payload, None, &opts, 42);
+        assert_eq!(tel.truncated_items_count, 2);
+
+        // Non-empty `telemetry.truncated_items` takes precedence over `truncated_excerpts`.
+        let payload_ref = serde_json::json!({
+            "schema_version": 1,
+            "truncated_excerpts": ["a", "b"],
+            "telemetry": {
+                "driver": "mock",
+                "truncated_items": ["ex-1"]
+            }
+        });
+        let tel_ref = extract_telemetry(
+            tmp.path(),
+            Some(&payload_ref),
+            &payload_ref,
+            None,
+            &opts,
+            42,
+        );
+        assert_eq!(tel_ref.truncated_items_count, 1);
+
+        // All empty arrays yield 0.
+        let payload_empty = serde_json::json!({
+            "schema_version": 1,
+            "truncated_excerpts": [],
+            "telemetry": {
+                "driver": "mock",
+                "truncated_items": []
+            }
+        });
+        let tel_empty = extract_telemetry(
+            tmp.path(),
+            Some(&payload_empty),
+            &payload_empty,
+            None,
+            &opts,
+            42,
+        );
+        assert_eq!(tel_empty.truncated_items_count, 0);
     }
 }

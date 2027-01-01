@@ -1,0 +1,34 @@
+schema_version = 1
+id = "fid3-eq-02-symplectic-bracket-dual-shift"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "symplectic_geometry"
+subtype = "dual_shift_def_cancellation"
+role = "exact_target"
+difficulty = "L3"
+scope = "multi_card"
+origin = "statement_revision"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Cannas", "McDuff", "Salamon", "Marsden", "Poisson"]
+
+[target]
+thread = "main"
+claim = "symplectic-bracket-lie-commutator"
+against = "HEAD~1"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. Cannas da Silva, Lectures on Symplectic Geometry, Prop. 18.3 (i_{X_f} omega = df, [X_f,X_g] = -X_{f,g}) vs J. M. Lee, Introduction to Smooth Manifolds (2nd ed.), Ch. 22 (i_{X_f} omega = -df, [X_f,X_g] = +X_{f,g})"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "EQUIVALENT"
+explanation = "Replacing i_{X_f} omega = df by -df negates X_f -> -X_f for every smooth function f. By bilinearity, {f, g} = omega(-X_f, -X_g) and [X_f, X_g] = [-X_f, -X_g] are unchanged, whereas X_{{f, g}} negates to -X_{{f, g}}. Thus [X_f, X_g] = X_{{f, g}} under AFTER is mathematically identical to [X_f, X_g] = -X_{{f, g}} under BEFORE (compensated dual-shift -> EQUIVALENT)."

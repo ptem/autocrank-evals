@@ -1,0 +1,3 @@
+title = "Fractional Integration Bounds"
+question = "Formalize the L^r to L^s boundedness estimate for fractional integral operators on Euclidean space."
+mode = "informal"

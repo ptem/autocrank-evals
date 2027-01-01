@@ -1,0 +1,2 @@
+name = "pointwise-bounded-operator-family-uniform-norm"
+default_thread = "main"

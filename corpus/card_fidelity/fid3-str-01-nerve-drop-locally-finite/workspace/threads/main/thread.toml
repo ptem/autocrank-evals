@@ -1,0 +1,3 @@
+title = "Simplicial Nerve Equivalences"
+question = "Establish homotopy equivalence between a simplicial complex and the geometric realization of the nerve of a subcomplex cover."
+mode = "informal"

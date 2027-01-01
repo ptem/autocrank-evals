@@ -1,0 +1,3 @@
+title = "Operator Norm and Spectral Radius"
+question = "Establish equality between operator norm and spectral radius for bounded Hilbert-space operators in class C."
+mode = "informal"

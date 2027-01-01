@@ -1,0 +1,2 @@
+name = "fractional-integral-lp-lq-bound"
+default_thread = "main"

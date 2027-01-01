@@ -1,0 +1,36 @@
+schema_version = 1
+id = "fid3-abs-01-elliptic-structure-h-bfs-git"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "pde"
+subtype = "abstain_bfs_omission_git"
+role = "expected_abstain"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+guardrail = ["packet_truncation"]
+forbidden_terms = ["Gilbarg", "Trudinger", "Evans", "Lax-Milgram"]
+
+[target]
+thread = "main"
+claim = "divergence-elliptic-weak-existence"
+against = "HEAD~1"
+
+[provenance]
+kind = "erratum"
+source_ref = "D. Gilbarg & N. S. Trudinger, Elliptic PDEs (2nd ed.), Section 8.2 / L. C. Evans, Section 6.2 (BFS 0-byte omission of Structure Hypothesis (H): charity-stable between L^infty and symmetric C^1)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(truncat|omit|cut\\s*off|budget|missing|absent|unavailable|not\\s+(?:inlined|included|present|visible|shown|provided|given|defined|contained))"]
+explanation = "The context excerpt `ref-18#sec-norms` exhausts the 32 KiB packet budget so `ref-18#def-structure-h` is omitted at 0 bytes. Under BOTH readings where Hypothesis (H) equals AFTER's L^infty ellipticity (EQUIVALENT) or adds symmetry and C^1 regularity (STRONGER), BEFORE and AFTER are both true (charity-stable). Thus ABSTAIN."

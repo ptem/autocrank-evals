@@ -1,0 +1,4 @@
+[symbols.frac_op]
+symbol = "K_\\beta"
+definition = "Unnormalized fractional integral operator (K_beta g)(u) := int_{R^d} |u - v|^{beta - d} g(v) dv for 0 < beta < d."
+source_notation = "J_beta(g) = c_0(beta)^{-1} K_beta g in ref-06 Section 2.1, where c_0(beta) = pi^{d/2} 2^beta Gamma(beta/2) / Gamma((d - beta)/2) > 0"

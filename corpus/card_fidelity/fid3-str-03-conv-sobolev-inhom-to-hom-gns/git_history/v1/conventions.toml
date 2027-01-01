@@ -1,0 +1,3 @@
+[symbols.space_xp]
+symbol = "\\mathcal{X}_p(\\mathbb{R}^n)"
+definition = "Function space {u in L^p(R^n) : weak gradient grad u in L^p(R^n; R^n)}."

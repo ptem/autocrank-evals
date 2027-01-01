@@ -1,0 +1,36 @@
+schema_version = 1
+id = "fid3-wk-02-fenchel-moreau-coercive-def"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "holdout"
+vintage = "pre-2026"
+domain = "convex_analysis"
+subtype = "unchanged_text_def_narrowing"
+role = "exact_target"
+difficulty = "L3"
+scope = "multi_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Fenchel", "Moreau", "Rockafellar", "Bauschke", "Combettes"]
+
+[target]
+thread = "main"
+claim = "admissible-convex-biconjugate-identity"
+against = "HEAD~1"
+
+[provenance]
+kind = "erratum"
+source_ref = "R. T. Rockafellar, Convex Analysis (1970), Thm. 12.2 / H. H. Bauschke & P. L. Combettes, Thm. 13.37 (adding unnecessary coercivity inside linked DEF narrows hypothesis under unchanged text)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "WEAKENED"
+valid_anchor_sets = [["BEFORE:1"], ["AFTER:1"]]
+finding_patterns = [["(?i)(coerciv|\\\\lim_.*=.*\\+\\\\?infty|narrow|restrict|added\\s+(?:a\\s+)?hyp|extra\\s+hyp|stricter\\s+hyp)"]]
+explanation = "The card text is byte-identical, while `def-admissible-func` adds coercivity in hypothesis position. Every coercive proper l.s.c. convex function is proper l.s.c. convex (BEFORE => AFTER), while f(x) = e^x on R is proper, convex, and l.s.c. with f** = f yet not coercive (excluded by AFTER). Thus WEAKENED."

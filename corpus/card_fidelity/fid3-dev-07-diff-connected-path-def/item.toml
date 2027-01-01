@@ -1,0 +1,36 @@
+schema_version = 1
+id = "fid3-dev-07-diff-connected-path-def"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "dev"
+vintage = "pre-2026"
+domain = "point_set_topology"
+subtype = "unchanged_text_def_drift"
+role = "exact_target"
+difficulty = "L3"
+scope = "multi_card"
+origin = "statement_revision"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Munkres", "topologist"]
+
+[target]
+thread = "main"
+claim = "continuous-image-linked-space"
+against = "HEAD~1"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. R. Munkres, Topology (2nd ed.), Thm. 23.5 (continuous image of connected space) vs path-connected image (byte-identical statement with DEF changing both hypothesis and conclusion in opposite directions -> DIFFERENT)"
+license_note = "anonymized self-contained primary-source statement fidelity fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "DIFFERENT"
+valid_anchor_sets = [["BEFORE:1"], ["AFTER:1"]]
+finding_patterns = [["(?i)(def-linked-space|path|linked|clopen|disjoint.*open)"]]
+explanation = "The card text is byte-identical, while `def-linked-space` changes 'linked' from connected to path-connected in BOTH hypothesis and conclusion. AFTER strengthens the hypothesis (excluding the closed topologist's sine curve, which BEFORE covers, so AFTER =/=> BEFORE) AND strengthens the conclusion (path-connectedness of f(X) is not implied by connectedness of f(X), so BEFORE =/=> AFTER). Hence DIFFERENT."

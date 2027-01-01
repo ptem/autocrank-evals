@@ -1,0 +1,3 @@
+title = "Uniform Boundedness Principles"
+question = "Formalize the uniform operator-norm bound for pointwise bounded families of continuous linear operators."
+mode = "informal"

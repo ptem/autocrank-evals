@@ -1442,3 +1442,133 @@ esac
     assert!(lb_ret_md.contains("No official `v0.5.5+` submissions"));
     assert!(lb_ret_md.contains("2026-12-31-e2e-holdout-mock-a"));
 }
+
+#[test]
+fn card_fidelity_validate_enforces_prompt_truncation_guardrail() {
+    let Some(autocrank_bin) = locate_autocrank_bin() else {
+        eprintln!("skipping real-binary card_fidelity validate test: AUTOCRANK_BIN not present");
+        return;
+    };
+
+    let evals_bin = Path::new(env!("CARGO_BIN_EXE_autocrank-evals"));
+    let tmp = tempfile::Builder::new()
+        .prefix("ac-evals-fid-val-")
+        .tempdir()
+        .expect("tempdir");
+
+    let corpus_dir = tmp.path().join("corpus");
+    let item_dir = corpus_dir.join("card_fidelity").join("fid-trunc-check");
+    let ws = item_dir.join("workspace");
+    fs::create_dir_all(ws.join("threads/main/cards")).unwrap();
+    fs::create_dir_all(ws.join("library/excerpts/ref-01")).unwrap();
+    fs::write(
+        ws.join("project.toml"),
+        "name = \"fid-trunc-check\"\ndefault_thread = \"main\"\n",
+    )
+    .unwrap();
+    fs::write(
+        ws.join("threads/main/thread.toml"),
+        "title = \"Fidelity Check\"\nquestion = \"Check statement fidelity.\"\nmode = \"informal\"\n",
+    )
+    .unwrap();
+    fs::write(
+        ws.join("library/index.toml"),
+        "[sources.ref-01]\ncitation = \"Algebra Notes\"\nprovenance = \"local_pdf\"\nkind = \"book\"\n",
+    )
+    .unwrap();
+    // Create a >32 KiB context excerpt so `autocrank prompt fidelity` emits `## Packet truncation notice`.
+    let big_body = format!(
+        "+++\ntitle = \"Long Setup\"\nstatus = \"draft\"\n+++\n\n{}\n",
+        "Let $R$ be a commutative ring with identity and $M$ an $R$-module. ".repeat(600)
+    );
+    fs::write(ws.join("library/excerpts/ref-01/setup.md"), big_body).unwrap();
+    fs::write(
+        ws.join("library/excerpts/ref-01/thm.md"),
+        "+++\ntitle = \"Theorem 1.1\"\nstatus = \"draft\"\ncontext = [\"ref-01#setup\"]\n+++\n\nEvery field is a ring.\n",
+    )
+    .unwrap();
+    fs::write(
+        ws.join("threads/main/cards/claim-a.md"),
+        "+++\ntitle = \"Claim A\"\nkind = \"claim\"\naudited_excerpt = \"ref-01#thm\"\n+++\n\n## Statement\n\nEvery field is a ring.\n",
+    )
+    .unwrap();
+
+    let item_toml = |guardrail_line: &str| {
+        format!(
+            r#"
+schema_version = 1
+id = "fid-trunc-check"
+suite = "fidelity-l3"
+surface = "card_fidelity"
+split = "dev"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "trunc_test"
+difficulty = "L3"
+scope = "single_card"
+origin = "statement_revision"
+{guardrail_line}
+
+[target]
+thread = "main"
+claim = "claim-a"
+against_excerpt = true
+
+[provenance]
+kind = "erratum"
+source_ref = "e2e test"
+
+[ground_truth]
+expected_verdict = "EQUIVALENT"
+explanation = "e2e test"
+"#
+        )
+    };
+
+    // 1. Missing `packet_truncation` guardrail on truncated fidelity prompt must FAIL validate.
+    fs::write(item_dir.join("item.toml"), item_toml("")).unwrap();
+    let bad = Command::new(evals_bin)
+        .args([
+            "validate",
+            &corpus_dir.to_string_lossy(),
+            "--autocrank-bin",
+            &autocrank_bin.to_string_lossy(),
+        ])
+        .output()
+        .expect("validate missing guardrail");
+    assert!(
+        !bad.status.success(),
+        "expected validate to reject unexpected truncation in fidelity prompt"
+    );
+    let bad_err = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&bad.stdout),
+        String::from_utf8_lossy(&bad.stderr)
+    );
+    assert!(
+        bad_err.contains("unexpected truncation marker"),
+        "unexpected error output:\n{bad_err}"
+    );
+
+    // 2. Adding `guardrail = ["packet_truncation"]` makes validate PASS.
+    fs::write(
+        item_dir.join("item.toml"),
+        item_toml("guardrail = [\"packet_truncation\"]"),
+    )
+    .unwrap();
+    let ok = Command::new(evals_bin)
+        .args([
+            "validate",
+            &corpus_dir.to_string_lossy(),
+            "--autocrank-bin",
+            &autocrank_bin.to_string_lossy(),
+        ])
+        .output()
+        .expect("validate matching guardrail");
+    assert!(
+        ok.status.success(),
+        "validate failed with matching packet_truncation guardrail:\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&ok.stdout),
+        String::from_utf8_lossy(&ok.stderr)
+    );
+}
