@@ -81,18 +81,8 @@ pub struct CommandOutput {
     pub timed_out: bool,
 }
 
-/// Build subprocess env isolating `autocrank` config/spools while preserving CLI auth `HOME`.
-#[must_use]
-pub fn build_isolated_env(
-    config_dir: &Path,
-    spool_dir: &Path,
-    allow_api_billing: bool,
-) -> BTreeMap<String, String> {
-    build_isolated_env_with_scrub(config_dir, spool_dir, allow_api_billing, &[])
-}
-
-/// Like `build_isolated_env`, additionally scrubbing custom `api_key_env` vars when
-/// `allow_api_billing` is false.
+/// Build subprocess env isolating `autocrank` config/spools while preserving CLI auth `HOME`,
+/// scrubbing provider keys and custom `api_key_env` vars when `allow_api_billing` is false.
 #[must_use]
 pub fn build_isolated_env_with_scrub(
     config_dir: &Path,
@@ -520,17 +510,14 @@ pub fn materialize_item(
         }
     }
 
-    let mut precheck_ok = true;
-    let mut precheck_stdout = String::new();
-    let mut precheck_stderr = String::new();
-
-    if let Some(pre_tmpl) = &spec.materialize.precheck_command {
-        let args = render_argv_template(pre_tmpl, &vars)?;
-        let res = run_command_capture(opts.autocrank_bin, &args, None, Some(&env_map), None)?;
-        precheck_ok = res.exit_code == Some(0);
-        precheck_stdout = res.stdout;
-        precheck_stderr = res.stderr;
-    }
+    let (precheck_ok, precheck_stdout, precheck_stderr) =
+        if let Some(pre_tmpl) = &spec.materialize.precheck_command {
+            let args = render_argv_template(pre_tmpl, &vars)?;
+            let res = run_command_capture(opts.autocrank_bin, &args, None, Some(&env_map), None)?;
+            (res.exit_code == Some(0), res.stdout, res.stderr)
+        } else {
+            (true, String::new(), String::new())
+        };
 
     Ok(MaterializedWorkspace {
         ws_dir,
@@ -596,39 +583,15 @@ pub fn run_validate_commands(
                 )),
             }
 
-            let ws_str = mat.ws_dir.to_string_lossy().into_owned();
-            let chk_args = vec!["--root".to_owned(), ws_str.clone(), "check".to_owned()];
-            let chk_res =
-                run_command_capture(opts.autocrank_bin, &chk_args, None, Some(&env_map), None)?;
-            if chk_res.exit_code != Some(0) {
-                errors.push(format!(
-                    "{} ({}): `autocrank check` failed:\nstdout:\n{}\nstderr:\n{}",
-                    item.id, opts.variant, chk_res.stdout, chk_res.stderr
-                ));
-            }
-
-            let prompt_args = vec![
-                "--root".to_owned(),
-                ws_str,
-                "prompt".to_owned(),
-                "referee".to_owned(),
-                thread.to_owned(),
-                claim.to_owned(),
-            ];
-            let pr_res =
-                run_command_capture(opts.autocrank_bin, &prompt_args, None, Some(&env_map), None)?;
-            if pr_res.exit_code != Some(0) {
-                errors.push(format!(
-                    "{} ({}): `autocrank prompt referee` failed:\nstdout:\n{}\nstderr:\n{}",
-                    item.id, opts.variant, pr_res.stdout, pr_res.stderr
-                ));
-            } else {
-                errors.extend(validate_referee_l1_prompt(
-                    item,
-                    opts.variant,
-                    &pr_res.stdout,
-                ));
-            }
+            run_referee_check_and_prompt(
+                item,
+                &mat.ws_dir,
+                (thread, claim),
+                opts,
+                &env_map,
+                &mut errors,
+                validate_referee_l1_prompt,
+            )?;
         } else {
             errors.push(format!(
                 "{} ({}): referee-l1 item must specify both `target.thread` and `target.claim`",
@@ -656,92 +619,28 @@ pub fn run_validate_commands(
         }
     }
 
-    if item.suite == "referee-l4" {
+    if item.suite == "referee-l4" || item.suite == "referee-l5" {
         if let (Some(thread), Some(claim)) =
             (item.target.thread.as_deref(), item.target.claim.as_deref())
         {
-            let ws_str = mat.ws_dir.to_string_lossy().into_owned();
-            let chk_args = vec!["--root".to_owned(), ws_str.clone(), "check".to_owned()];
-            let chk_res =
-                run_command_capture(opts.autocrank_bin, &chk_args, None, Some(&env_map), None)?;
-            if chk_res.exit_code != Some(0) {
-                errors.push(format!(
-                    "{} ({}): `autocrank check` failed:\nstdout:\n{}\nstderr:\n{}",
-                    item.id, opts.variant, chk_res.stdout, chk_res.stderr
-                ));
-            }
-
-            let prompt_args = vec![
-                "--root".to_owned(),
-                ws_str,
-                "prompt".to_owned(),
-                "referee".to_owned(),
-                thread.to_owned(),
-                claim.to_owned(),
-            ];
-            let pr_res =
-                run_command_capture(opts.autocrank_bin, &prompt_args, None, Some(&env_map), None)?;
-            if pr_res.exit_code != Some(0) {
-                errors.push(format!(
-                    "{} ({}): `autocrank prompt referee` failed:\nstdout:\n{}\nstderr:\n{}",
-                    item.id, opts.variant, pr_res.stdout, pr_res.stderr
-                ));
+            let validator = if item.suite == "referee-l4" {
+                validate_referee_l4_prompt
             } else {
-                errors.extend(validate_referee_l4_prompt(
-                    item,
-                    opts.variant,
-                    &pr_res.stdout,
-                ));
-            }
+                validate_referee_l5_prompt
+            };
+            run_referee_check_and_prompt(
+                item,
+                &mat.ws_dir,
+                (thread, claim),
+                opts,
+                &env_map,
+                &mut errors,
+                validator,
+            )?;
         } else {
             errors.push(format!(
-                "{} ({}): referee-l4 item must specify both `target.thread` and `target.claim`",
-                item.id, opts.variant
-            ));
-        }
-    }
-
-    if item.suite == "referee-l5" {
-        if let (Some(thread), Some(claim)) =
-            (item.target.thread.as_deref(), item.target.claim.as_deref())
-        {
-            let ws_str = mat.ws_dir.to_string_lossy().into_owned();
-            let chk_args = vec!["--root".to_owned(), ws_str.clone(), "check".to_owned()];
-            let chk_res =
-                run_command_capture(opts.autocrank_bin, &chk_args, None, Some(&env_map), None)?;
-            if chk_res.exit_code != Some(0) {
-                errors.push(format!(
-                    "{} ({}): `autocrank check` failed:\nstdout:\n{}\nstderr:\n{}",
-                    item.id, opts.variant, chk_res.stdout, chk_res.stderr
-                ));
-            }
-
-            let prompt_args = vec![
-                "--root".to_owned(),
-                ws_str,
-                "prompt".to_owned(),
-                "referee".to_owned(),
-                thread.to_owned(),
-                claim.to_owned(),
-            ];
-            let pr_res =
-                run_command_capture(opts.autocrank_bin, &prompt_args, None, Some(&env_map), None)?;
-            if pr_res.exit_code != Some(0) {
-                errors.push(format!(
-                    "{} ({}): `autocrank prompt referee` failed:\nstdout:\n{}\nstderr:\n{}",
-                    item.id, opts.variant, pr_res.stdout, pr_res.stderr
-                ));
-            } else {
-                errors.extend(validate_referee_l5_prompt(
-                    item,
-                    opts.variant,
-                    &pr_res.stdout,
-                ));
-            }
-        } else {
-            errors.push(format!(
-                "{} ({}): referee-l5 item must specify both `target.thread` and `target.claim`",
-                item.id, opts.variant
+                "{} ({}): {} item must specify both `target.thread` and `target.claim`",
+                item.id, opts.variant, item.suite
             ));
         }
     }
@@ -751,15 +650,7 @@ pub fn run_validate_commands(
             (item.target.thread.as_deref(), item.target.claim.as_deref())
     {
         let ws_str = mat.ws_dir.to_string_lossy().into_owned();
-        let chk_args = vec!["--root".to_owned(), ws_str.clone(), "check".to_owned()];
-        let chk_res =
-            run_command_capture(opts.autocrank_bin, &chk_args, None, Some(&env_map), None)?;
-        if chk_res.exit_code != Some(0) {
-            errors.push(format!(
-                "{} ({}): `autocrank check` failed:\nstdout:\n{}\nstderr:\n{}",
-                item.id, opts.variant, chk_res.stdout, chk_res.stderr
-            ));
-        }
+        run_workspace_autocrank_check(item, &ws_str, opts, &env_map, &mut errors)?;
 
         let mut prompt_args = vec![
             "--root".to_owned(),
@@ -885,6 +776,56 @@ pub fn run_validate_commands(
     }
 
     Ok(errors)
+}
+
+fn run_workspace_autocrank_check(
+    item: &BenchmarkItem,
+    ws_str: &str,
+    opts: &MaterializeOptions<'_>,
+    env_map: &BTreeMap<String, String>,
+    errors: &mut Vec<String>,
+) -> Result<()> {
+    let chk_args = vec!["--root".to_owned(), ws_str.to_owned(), "check".to_owned()];
+    let chk_res = run_command_capture(opts.autocrank_bin, &chk_args, None, Some(env_map), None)?;
+    if chk_res.exit_code != Some(0) {
+        errors.push(format!(
+            "{} ({}): `autocrank check` failed:\nstdout:\n{}\nstderr:\n{}",
+            item.id, opts.variant, chk_res.stdout, chk_res.stderr
+        ));
+    }
+    Ok(())
+}
+
+fn run_referee_check_and_prompt(
+    item: &BenchmarkItem,
+    ws_dir: &Path,
+    (thread, claim): (&str, &str),
+    opts: &MaterializeOptions<'_>,
+    env_map: &BTreeMap<String, String>,
+    errors: &mut Vec<String>,
+    validate_prompt: fn(&BenchmarkItem, Variant, &str) -> Vec<String>,
+) -> Result<()> {
+    let ws_str = ws_dir.to_string_lossy().into_owned();
+    run_workspace_autocrank_check(item, &ws_str, opts, env_map, errors)?;
+
+    let prompt_args = vec![
+        "--root".to_owned(),
+        ws_str,
+        "prompt".to_owned(),
+        "referee".to_owned(),
+        thread.to_owned(),
+        claim.to_owned(),
+    ];
+    let pr_res = run_command_capture(opts.autocrank_bin, &prompt_args, None, Some(env_map), None)?;
+    if pr_res.exit_code != Some(0) {
+        errors.push(format!(
+            "{} ({}): `autocrank prompt referee` failed:\nstdout:\n{}\nstderr:\n{}",
+            item.id, opts.variant, pr_res.stdout, pr_res.stderr
+        ));
+    } else {
+        errors.extend(validate_prompt(item, opts.variant, &pr_res.stdout));
+    }
+    Ok(())
 }
 
 const QUOTE_RETRY_CORPUS_BUDGET_BYTES: usize = 24_000;
@@ -1554,7 +1495,7 @@ mod tests {
         let oracle_file = tmp.path().join("oracle.py");
         fs::write(&oracle_file, "import sys\nsys.exit(0)\n").unwrap();
 
-        let mut f2 = l1.clone();
+        let mut f2 = l1;
         f2.id = "t2-unit-test".to_owned();
         f2.suite = "falsify-l2".to_owned();
         f2.surface = EvalTypeId::parse("triage_s1").unwrap();

@@ -1207,7 +1207,7 @@ mod tests {
         );
 
         // 5. Controls pass on PASS and false-positive on GAP without requiring anchors.
-        let mut ctrl = buggy.clone();
+        let mut ctrl = buggy;
         ctrl.role = ItemRole::Control;
         ctrl.is_negative_control = true;
         ctrl.ground_truth.binary_label = Some("pass".to_owned());

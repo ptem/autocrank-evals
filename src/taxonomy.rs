@@ -389,21 +389,6 @@ impl SuiteCatalog {
         self.suites.get(suite_id).map(|e| e.version)
     }
 
-    #[must_use]
-    pub fn is_canonical(&self, suite_id: &str) -> bool {
-        self.suites.contains_key(suite_id)
-    }
-
-    #[must_use]
-    pub fn is_legacy_alias(&self, name: &str) -> bool {
-        self.aliases.contains_key(name)
-    }
-
-    #[must_use]
-    pub fn resolve_alias(&self, name: &str) -> Option<&[String]> {
-        self.aliases.get(name).map(Vec::as_slice)
-    }
-
     /// Expand requested `--suite` filter names using legacy aliases while passing canonical and
     /// out-of-catalog custom suite names through verbatim.
     #[must_use]

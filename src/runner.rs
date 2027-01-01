@@ -931,7 +931,7 @@ struct ExtractedTelemetry {
 }
 
 /// Extract telemetry preferring `autocrank` `schema_version = 1` `telemetry` objects,
-/// falling back seamlessly to legacy top-level fields and `.ledger/runs/*.json`.
+/// falling back to legacy top-level fields and `.ledger/runs/*.json`.
 fn extract_telemetry(
     ws_dir: &Path,
     payload: Option<&Value>,

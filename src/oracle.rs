@@ -691,7 +691,7 @@ if "--verify-witness" in sys.argv:
         )
         .unwrap();
 
-        // Use allow_no_sandbox=true in unit tests (sandboxed bwrap is tested when available).
+        // Always exercise the unsandboxed roundtrip; live OS sandbox execution is also verified below when available.
         run_oracle_self_test(&oracle, 10, true).unwrap();
         let good =
             run_oracle_witness_verify(&oracle, &serde_json::json!({"witness": "n = 40"}), 10, true);

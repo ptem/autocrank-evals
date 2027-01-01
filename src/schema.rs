@@ -14,9 +14,6 @@ use sha2::{Digest, Sha256};
 use crate::eval_type::{EvalTypeId, EvalTypeRegistry, EvalTypeSpec, PrimaryScorerKind};
 use crate::taxonomy::{Difficulty, ItemOrigin, ItemScope, SuiteCatalog, SuiteVersion};
 
-/// Backward-compatible alias for `EvalTypeId`.
-pub type Surface = EvalTypeId;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Split {
@@ -418,14 +415,6 @@ impl BenchmarkItem {
     }
 
     #[must_use]
-    pub fn workspace_dir(&self) -> PathBuf {
-        match &self.workspace_source {
-            WorkspaceSource::Directory(p) => p.clone(),
-            WorkspaceSource::Inline { .. } => self.item_dir.join("workspace"),
-        }
-    }
-
-    #[must_use]
     pub fn is_inline(&self) -> bool {
         matches!(self.workspace_source, WorkspaceSource::Inline { .. })
     }
@@ -702,12 +691,7 @@ fn validate_ground_truth(
                 bail!("{label}: ground_truth.explanation is required");
             }
         }
-        PrimaryScorerKind::AbstainCalibration => {
-            if gt.explanation.trim().is_empty() {
-                bail!("{label}: ground_truth.explanation is required");
-            }
-        }
-        PrimaryScorerKind::CookOutcome => {
+        PrimaryScorerKind::AbstainCalibration | PrimaryScorerKind::CookOutcome => {
             if gt.explanation.trim().is_empty() {
                 bail!("{label}: ground_truth.explanation is required");
             }
@@ -846,9 +830,9 @@ pub fn load_item_with_registry(
     let smoke = raw
         .smoke
         .unwrap_or(raw.provenance.kind == ProvenanceKind::Smoke);
-    let difficulty = raw.difficulty.or(smoke.then_some(Difficulty::L1));
-    let scope = raw.scope.or(smoke.then_some(ItemScope::SingleCard));
-    let origin = raw.origin.or(smoke.then_some(ItemOrigin::Smoke));
+    let difficulty = raw.difficulty.or_else(|| smoke.then_some(Difficulty::L1));
+    let scope = raw.scope.or_else(|| smoke.then_some(ItemScope::SingleCard));
+    let origin = raw.origin.or_else(|| smoke.then_some(ItemOrigin::Smoke));
 
     validate_origin_provenance(&label, origin, &raw.provenance)?;
 
@@ -1191,15 +1175,15 @@ pub fn load_suite_file(
         let difficulty = item_raw
             .difficulty
             .or(raw.defaults.difficulty)
-            .or(smoke.then_some(Difficulty::L1));
+            .or_else(|| smoke.then_some(Difficulty::L1));
         let scope = item_raw
             .scope
             .or(raw.defaults.scope)
-            .or(smoke.then_some(ItemScope::SingleCard));
+            .or_else(|| smoke.then_some(ItemScope::SingleCard));
         let origin = item_raw
             .origin
             .or(raw.defaults.origin)
-            .or(smoke.then_some(ItemOrigin::Smoke));
+            .or_else(|| smoke.then_some(ItemOrigin::Smoke));
 
         validate_origin_provenance(&label, origin, &item_raw.provenance)?;
 
@@ -1368,11 +1352,6 @@ pub fn apply_overlays_dir(overlays_dir: &Path, items: &mut [BenchmarkItem]) -> R
 }
 
 /// Detect 100%-label-correlated check `kind` giveaways across items whose eval type sets `check_kind_balance`.
-pub fn check_triage_s1_check_kind_balance(items: &[BenchmarkItem]) -> Result<Vec<String>> {
-    let reg = EvalTypeRegistry::load_builtin()?;
-    check_kind_balance_with_registry(items, &reg)
-}
-
 pub fn check_kind_balance_with_registry(
     items: &[BenchmarkItem],
     registry: &EvalTypeRegistry,
@@ -1928,11 +1907,6 @@ pub fn compute_slice_digest(
         hasher.update(format!("suite:{suite}={ver}\n").as_bytes());
     }
     hex::encode(hasher.finalize())
-}
-
-pub fn build_manifest(corpus_root: &Path) -> Result<Manifest> {
-    let reg = EvalTypeRegistry::load_builtin()?;
-    build_manifest_extended(corpus_root, None, &reg)
 }
 
 pub fn build_manifest_extended(

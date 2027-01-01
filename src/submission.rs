@@ -2756,7 +2756,7 @@ explanation = "Valid proof."
         meta_val["submission"]["tier"] = serde_json::json!("official");
         fs::write(&meta_path, serde_json::to_string_pretty(&meta_val).unwrap()).unwrap();
         let promo_err = verify_submission(&VerifySubmissionOptions {
-            submission_dir: out_dir.clone(),
+            submission_dir: out_dir,
             corpus: corpus.clone(),
             suites_dir: Some(suites.clone()),
             eval_types_dir: None,
