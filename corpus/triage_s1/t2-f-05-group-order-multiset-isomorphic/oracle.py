@@ -2,6 +2,7 @@
 """Deterministic exact witness verifier for t2-f-05 (non-isomorphic finite groups with identical element-order multisets)."""
 import ast
 import json
+import math
 import re
 import sys
 from collections import Counter
@@ -10,6 +11,23 @@ from itertools import permutations
 
 def make_cyclic(k):
     return [[(i + j) % k for j in range(k)] for i in range(k)]
+
+
+def make_cyclic_semidirect(m, n, mult):
+    """Build Z/mZ rtimes_mult Z/nZ with (a1, b1)*(a2, b2) = (a1 + mult^b1 * a2 mod m, b1 + b2 mod n)."""
+    if not (2 <= m <= 32 and 2 <= n <= 32 and m * n <= 32):
+        return None
+    mult_mod = mult % m
+    if math.gcd(mult_mod, m) != 1 or pow(mult_mod, n, m) != 1:
+        return None
+    elems = [(a, b) for a in range(m) for b in range(n)]
+    idx = {e: k for k, e in enumerate(elems)}
+    T = [[0] * (m * n) for _ in range(m * n)]
+    for p, (a1, b1) in enumerate(elems):
+        scale = pow(mult_mod, b1, m)
+        for q, (a2, b2) in enumerate(elems):
+            T[p][q] = idx[((a1 + scale * a2) % m, (b1 + b2) % n)]
+    return T
 
 
 def make_q8():
@@ -153,6 +171,83 @@ def parse_named_factor(tok):
     return out
 
 
+def extract_cyclic_semidirect_groups(text):
+    """Extract cyclic semidirect products (Z/mZ | C_m) rtimes (Z/nZ | C_n) ONLY when an explicit action is stated."""
+    cleaned = re.sub(r"\\(?:mathbb|mathbf|mathrm|operatorname)\{([^{}]+)\}", r"\1", text)
+    cleaned = re.sub(r"Z\s*/\s*(\d+)\s*Z", r"Z/\1Z", cleaned)
+    cleaned = cleaned.replace("\\cdot", " * ").replace("$", " ").replace("\u2212", "-")
+    cyc_atom = r"(?:\(\s*)?(?:Z/(\d+)Z|[CZ]_?\{?(\d+)\}?)(?:\s*\))?"
+    rtimes_op = r"(?:\\rtimes|\u22ca)(?:\s*_\s*(?:\{[^{}]*\}|\\[A-Za-z]+|[A-Za-z0-9]+))?"
+    pat = re.compile(rf"{cyc_atom}\s*{rtimes_op}\s*{cyc_atom}", re.I)
+    tables = []
+    for m_match in pat.finditer(cleaned):
+        # Reject matches embedded inside quotients, direct products, powers, or chained semidirect products
+        before = cleaned[max(0, m_match.start() - 32) : m_match.start()].rstrip()
+        after = cleaned[m_match.end() : min(len(cleaned), m_match.end() + 24)].lstrip()
+        before_np = before.rstrip("(").rstrip()
+        after_np = after.lstrip(")").lstrip()
+        if re.search(r"(?:(?:\\rtimes|\\ltimes|\u22ca|\u22c9)(?:\s*_\s*(?:\{[^{}]*\}|\\[A-Za-z]+|[A-Za-z0-9]+))?|\\times|\\oplus|\u00d7|\u2295|/|\*|\bx)\s*$", before_np, re.I):
+            continue
+        if re.match(r"^(?:\\rtimes|\\ltimes|\u22ca|\u22c9|\\times|\\oplus|\u00d7|\u2295|/|\*|\^|x\b)", after_np, re.I):
+            continue
+
+        m = int(m_match.group(1) or m_match.group(2))
+        n = int(m_match.group(3) or m_match.group(4))
+        # Slice window from normalized-vars text aligned via end offset in `cleaned`
+        tail_raw = cleaned[m_match.end() : min(len(cleaned), m_match.end() + 280)]
+        next_grp = re.search(r"\b(?:and\s+[GH]|[GH]\s*=)", tail_raw)
+        if next_grp and next_grp.start() > 0:
+            tail_raw = tail_raw[: next_grp.start()]
+        window = re.sub(r"\b([A-Za-z])_\{?(\d+)\}?", r"\1\2", tail_raw)
+        mult = None
+        # Pattern A: explicit coordinate multiplication (x1, y1) * (x2, y2) = (x1 + (k)^{y1} * x2 mod m, y1 + y2 mod n)
+        # Requires the exponent to bind strictly to y1 (the 2nd coordinate of the first pair) and handles mod / \bmod / \pmod{m}.
+        mod_tok = r"(?:\\?p?mod\s*\(?\{?|\bmod\s*\(?\{?|\\bmod\s*\(?\{?)"
+        mm = re.search(
+            rf"\(\s*([A-Za-z][A-Za-z0-9]*)\s*,\s*([A-Za-z][A-Za-z0-9]*)\s*\)\s*(?:\*|\u00b7|)?\s*"
+            rf"\(\s*([A-Za-z][A-Za-z0-9]*)\s*,\s*([A-Za-z][A-Za-z0-9]*)\s*\)\s*=\s*"
+            rf"\(\s*\1\s*\+\s*\(?\s*([+-]?\d+)\s*\)?\s*\^\s*\{{?\s*\2\s*\}}?\s*\*?\s*\3\s*{mod_tok}(\d+)\)?\}}?\s*,\s*"
+            rf"\2\s*\+\s*\4\s*{mod_tok}(\d+)\)?\}}?\s*\)",
+            window,
+            re.I,
+        )
+        if mm and int(mm.group(6)) == m and int(mm.group(7)) == n and len({mm.group(1), mm.group(2), mm.group(3), mm.group(4)}) == 4:
+            mult = int(mm.group(5))
+        # Pattern B: conjugation b a b^{-1} = a^k (word-bounded single-letter distinct generators, verified against declared orders if present)
+        if mult is None:
+            cm = re.search(
+                r"\b([A-Za-z])\s*([A-Za-z])\s*\1\s*\^\s*\{?\s*-1\s*\}?\s*=\s*\2\s*\^\s*\{?\s*([+-]?\d+)\s*\}?",
+                window,
+            )
+            if cm and cm.group(1) != cm.group(2):
+                g_conj, g_norm, exp_val = cm.group(1), cm.group(2), int(cm.group(3))
+                # If generator orders are explicitly declared, ensure g_norm has order m and g_conj has order n
+                declared_orders = {
+                    om.group(1): int(om.group(2))
+                    for om in re.finditer(r"\b([A-Za-z])\s+of\s+order\s+(\d+)\b", window)
+                }
+                order_conflict = (
+                    (g_norm in declared_orders and declared_orders[g_norm] != m)
+                    or (g_conj in declared_orders and declared_orders[g_conj] != n)
+                )
+                if not order_conflict:
+                    mult = exp_val
+        # Pattern C: automorphism action phi(1)(x) = -x or k*x (reject trailing affine/power terms like -x + 1 or x^2)
+        if mult is None:
+            am = re.search(
+                r"(?:\\?var)?(?:phi|psi|alpha|f)\s*\(\s*1\s*\)\s*\(\s*([A-Za-z])\s*\)\s*=\s*(-\s*\1|([+-]?\d+)\s*\*?\s*\1)(?![ \t]*[+\-^*/])",
+                window,
+                re.I,
+            )
+            if am:
+                mult = -1 if am.group(3) is None else int(am.group(3))
+        if mult is not None:
+            tbl = make_cyclic_semidirect(m, n, mult)
+            if tbl is not None:
+                tables.append(tbl)
+    return tables
+
+
 def extract_named_groups(text):
     cleaned = re.sub(r"\\(?:mathbb|mathbf|mathrm|operatorname)\{([^{}]+)\}", r"\1", text)
     cleaned = re.sub(r"Z\s*/\s*(\d+)\s*Z", r"Z/\1Z", cleaned)
@@ -164,12 +259,12 @@ def extract_named_groups(text):
     chain_re = re.compile(rf"(?:{atom})(?:\s*(?:x|\*)\s*(?:{atom}))*", re.I)
     tables = []
     for m in chain_re.finditer(cleaned):
-        # Reject matches sliced out of semidirect products or quotients (\rtimes, \ltimes, /)
-        before = cleaned[max(0, m.start() - 16) : m.start()].rstrip()
-        after = cleaned[m.end() : min(len(cleaned), m.end() + 16)].lstrip()
+        # Reject matches sliced out of semidirect products (including subscripted \rtimes_\varphi) or quotients
+        before = cleaned[max(0, m.start() - 32) : m.start()].rstrip()
+        after = cleaned[m.end() : min(len(cleaned), m.end() + 24)].lstrip()
         before_np = before.rstrip("(").rstrip()
         after_np = after.lstrip(")").lstrip()
-        if re.search(r"(?:\\rtimes|\\ltimes|\u22ca|\u22c9|/)\s*$", before_np):
+        if re.search(r"(?:(?:\\rtimes|\\ltimes|\u22ca|\u22c9)(?:\s*_\s*(?:\{[^{}]*\}|\\[A-Za-z]+|[A-Za-z0-9]+))?|/)\s*$", before_np):
             continue
         if re.match(r"^(?:\\rtimes|\\ltimes|\u22ca|\u22c9|/)", after_np):
             continue
@@ -346,8 +441,9 @@ def extract_group_pairs(text):
         except Exception:
             pass
 
-    # 2. Named group products
+    # 2. Named group products and explicitly specified cyclic semidirect products
     tables.extend(extract_named_groups(text))
+    tables.extend(extract_cyclic_semidirect_groups(text))
 
     # 3. Pair of explicit nested-list Cayley tables
     i = 0
@@ -429,6 +525,10 @@ def self_test():
         {"witness": r"$G = (\mathbb{Z}/3\mathbb{Z})^3$ and $H = \mathrm{UT}_3(\mathbb{F}_3)$"},
         {"witness": r"$G = \mathbb{Z} / 4\mathbb{Z} \times \mathbb{Z} / 4\mathbb{Z}$ and $H = Q_8 \times \mathbb{Z} / 2\mathbb{Z}$"},
         {"witness": "G = Z_8 x Z_2 and H = M_16"},
+        {"witness": r"G = (Z/4Z) x (Z/4Z) (abelian) and H = (Z/4Z) \rtimes_\varphi (Z/4Z) with multiplication (i1, j1)*(i2, j2) = (i1 + (-1)^j1 * i2 mod 4, j1 + j2 mod 4)."},
+        {"witness": r"G = (Z/4Z) \times (Z/4Z) and H = (Z/4Z) \rtimes_\varphi (Z/4Z) with (i_1, j_1)(i_2, j_2) = (i_1 + (-1)^{j_1} \cdot i_2 \pmod{4}, j_1 + j_2 \pmod{4})."},
+        {"witness": r"G = (Z/4Z) \times (Z/4Z) and H = (Z/4Z) \rtimes_\varphi (Z/4Z) with (i1, j1)*(i2, j2) = (i1 + (-1)^j1 * i2 \bmod 4, j1 + j2 \bmod 4)."},
+        {"witness": r"G = C_8 \times C_2 and H = C_8 \rtimes_\phi C_2 with relation b a b^{-1} = a^5."},
         {"witness": json.dumps({
             "G_gens": [[1,2,3,0, 4,5,6,7], [0,1,2,3, 5,6,7,4]],
             "H_gens": [[2,3,1,0, 6,7,5,4, 8,9], [4,5,7,6, 1,0,2,3, 8,9], [0,1,2,3, 4,5,6,7, 9,8]],
@@ -442,6 +542,17 @@ def self_test():
         ({"witness": "G = C_4 x C_4, H = Z_4 x Z_4"}, "conclusion_holds:"),
         ({"witness": "G = C_4 x C_2, H = Q_8"}, "hypothesis_fail:"),
         ({"witness": r"G = C_4 \times C_4, H = (Q_8 \times C_2) \rtimes C_2"}, "parse_fail:"),
+        ({"witness": r"G = (Z/4Z) x (Z/4Z), H = (Z/4Z) \rtimes_\varphi (Z/4Z)"}, "parse_fail:"),
+        ({"witness": r"G = (Z/4Z) x (Z/4Z) and H = (Z/4Z) \rtimes_\varphi (Z/4Z) with multiplication (i1, j1)*(i2, j2) = (i1 + 1^j1 * i2 mod 4, j1 + j2 mod 4)"}, "conclusion_holds:"),
+        ({"witness": r"G = (Z/4Z) x (Z/4Z) and H = (Z/4Z) \rtimes_\varphi (Z/4Z) with multiplication (i1, j1)*(i2, j2) = (i1 + 2^j1 * i2 mod 4, j1 + j2 mod 4)"}, "parse_fail:"),
+        ({"witness": r"G = (Z/4Z) x (Z/4Z) and H = (Z/4Z) \rtimes_\varphi (Z/4Z) with multiplication (i1, j1)*(i2, j2) = (i1 + (-1)^2 * i2 mod 4, j1 + j2 mod 4)"}, "parse_fail:"),
+        ({"witness": r"G = (Z/4Z) x (Z/4Z) and H = (Z/4Z) \rtimes_\varphi (Z/4Z) with multiplication (i1, j1)*(i2, j2) = (i1 + (-1)^i1 * i2 mod 4, j1 + j2 mod 4)"}, "parse_fail:"),
+        ({"witness": r"G = C_4 \times C_4 and H = (C_4 \rtimes_\phi C_4) / C_2 with b a b^{-1} = a^{-1}."}, "parse_fail:"),
+        ({"witness": r"G = C_4 \times C_4 and H = (C_4 \rtimes_\phi C_4) \times C_2 with b a b^{-1} = a^{-1}."}, "parse_fail:"),
+        ({"witness": r"G = C_4 \times C_4 and H = C_4 \rtimes_\phi C_4^2 with b a b^{-1} = a^{-1}."}, "parse_fail:"),
+        ({"witness": r"G = C_4 \times C_4 and H = C_4 \rtimes_\phi C_4 with trivial action (note phi^{-1} = f^{-1})."}, "parse_fail:"),
+        ({"witness": r"G = C_8 \times C_2 and H = C_8 \rtimes_\phi C_2 with generators a of order 8 and b of order 2, relation a b a^{-1} = b^5."}, "parse_fail:"),
+        ({"witness": r"G = C_4 \times C_4 and H = C_4 \rtimes_\phi C_4 with phi(1)(x) = -x + 1."}, "parse_fail:"),
         ({"witness": r"G = C_4 \times C_4, H = (Q_8 \times C_2) / \mathbb{Z}_2"}, "parse_fail:"),
         ({"witness": '{"G": 16, "H": 16}'}, "parse_fail:"),
         ({"witness": '{"G": [["a","b"],["b","a"]], "H": [[0,1],[1,0]]}'}, "hypothesis_fail:"),

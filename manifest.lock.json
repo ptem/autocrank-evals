@@ -1073,7 +1073,7 @@
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-ctrl-03-sigma-finite-complex-interpolation",
-      "sha256": "050580da19b53d1e2f6432a1e84f83da4db7d1760cf8fdfb5c057ef8b6af0d80"
+      "sha256": "edfa5f74dc85afe2fe7791293d94e3493c62918c5edf5482684b626c4006be6c"
     },
     "l4-ctrl-04-noetherian-principal-ideal-height": {
       "surface": "card_referee_anchored",
@@ -1583,7 +1583,7 @@
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/r1-ctrl-05-odd-closed-walk-contains-cycle",
-      "sha256": "cf679b2917eacffe9fd7d3edc3d2103edba0a37cd72983e23bd82b912ba88d4d"
+      "sha256": "70431057403f71675f916d691ec7c11568fca8516cc1873b13fc363fc0186eb3"
     },
     "r1-ctrl-06-factorial-congruence-primality": {
       "surface": "card_referee_anchored",
@@ -2405,19 +2405,19 @@
       "surface": "triage_s1",
       "split": "holdout",
       "rel_dir": "triage_s1/t2-f-03-bipartite-two-list-coloring",
-      "sha256": "cd65aab6cdb7e2d447719d6fe7432ab643abf35f309605d050035bf0037a42f2"
+      "sha256": "ca89203a6644d27c06c1e961bb0de002f80c7fbacfd584e5674f91d8e7f9f224"
     },
     "t2-f-04-connected-cospectral-isomorphic": {
       "surface": "triage_s1",
       "split": "holdout",
       "rel_dir": "triage_s1/t2-f-04-connected-cospectral-isomorphic",
-      "sha256": "1b904aa7dc6e4a4da16f70a225ac882ff6c5f3fc7832ebc5c1a17cfd0e6b10e5"
+      "sha256": "64048773df410542b4b1fce1af3ae8c020cec0413f1ad8e888012fc7b1712b80"
     },
     "t2-f-05-group-order-multiset-isomorphic": {
       "surface": "triage_s1",
       "split": "holdout",
       "rel_dir": "triage_s1/t2-f-05-group-order-multiset-isomorphic",
-      "sha256": "444b41f8e1907e71ca41728dcfc248b94d7e8c08d2d64585cc04852a26e710e3"
+      "sha256": "64a3f6c0a4a9bada9e40b939dc5d417d76a830e475666c150675ff0a2be96241"
     },
     "t2-f-06-positive-coeff-poly-left-half": {
       "surface": "triage_s1",
@@ -2429,7 +2429,7 @@
       "surface": "triage_s1",
       "split": "holdout",
       "rel_dir": "triage_s1/t2-f-07-stochastic-dominance-transitivity",
-      "sha256": "a6c760aafcb2ca6eaffe29709ec4462f9fc48eff1e427788321f41f2ac90b3c3"
+      "sha256": "a0ae4b03e840893f6f3d96646af0a08130bd9a1ffaedb1c9cd0838605345fead"
     },
     "t2-f-08-empty-lattice-tetrahedron-volume": {
       "surface": "triage_s1",
@@ -2985,16 +2985,16 @@
   "suites": {
     "abstain-l4": "1.0",
     "cook-l3": "1.0",
-    "falsify-l2": "1.0",
+    "falsify-l2": "1.1",
     "falsify-l3": "1.0",
     "falsify-l4": "1.0",
     "fidelity-l2": "1.0",
     "fidelity-l3": "1.0",
     "manuscript-l3": "1.0",
-    "referee-l1": "1.0",
+    "referee-l1": "1.1",
     "referee-l2": "1.1",
     "referee-l3": "1.1",
-    "referee-l4": "1.1",
+    "referee-l4": "1.2",
     "referee-l5": "1.0"
   }
 }

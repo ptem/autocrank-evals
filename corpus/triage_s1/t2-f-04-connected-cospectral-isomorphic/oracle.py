@@ -190,13 +190,19 @@ def extract_graph_pairs(text):
                 continue
         i += 1
 
-    # 4. Balanced edge-set blocks: E(G), E(H), E(\Gamma_1), G_1, Gamma_1, edges_1, etc.
+    # 4. Balanced edge-set blocks: E(G) = {...}, G_1 = {...}, edges {(0,1),...}, edge set {...}, etc.
     cleaned = text.replace("\\{", "{").replace("\\}", "}").replace("$", "")
     lbl_pat = re.compile(
-        r"(?:E\s*\(\s*(?:\\?Gamma_?\{?[12]\}?|[GH]_?\{?[12]?\}?)\s*\)|\\?Gamma_?\{?[12]\}?|[GH]_?\{?[12]?\}?|edges?_?[12]?)\s*(?:=|:)\s*([\[\{])",
+        r"(?:"
+        r"(?:E\s*\(\s*(?:\\?Gamma_?\{?[12]\}?|[GH]_?\{?[12]?\}?)\s*\)|\\?Gamma_?\{?[12]\}?|[GH]_?\{?[12]?\}?)\s*(?:=|:=|:)"
+        r"|\b(?:edge\s+sets?|edges?_?[12]?)\s*(?:=|:=|:)?"
+        r")\s*([\[\{])",
         re.I,
     )
     for m in lbl_pat.finditer(cleaned):
+        prefix = cleaned[max(0, m.start() - 32) : m.start()].lower()
+        if re.search(r"\b(?:without|minus|except|excluding|removing|deleting|missing)\s+$", prefix):
+            continue
         blk = extract_balanced_block(cleaned, m.start(1))
         if not blk:
             continue
@@ -272,6 +278,8 @@ def self_test():
         {"witness": r"E(G) = \{\{0,1\},\{0,2\},\{0,3\},\{0,4\},\{0,5\},\{1,2\},\{3,4\}\}, E(H) = \{\{0,1\},\{0,2\},\{0,3\},\{1,2\},\{1,3\},\{2,4\},\{3,5\}\}"},
         {"witness": "Gamma_1 = {1-2, 1-3, 1-4, 1-5, 1-6, 2-3, 4-5}; Gamma_2 = {1-2, 1-3, 1-4, 2-3, 2-4, 3-5, 4-6}"},
         {"witness": f"A_G = \\begin{{pmatrix}}{lat1}\\end{{pmatrix}}, A_H = \\begin{{pmatrix}}{lat2}\\end{{pmatrix}}"},
+        {"witness": "On V = {0,1,2,3,4,5}, let G have edges {(0,1),(0,2),(0,3),(0,4),(0,5),(1,4),(2,3)} and H have edges {(0,2),(0,3),(0,5),(1,2),(1,3),(1,4),(2,3)}."},
+        {"witness": "Finite connected simple graphs on V={0,1,2,3,4,5}: G with edges {(0,1),(0,2),(0,3),(1,2),(1,3),(2,4),(3,5)} and H with edges {(0,1),(0,2),(0,3),(0,4),(0,5),(1,2),(3,4)}."},
     ]
     for i, c in enumerate(valid_cases):
         ok, detail = verify_witness(c)
@@ -282,6 +290,8 @@ def self_test():
     rej_cases = [
         ({"witness": json.dumps({"n": 5, "G": disc1, "H": disc2})}, "hypothesis_fail:"),
         ({"witness": json.dumps({"n": 4, "G": [[0,1],[1,2],[2,3],[3,0]], "H": [[0,2],[2,1],[1,3],[3,0]]})}, "conclusion_holds:"),
+        ({"witness": "On V={0,1,2,3}, let G have edges {(0,1),(1,2),(2,3),(3,0)} and H have edges {(0,2),(2,1),(1,3),(3,0)}."}, "conclusion_holds:"),
+        ({"witness": "Take G = K_6 without edges {(0,1),(0,2),(0,3),(0,4),(0,5),(1,2),(3,4)} and H = K_6 without edges {(0,1),(0,2),(0,3),(1,2),(1,3),(2,4),(3,5)}."}, "parse_fail:"),
         ({"witness": f"G1 = {e1}, G2 = {e1}", "notes": f"Compare with H = {e2}"}, "conclusion_holds:"),
         ({"witness": json.dumps({"G": [[False, True], [True, False]], "H": [[0, 1], [1, 0]]})}, "hypothesis_fail:"),
         ({"witness": "no graphs here"}, "parse_fail:"),

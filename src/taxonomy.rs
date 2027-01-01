@@ -468,7 +468,7 @@ mod tests {
         );
         assert_eq!(cat.version_for("referee-l3"), Some(SuiteVersion::new(1, 1)));
         assert_eq!(cat.version_for("falsify-l3"), Some(SuiteVersion::new(1, 0)));
-        assert_eq!(cat.version_for("referee-l4"), Some(SuiteVersion::new(1, 1)));
+        assert_eq!(cat.version_for("referee-l4"), Some(SuiteVersion::new(1, 2)));
         assert_eq!(cat.version_for("cook-l3"), Some(SuiteVersion::new(1, 0)));
         assert_eq!(
             cat.version_for("manuscript-l3"),
@@ -481,8 +481,8 @@ mod tests {
             Some(SuiteVersion::new(1, 0))
         );
         assert_eq!(cat.version_for("referee-l5"), Some(SuiteVersion::new(1, 0)));
-        assert_eq!(cat.version_for("referee-l1"), Some(SuiteVersion::new(1, 0)));
-        assert_eq!(cat.version_for("falsify-l2"), Some(SuiteVersion::new(1, 0)));
+        assert_eq!(cat.version_for("referee-l1"), Some(SuiteVersion::new(1, 1)));
+        assert_eq!(cat.version_for("falsify-l2"), Some(SuiteVersion::new(1, 1)));
 
         let expanded_v1 = cat.expand_suite_filters(&BTreeSet::from(["v1-core".to_owned()]));
         assert_eq!(

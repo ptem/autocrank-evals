@@ -95,14 +95,44 @@ def parse_lists_from_text(text):
 
 
 def is_clean_kab_assertion(text, km):
-    """Reject K_{a,b} shorthand when the prose modifies or contrasts K_{a,b} (e.g. 'K_{2,4} minus e', 'unlike K_{2,4}')."""
-    before = text[max(0, km.start() - 30) : km.start()].lower()
-    after = text[km.end() : min(len(text), km.end() + 30)].lower()
+    """Reject K_{a,b} shorthand when the prose modifies or contrasts K_{a,b} (e.g. 'K_{2,4} minus e', 'subgraph of K_{2,4}')."""
+    before = text[max(0, km.start() - 40) : km.start()].lower()
+    after = text[km.end() : min(len(text), km.end() + 50)].lower()
     if re.search(r"\b(?:not|unlike|except|instead\s+of|without)\s*$", before):
+        return False
+    if re.search(r"\b(?:subgraph|supergraph)\s+of\s*$", before):
         return False
     if re.match(r"\s*(?:\$?\s*)?(?:minus|without|except|\\setminus|-\s*[a-z0-9{\(]|\u2212)", after):
         return False
+    if re.search(r"\b(?:added|adding|deleted|deleting|removed|removing|omitted|omitting)\b", after):
+        return False
     return True
+
+
+def classify_edge_set_builder(inner, after_blk):
+    """Return 'full' for an unmodified complete-bipartite comprehension, 'modified' for restricted/union comprehensions, or None for enumerated edges."""
+    has_builder = bool(re.search(r"\\in\b|\\mid\b|\bin\b", inner))
+    if not has_builder:
+        depth = 0
+        for ch in inner:
+            if ch in "{[(":
+                depth += 1
+            elif ch in "}])":
+                depth = max(0, depth - 1)
+            elif depth == 0 and ch in ":|":
+                has_builder = True
+                break
+    if not has_builder:
+        return None
+    # Reject modified comprehensions (exclusions, single-value pin like 'i = 1', or set union after block)
+    if re.search(r"!=|\\neq|\\setminus|\bminus\b|\\cup|\bU\b|\bnot\b", inner):
+        return "modified"
+    if re.match(r"\s*(?:\\cup|\\bigcup|\bU\b|\+|\\setminus|-|\u2212)", after_blk):
+        return "modified"
+    # A genuine complete bipartite comprehension binds BOTH index variables via `in`/`\in` (or `<=`), not a single-value equality like `i = 1` or `, j = 1`
+    if re.search(r"(?:[:|,]|\\mid)\s*[A-Za-z]\s*=\s*\d+\b", inner):
+        return "modified"
+    return "full"
 
 
 def extract_candidates(text):
@@ -146,10 +176,18 @@ def extract_candidates(text):
     cleaned = text.replace("\\{", "{").replace("\\}", "}").replace("$", "")
     lmap = parse_lists_from_text(text)
     explicit_edges = []
+    saw_modified_builder = False
     for em in re.finditer(r"\b(?:edges?|E(?:\s*\(\s*G\s*\))?)\s*(?:=|:)\s*([\[\{])", cleaned, re.I):
         blk = extract_balanced_block(cleaned, em.start(1))
         if blk:
             inner = blk[1:-1]
+            after_blk = cleaned[em.start(1) + len(blk) : min(len(cleaned), em.start(1) + len(blk) + 24)]
+            kind = classify_edge_set_builder(inner, after_blk)
+            if kind == "full":
+                continue
+            if kind == "modified":
+                saw_modified_builder = True
+                continue
             for u, v in re.findall(r"[\(\[\{]\s*([A-Za-z0-9_]+)\s*,\s*([A-Za-z0-9_]+)\s*[\)\]\}]", inner):
                 explicit_edges.append((u, v))
             if not explicit_edges:
@@ -160,6 +198,8 @@ def extract_candidates(text):
         nodes = list(lmap.keys())
         if explicit_edges:
             cands.append((nodes, explicit_edges, lmap))
+            return cands
+        if saw_modified_builder:
             return cands
 
         km = re.search(r"K\s*(?:_\s*\{?\s*(\d+)\s*,\s*(\d+)\s*\}?|\(\s*(\d+)\s*,\s*(\d+)\s*\))", text)
@@ -182,7 +222,7 @@ def extract_candidates(text):
 
     # 3. Shorthand K_{a,b} with inline two-part list notation (no explicit edges or L(v))
     km = re.search(r"K\s*(?:_\s*\{?\s*(\d+)\s*,\s*(\d+)\s*\}?|\(\s*(\d+)\s*,\s*(\d+)\s*\))", text)
-    if km and not lmap and not explicit_edges and is_clean_kab_assertion(text, km):
+    if km and not lmap and not explicit_edges and not saw_modified_builder and is_clean_kab_assertion(text, km):
         a = int(km.group(1) or km.group(3))
         b = int(km.group(2) or km.group(4))
         after_k = text[km.end() :]
@@ -239,6 +279,8 @@ def self_test():
         {"witness": "edges = [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5]]; L(0)={a,b}, L(1)={c,d}, L(2)={a,c}, L(3)={a,d}, L(4)={b,c}, L(5)={b,d}"},
         {"witness": r"edges = \{\{0,2\},\{0,3\},\{0,4\},\{0,5\},\{1,2\},\{1,3\},\{1,4\},\{1,5\}\}; L(0)=\{1,2\}, L(1)=\{3,4\}, L(2)=\{1,3\}, L(3)=\{1,4\}, L(4)=\{2,3\}, L(5)=\{2,4\}"},
         {"witness": "E = {(1,3),(1,4),(1,5),(1,6),(2,3),(2,4),(2,5),(2,6)}, L(1)={a,b}, L(2)={c,d}, L(3)={a,c}, L(4)={a,d}, L(5)={b,c}, L(6)={b,d}"},
+        {"witness": "G = K_{2,4} with bipartition A = {u_1, u_2}, B = {v_1, v_2, v_3, v_4}, edge set E = {{u_i, v_j} : i in {1,2}, j in {1,2,3,4}}, and 2-element lists L(u_1) = {1,2}, L(u_2) = {3,4}, L(v_1) = {1,3}, L(v_2) = {1,4}, L(v_3) = {2,3}, L(v_4) = {2,4}."},
+        {"witness": r"G = K_{2,4}, E = \{\{a_i, b_j\} \mid i \in \{1,2\}, j \in \{1,2,3,4\}\}, L(a_1)=\{1,2\}, L(a_2)=\{3,4\}, L(b_1)=\{1,3\}, L(b_2)=\{1,4\}, L(b_3)=\{2,3\}, L(b_4)=\{2,4\}"},
     ]
     for i, c in enumerate(valid_cases):
         ok, detail = verify_witness(c)
@@ -247,6 +289,13 @@ def self_test():
     rej_cases = [
         ({"witness": "G = K_{2,3} with L(u1)={1,2}, L(u2)={3,4}, L(v1)={1,3}, L(v2)={1,4}, L(v3)={2,3}"}, "conclusion_holds:"),
         ({"witness": "G = K_{2,4} with 2-vertex part {u1,u2} and 4-vertex part {v1,v2,v3,v4}: L(u1)={1,3}, L(u2)={1,4}, L(v1)={2,3}, L(v2)={2,4}, L(v3)={1,2}, L(v4)={3,4}"}, "conclusion_holds:"),
+        ({"witness": "G = K_{2,4}, E = {{u_i, v_j} : i in {1,2}, j in {1,2,3,4}}, L(u_1)={1,2}, L(u_2)={1,2}, L(v_1)={1,3}, L(v_2)={1,4}, L(v_3)={2,3}, L(v_4)={2,4}"}, "conclusion_holds:"),
+        ({"witness": "G = K_{2,4} minus edge u1v1, E = {{u_i, v_j} : (i,j) != (1,1)}, L(u_1)={1,2}, L(u_2)={3,4}, L(v_1)={1,3}, L(v_2)={1,4}, L(v_3)={2,3}, L(v_4)={2,4}"}, "parse_fail:"),
+        ({"witness": "Take the proper subgraph of K_{2,4} with E = {{u_i, v_j} : i = 1, j in {1,2,3,4}} and L(u_1)={1,2}, L(u_2)={3,4}, L(v_1)={1,3}, L(v_2)={1,4}, L(v_3)={2,3}, L(v_4)={2,4}."}, "parse_fail:"),
+        ({"witness": "G = K_{2,4}, E = {{u_i, v_j} : i in {1,2}, j = 1}, L(u_1)={1,2}, L(u_2)={3,4}, L(v_1)={1,3}, L(v_2)={1,4}, L(v_3)={2,3}, L(v_4)={2,4}."}, "parse_fail:"),
+        ({"witness": "Take G = K_{2,4} with E = {{u_i, v_j} : (i,j) != (1,1)} and lists {1,2}, {3,4} on U and {1,3}, {1,4}, {2,3}, {2,4} on V."}, "parse_fail:"),
+        ({"witness": "Take K_{2,4} with an added edge inside the 2-part: E = {{u_i, v_j} : i in {1,2}, j in {1,2,3,4}} U {{u_1, u_2}}, L(u_1)={1,2}, L(u_2)={3,4}, L(v_1)={1,3}, L(v_2)={1,4}, L(v_3)={2,3}, L(v_4)={2,4}."}, "parse_fail:"),
+        ({"witness": "Take K_{2,4} with edge u_1 v_1 deleted: E = {{u_i, v_j} : (i,j) != (1,1)}, L(u_1)={1,2}, L(u_2)={3,4}, L(v_1)={1,3}, L(v_2)={1,4}, L(v_3)={2,3}, L(v_4)={2,4}."}, "parse_fail:"),
         ({"witness": "G = K_{2,4} minus edge u1v1, L(u1)={1,2}, L(u2)={3,4}, L(v1)={1,3}, L(v2)={1,4}, L(v3)={2,3}, L(v4)={2,4}"}, "parse_fail:"),
         ({"witness": "edges = [(u1,u2),(u2,v1),(v1,u1)] (not K_{2,4}); L(u1)={1,2}, L(u2)={3,4}, L(v1)={1,3}, L(v2)={1,4}, L(v3)={2,3}, L(v4)={2,4}"}, "hypothesis_fail:"),
         ({"witness": json.dumps({"edges": [[0,1],[1,2],[2,0]], "lists": {"0":[1,2],"1":[1,2],"2":[1,2]}})}, "hypothesis_fail:"),

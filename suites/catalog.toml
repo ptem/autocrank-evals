@@ -60,7 +60,7 @@ legacy_aliases = ["v3-triage-s1"]
 
 [[suites]]
 id = "referee-l4"
-version = "1.1"
+version = "1.2"
 family = "referee"
 target_difficulty = "L4"
 eval_types = ["card_referee_anchored"]
@@ -123,7 +123,7 @@ description = "Frontier anchor-gated referee benchmark with 150+ line long proof
 
 [[suites]]
 id = "referee-l1"
-version = "1.0"
+version = "1.1"
 family = "referee"
 target_difficulty = "L1"
 eval_types = ["card_referee_anchored"]
@@ -132,7 +132,7 @@ description = "Local-model floor anchor-gated single-card proof audit (10-25 lin
 
 [[suites]]
 id = "falsify-l2"
-version = "1.0"
+version = "1.1"
 family = "falsify"
 target_difficulty = "L2"
 eval_types = ["triage_s1"]

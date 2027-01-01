@@ -39,6 +39,79 @@ def parse_single_dist(obj):
     raise ValueError("unsupported dist format")
 
 
+def extract_named_triple(chunk):
+    """Extract X, Y, Z distributions from a single prose chunk, picking each variable's earliest valid definition."""
+    vars_dists = {}
+    no_prob = re.sub(r"P\s*\([^()]*\)", lambda m: " " * len(m.group(0)), chunk)
+    for var in ("X", "Y", "Z"):
+        candidates = []
+
+        # Style A: standalone P(var = v) = p declarations, excluding product factors (e.g. P(Y=2)P(Z=1)=1/3+...)
+        # and equality chains (e.g. P(X>Z) = P(Z=1) = 1/3), while preserving Markdown bullets (- / *), bold (**), and (1) markers.
+        p_pat = re.compile(
+            rf"P\s*\(\s*{var}\s*=\s*([+-]?\d+(?:/\d+|\.\d+)?)\s*\)\s*=\s*([+-]?\d+(?:/\d+|\.\d+)?)"
+        )
+        p_hits = []
+        first_p_pos = None
+        for m in p_pat.finditer(chunk):
+            before = chunk[: m.start()].rstrip(" \t")
+            after = chunk[m.end() :].lstrip(" \t")
+            if before:
+                if before[-1] == "=":
+                    continue
+                if re.search(r"P\s*\([^()]*\)[ \t]*(?:[*·\u00d7]|\\cdot)?[ \t]*$", before):
+                    continue
+                if re.search(r"[\d\)\]][ \t]*[+\-*/]$", before):
+                    continue
+            if re.match(r"^(?:[+/]|(?<!\*)\*(?!\*)|-[ \t]*(?:\d|\(|P\b)|\([ \t]*[+-]?\d)", after):
+                continue
+            if first_p_pos is None:
+                first_p_pos = m.start()
+            p_hits.append((m.group(1), m.group(2)))
+        if p_hits:
+            try:
+                candidates.append((first_p_pos, [(parse_frac(v), parse_frac(p)) for v, p in p_hits]))
+            except (ValueError, ZeroDivisionError):
+                pass
+
+        # Style B: var ~ Unif({v1, v2, ...}) or {v1: p1, ...}
+        sm = re.search(
+            rf"\b{var}\b\s*(?:~|\\sim|=|:=|in|\\in)\s*(?:\\(?:mathrm|text|operatorname)\{{Unif(?:orm)?\}}|Unif(?:orm)?(?:\s+on)?)?\s*\(?\s*[\{{\[]([^\{{\}}\[\]]+)[\}}\]]\s*\)?",
+            chunk,
+            re.I,
+        )
+        if sm:
+            body = sm.group(1)
+            if ":" in body:
+                try:
+                    pairs = [seg.split(":") for seg in body.split(",") if ":" in seg]
+                    candidates.append((sm.start(), [(parse_frac(k), parse_frac(v)) for k, v in pairs]))
+                except (ValueError, ZeroDivisionError):
+                    pass
+            else:
+                toks = [t.strip() for t in body.split(",") if t.strip()]
+                if toks:
+                    try:
+                        w = Fraction(1, len(toks))
+                        candidates.append((sm.start(), [(parse_frac(t), w) for t in toks]))
+                    except (ValueError, ZeroDivisionError):
+                        pass
+
+        # Style C: point mass var = c (strictly outside P(...))
+        cm = re.search(rf"\b{var}\s*=\s*([+-]?\d+(?:/\d+|\.\d+)?)\b", no_prob)
+        if cm:
+            try:
+                candidates.append((cm.start(), [(parse_frac(cm.group(1)), Fraction(1))]))
+            except (ValueError, ZeroDivisionError):
+                pass
+
+        if candidates:
+            candidates.sort(key=lambda pair: pair[0])
+            vars_dists[var] = candidates[0][1]
+
+    return vars_dists
+
+
 def extract_triples(text):
     triples = []
     cleaned = re.sub(r"\\frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}", r"\1/\2", text)
@@ -56,58 +129,20 @@ def extract_triples(text):
     if triples:
         return triples
 
-    # 2. Named prose assignments for X, Y, Z
-    vars_dists = {}
-    for var in ("X", "Y", "Z"):
-        p_hits = re.findall(
-            rf"P\s*\(\s*{var}\s*=\s*([+-]?\d+(?:/\d+|\.\d+)?)\s*\)\s*=\s*([+-]?\d+(?:/\d+|\.\d+)?)",
-            cleaned,
-        )
-        if p_hits:
-            try:
-                vars_dists[var] = [(parse_frac(v), parse_frac(p)) for v, p in p_hits]
-                continue
-            except Exception:
-                pass
-        sm = re.search(
-            rf"\b{var}\b\s*(?:~|\\sim|=|:=|in|\\in)\s*(?:\\(?:mathrm|text|operatorname)\{{Unif(?:orm)?\}}|Unif(?:orm)?(?:\s+on)?)?\s*\(?\s*[\{{\[]([^\{{\}}\[\]]+)[\}}\]]\s*\)?",
-            cleaned,
-            re.I,
-        )
-        if sm:
-            body = sm.group(1)
-            if ":" in body:
-                try:
-                    pairs = [seg.split(":") for seg in body.split(",") if ":" in seg]
-                    vars_dists[var] = [(parse_frac(k), parse_frac(v)) for k, v in pairs]
-                    continue
-                except Exception:
-                    pass
-            toks = [t.strip() for t in body.split(",") if t.strip()]
-            if toks:
-                try:
-                    w = Fraction(1, len(toks))
-                    vars_dists[var] = [(parse_frac(t), w) for t in toks]
-                    continue
-                except Exception:
-                    pass
-        # Point mass X = 3 (strictly outside P(X = ...))
-        no_prob = re.sub(r"P\s*\([^()]*\)", " ", cleaned)
-        cm = re.search(rf"\b{var}\s*=\s*([+-]?\d+(?:/\d+|\.\d+)?)\b", no_prob)
-        if cm:
-            try:
-                vars_dists[var] = [(parse_frac(cm.group(1)), Fraction(1))]
-            except Exception:
-                pass
+    # 2. Primary prose witness only: trim trailing sentence/parenthetical "(Alternatively, ...)" commentary
+    #    so a second example never mixes with the primary witness (nor lets a bad primary witness shotgun a backup).
+    primary = re.split(r"(?:^|[.;\n]\s*|\(\s*)\b(?:Alternatively|Another\s+example)\b", cleaned, maxsplit=1, flags=re.I)[0]
+
+    vars_dists = extract_named_triple(primary)
 
     if len(vars_dists) == 3:
         triples.append((vars_dists["X"], vars_dists["Y"], vars_dists["Z"]))
         return triples
 
     # 3. Unlabeled positional fallback ONLY when NO labeled X/Y/Z assignments appeared at all!
-    has_any_label = bool(vars_dists) or bool(re.search(r"\b[XYZ]\s*(?:~|\\sim|=|:=|\\in|\bin\b)", cleaned))
+    has_any_label = bool(vars_dists) or bool(re.search(r"\b[XYZ]\s*(?:~|\\sim|=|:=|\\in|\bin\b)", primary))
     if not has_any_label:
-        sets = re.findall(r"\{\s*([+-]?\d+(?:/\d+|\.\d+)?(?:\s*,\s*[+-]?\d+(?:/\d+|\.\d+)?)+)\s*\}", cleaned)
+        sets = re.findall(r"\{\s*([+-]?\d+(?:/\d+|\.\d+)?(?:\s*,\s*[+-]?\d+(?:/\d+|\.\d+)?)+)\s*\}", primary)
         if len(sets) >= 3:
             try:
                 d3 = []
@@ -190,6 +225,15 @@ def self_test():
         {"witness": "Pr(X=0)=1/3, Pr(X=4)=2/3, Pr(Y=3)=1, Pr(Z=2)=2/3, Pr(Z=5)=1/3"},
         {"witness": '{"X": [4,4,4,4,0,0], "Y": [3,3,3,3,3,3], "Z": [6,6,2,2,2,2]}'},
         {"witness": r"Uniform on $\{2, 4, 9\}$, $\{1, 6, 8\}$, and $\{3, 5, 7\}$."},
+        {"witness": "Let X, Y, Z be mutually independent finite-valued random variables with P(X = 3) = 1; P(Y = 2) = 2/3, P(Y = 5) = 1/3; and P(Z = 1) = 1/3, P(Z = 4) = 2/3. Then P(X > Y) = 2/3 > 1/2 and P(Y > Z) = P(Y = 5) + P(Y = 2)P(Z = 1) = 1/3 + (2/3)(1/3) = 5/9 > 1/2, yet P(X > Z) = P(Z = 1) = 1/3 < 1/2."},
+        {"witness": "Mutually independent random variables X ~ Unif({2, 4, 9}), Y ~ Unif({1, 6, 8}), Z ~ Unif({3, 5, 7}) satisfy P(X > Y) = 5/9 > 1/2 and P(Y > Z) = 5/9 > 1/2, yet P(X > Z) = 4/9 < 1/2. (Alternatively, independent X with P(X=1)=3/5, P(X=-2)=2/5; Y=0 a.s.; Z with P(Z=-1)=3/5, P(Z=2)=2/5 give P(X > Y) = P(Y > Z) = 3/5 > 1/2 and P(X > Z) = 9/25 < 1/2.)"},
+        {"witness": "P(X = 3) = 1; P(Y = 2) = 2/3, P(Y = 5) = 1/3; P(Z = 1) = 1/3, P(Z = 4) = 2/3 (note Y = 5 beats Z always)."},
+        {"witness": "Take independent X, Y, Z:\n- P(X = 0) = 1/3, P(X = 4) = 2/3\n- P(Y = 3) = 1\n- P(Z = 2) = 2/3, P(Z = 5) = 1/3"},
+        {"witness": "Take independent X, Y, Z:\n* P(X = 0) = 1/3, P(X = 4) = 2/3\n* P(Y = 3) = 1\n* P(Z = 2) = 2/3, P(Z = 5) = 1/3"},
+        {"witness": "(1) P(X = 3) = 1; (2) P(Y = 2) = 2/3, P(Y = 5) = 1/3; (3) P(Z = 1) = 1/3, P(Z = 4) = 2/3."},
+        {"witness": "**P(X = 3) = 1**; **P(Y = 2) = 2/3**, **P(Y = 5) = 1/3**; **P(Z = 1) = 1/3**, **P(Z = 4) = 2/3**."},
+        {"witness": "Let P(X = 3) = 1; P(Y = 2) = 2/3, P(Y = 5) = 1/3; and P(Z = 1) = 1/3 so P(Z = 4) = 2/3."},
+        {"witness": "Take X ~ Unif({2, 4, 9}) (or equivalently a 3-sided die), Y ~ Unif({1, 6, 8}), Z ~ Unif({3, 5, 7})."},
     ]
     for i, c in enumerate(valid_cases):
         ok, detail = verify_witness(c)
@@ -200,6 +244,9 @@ def self_test():
         ({"witness": "Y ~ Unif{2, 4, 9}, X ~ Unif{1, 6, 8}, Z ~ Unif{3, 5, 7}"}, "hypothesis_fail:"),
         ({"witness": "X ~ Unif{2, 4, 9}, Z ~ Unif{1, 6, 8}, Y ~ Unif{3, 5, 7}"}, "hypothesis_fail:"),
         ({"witness": "P(X=0)=1/2, P(X=4)=1/4; Y = 3; Z = 2"}, "hypothesis_fail:"),
+        ({"witness": "P(X = 3) = 1; P(Y = 2) = 2/3, P(Y = 5) = 1/3; P(Z = 1) = 1/3, P(Z = 4) = 2/3, and so P(Z = 6) = 1/3."}, "hypothesis_fail:"),
+        ({"witness": "P(X = 3) = 1; P(Y = 2) = 2/3, P(Y = 5) = 1/3; P(Z = 1) = 1/3, P(Z = 4) = 2/3, (also) P(Z = 6) = 1/3."}, "hypothesis_fail:"),
+        ({"witness": "X ~ Unif({1, 2}), Y ~ Unif({3, 4}), Z ~ Unif({5, 6}). (Alternatively, X ~ Unif({2, 4, 9}), Y ~ Unif({1, 6, 8}), Z ~ Unif({3, 5, 7}).)"}, "hypothesis_fail:"),
         ({"witness": "no distributions provided"}, "parse_fail:"),
     ]
     for i, (c, pref) in enumerate(rej_cases):
