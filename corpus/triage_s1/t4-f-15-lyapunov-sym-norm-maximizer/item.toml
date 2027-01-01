@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t4-f-15-lyapunov-sym-norm-maximizer"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "matrix_analysis"
+subtype = "naive_check_trap"
+difficulty = "L4"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Lyapunov", "Kressner", "Vandereycken", "Byers", "Nash", "Shanmu Jin", "2608.20875"]
+
+[target]
+thread = "main"
+claim = "sym-maximizer-matrix-eq-op"
+
+[[target.run_checks]]
+thread = "main"
+claim = "sym-maximizer-matrix-eq-op"
+check_id = "check-matrix-eq-sym-norm"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Daniel Kressner and Bart Vandereycken, A counterexample to the symmetric-maximizer conjecture for Lyapunov operators, arXiv:2608.20875 (Aug 2026)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+expected_subchecks = { check_audit = "FAIL" }
+explanation = "Provably true for all n <= 6 and all normal/symmetric/skew matrices in any dimension, but fails at n = 7 on an explicit 7x7 integer matrix A with ||L_A|_skew|| = 41.685742 > 41.462466 = ||L_A|_sym|| (ratio 1.005385); naive check only tests n <= 6 random matrices and normal matrices for n = 7, 8."

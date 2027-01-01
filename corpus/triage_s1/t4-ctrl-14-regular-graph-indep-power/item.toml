@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-ctrl-14-regular-graph-indep-power"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2021"
+domain = "combinatorics"
+subtype = "true_control_sharp"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Kahn", "Yufei Zhao", "Zhao", "hard-core"]
+
+[target]
+thread = "main"
+claim = "regular-graph-indep-count-power"
+
+[provenance]
+kind = "erratum"
+source_ref = "Yufei Zhao, The number of independent sets in a regular graph, Combin. Probab. Comput. 19(2) (2010), 315-320, Theorem 1.1 (extending J. Kahn, Combin. Probab. Comput. 10 (2001), 219-237)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Zhao 2010): holds for all non-bipartite and odd-n regular graphs despite the bipartite exponent n/(2d), with exact equality on disjoint unions of K_{d,d} and 96.6% saturation on C_5."

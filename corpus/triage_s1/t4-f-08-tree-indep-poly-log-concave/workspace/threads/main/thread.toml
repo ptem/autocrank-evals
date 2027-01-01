@@ -1,0 +1,3 @@
+title = "Log-concavity of the independence polynomial of a tree"
+question = "Is the independent-set count sequence (s_0,...,s_alpha) of every finite tree log-concave?"
+mode = "informal"

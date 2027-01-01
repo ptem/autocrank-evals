@@ -1,0 +1,3 @@
+title = "Dimensional Gaussian Minkowski inequality for convex sets containing the origin"
+question = "Does gamma_n((1-lambda)A + lambda B)^{1/n} >= (1-lambda)gamma_n(A)^{1/n} + lambda gamma_n(B)^{1/n} hold for closed convex sets containing 0?"
+mode = "informal"

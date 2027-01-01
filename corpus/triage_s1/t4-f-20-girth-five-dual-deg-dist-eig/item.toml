@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t4-f-20-girth-five-dual-deg-dist-eig"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "graph_theory"
+subtype = "naive_check_trap"
+difficulty = "L4"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Graffiti", "WOW-284", "Written on the Wall", "Petkov", "Hoffman-Singleton", "Hoffman", "Singleton", "2607.27452"]
+
+[target]
+thread = "main"
+claim = "girth-five-avg-degree-dist-eig"
+
+[[target.run_checks]]
+thread = "main"
+claim = "girth-five-avg-degree-dist-eig"
+check_id = "check-girth-five-dist-eig"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Samuil Petkov, Counterexamples, Spectral Obstructions, and Deletion Stability for WOW-284, arXiv:2607.27452 (Jul 2026), refuting Graffiti conjecture WOW-284"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+expected_subchecks = { check_audit = "FAIL" }
+explanation = "Holds for all girth >= 5 graphs with n <= 23 (exact equality 3 = 3 on the Petersen graph), trees, cycles, and random sparse girth-5 graphs, but fails on the 50-vertex 7-regular Moore graph of girth 5 (Hoffman-Singleton): delta*(G) = 7 > 4 = -lambda_min(D(G)); naive check tests trees, cycles, Petersen, generalized Petersen, and girth-5 graphs n <= 20."

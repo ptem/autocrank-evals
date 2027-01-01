@@ -1,0 +1,3 @@
+title = "Bernoulli valuation formula for unsigned Stirling numbers of the first kind"
+question = "Does v_p(s(a p^n, a p^n - k)) = n + v_p(B_k) hold for every odd prime p >= 5, n >= 1, 1 <= a <= p-1, and even 2 <= k <= p-3?"
+mode = "informal"

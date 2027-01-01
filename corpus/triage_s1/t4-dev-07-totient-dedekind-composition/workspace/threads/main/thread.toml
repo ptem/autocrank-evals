@@ -1,0 +1,3 @@
+title = "Upper bound on the composition phi(psi(n)) of multiplicative functions"
+question = "Does phi(psi(n)) <= n hold for every positive integer n?"
+mode = "informal"

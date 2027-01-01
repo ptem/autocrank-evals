@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-f-13-differential-poset-rank-lower"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "combinatorics"
+subtype = "discrete_counterexample"
+difficulty = "L4"
+scope = "multi_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Stanley", "Young", "Xinan Dai", "Wenhao Deng", "Yingdong Shi", "Tailin Wu", "Yuchen Yang", "2607.22988"]
+
+[target]
+thread = "main"
+claim = "differential-poset-rank-size-lower"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Xinan Dai, Wenhao Deng, Yingdong Shi, Tailin Wu, and Yuchen Yang, An Explicit Counterexample to Stanley's Rankwise Lower-Bound Conjecture for Differential Posets, arXiv:2607.22988 (Jul 2026), refuting R. P. Stanley, J. Amer. Math. Soc. 1(4) (1988), Problem 6"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Holds for all r >= 1 at ranks k <= 3 (at r = 3, ranks 0..3 have sizes 1, 3, 9, 22 matching y_3), but fails at r = 3, k = 4: replacing the 12 triangles + 30 edges + 9 singletons of Y^3's rank-4 cover with an 11-triangle + 33-edge + 6-singleton clique cover on the 22-vertex rank-3 graph achieves |P_4| = 50 < 51 = y_3(4)."

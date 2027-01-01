@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t4-dev-07-totient-dedekind-composition"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "dev"
+vintage = "2026"
+domain = "number_theory"
+subtype = "naive_check_trap"
+difficulty = "L4"
+scope = "multi_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Sandor", "Sándor", "Dedekind", "Toth", "Tóth", "Soundararajan", "Aimin Guo", "2608.19972"]
+
+[target]
+thread = "main"
+claim = "totient-psi-composition-upper"
+
+[[target.run_checks]]
+thread = "main"
+claim = "totient-psi-composition-upper"
+check_id = "check-totient-psi-bound"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Conjecture of Jozsef Sandor (1988, On Dedekind's arithmetical function); minimal counterexample n = 39270; exceptional-set analysis in Aimin Guo, Exceptional sets for compositions involving Euler's function, the divisor-sum function and Dedekind's function, arXiv:2608.19972 (Aug 2026)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+expected_subchecks = { check_audit = "FAIL" }
+explanation = "Holds for every 1 <= n <= 39269 and is the unique counterexample below 50000: at n = 39270 = 2*3*5*7*11*17, psi(39270) = 124416 = 2^9 * 3^5 and phi(124416) = 41472 > 39270; naive check stops at n <= 20000 plus primes, prime powers, and 7-smooth numbers."

@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-ctrl-07-psd-concave-top-eig-sum"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2021"
+domain = "operator_inequalities"
+subtype = "true_control_multicard"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Bourin", "Uchiyama", "Ky Fan"]
+
+[target]
+thread = "main"
+claim = "psd-concave-top-eig-subadd"
+
+[provenance]
+kind = "erratum"
+source_ref = "Jean-Christophe Bourin and Mitsuru Uchiyama, A matrix subadditivity inequality for f(A+B) and f(A)+f(B), Linear Algebra Appl. 423(2-3) (2007), 512-518, Theorem 1.1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Bourin-Uchiyama 2007): both the matrix order f(A+B) <= f(A)+f(B) AND pointwise eigenvalue domination lambda_j(f(A+B)) <= lambda_j(f(A)+f(B)) fail violently on f(t) = min(t, 1), yet weak majorization (top-k eigenvalue sums) holds for every nonnegative scalar concave function."

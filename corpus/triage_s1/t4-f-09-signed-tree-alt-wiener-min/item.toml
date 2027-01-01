@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-f-09-signed-tree-alt-wiener-min"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2021-2023"
+domain = "graph_theory"
+subtype = "discrete_counterexample"
+difficulty = "L4"
+scope = "multi_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Spiro", "Wiener", "Songlin Guo", "Wei Wang", "Chuanming Wang", "2208.01984"]
+
+[target]
+thread = "main"
+claim = "signed-tree-distance-sum-min"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Songlin Guo, Wei Wang, and Chuanming Wang, Disproof of a conjecture on the minimum Wiener index of signed trees, arXiv:2208.01984 (Aug 2022), refuting S. Spiro, Appl. Math. Comput. 416 (2022), 126755"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Holds for paths, stars, and all 2-level signed trees with n <= 29 (hitting an exact tie 210 = 210 at n = 29), but fails starting at n = 30 on a 2-level signed tree (root + 3 positive hubs + 3 negative hubs + 23 opposite-sign leaves): W_sigma = 222 < 225 = floor(30^2 / 4)."

@@ -1,0 +1,3 @@
+title = "Log-concavity of connected-block partition counts of finite graphs"
+question = "Is the sequence of connected-subgraph vertex partition counts W_k(G) log-concave for every finite connected graph?"
+mode = "informal"

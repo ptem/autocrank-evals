@@ -1,0 +1,3 @@
+title = "Log-submodularity of zonotope volumes under Minkowski addition"
+question = "Does vol_d(A) * vol_d(A + B + C) <= vol_d(A + B) * vol_d(A + C) hold for all finite zonotopes in R^d?"
+mode = "informal"

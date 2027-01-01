@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-f-06-gaussian-brunn-minkowski-zero"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2021"
+domain = "convex_geometry"
+subtype = "continuous_counterexample"
+difficulty = "L4"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Nayar", "Tkocz", "Gardner", "Zvavitch", "Eskenazis", "Moschidis", "Brunn", "1202.0046"]
+
+[target]
+thread = "main"
+claim = "gaussian-minkowski-origin-power"
+
+[provenance]
+kind = "erratum"
+source_ref = "Piotr Nayar and Tomasz Tkocz, A note on a Brunn-Minkowski inequality for the Gaussian measure, Proc. Amer. Math. Soc. 141(11) (2013), 4027-4030 (arXiv:1202.0046)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "True in n = 1, for all origin-symmetric convex sets in every n, for all axis-aligned boxes containing 0, and for all parallel half-spaces containing 0, but fails in R^2 on the acute cone A = {y >= 10|x|} and B = {y >= 10|x| - 1} at lambda = 1/5: LHS = 0.200730 < 0.201110 = RHS (margin -3.80e-4)."

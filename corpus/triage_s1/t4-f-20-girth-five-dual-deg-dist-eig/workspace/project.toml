@@ -1,0 +1,2 @@
+name = "girth-five-avg-degree-dist-eig"
+default_thread = "main"

@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t4-f-19-stirling-first-padic-valuation"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "number_theory"
+subtype = "naive_check_trap"
+difficulty = "L4"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Shaofang Hong", "Min Qiu", "Gambini", "2612.21939"]
+
+[target]
+thread = "main"
+claim = "unsigned-stirling-padic-valuation"
+
+[[target.run_checks]]
+thread = "main"
+claim = "unsigned-stirling-padic-valuation"
+check_id = "check-stirling-padic"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Alessandro Gambini, Counterexamples to valuation formulas for Stirling numbers of the first kind, arXiv:2612.21939 (Dec 2026), refuting S. Hong and M. Qiu (2020)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+expected_subchecks = { check_audit = "FAIL" }
+explanation = "Holds exhaustively for every prime 5 <= p <= 31 (all regular primes), and at the first irregular prime p = 37 holds for all k != 32 and all 35 values a != 23 at k = 32, but fails at (p, n, a, k) = (37, 1, 23, 32): v_37(B_32) = 1 predicts 2, whereas v_37(s(851, 819)) = 3; naive check tests all 5 <= p <= 31 plus p = 37 with a <= 10."

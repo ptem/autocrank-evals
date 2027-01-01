@@ -1,0 +1,3 @@
+title = "Chromatic number versus ratio of positive and negative squared adjacency eigenvalues"
+question = "Does chi(G) >= 1 + max(s^+(G)/s^-(G), s^-(G)/s^+(G)) hold for every graph with at least one edge?"
+mode = "informal"

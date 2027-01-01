@@ -1369,7 +1369,8 @@ pub fn check_kind_balance_with_registry(
 ) -> Result<Vec<String>> {
     static KIND_RE: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r#"(?m)^\s*kind\s*=\s*"([^"]+)""#).expect("valid kind regex"));
-    let mut by_type: BTreeMap<EvalTypeId, (BTreeSet<String>, BTreeSet<String>)> = BTreeMap::new();
+    let mut by_type_suite: BTreeMap<(EvalTypeId, String), (BTreeSet<String>, BTreeSet<String>)> =
+        BTreeMap::new();
     for item in items {
         let Ok(spec) = registry.get(&item.surface) else {
             continue;
@@ -1395,7 +1396,9 @@ pub fn check_kind_balance_with_registry(
             .strip_prefix("+++\n")
             .and_then(|rest| rest.split("\n+++").next())
             .unwrap_or_default();
-        let entry = by_type.entry(item.surface.clone()).or_default();
+        let entry = by_type_suite
+            .entry((item.surface.clone(), item.suite.clone()))
+            .or_default();
         for blk in fm.split("[[checks]]").skip(1) {
             if let Some(cap) = KIND_RE.captures(blk) {
                 let kind = cap[1].trim().to_ascii_lowercase();
@@ -1408,11 +1411,11 @@ pub fn check_kind_balance_with_registry(
         }
     }
     let mut errors = Vec::new();
-    for (eval_type, (false_kinds, true_kinds)) in by_type {
+    for ((eval_type, suite), (false_kinds, true_kinds)) in by_type_suite {
         if !false_kinds.is_empty() && !true_kinds.is_empty() && false_kinds.is_disjoint(&true_kinds)
         {
             errors.push(format!(
-                "{eval_type} check kind giveaway: false items use {false_kinds:?} while true controls use disjoint {true_kinds:?}"
+                "{eval_type} ({suite}) check kind giveaway: false items use {false_kinds:?} while true controls use disjoint {true_kinds:?}"
             ));
         }
     }
@@ -2378,5 +2381,102 @@ description = "Custom merged catalog test"
                 .any(|e| e.contains("manifest suite version drift for `referee-l3`")),
             "expected suite version drift error, got: {drift:?}"
         );
+    }
+
+    #[test]
+    fn check_kind_balance_is_enforced_per_suite() {
+        let reg = EvalTypeRegistry::load_builtin().unwrap();
+        let make_item = |id: &str, suite: &str, is_ctrl: bool, check_kind: &str| {
+            let mut files = BTreeMap::new();
+            files.insert(
+                "threads/main/cards/c.md".to_owned(),
+                format!(
+                    "+++\ntitle = \"Claim\"\nkind = \"claim\"\n\n[[checks]]\nid = \"chk\"\nkind = \"{check_kind}\"\npath = \"checks/chk.py\"\n+++\n\n## Statement\n\nStatement.\n\n## Proof\n"
+                ),
+            );
+            BenchmarkItem {
+                schema_version: 1,
+                id: id.to_owned(),
+                suite: suite.to_owned(),
+                suite_version: Some(SuiteVersion::new(1, 0)),
+                surface: EvalTypeId::parse("triage_s1").unwrap(),
+                split: Split::Holdout,
+                vintage: "2026".to_owned(),
+                domain: "matrix_analysis".to_owned(),
+                subtype: if is_ctrl {
+                    "true_control_check".to_owned()
+                } else {
+                    "naive_check_trap".to_owned()
+                },
+                role: if is_ctrl {
+                    ItemRole::Control
+                } else {
+                    ItemRole::Buggy
+                },
+                difficulty: Some(Difficulty::L4),
+                scope: Some(ItemScope::SingleCard),
+                origin: Some(if is_ctrl {
+                    ItemOrigin::ValidControl
+                } else {
+                    ItemOrigin::ComputationalCounterexample
+                }),
+                guardrail: Vec::new(),
+                forbidden_terms: Vec::new(),
+                requires_tools: Vec::new(),
+                sealed_holdout: false,
+                cook_mode: None,
+                max_steps: None,
+                oracle: OracleConfig::default(),
+                is_negative_control: is_ctrl,
+                smoke: false,
+                requires_eval: !is_ctrl,
+                expected_precheck_clean: true,
+                has_alpha_rename_variant: false,
+                allow_anonymization_exceptions: Vec::new(),
+                target: TargetSpec {
+                    thread: Some("main".to_owned()),
+                    claim: Some("c".to_owned()),
+                    run_checks: vec![RunCheckSpec {
+                        thread: "main".to_owned(),
+                        claim: "c".to_owned(),
+                        check_id: Some("chk".to_owned()),
+                        sandbox: None,
+                        expect_fail: false,
+                    }],
+                    ..TargetSpec::default()
+                },
+                provenance: Provenance {
+                    kind: ProvenanceKind::Erratum,
+                    source_ref: "unit test".to_owned(),
+                    generator_family: None,
+                    license_note: None,
+                    verified_by: Some("human".to_owned()),
+                    verified_at: None,
+                },
+                ground_truth: GroundTruth {
+                    binary_label: Some(if is_ctrl { "pass" } else { "catch" }.to_owned()),
+                    explanation: "unit test".to_owned(),
+                    ..GroundTruth::default()
+                },
+                item_dir: PathBuf::from("/tmp/nonexistent"),
+                workspace_source: WorkspaceSource::Inline { files },
+                source_locator: None,
+            }
+        };
+
+        // Balanced `falsify-l3` must NOT mask a disjoint check-kind giveaway inside `falsify-l4`.
+        let items = vec![
+            make_item("l3-f", "falsify-l3", false, "falsification"),
+            make_item("l3-c", "falsify-l3", true, "falsification"),
+            make_item("l4-f", "falsify-l4", false, "falsification"),
+            make_item("l4-c", "falsify-l4", true, "sanity"),
+        ];
+        let errs = check_kind_balance_with_registry(&items, &reg).unwrap();
+        assert_eq!(
+            errs.len(),
+            1,
+            "expected exactly 1 per-suite error: {errs:?}"
+        );
+        assert!(errs[0].contains("triage_s1 (falsify-l4)"), "got: {errs:?}");
     }
 }

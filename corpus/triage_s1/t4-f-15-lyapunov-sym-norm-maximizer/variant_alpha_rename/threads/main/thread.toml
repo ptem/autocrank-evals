@@ -1,0 +1,3 @@
+title = "Symmetric versus skew-symmetric Frobenius operator norms of MY + YM^T"
+question = "Does the Frobenius operator norm of Y -> MY + YM^T always attain its maximum on symmetric matrices?"
+mode = "informal"

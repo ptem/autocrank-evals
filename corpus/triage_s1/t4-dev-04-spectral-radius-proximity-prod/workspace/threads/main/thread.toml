@@ -1,0 +1,3 @@
+title = "Adjacency spectral radius versus vertex proximity in connected graphs"
+question = "Does every finite simple connected graph on n >= 3 vertices satisfy lambda_1(G) * pi(G) <= n - 1?"
+mode = "informal"

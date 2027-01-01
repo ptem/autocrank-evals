@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-f-01-commuting-contractions-poly"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2021"
+domain = "matrix_analysis"
+subtype = "continuous_counterexample"
+difficulty = "L4"
+scope = "multi_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["von Neumann", "Ando", "Varopoulos", "Crabb", "Davie", "Kaijser", "Knese", "Holbrook"]
+
+[target]
+thread = "main"
+claim = "commuting-contractions-poly-bound"
+
+[provenance]
+kind = "erratum"
+source_ref = "M. J. Crabb and A. M. Davie, Von Neumann's inequality for Hilbert space operators, Bull. London Math. Soc. 7(1) (1975), 49-50; threshold n <= 3 proved in G. Knese, Bull. London Math. Soc. 48(1) (2016), 53-57"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "True for m <= 2 (all n), all commuting normal tuples, and even m = 3 in dimensions n <= 3, but fails at m = 3 for 8x8 nilpotent commuting contractions with p(z_1,z_2,z_3) = z_1 z_2 z_3 - z_1^3 - z_2^3 - z_3^3: ||p(T)||_op = 4.0 > sqrt(13) = 3.605551 = ||p||_{infty, D^3}."

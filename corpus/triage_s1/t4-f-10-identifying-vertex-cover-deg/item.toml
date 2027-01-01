@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-f-10-identifying-vertex-cover-deg"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "graph_theory"
+subtype = "discrete_counterexample"
+difficulty = "L4"
+scope = "multi_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Henning", "Yeo", "Yufeng Wang", "2608.19455"]
+
+[target]
+thread = "main"
+claim = "edge-identifying-cover-degree-bound"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Yufeng Wang, Counterexamples to the Henning-Yeo conjecture and extremal gaps for identifying vertex covers, arXiv:2608.19455 (Aug 2026), refuting M. A. Henning and A. Yeo, Electron. J. Combin. 19(4) (2012), #P32"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Holds for all graphs with n <= 7, all graphs with Delta <= 3 (exact equality 9 = 90/10 on Petersen graph), all trees, cliques, cycles, and complete bipartite graphs, but fails at n = 8, m = 11, Delta = 4: tau_D(G) = 7 > 118/17 = 6.9412."

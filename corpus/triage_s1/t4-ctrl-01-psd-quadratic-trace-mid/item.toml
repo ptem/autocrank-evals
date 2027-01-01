@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t4-ctrl-01-psd-quadratic-trace-mid"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2021"
+domain = "matrix_analysis"
+subtype = "true_control_check"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Carlen", "Lieb", "Minkowski"]
+
+[target]
+thread = "main"
+claim = "psd-quadratic-trace-midpoint"
+
+[[target.run_checks]]
+thread = "main"
+claim = "psd-quadratic-trace-midpoint"
+check_id = "check-psd-quad-trace-mid"
+
+[provenance]
+kind = "erratum"
+source_ref = "Eric A. Carlen and Elliott H. Lieb, A Minkowski type trace inequality and strong subadditivity of quantum entropy II: Convexity and concavity, Lett. Math. Phys. 83(2) (2008), 107-126, Theorem 1.1 (p = 2, q = 1)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { check_audit = "PASS" }
+explanation = "True sharp theorem (Carlen-Lieb 2008, exact critical phase boundary p = 2; any p > 2 fails on 2x2 non-commuting PSD matrices): attains exact equality whenever (A_2, B_2) = c (A_1, B_1) or on rank-1 orthogonal supports."

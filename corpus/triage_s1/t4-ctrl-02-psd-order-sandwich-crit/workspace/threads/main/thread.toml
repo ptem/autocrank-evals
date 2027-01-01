@@ -1,0 +1,3 @@
+title = "Preservation of PSD matrix order under (B^r A^p B^r)^{(1+2r)/(p+2r)}"
+question = "Does A >= B >= 0 imply (B^r A^p B^r)^{(1+2r)/(p+2r)} >= B^{1+2r} for all p >= 1 and r > 0?"
+mode = "informal"

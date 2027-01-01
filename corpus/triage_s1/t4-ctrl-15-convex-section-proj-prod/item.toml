@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-ctrl-15-convex-section-proj-prod"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2021"
+domain = "convex_geometry"
+subtype = "true_control_sharp"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Rogers", "Shephard", "Brunn"]
+
+[target]
+thread = "main"
+claim = "convex-section-projection-product"
+
+[provenance]
+kind = "erratum"
+source_ref = "C. A. Rogers and G. C. Shephard, Some extremal problems for convex bodies, Mathematika 5(2) (1958), 93-102, Theorem 1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Rogers-Shephard 1958): attains exact equality for every (n, k) on the n-simplex and on conv(A U B) for any compact convex k-body A in E and (n-k)-body B in E^perp containing 0."

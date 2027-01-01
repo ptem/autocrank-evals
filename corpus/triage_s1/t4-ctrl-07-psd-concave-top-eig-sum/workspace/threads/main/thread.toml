@@ -1,0 +1,3 @@
+title = "Top-k eigenvalue sum subadditivity for scalar concave functions on PSD matrices"
+question = "Does sum_{j=1}^k lambda_j(f(A + B)) <= sum_{j=1}^k lambda_j(f(A) + f(B)) hold for every concave f: [0, infty) -> [0, infty)?"
+mode = "informal"

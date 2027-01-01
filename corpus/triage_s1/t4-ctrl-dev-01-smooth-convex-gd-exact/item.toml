@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t4-ctrl-dev-01-smooth-convex-gd-exact"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2021"
+domain = "optimization"
+subtype = "true_control_check"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Drori", "Teboulle", "Vaisbourd", "PEP"]
+
+[target]
+thread = "main"
+claim = "smooth-convex-gd-sharp-rate"
+
+[[target.run_checks]]
+thread = "main"
+claim = "smooth-convex-gd-sharp-rate"
+check_id = "check-gd-exact-rate"
+
+[provenance]
+kind = "erratum"
+source_ref = "Yoel Drori and Marc Teboulle, Performance of first-order methods for smooth convex minimization: a novel approach, Math. Program. 145(1-2) (2014), 451-482, Theorem 3.1; elementary proof in M. Teboulle and Y. Vaisbourd, Math. Program. 201(1) (2023), 63-96, Theorem 7"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { check_audit = "PASS" }
+explanation = "True sharp theorem (Drori-Teboulle 2014): factor 1/(4N+2) is over 2x tighter than textbook 1/(2N) and attains exact equality for every N >= 1 on the 1D Huber function with radius r = |x_0| / (2N + 1)."

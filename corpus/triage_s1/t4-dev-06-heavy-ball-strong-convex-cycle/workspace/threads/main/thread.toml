@@ -1,0 +1,3 @@
+title = "Global convergence of constant-step momentum for smooth strongly convex functions"
+question = "Does the quadratic-optimal momentum recursion converge globally on every mu-strongly convex L-smooth C^1 objective?"
+mode = "informal"

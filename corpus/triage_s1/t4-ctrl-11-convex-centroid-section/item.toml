@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-ctrl-11-convex-centroid-section"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2021"
+domain = "convex_geometry"
+subtype = "true_control_multicard"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Fradelizi", "Grunbaum", "Grünbaum", "Brunn"]
+
+[target]
+thread = "main"
+claim = "convex-body-centroid-section-bound"
+
+[provenance]
+kind = "erratum"
+source_ref = "Matthieu Fradelizi, Sections of convex bodies through their centroid, Arch. Math. (Basel) 69(6) (1997), 515-522, Theorem 4"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Fradelizi 1997): holds without central symmetry, attaining exact equality for every (n, k) on the standard n-simplex with H = R^k x {0}^{n-k}."

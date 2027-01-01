@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-f-12-connected-partition-log-concave"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "combinatorics"
+subtype = "discrete_counterexample"
+difficulty = "L4"
+scope = "multi_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Mason", "Whitney", "Larson", "matroid", "2607.02208"]
+
+[target]
+thread = "main"
+claim = "connected-partition-counts-lc"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Matt Larson, Counterexamples to two conjectures about matroids, arXiv:2607.02208 (Jul 2026), refuting Mason's 1972 conjecture on Whitney numbers of the second kind for graphic matroids"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Holds on all trees, cycles, cliques, and generalized theta graphs Theta(1, L, L, L) for L <= 25, but fails at L = 26 (n = 77 vertices, m = 79 edges): W_73 = 52,954,525, W_74 = 983,775, W_75 = 18,551, giving W_74^2 = 967,813,250,625 < 982,359,393,275 = W_73 * W_75."

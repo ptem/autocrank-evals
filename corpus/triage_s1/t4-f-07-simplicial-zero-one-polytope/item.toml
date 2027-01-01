@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-f-07-simplicial-zero-one-polytope"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "convex_geometry"
+subtype = "continuous_counterexample"
+difficulty = "L4"
+scope = "multi_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Ziegler", "Kaibel", "Pokutta", "2606.31640"]
+
+[target]
+thread = "main"
+claim = "maximal-simplicial-binary-polytope"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Volker Kaibel and Sebastian Pokutta, A Counterexample to Ziegler's Cross-Polytope Conjecture for Simplicial 0/1-Polytopes, arXiv:2606.31640 (Jun 2026), Theorem 3.1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "True for every dimension d <= 6, but fails at d = 7: an explicit 14-vertex subset of {0,1}^7 forms a 7-dimensional simplicial 0/1-polytope with 136 facets (each containing exactly 7 vertices) that is not centrally symmetric."

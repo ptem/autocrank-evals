@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-ctrl-13-psd-frac-trace-l1-lower"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2021"
+domain = "matrix_analysis"
+subtype = "true_control_sharp"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Audenaert", "Chernoff", "Calsamiglia", "Verstraete", "quantum"]
+
+[target]
+thread = "main"
+claim = "psd-fractional-trace-l1-lower"
+
+[provenance]
+kind = "erratum"
+source_ref = "K. M. R. Audenaert, J. Calsamiglia, R. Munoz-Tapia, E. Bagan, Ll. Masanes, A. Acin, and F. Verstraete, Discriminating states: the quantum Chernoff bound, Phys. Rev. Lett. 98 (2007), 160501, Theorem 1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Audenaert et al. 2007): holds without trace normalization for all s in (0, 1) and singular or skewed-scale non-commuting PSD matrices, with exact equality whenever A = B or AB = 0."

@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-dev-03-difference-set-dominates-sumset"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2021"
+domain = "combinatorics"
+subtype = "discrete_counterexample"
+difficulty = "L4"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Marica", "Conway", "Hegarty", "MSTD"]
+
+[target]
+thread = "main"
+claim = "difference-set-vs-sumset-size"
+
+[provenance]
+kind = "erratum"
+source_ref = "John Marica, On a conjecture of Conway, Canad. Math. Bull. 12(2) (1969), 233-234; minimal size |A| = 8 proved by Peter V. Hegarty, Some explicit constructions of sets with more sums than differences, Acta Arith. 130(1) (2007), 61-77"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Holds for all symmetric sets, arithmetic progressions, and every subset with |A| <= 7, but fails at |A| = 8: A = {0, 2, 3, 4, 7, 11, 12, 14} has |A + A| = 26 > 25 = |A - A|."

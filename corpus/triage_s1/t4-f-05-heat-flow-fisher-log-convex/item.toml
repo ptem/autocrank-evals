@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-f-05-heat-flow-fisher-log-convex"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "probability"
+subtype = "continuous_counterexample"
+difficulty = "L4"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Zou", "Luyao Fan", "Jiayang Gao", "Jia Wang", "Cheng", "Geng", "hexagonal", "2605.18081"]
+
+[target]
+thread = "main"
+claim = "heat-flow-fisher-log-convex"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Jiayang Zou, Luyao Fan, Jiayang Gao, and Jia Wang, A Hexagonal Counterexample to Log-Convexity of Fisher Information Along the Heat Flow, arXiv:2605.18081 (May 2026), refuting F. Cheng and Y. Geng, IEEE Trans. Inform. Theory 61(11) (2015)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "True in dimension d = 1, for all Gaussians, for all product densities in any d, and for 2-mode perturbations on the square torus, but fails on the 2D triangular torus with 3-wave resonance f_0(x) = (1/vol)(1 + (1/5) sum_{j=1}^3 cos(k_j . x)): log I(3.2) - 0.5*(log I(0.2) + log I(6.2)) = +0.013273 > 0."

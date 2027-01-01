@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t4-f-18-three-block-strong-convex-admm"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2021"
+domain = "optimization"
+subtype = "naive_check_trap"
+difficulty = "L4"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["ADMM", "Caihua Chen", "Bingsheng He", "Yinyu Ye", "Xiaoming Yuan"]
+
+[target]
+thread = "main"
+claim = "three-block-augmented-lagrangian"
+
+[[target.run_checks]]
+thread = "main"
+claim = "three-block-augmented-lagrangian"
+check_id = "check-three-block-splitting"
+
+[provenance]
+kind = "erratum"
+source_ref = "Caihua Chen, Bingsheng He, Yinyu Ye, and Xiaoming Yuan, The direct extension of ADMM for multi-block convex minimization problems is not necessarily convergent, Math. Program. 155(1-2) (2016), 57-79, Section 4"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+expected_subchecks = { check_audit = "FAIL" }
+explanation = "Converges for all 2-block problems, all orthogonal 3-block problems, and coupled strongly convex 3-block problems when beta/mu is small, but diverges when beta/mu is large: for f_i(x_i) = (1/2) mu x_i^2 (mu = 0.05), b = 0, beta = 1, A = [[1,1,1],[1,1,2],[1,2,2]], the exact 5x5 iteration operator has spectral radius 1.018213 > 1; naive check tests 2-block, orthogonal 3-block, and small beta/mu."

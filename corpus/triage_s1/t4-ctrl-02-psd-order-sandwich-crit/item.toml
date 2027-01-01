@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t4-ctrl-02-psd-order-sandwich-crit"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2021"
+domain = "operator_inequalities"
+subtype = "true_control_check"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Furuta", "Tanahashi", "Loewner", "Lowner"]
+
+[target]
+thread = "main"
+claim = "psd-order-sandwich-critical-power"
+
+[[target.run_checks]]
+thread = "main"
+claim = "psd-order-sandwich-critical-power"
+check_id = "check-psd-sandwich-power"
+
+[provenance]
+kind = "erratum"
+source_ref = "Takayuki Furuta, A >= B >= 0 assures (B^r A^p B^r)^{1/q} >= B^{(p+2r)/q}, Proc. Amer. Math. Soc. 101(1) (1987), 85-88; sharpness proved in K. Tanahashi, Proc. Amer. Math. Soc. 124(1) (1996), 141-146, Theorem 1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { check_audit = "PASS" }
+explanation = "True sharp theorem (Furuta 1987; Tanahashi 1996 proved the outer exponent (1+2r)/(p+2r) is best possible, failing for any +eps on 2x2 PD matrices): holds for all n >= 1, A >= B >= 0, p >= 1, r > 0."

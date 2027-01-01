@@ -1,0 +1,3 @@
+title = "Lower bound on tr(A^s B^{1-s}) in terms of tr(A + B - |A - B|)"
+question = "Does tr(A^s B^{1-s}) >= (1/2) tr(A + B - |A - B|) hold for all PSD A, B and all s in (0, 1)?"
+mode = "informal"

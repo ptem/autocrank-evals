@@ -1,0 +1,2 @@
+name = "tripartite-hypergraph-pair-deletion"
+default_thread = "main"

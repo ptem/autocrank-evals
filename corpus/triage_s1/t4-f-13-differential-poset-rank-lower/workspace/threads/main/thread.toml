@@ -1,0 +1,3 @@
+title = "Minimum rank sizes of finite r-differential graded incidence systems"
+question = "Must every r-differential graded {0,1}-incidence system satisfy |P_k| >= [q^k] prod_{j>=1} (1 - q^j)^{-r}?"
+mode = "informal"

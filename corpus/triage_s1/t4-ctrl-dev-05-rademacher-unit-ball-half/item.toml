@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-ctrl-dev-05-rademacher-unit-ball-half"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "dev"
+vintage = "2021-2023"
+domain = "probability"
+subtype = "true_control_multicard"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Tomaszewski", "Keller", "Klein", "Rademacher"]
+
+[target]
+thread = "main"
+claim = "symmetric-sign-sum-unit-interval"
+
+[provenance]
+kind = "erratum"
+source_ref = "Nathan Keller and Ohad Klein, Proof of Tomaszewski's conjecture on randomly signed sums, Adv. Math. 407 (2022), 108558"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Keller-Klein 2022, resolving Tomaszewski's 1986 conjecture): exact equality 1/2 holds at a = (1/sqrt(2), 1/sqrt(2)); boundary points such as a = (1, 2, 2)/3 land exactly on |sum| = 1 (so strict < 1 fails and float64 rounding can create fake violations if tolerances are omitted)."

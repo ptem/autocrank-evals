@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-ctrl-dev-03-poset-lin-ext-log-concave"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2021"
+domain = "combinatorics"
+subtype = "true_control_multicard"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Stanley", "Aleksandrov", "Fenchel", "order polytope"]
+
+[target]
+thread = "main"
+claim = "poset-linear-extension-rank-lc"
+
+[provenance]
+kind = "erratum"
+source_ref = "Richard P. Stanley, Two combinatorial applications of the Aleksandrov-Fenchel inequalities, J. Combin. Theory Ser. A 31(1) (1981), 56-65, Theorem 3.1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Stanley 1981): log-concavity holds for every finite poset and every element x, with exact equality on antichains (constant sequence) and chains/ordinal sums, contrasting with antichain-count unimodality failure."

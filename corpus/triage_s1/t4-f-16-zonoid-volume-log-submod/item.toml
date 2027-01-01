@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t4-f-16-zonoid-volume-log-submod"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "convex_geometry"
+subtype = "naive_check_trap"
+difficulty = "L4"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Skorupinski", "zonoid", "2608.07702"]
+
+[target]
+thread = "main"
+claim = "zonotope-volume-log-submod"
+
+[[target.run_checks]]
+thread = "main"
+claim = "zonotope-volume-log-submod"
+check_id = "check-zonotope-log-submod"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Ruben Skorupinski, Zonoid volumes are not log-submodular, arXiv:2608.07702 (Aug 2026)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+expected_subchecks = { check_audit = "FAIL" }
+explanation = "Provably true for all d <= 3 and for all totally unimodular zonotopes in every dimension, but fails at d = 4 on a 6-generator integer zonotope A plus two integer segments w, w': vol(A)*vol(A+B+C) = 14 * 56 = 784 > 780 = 30 * 26 = vol(A+B)*vol(A+C); naive check tests d=2,3 and unimodular d=4,5."

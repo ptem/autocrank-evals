@@ -1,0 +1,3 @@
+title = "Singular values of products versus eigenvalues of sums of PSD matrices"
+question = "Does sigma_j(AB)^{1/2} <= (1/2) lambda_j(A + B) hold for all PSD matrices A, B and all indices j?"
+mode = "informal"

@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t4-ctrl-04-dist-balance-kl-tv-lower"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2021"
+domain = "information_theory"
+subtype = "true_control_check"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Ordentlich", "Weinberger", "Pinsker"]
+
+[target]
+thread = "main"
+claim = "balance-dependent-kl-tv-lower"
+
+[[target.run_checks]]
+thread = "main"
+claim = "balance-dependent-kl-tv-lower"
+check_id = "check-balance-kl-tv"
+
+[provenance]
+kind = "erratum"
+source_ref = "Erik Ordentlich and Marcelo J. Weinberger, A distribution dependent refinement of Pinsker's inequality, IEEE Trans. Inform. Theory 51(5) (2005), 1836-1840, Theorem 2.1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { check_audit = "PASS" }
+explanation = "True sharp theorem (Ordentlich-Weinberger 2005): strictly beats universal constant 2 whenever pi_Q < 1/2, and attains exact equality for EVERY full-support Q with pi_Q < 1/2 at the likelihood-ratio-flipped interior distribution P."

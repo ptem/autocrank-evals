@@ -1,0 +1,3 @@
+title = "Chromatic number versus ratio of positive and negative squared adjacency eigenvalues"
+question = "Does gamma(H) >= 1 + max(E_+(H)/E_-(H), E_-(H)/E_+(H)) hold for every graph with at least one edge?"
+mode = "informal"

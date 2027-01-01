@@ -84,3 +84,12 @@ target_difficulty = "L3"
 eval_types = ["slot_fidelity", "slot_proof", "seam_audit"]
 difficulty_band = ["L3"]
 description = "Blind manuscript slot statement fidelity, anchor-gated slot proof adaptation, and multi-section whole-manuscript seam verification benchmark"
+
+[[suites]]
+id = "falsify-l4"
+version = "1.0"
+family = "falsify"
+target_difficulty = "L4"
+eval_types = ["triage_s1"]
+difficulty_band = ["L4"]
+description = "Frontier-hard proof-free Stage 1 falsification targeting threshold-dimension and guided-search counterexamples against knife-edge sharp true controls"

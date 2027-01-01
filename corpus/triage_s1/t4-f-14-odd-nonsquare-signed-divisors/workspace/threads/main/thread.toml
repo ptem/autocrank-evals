@@ -1,0 +1,3 @@
+title = "Signed-perfect representations of odd nonsquare nondeficient numbers"
+question = "Does every odd nonsquare integer n with sigma(n) >= 2n admit signs eps_d in {-1, +1} on proper divisors summing to n?"
+mode = "informal"

@@ -1,0 +1,3 @@
+title = "Dual minimum degree versus distance spectrum in C_3,C_4-free connected graphs"
+question = "Does every connected graph of girth >= 5 satisfy delta*(G) <= -lambda_min(D(G))?"
+mode = "informal"

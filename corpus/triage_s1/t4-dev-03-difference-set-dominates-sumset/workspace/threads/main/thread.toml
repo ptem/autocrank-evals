@@ -1,0 +1,3 @@
+title = "Relative sizes of sumsets and difference sets in the integers"
+question = "Does every nonempty finite subset A of Z satisfy |A - A| >= |A + A|?"
+mode = "informal"

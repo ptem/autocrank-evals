@@ -1,0 +1,3 @@
+title = "Product of maximal k-section volume and orthogonal (n-k)-projection volume of a convex body"
+question = "Does max_x vol_k(K cap (x+E)) * vol_{n-k}(P_{E^perp}(K)) <= binom(n, k) vol_n(K) hold for every convex body?"
+mode = "informal"

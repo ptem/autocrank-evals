@@ -1,0 +1,3 @@
+title = "Distinctness of characteristic root parameters in strip-tiling generating functions"
+question = "Are all complex roots of the strip-tiling denominator polynomial Q_k(x) simple for every k >= 1?"
+mode = "informal"

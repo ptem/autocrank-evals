@@ -1,0 +1,2 @@
+name = "psd-product-sv-half-sum-eig"
+default_thread = "main"

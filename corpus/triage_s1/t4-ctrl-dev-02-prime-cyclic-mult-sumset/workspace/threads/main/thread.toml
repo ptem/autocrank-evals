@@ -1,0 +1,3 @@
+title = "Lower bound on high-multiplicity sumsets modulo a prime"
+question = "Does sum_{i=1}^r |S_i| >= r * min(p, |A| + |B| - r) hold for all nonempty A, B in Z/pZ?"
+mode = "informal"

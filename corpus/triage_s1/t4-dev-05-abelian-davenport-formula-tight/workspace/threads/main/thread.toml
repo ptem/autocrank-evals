@@ -1,0 +1,3 @@
+title = "Zero-sum sequences in finite abelian groups"
+question = "Does the minimal zero-sum sequence length D(G) equal D*(G) for every nontrivial finite abelian group G?"
+mode = "informal"

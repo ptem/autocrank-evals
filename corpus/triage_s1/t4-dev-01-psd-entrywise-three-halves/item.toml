@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-dev-01-psd-entrywise-three-halves"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2021"
+domain = "matrix_analysis"
+subtype = "continuous_counterexample"
+difficulty = "L4"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["FitzGerald", "Horn", "Hadamard"]
+
+[target]
+thread = "main"
+claim = "entrywise-three-halves-psd"
+
+[provenance]
+kind = "erratum"
+source_ref = "Carl H. FitzGerald and Roger A. Horn, On fractional Hadamard powers of positive definite matrices, J. Math. Anal. Appl. 61(3) (1977), 633-642, Theorem 2.2"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Holds for all n <= 3, all rank-1 PSD matrices, and all integer powers, but fails starting at n = 4 (e.g., 4x4 integer rank-2 PSD matrix A = U U^T with U = [[2,1],[0,2],[2,0],[1,2]] has lambda_min(A^{o 3/2}) = -0.115305 < 0)."

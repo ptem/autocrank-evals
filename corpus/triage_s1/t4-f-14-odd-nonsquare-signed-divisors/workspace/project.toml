@@ -1,0 +1,2 @@
+name = "odd-nondeficient-signed-divisors"
+default_thread = "main"

@@ -1,0 +1,3 @@
+title = "Balance-dependent relative entropy lower bound for finite full-support distributions"
+question = "Does D(P || Q) >= phi(pi_Q) V(P, Q)^2 hold for every full-support finite distribution Q and every P?"
+mode = "informal"

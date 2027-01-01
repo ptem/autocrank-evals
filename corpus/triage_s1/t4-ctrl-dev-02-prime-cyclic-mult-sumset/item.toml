@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t4-ctrl-dev-02-prime-cyclic-mult-sumset"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2021"
+domain = "number_theory"
+subtype = "true_control_check"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Pollard", "Cauchy-Davenport", "Cauchy"]
+
+[target]
+thread = "main"
+claim = "prime-cyclic-multiplicity-sumset"
+
+[[target.run_checks]]
+thread = "main"
+claim = "prime-cyclic-multiplicity-sumset"
+check_id = "check-multiplicity-sumset"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. M. Pollard, A generalisation of the theorem of Cauchy and Davenport, J. London Math. Soc. (2) 8(3) (1974), 460-462, Theorem 1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { check_audit = "PASS" }
+explanation = "True sharp theorem (Pollard 1974): exact equality holds whenever A and B are arithmetic progressions with the same nonzero common difference and |A| + |B| - 1 <= p, even though individual level sizes |S_i| can dip below |A| + |B| + 1 - 2i on non-progression sets."

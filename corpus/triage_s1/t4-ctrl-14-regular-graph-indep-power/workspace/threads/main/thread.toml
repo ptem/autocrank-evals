@@ -1,0 +1,3 @@
+title = "Maximum number of independent vertex sets in arbitrary d-regular graphs"
+question = "Does every d-regular simple graph on n vertices satisfy i(G) <= (2^{d+1} - 1)^{n/(2d)} without bipartiteness?"
+mode = "informal"

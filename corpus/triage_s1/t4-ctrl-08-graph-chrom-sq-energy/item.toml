@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-ctrl-08-graph-chrom-sq-energy"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2021"
+domain = "graph_theory"
+subtype = "true_control_multicard"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Ando", "Minghua Lin", "Wocjan", "Elphick", "Kwan", "Wigderson"]
+
+[target]
+thread = "main"
+claim = "graph-chromatic-signed-energy"
+
+[provenance]
+kind = "erratum"
+source_ref = "Tsuyoshi Ando and Minghua Lin, Proof of a conjectured lower bound on the chromatic number of a graph, Linear Algebra Appl. 485 (2015), 480-484, Theorem 1 (proving Wocjan-Elphick 2013)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Ando-Lin 2015): unlike the closely related inertia bound chi >= 1 + max(n+/n-, n-/n+) which was disproved in 2023, the squared-eigenvalue energy version holds for every nonempty graph with exact equality on K_n, regular complete multipartite graphs, and nonempty bipartite graphs."

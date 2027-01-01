@@ -1,0 +1,3 @@
+title = "Minimum signed distance sum over edge-signed trees"
+question = "Does every signed tree on n >= 2 vertices satisfy W_sigma(T) >= floor(n^2 / 4)?"
+mode = "informal"

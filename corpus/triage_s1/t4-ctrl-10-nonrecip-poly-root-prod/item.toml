@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-ctrl-10-nonrecip-poly-root-prod"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2021"
+domain = "number_theory"
+subtype = "true_control_multicard"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Smyth", "Mahler", "Lehmer", "plastic"]
+
+[target]
+thread = "main"
+claim = "nonreciprocal-int-poly-root-floor"
+
+[provenance]
+kind = "erratum"
+source_ref = "C. J. Smyth, On the product of the conjugates outside the unit circle of an algebraic integer, Bull. London Math. Soc. 3(2) (1971), 169-175, Theorem 1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Smyth 1971): exact equality holds for +-(z^3 - z - 1) times any cyclotomic product, while the famous degree-10 decoy with M = 1.17628 < theta_0 is reciprocal."

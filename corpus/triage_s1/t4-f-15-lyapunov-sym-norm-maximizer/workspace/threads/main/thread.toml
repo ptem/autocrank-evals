@@ -1,0 +1,3 @@
+title = "Symmetric versus skew-symmetric Frobenius operator norms of AX + XA^T"
+question = "Does the Frobenius operator norm of X -> AX + XA^T always attain its maximum on symmetric matrices?"
+mode = "informal"

@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t4-ctrl-06-signed-submod-rand-subset"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2021"
+domain = "optimization"
+subtype = "true_control_check"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Feige", "Mirrokni", "Vondrak", "Vondrák", "Lovasz", "Lovász"]
+
+[target]
+thread = "main"
+claim = "signed-submodular-bernoulli-lower"
+
+[[target.run_checks]]
+thread = "main"
+claim = "signed-submodular-bernoulli-lower"
+check_id = "check-signed-submod-bernoulli"
+
+[provenance]
+kind = "erratum"
+source_ref = "Uriel Feige, Vahab S. Mirrokni, and Jan Vondrak, Maximizing non-monotone submodular functions, SIAM J. Comput. 40(4) (2011), 1133-1153, Lemma 2.2"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { check_audit = "PASS" }
+explanation = "True sharp theorem (Feige-Mirrokni-Vondrak 2011 Lemma 2.2): holds unconditionally without nonnegativity, monotonicity, or symmetry, with exact equality on modular functions and directed single-edge cuts."

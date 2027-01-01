@@ -1,0 +1,3 @@
+title = "Log-concavity of linear extension position distributions"
+question = "Does N_k(x)^2 >= N_{k-1}(x) N_{k+1}(x) hold for every finite poset P, element x, and rank k?"
+mode = "informal"

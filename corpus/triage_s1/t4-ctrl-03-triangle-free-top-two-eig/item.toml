@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t4-ctrl-03-triangle-free-top-two-eig"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2021-2023"
+domain = "graph_theory"
+subtype = "true_control_check"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Bollobas", "Bollobás", "Nikiforov", "Huiqiu Lin", "Bo Ning", "Baoyindureng Wu"]
+
+[target]
+thread = "main"
+claim = "triangle-free-two-eig-squares"
+
+[[target.run_checks]]
+thread = "main"
+claim = "triangle-free-two-eig-squares"
+check_id = "check-triangle-free-eigs"
+
+[provenance]
+kind = "erratum"
+source_ref = "Huiqiu Lin, Bo Ning, and Baoyindureng Wu, Eigenvalues and triangles in graphs, Combin. Probab. Comput. 30(2) (2021), 258-270, Theorem 1.2 (resolving r=2 case of Bollobas-Nikiforov 2007)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { check_audit = "PASS" }
+explanation = "True sharp theorem (Lin-Ning-Wu 2021, 14-year open problem): fails at n = 2 (K_2 gives 1^2 + (-1)^2 = 2 > 1, excluded by n >= 3), holds for all non-bipartite and disconnected triangle-free graphs on n >= 3, with exact equality on K_{a,b} and K_{a,b} U K_{c,d}."

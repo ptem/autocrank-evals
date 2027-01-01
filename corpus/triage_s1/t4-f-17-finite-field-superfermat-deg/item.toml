@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t4-f-17-finite-field-superfermat-deg"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "polynomials"
+subtype = "naive_check_trap"
+difficulty = "L4"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Thakur", "Carlitz", "Wieferich", "Giraudin", "Niedbala", "2607.15305"]
+
+[target]
+thread = "main"
+claim = "finite-field-twist-congruence-deg"
+
+[[target.run_checks]]
+thread = "main"
+claim = "finite-field-twist-congruence-deg"
+check_id = "check-twist-congruence-deg"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "David Niedbala Giraudin, A counterexample to a conjecture of Thakur on Carlitz-Wieferich primes, arXiv:2607.15305 (Jul 2026), refuting D. S. Thakur (2015, 2024)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+expected_subchecks = { check_audit = "FAIL" }
+explanation = "Provably holds for all degrees d in {1, 2, 3, 4} over every finite field of odd characteristic and for small prime fields, but fails at d = 5 over F_{19^3} = F_{19}[c]/(c^3 - 8c^2 - 4c - 11) for an explicit monic irreducible degree-5 polynomial P(T) with 19 not dividing 5 and Phi_P(1) == 1 (mod P^2); naive check tests all d <= 4 over F_3, F_5, F_7 and small prime fields."

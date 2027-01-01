@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-f-11-three-partite-pair-deletion"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2024-2025"
+domain = "combinatorics"
+subtype = "discrete_counterexample"
+difficulty = "L4"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Lovasz", "Lovász", "Ryser", "Abiad", "Garbe", "Povill", "Spiegel", "2506.21286"]
+
+[target]
+thread = "main"
+claim = "tripartite-hypergraph-pair-deletion"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Aida Abiad, Frederik Garbe, Xavier Povill, and Christoph Spiegel, Infinitely many counterexamples to a conjecture of Lovasz, arXiv:2506.21286 (Jun 2025), refuting L. Lovasz (1975)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Holds on all small 3-partite 3-uniform hypergraphs and line hypergraphs of GP(m, 2) for m <= 10, but fails on the line hypergraph of GP(11, 2) (33 vertices partitioned via proper 3-edge-coloring, 22 hyperedges): nu(H) = 8 with 319 maximum matchings, and zero of the 528 vertex pairs intersect all 319 maximum matchings."

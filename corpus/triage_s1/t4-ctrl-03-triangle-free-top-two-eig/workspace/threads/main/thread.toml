@@ -1,0 +1,3 @@
+title = "Upper bound on lambda_1(G)^2 + lambda_2(G)^2 for triangle-free graphs"
+question = "Does lambda_1(G)^2 + lambda_2(G)^2 <= |E(G)| hold for every triangle-free graph on n >= 3 vertices?"
+mode = "informal"

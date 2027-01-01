@@ -1,0 +1,2 @@
+name = "signed-tree-distance-sum-min"
+default_thread = "main"

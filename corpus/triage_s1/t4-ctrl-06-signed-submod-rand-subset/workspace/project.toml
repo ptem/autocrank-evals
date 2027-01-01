@@ -1,0 +1,2 @@
+name = "signed-submodular-bernoulli-lower"
+default_thread = "main"

@@ -1,0 +1,3 @@
+title = "Expectation of real-valued non-monotone submodular functions on Bernoulli random subsets"
+question = "Does E[f(R_p)] >= (1-p)^2 f(empty) + p(1-p)(f(S) + f(V\\S)) + p^2 f(V) hold for every signed submodular f?"
+mode = "informal"

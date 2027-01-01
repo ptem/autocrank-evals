@@ -1,0 +1,3 @@
+title = "Midpoint convexity of tr((A^2 + B^2)^{1/2}) on positive semidefinite matrices"
+question = "Is (A, B) -> tr((A^2 + B^2)^{1/2}) jointly convex on pairs of complex PSD matrices?"
+mode = "informal"

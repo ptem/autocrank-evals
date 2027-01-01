@@ -1,0 +1,2 @@
+name = "triangle-free-two-eig-squares"
+default_thread = "main"

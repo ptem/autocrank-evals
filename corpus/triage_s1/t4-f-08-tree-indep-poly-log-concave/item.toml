@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-f-08-tree-indep-poly-log-concave"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2021-2023"
+domain = "graph_theory"
+subtype = "discrete_counterexample"
+difficulty = "L4"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Alavi", "Malde", "Schwenk", "Erdos", "Erdős", "Kadrawi", "Levit", "Mandrescu", "2305.01784"]
+
+[target]
+thread = "main"
+claim = "tree-indep-set-counts-lc"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Ohr Kadrawi and Vadim E. Levit, The independence polynomial of trees is not always log-concave starting from order 26, arXiv:2305.01784 (May 2023; Ars Math. Contemp. 25(4), 2025)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Holds for all trees of order n <= 25 (over 100 million trees), but fails starting at n = 26 (2 trees out of 279,793,450): tree T_2 has s_12 = 2372, s_13 = 48, s_14 = 1, giving 48^2 = 2304 < 2372."

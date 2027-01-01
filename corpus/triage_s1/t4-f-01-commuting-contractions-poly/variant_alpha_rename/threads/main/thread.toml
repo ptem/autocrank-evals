@@ -1,0 +1,3 @@
+title = "Operator norm of multivariate polynomials in pairwise commuting matrix contractions"
+question = "Does ||q(S_1,...,S_r)||_op <= sup_{|w_j|<=1} |q(w_1,...,w_r)| hold for all pairwise commuting contractions?"
+mode = "informal"

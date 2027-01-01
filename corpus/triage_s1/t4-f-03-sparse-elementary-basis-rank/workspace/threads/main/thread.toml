@@ -1,0 +1,3 @@
+title = "Linear independence of elementary vectors under column-rank intersection bounds"
+question = "Does the rank-intersection condition on zero sets force m elementary row-space vectors to be linearly independent when n <= m + 2?"
+mode = "informal"

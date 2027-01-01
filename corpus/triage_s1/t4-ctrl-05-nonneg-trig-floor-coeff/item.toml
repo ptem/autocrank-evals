@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t4-ctrl-05-nonneg-trig-floor-coeff"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2021"
+domain = "polynomials"
+subtype = "true_control_check"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Fejer", "Fejér", "Egervary", "Egerváry", "Szasz", "Szász", "Riesz"]
+
+[target]
+thread = "main"
+claim = "nonneg-trig-poly-floor-coeff"
+
+[[target.run_checks]]
+thread = "main"
+claim = "nonneg-trig-poly-floor-coeff"
+check_id = "check-nonneg-trig-coeff"
+
+[provenance]
+kind = "erratum"
+source_ref = "E. v. Egervary and O. Szasz, Einige Extremalprobleme im Bereiche der trigonometrischen Polynome, Math. Z. 27(1) (1928), 641-652, Section 1 (generalizing L. Fejer, J. Reine Angew. Math. 146 (1915), 53-82)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { check_audit = "PASS" }
+explanation = "True sharp theorem (Egervary-Szasz 1928): non-divisible pairs such as (n=5, k=2) have zero extra headroom from odd harmonics (|c_2|/c_0 <= cos(pi/4)), with exact equality attained for every (n, k) by the squared sine-window sum."

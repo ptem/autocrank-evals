@@ -1,0 +1,3 @@
+title = "Vertex-pair deletion and matching numbers of 3-partite 3-uniform hypergraphs"
+question = "Does every 3-partite 3-uniform hypergraph with nu(H) >= 1 have two vertices whose deletion lowers nu(H)?"
+mode = "informal"

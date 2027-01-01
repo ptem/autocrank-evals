@@ -1,0 +1,3 @@
+title = "Ratio of maximal affine section volume to centroid section volume"
+question = "Does max_x vol_k(K cap (x+H)) <= ((n+1)/(k+1))^k vol_k(K cap (g+H)) hold for every compact convex body?"
+mode = "informal"

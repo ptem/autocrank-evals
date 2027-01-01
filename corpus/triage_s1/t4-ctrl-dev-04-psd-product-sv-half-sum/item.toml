@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-ctrl-dev-04-psd-product-sv-half-sum"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2021"
+domain = "matrix_analysis"
+subtype = "true_control_sharp"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Drury", "Bhatia", "Kittaneh"]
+
+[target]
+thread = "main"
+claim = "psd-product-sv-half-sum-eig"
+
+[provenance]
+kind = "erratum"
+source_ref = "S. W. Drury, On a question of Bhatia and Kittaneh, Linear Algebra Appl. 437(7) (2012), 1955-1960, Theorem 1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Drury 2012, resolving a 22-year open problem of Bhatia and Kittaneh): strictly stronger than sigma_j(A^{1/2} B^{1/2}) <= (1/2) lambda_j(A+B) since sigma_j(AB)^{1/2} can exceed sigma_j(A^{1/2} B^{1/2}) substantially on non-commuting PSD matrices; exact equality holds whenever A = B."

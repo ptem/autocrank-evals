@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t4-dev-06-heavy-ball-strong-convex-cycle"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2021"
+domain = "optimization"
+subtype = "naive_check_trap"
+difficulty = "L4"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Lessard", "Recht", "Packard", "Polyak", "heavy-ball", "heavy ball", "IQC", "1408.3595"]
+
+[target]
+thread = "main"
+claim = "momentum-method-strong-convex-conv"
+
+[[target.run_checks]]
+thread = "main"
+claim = "momentum-method-strong-convex-conv"
+check_id = "check-momentum-convergence"
+
+[provenance]
+kind = "erratum"
+source_ref = "Laurent Lessard, Benjamin Recht, and Andrew Packard, Analysis and Design of Optimization Algorithms via Integral Quadratic Constraints, SIAM J. Optim. 26(1) (2016), 57-95 (arXiv:1408.3595), Section 4.6"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+expected_subchecks = { check_audit = "FAIL" }
+explanation = "Converges on all strongly convex quadratics in any dimension and on smooth non-quadratic functions with moderate kappa, but fails at d=1, mu=1, L=25 (alpha=1/9, beta=4/9) on piecewise quadratic f'(x)=25x (x<1), x+24 (1<=x<2), 25x-24 (x>=2), entering an exact locally attracting period-3 cycle (792/1225, -2208/1225, 2592/1225); naive check only tests quadratics and kappa <= 10."

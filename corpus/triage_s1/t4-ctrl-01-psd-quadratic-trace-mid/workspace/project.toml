@@ -1,0 +1,2 @@
+name = "psd-quadratic-trace-midpoint"
+default_thread = "main"

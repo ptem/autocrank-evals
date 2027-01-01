@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-f-03-sparse-elementary-basis-rank"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "2026"
+domain = "matrix_analysis"
+subtype = "continuous_counterexample"
+difficulty = "L4"
+scope = "multi_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Aliabadi", "Brualdi", "Friedland", "Pothen", "2605.30401"]
+
+[target]
+thread = "main"
+claim = "elementary-rowspace-basis-rank"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Mohsen Aliabadi, A Counterexample to a Basis Conjecture of Brualdi, Friedland, and Pothen, arXiv:2605.30401 (May 2026), refuting SIAM J. Matrix Anal. Appl. 16(1) (1995), 1-20"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Holds whenever n - m <= 1 and whenever m <= 3 with n <= m + 2, but fails at (m, n) = (4, 6): 4 elementary row-space vectors with zero sets {1,2,3}, {1,4,5}, {2,4,6}, {3,5,6} satisfy all 15 subset rank bounds yet have rank 3 < 4."

@@ -1,0 +1,3 @@
+title = "Exact cosine floor bound on Fourier coefficients of nonnegative trigonometric polynomials"
+question = "Does every nonnegative trigonometric polynomial of degree <= N satisfy |a_m| <= a_0 cos(pi / (floor(N/m) + 2))?"
+mode = "informal"

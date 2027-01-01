@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-dev-02-relative-fisher-gaussian-dpi"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "dev"
+vintage = "2024-2025"
+domain = "information_theory"
+subtype = "continuous_counterexample"
+difficulty = "L4"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Wibisono", "COLT", "2502.05623", "proximal sampler"]
+
+[target]
+thread = "main"
+claim = "relative-fisher-gaussian-smoothing"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Andre Wibisono, Mixing Time of the Proximal Sampler in Relative Fisher Information via Strong Data Processing Inequality, COLT 2025 (arXiv:2502.05623), Example 6 / Proposition 15"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Holds for every log-concave reference density nu and centered symmetric rho, but fails when rho sits on one mode of a bimodal mixture nu: in d=1, rho = N(5/2, 1/4), nu = 0.5 N(-5/2, 1/4) + 0.5 N(5/2, 1/4), t = 2 gives FI(rho_2 || nu_2) = 0.175676 > 0.000089 = FI(rho || nu)."

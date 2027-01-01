@@ -1,0 +1,3 @@
+title = "Log-submodularity of zonotope volumes under Minkowski addition"
+question = "Does vol_k(P) * vol_k(P + Q + R) <= vol_k(P + Q) * vol_k(P + R) hold for all finite zonotopes in R^k?"
+mode = "informal"

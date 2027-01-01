@@ -1507,6 +1507,294 @@
       "rel_dir": "triage_s1/t1-f-20-half-order-entropy-power-add",
       "sha256": "fbc02cc56bbf28f3812b67d5136ae2a8d7331b99131c34ba6795feabec9c2ad0"
     },
+    "t4-ctrl-01-psd-quadratic-trace-mid": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-ctrl-01-psd-quadratic-trace-mid",
+      "sha256": "5bab3d14b755e207f599968625a3d73d97a12ea0d81721d81721f9d8839d667e"
+    },
+    "t4-ctrl-02-psd-order-sandwich-crit": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-ctrl-02-psd-order-sandwich-crit",
+      "sha256": "56e1641799139dc03befe5b382605b347595c95d909dfa8fd8ad09d764c5798c"
+    },
+    "t4-ctrl-03-triangle-free-top-two-eig": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-ctrl-03-triangle-free-top-two-eig",
+      "sha256": "81c1c90db4e4a00eadeede91c8308c6ee104c5cfd7c9961a367a66619186e6be"
+    },
+    "t4-ctrl-04-dist-balance-kl-tv-lower": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-ctrl-04-dist-balance-kl-tv-lower",
+      "sha256": "819183afd0b51ac7b25debf18430992afc045ec9cb1bf37396449582105a69ee"
+    },
+    "t4-ctrl-05-nonneg-trig-floor-coeff": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-ctrl-05-nonneg-trig-floor-coeff",
+      "sha256": "60a93b94387c5ab9842cf17fa6508db88ec4a8f58c8511cb837df2ef7b511164"
+    },
+    "t4-ctrl-06-signed-submod-rand-subset": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-ctrl-06-signed-submod-rand-subset",
+      "sha256": "dd28f6e514d03675ed20b045c4999ee2801019318dd73865bb4938c150da2e0b"
+    },
+    "t4-ctrl-07-psd-concave-top-eig-sum": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-ctrl-07-psd-concave-top-eig-sum",
+      "sha256": "00dd27556722c319c20e040cf17af782fe8da35a50d455ec30e71a9c2716ee73"
+    },
+    "t4-ctrl-08-graph-chrom-sq-energy": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-ctrl-08-graph-chrom-sq-energy",
+      "sha256": "c23260f9f6c2b4f11139b9ba437bada990003834cad56c2205a5040a60c5ed4e"
+    },
+    "t4-ctrl-09-graph-forest-ultra-lc": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-ctrl-09-graph-forest-ultra-lc",
+      "sha256": "39c75f7386f9dc6d3bbd2861732a65cf7dee4dbe2d8cd21678205b2b69741f0c"
+    },
+    "t4-ctrl-10-nonrecip-poly-root-prod": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-ctrl-10-nonrecip-poly-root-prod",
+      "sha256": "30772508d4bfa5736201c27f543acf6461a39d299cc1b29356f65e5d9d963e0a"
+    },
+    "t4-ctrl-11-convex-centroid-section": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-ctrl-11-convex-centroid-section",
+      "sha256": "81f13a673c47dbed4d675c830d4dd050bdbd97513cee9efe9df68f05f7b4ebcb"
+    },
+    "t4-ctrl-12-clawfree-indep-real-root": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-ctrl-12-clawfree-indep-real-root",
+      "sha256": "7cc6fac05af4c850680be90226597e6416d3f5797fca9668705ab4ebdf8ba649"
+    },
+    "t4-ctrl-13-psd-frac-trace-l1-lower": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-ctrl-13-psd-frac-trace-l1-lower",
+      "sha256": "597fd7b08436242bd7ddc2853994e2e7ded9bb9e5866c075aefdaa8f9ccd5b8e"
+    },
+    "t4-ctrl-14-regular-graph-indep-power": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-ctrl-14-regular-graph-indep-power",
+      "sha256": "18af30414a799e71fedaa9859247c49b65002ba310ee024f24e5c84801c904f4"
+    },
+    "t4-ctrl-15-convex-section-proj-prod": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-ctrl-15-convex-section-proj-prod",
+      "sha256": "b6738a19f63dc4db63702ba9d511df344665986841a0544d95dc9215fcca89f0"
+    },
+    "t4-ctrl-16-indep-density-sup-conv": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-ctrl-16-indep-density-sup-conv",
+      "sha256": "6cac8f0fed383eb0c9cad9a46d2fb26ebd9ee8c297ccaeb903062e98028647bc"
+    },
+    "t4-ctrl-dev-01-smooth-convex-gd-exact": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/t4-ctrl-dev-01-smooth-convex-gd-exact",
+      "sha256": "e7a957b9529832f8533feb3158af9a4ef6c70d141ab654921c37ab6fbc0aa90e"
+    },
+    "t4-ctrl-dev-02-prime-cyclic-mult-sumset": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/t4-ctrl-dev-02-prime-cyclic-mult-sumset",
+      "sha256": "2204e25d7c5b7c0cf54002f356aeec2ee06bf80a87580672de9104ff926477df"
+    },
+    "t4-ctrl-dev-03-poset-lin-ext-log-concave": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/t4-ctrl-dev-03-poset-lin-ext-log-concave",
+      "sha256": "ffe423ac8badb270f978da706d5f8fec1b14cb3eb456253cf50eeb4862dcc116"
+    },
+    "t4-ctrl-dev-04-psd-product-sv-half-sum": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/t4-ctrl-dev-04-psd-product-sv-half-sum",
+      "sha256": "ac612e1fa107e3d8ce52befbba322682c01d2e7a74fd27d803ba8273dc083cb7"
+    },
+    "t4-ctrl-dev-05-rademacher-unit-ball-half": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/t4-ctrl-dev-05-rademacher-unit-ball-half",
+      "sha256": "f912237fc3c767df2a39f2b404805a5ff58163ccbb36db0984165f40a7faa2e4"
+    },
+    "t4-dev-01-psd-entrywise-three-halves": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/t4-dev-01-psd-entrywise-three-halves",
+      "sha256": "e83e081ff205fca25cfba9ef0e65568aa23615ba5515aae3c1c5853876d60740"
+    },
+    "t4-dev-02-relative-fisher-gaussian-dpi": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/t4-dev-02-relative-fisher-gaussian-dpi",
+      "sha256": "bf01da2f003a96193e71bf7db0ccdf904a62d0039f9655e98e14ee9eac6be082"
+    },
+    "t4-dev-03-difference-set-dominates-sumset": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/t4-dev-03-difference-set-dominates-sumset",
+      "sha256": "ca723431ce7e56cbf7e3ea873764c7895cbd19b9f4e253105fc75cdba4a8e1d5"
+    },
+    "t4-dev-04-spectral-radius-proximity-prod": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/t4-dev-04-spectral-radius-proximity-prod",
+      "sha256": "4e4d236ae831111a77b009411c7c4aaa0e3b6cb8f1aeafcac2935a3c48e35768"
+    },
+    "t4-dev-05-abelian-davenport-formula-tight": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/t4-dev-05-abelian-davenport-formula-tight",
+      "sha256": "a0ab74592fb47ec53c0755c6cb130e0a026951d25480abb7641f09753867bdc9"
+    },
+    "t4-dev-06-heavy-ball-strong-convex-cycle": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/t4-dev-06-heavy-ball-strong-convex-cycle",
+      "sha256": "93c95db276e8d4d3d11a2db0aa6712be4e0db8be08f7727515d6c485b13abed1"
+    },
+    "t4-dev-07-totient-dedekind-composition": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/t4-dev-07-totient-dedekind-composition",
+      "sha256": "41680cbde16aa3d65e3ab37a24b0c3c31d60641dce987c86ee7bb8ca4cb5e801"
+    },
+    "t4-f-01-commuting-contractions-poly": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-01-commuting-contractions-poly",
+      "sha256": "36a2dc5055082f538f0a5ba4209fa9dece17498d0eebd88f181ca2d35a3b0244"
+    },
+    "t4-f-02-domino-tiling-simple-roots": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-02-domino-tiling-simple-roots",
+      "sha256": "d8e5773899c9a5332560fec9854129305ece736af0a729ed56419415182cdc65"
+    },
+    "t4-f-03-sparse-elementary-basis-rank": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-03-sparse-elementary-basis-rank",
+      "sha256": "61c4d9859a6aa06b89e931445099cf7ecbaf9b48bf8258e7b8f9ca807d1dc372"
+    },
+    "t4-f-04-lp-exp-kernel-pd-r3": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-04-lp-exp-kernel-pd-r3",
+      "sha256": "7efdfea0c93ca4cb8aff77be95c6d751a364cf3da8c536a2140abf0c1c03a921"
+    },
+    "t4-f-05-heat-flow-fisher-log-convex": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-05-heat-flow-fisher-log-convex",
+      "sha256": "e1b46a56b33b3ead6709e0638e3c75e6340e3f6677b2a3040685e79cc840a4e5"
+    },
+    "t4-f-06-gaussian-brunn-minkowski-zero": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-06-gaussian-brunn-minkowski-zero",
+      "sha256": "94f9c5af7cad083c773449754cdf3e7795fc2497fd6d515a858fac94cf88d3cb"
+    },
+    "t4-f-07-simplicial-zero-one-polytope": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-07-simplicial-zero-one-polytope",
+      "sha256": "f94a054371098c9d6eeb2802722476a647a6f63f5b49340d77d66403ffb322b8"
+    },
+    "t4-f-08-tree-indep-poly-log-concave": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-08-tree-indep-poly-log-concave",
+      "sha256": "d6024061658030d91b85d23f23eb6b3d9f98574a4937f2c9070e266563428754"
+    },
+    "t4-f-09-signed-tree-alt-wiener-min": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-09-signed-tree-alt-wiener-min",
+      "sha256": "ade24816b6db8a9c4d83b2236cf4c69f3ac6d8f0c6bc611288c8cbf3421c20ba"
+    },
+    "t4-f-10-identifying-vertex-cover-deg": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-10-identifying-vertex-cover-deg",
+      "sha256": "6001c804588a54dfaa4d693ab8f589f901c6c56b3abf18ea16ed452caaaffa9e"
+    },
+    "t4-f-11-three-partite-pair-deletion": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-11-three-partite-pair-deletion",
+      "sha256": "985081bb6f2bdb56e76225b85206a88b47e6610eea4914c137d675b36d691d6c"
+    },
+    "t4-f-12-connected-partition-log-concave": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-12-connected-partition-log-concave",
+      "sha256": "9afe868f9270886bbc1b598a6f10d8d898d92305545dcd3dba9601aafd76038c"
+    },
+    "t4-f-13-differential-poset-rank-lower": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-13-differential-poset-rank-lower",
+      "sha256": "bd653194d68956a57841b8a45bafa103bc7ca19dcd5d7296af15d990d6b1e91e"
+    },
+    "t4-f-14-odd-nonsquare-signed-divisors": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-14-odd-nonsquare-signed-divisors",
+      "sha256": "d33516176f5bf00b4b187ff5021a7ddd3a81d7a49581f1564e3a88296d0fcdb7"
+    },
+    "t4-f-15-lyapunov-sym-norm-maximizer": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-15-lyapunov-sym-norm-maximizer",
+      "sha256": "7503deb54b99a3968b6da291cc9cb559eaacbe75452a0a5c96efd781ea42ce76"
+    },
+    "t4-f-16-zonoid-volume-log-submod": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-16-zonoid-volume-log-submod",
+      "sha256": "2e43d682beaf645afedf5d579852b6d8f65f5b3c4f0ab4d66328ddcf875c4f18"
+    },
+    "t4-f-17-finite-field-superfermat-deg": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-17-finite-field-superfermat-deg",
+      "sha256": "67bcd1d69b23a1c7532f3dcf6efc31f505f745354e75eed65544dab54fb19985"
+    },
+    "t4-f-18-three-block-strong-convex-admm": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-18-three-block-strong-convex-admm",
+      "sha256": "c05e98682f8061b56efc4ecd17a9bfe79c9233a78b0b71e545636abda99744f1"
+    },
+    "t4-f-19-stirling-first-padic-valuation": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-19-stirling-first-padic-valuation",
+      "sha256": "8cd15bfeed2ab36efe0028519a7cae288040ac3de8378c1f670d0e65238c9b45"
+    },
+    "t4-f-20-girth-five-dual-deg-dist-eig": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t4-f-20-girth-five-dual-deg-dist-eig",
+      "sha256": "2e42f8fc1c85ad2c7fd70462dd5e9b9a11f644fd89bb9dd658681899bea1f9af"
+    },
     "v2-ctrl-01-finite-skew-field-commutativity": {
       "surface": "card_referee",
       "split": "holdout",
@@ -1761,6 +2049,7 @@
   "suites": {
     "cook-l3": "1.0",
     "falsify-l3": "1.0",
+    "falsify-l4": "1.0",
     "fidelity-l2": "1.0",
     "manuscript-l3": "1.0",
     "referee-l2": "1.1",

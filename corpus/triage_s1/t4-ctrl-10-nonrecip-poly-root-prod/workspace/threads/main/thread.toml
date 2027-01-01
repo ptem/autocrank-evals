@@ -1,0 +1,3 @@
+title = "Minimum outer-root product among non-reciprocal integer polynomials"
+question = "Does every non-reciprocal P in Z[z] with P(0) != 0 satisfy M(P) >= theta_0 (real root of x^3 - x - 1)?"
+mode = "informal"

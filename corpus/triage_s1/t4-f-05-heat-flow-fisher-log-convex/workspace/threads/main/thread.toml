@@ -1,0 +1,3 @@
+title = "Log-convexity of Fisher information under heat diffusion on flat tori"
+question = "Is t -> log I(f_t) always convex along the heat equation on flat d-dimensional tori?"
+mode = "informal"

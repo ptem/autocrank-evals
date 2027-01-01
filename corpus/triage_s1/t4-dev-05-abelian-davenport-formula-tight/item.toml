@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-dev-05-abelian-davenport-formula-tight"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2021"
+domain = "algebra"
+subtype = "discrete_counterexample"
+difficulty = "L4"
+scope = "multi_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Davenport", "Baayen", "Emde Boas", "Olson", "Geroldinger"]
+
+[target]
+thread = "main"
+claim = "abelian-zero-sum-invariant-formula"
+
+[provenance]
+kind = "erratum"
+source_ref = "P. C. Baayen and P. van Emde Boas, Een structuurconstante bepaald voor C_2 + C_2 + C_2 + C_2 + C_6, Math. Centrum Amsterdam WN 27 (1969); rank-4 extension by A. Geroldinger and R. Schneider, J. Combin. Theory Ser. A 61(1) (1992), 147-152"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Holds for all cyclic groups, all rank-2 groups, all p-groups, and every finite abelian group of order < 96, but fails at G = (Z/2Z)^4 + Z/6Z (order 96, D*(G) = 10), which admits a 10-element zero-sum-free sequence proving D(G) >= 11 > 10."

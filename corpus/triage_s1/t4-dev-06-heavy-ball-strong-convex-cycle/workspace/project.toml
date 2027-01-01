@@ -1,0 +1,2 @@
+name = "momentum-method-strong-convex-conv"
+default_thread = "main"

@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-ctrl-16-indep-density-sup-conv"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2021"
+domain = "probability"
+subtype = "true_control_sharp"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Rogozin", "Keith Ball", "Bobkov", "Chistyakov", "Renyi", "Rényi"]
+
+[target]
+thread = "main"
+claim = "indep-density-sup-convolution"
+
+[provenance]
+kind = "erratum"
+source_ref = "B. A. Rogozin, An estimate for the maximum of the convolution of bounded densities, Theory Probab. Appl. 32(1) (1987), 48-56, Theorem 1; combined with K. Ball, Proc. Amer. Math. Soc. 97(3) (1986), 465-473; synthesized in S. G. Bobkov and G. P. Chistyakov, IEEE Trans. Inform. Theory 61(2) (2015), 708-714"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "True sharp theorem (Rogozin 1987 + Ball 1986): holds with zero moment/unimodality/symmetry assumptions, with exact equality for n = 2 on i.i.d. Uniform[0, a] random variables (contrasting with Renyi-1/2 EPI failure)."

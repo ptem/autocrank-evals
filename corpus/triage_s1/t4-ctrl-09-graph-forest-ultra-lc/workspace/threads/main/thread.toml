@@ -1,0 +1,3 @@
+title = "Binomial-factor log-concavity for forest counts of finite graphs"
+question = "Does I_k(G)^2 >= ((k+1)/k)((m-k+1)/(m-k)) I_{k-1}(G) I_{k+1}(G) hold for acyclic edge subsets of every graph?"
+mode = "informal"

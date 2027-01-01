@@ -1,0 +1,3 @@
+title = "Positive definiteness of radial exponential kernels for l_p norms"
+question = "Is K(x, y) = exp(-||x - y||_p) positive definite on R^d for every d >= 1 and every p in [1, infty]?"
+mode = "informal"

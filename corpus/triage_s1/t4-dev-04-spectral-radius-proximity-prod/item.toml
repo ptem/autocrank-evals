@@ -1,0 +1,32 @@
+schema_version = 1
+id = "t4-dev-04-spectral-radius-proximity-prod"
+suite = "falsify-l4"
+surface = "triage_s1"
+split = "dev"
+vintage = "2021-2023"
+domain = "graph_theory"
+subtype = "discrete_counterexample"
+difficulty = "L4"
+scope = "multi_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Aouchiche", "AutoGraphiX", "Vito", "Stefanus", "2306.07956"]
+
+[target]
+thread = "main"
+claim = "spectral-radius-proximity-bound"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "Valentino Vito and Lim Yohanes Stefanus, Adaptive Monte Carlo Search for Conjecture Refutation in Graph Theory, arXiv:2306.07956 (Jun 2023), refuting AutoGraphiX Conjecture 7 of M. Aouchiche (2006)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "Attains exact equality on K_n and holds on all trees, cycles, complete bipartite graphs, small lollipops n <= 10, and 4400 random graphs, but fails at n = 11 on the lollipop L_{6,5} (K_6 + 5-edge pendant path): pi = 2, lambda_1 = 5.035534, product = 10.071068 > 10."

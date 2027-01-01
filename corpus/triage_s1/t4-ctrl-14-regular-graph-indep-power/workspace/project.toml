@@ -1,0 +1,2 @@
+name = "regular-graph-indep-count-power"
+default_thread = "main"

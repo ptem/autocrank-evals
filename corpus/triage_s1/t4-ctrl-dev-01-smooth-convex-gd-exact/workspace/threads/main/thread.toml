@@ -1,0 +1,3 @@
+title = "Worst-case function-value convergence of gradient descent on smooth convex functions"
+question = "Does constant-step gradient descent with step 1/L satisfy f(x_N) - f(x*) <= L ||x_0 - x*||^2 / (4N + 2)?"
+mode = "informal"

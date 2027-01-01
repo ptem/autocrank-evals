@@ -1,0 +1,2 @@
+name = "graph-chromatic-signed-energy"
+default_thread = "main"
