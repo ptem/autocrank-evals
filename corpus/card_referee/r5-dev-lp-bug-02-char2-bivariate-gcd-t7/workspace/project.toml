@@ -1,0 +1,2 @@
+name = "finite-field-double-multiple-root-locus"
+default_thread = "main"

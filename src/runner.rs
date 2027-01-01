@@ -1291,8 +1291,10 @@ pub fn run_single_trial(
     drivers_toml_text: Option<&str>,
 ) -> Result<TrialRecord> {
     let t0 = Instant::now();
+    // Keep the temp dir prefix opaque (never embed `item.id`) so CLI drivers
+    // inspecting `pwd` or `--root` cannot learn bug/control roles or theorem names.
     let tmp = tempfile::Builder::new()
-        .prefix(&format!("ac-eval-{}-t{trial_idx}-", item.id))
+        .prefix(&format!("ac-eval-t{trial_idx}-"))
         .tempdir()?;
 
     let mat = materialize_item(

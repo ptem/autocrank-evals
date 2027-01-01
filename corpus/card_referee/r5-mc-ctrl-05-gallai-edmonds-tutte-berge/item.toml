@@ -1,0 +1,39 @@
+schema_version = 1
+id = "r5-mc-ctrl-05-gallai-edmonds-tutte-berge"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "combinatorics"
+subtype = "valid_control_multicard_with_check"
+role = "control"
+difficulty = "L5"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Gallai", "Edmonds", "Tutte", "Berge", "Lovasz", "Lovász", "Plummer"]
+
+[target]
+thread = "main"
+claim = "graph-matching-number-minimax-formula"
+[[target.run_checks]]
+thread = "main"
+claim = "graph-matching-number-minimax-formula"
+check_id = "check-matching-minimax"
+
+[provenance]
+kind = "erratum"
+source_ref = "T. Gallai (1964); J. Edmonds (1965); L. Lovasz & M. D. Plummer, Matching Theory (1986), Theorem 3.2.1 & Corollary 3.2.2"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS", check_audit = "PASS" }
+explanation = "Valid airtight control: 6-card DAG proving Tutte-Berge from the Gallai-Edmonds tripartition, explicitly handling the empty graph, proving G[C(G)] has a perfect matching via iterative deletion of A(G), matching A(G) into distinct factor-critical components via Hall, and verifying exact arithmetic equality, paired with an exact DP falsification check."

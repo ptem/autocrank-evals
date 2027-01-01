@@ -1,0 +1,3 @@
+title = "Semigroup Spectral and Growth Bounds"
+question = "Determine whether a negative spectral bound s(L) < 0 forces a negative growth bound alpha_0(S) < 0 on a complex Hilbert space."
+mode = "informal"

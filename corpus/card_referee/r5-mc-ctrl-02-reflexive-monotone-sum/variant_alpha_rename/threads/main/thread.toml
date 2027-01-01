@@ -1,0 +1,3 @@
+title = "Monotone Operator Sums in Reflexive Spaces"
+question = "Prove that dom(M) cap int(dom(N)) != empty implies maximal monotonicity of M + N in every reflexive real Banach space."
+mode = "informal"

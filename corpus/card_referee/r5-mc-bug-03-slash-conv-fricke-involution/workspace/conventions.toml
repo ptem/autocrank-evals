@@ -1,0 +1,3 @@
+[symbols.slash_op]
+symbol = "f|_k \\alpha"
+definition = "Algebraic weight-k slash action: for alpha = [[a, b], [c, d]] in GL_2^+(Q), (f|_k alpha)(tau) := (det alpha)^{k - 1} (c tau + d)^{-k} f((a tau + b)/(c tau + d))."

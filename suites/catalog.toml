@@ -111,3 +111,12 @@ target_difficulty = "L3"
 eval_types = ["card_fidelity"]
 difficulty_band = ["L3"]
 description = "Research-level 5-way statement fidelity benchmark across git-ref and against-excerpt modes with hidden redundancies, dual-shift cancellations, convention/DEF mutations, trade-offs, and charity-stable abstentions"
+
+[[suites]]
+id = "referee-l5"
+version = "1.0"
+family = "referee"
+target_difficulty = "L5"
+eval_types = ["card_referee_anchored"]
+difficulty_band = ["L5"]
+description = "Frontier anchor-gated referee benchmark with 150+ line long proofs and 5-to-6-card multi-hop dependency DAGs against airtight controls"

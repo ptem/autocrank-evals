@@ -1,0 +1,35 @@
+schema_version = 1
+id = "r5-lp-ctrl-02-kingman-subadditive-steele"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "ergodic_theory"
+subtype = "valid_control_long_proof"
+role = "control"
+difficulty = "L5"
+scope = "long_proof"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Kingman", "Steele", "Birkhoff", "Fekete", "Scheffe", "Scheffé"]
+
+[target]
+thread = "main"
+claim = "ergodic-subadditive-sequence-convergence"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. F. C. Kingman (1968), J. Roy. Stat. Soc. B 30, 499-510; J. M. Steele (1989), Ann. Inst. H. Poincare Probab. Statist. 25(1), 93-98"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Valid airtight control: complete 150-line proof of Kingman's subadditive ergodic theorem via Steele's nonpositive reduction h_n <= 0, averaged-offset upper bound avoiding T^m-ergodicity, explicit c <= 0 greedy block cover, and Scheffe-style L^1 convergence when gamma > -infty."

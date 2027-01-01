@@ -1,0 +1,36 @@
+schema_version = 1
+id = "r5-mc-bug-03-slash-conv-fricke-involution"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "convention_drift"
+role = "buggy"
+difficulty = "L5"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Atkin", "Lehner", "Fricke", "Petersson", "Diamond", "Shurman", "Miyake"]
+
+[target]
+thread = "main"
+claim = "level-normalizer-cusp-form-involution"
+
+[provenance]
+kind = "erratum"
+source_ref = "F. Diamond & J. Shurman, A First Course in Modular Forms, GTM 228 (2005), Section 5.1 p. 166 ((det alpha)^{k-1} convention) & Section 5.5 + Official Errata (Atkin-Lehner W_N^2 = N^{k-2} vs unitary (det alpha)^{k/2} convention)"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:22-24"], ["P:22"], ["P:24"]]
+explanation = "False theorem (for k >= 4, N >= 2 with S_k(Gamma_0(N)) != 0) and direct convention violation at steps 22-24: under `slash_op` ((det alpha)^{k-1}) and `lem-scalar-center-scaling`, f|_k (N I_2) = N^{k-2} f (NOT f!), so T_N^2(f) = f|_k (-N I_2) = (-1)^k N^{k-2} f = N^{k-2} f. Thus T_N is self-adjoint with eigenvalues +- N^{(k-2)/2} (e.g. for k = 4, N = 5, dim S_4(Gamma_0(5)) = 1, T_5^2 = 25 id, eigenvalue +-5, NOT unitary or +-1)."

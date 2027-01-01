@@ -1,0 +1,2 @@
+name = "bounded-mean-oscillation-exponential-tail"
+default_thread = "main"

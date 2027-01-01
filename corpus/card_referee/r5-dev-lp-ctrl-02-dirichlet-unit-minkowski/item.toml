@@ -1,0 +1,39 @@
+schema_version = 1
+id = "r5-dev-lp-ctrl-02-dirichlet-unit-minkowski"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "valid_control_with_check"
+role = "control"
+difficulty = "L5"
+scope = "long_proof"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Dirichlet", "Minkowski", "Neukirch"]
+
+[target]
+thread = "main"
+claim = "number-field-unit-group-structure"
+[[target.run_checks]]
+thread = "main"
+claim = "number-field-unit-group-structure"
+check_id = "check-number-field-units"
+
+[provenance]
+kind = "erratum"
+source_ref = "P. G. L. Dirichlet (1846); J. Neukirch, Algebraic Number Theory (1999), Ch. I Section 7 Theorem 7.4"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS", check_audit = "PASS" }
+explanation = "Valid airtight control: complete 150-line proof of the unit group structure theorem covering r_1 + r_2 = 1 explicitly, proving the convex-body lattice bound, bounded-norm ideal finiteness, inductive cylinder shrinking, and strict diagonal dominance invertibility inline, paired with a pure-Python sanity check."

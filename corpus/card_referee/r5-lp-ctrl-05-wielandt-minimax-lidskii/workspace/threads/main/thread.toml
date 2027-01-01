@@ -1,0 +1,3 @@
+title = "Hermitian Flag Minimax and Eigenvalue Sums"
+question = "Prove the flag minimax formula for arbitrary k-subset sums of Hermitian eigenvalues and deduce the additive majorization inequality lambda(A + B) - lambda(A) <=_maj lambda(B)."
+mode = "informal"

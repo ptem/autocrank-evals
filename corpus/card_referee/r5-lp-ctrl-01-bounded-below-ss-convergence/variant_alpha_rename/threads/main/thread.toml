@@ -1,0 +1,3 @@
+title = "Regular Complete Spectral Sequence Convergence"
+question = "Prove that a regular spectral sequence associated to an exhaustive, Hausdorff, complete decreasing filtration converges strongly to H^*(D)."
+mode = "informal"

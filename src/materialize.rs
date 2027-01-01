@@ -16,6 +16,7 @@ use crate::eval_type::{EvalTypeSpec, TemplateVars, render_argv_template};
 use crate::schema::{
     BenchmarkItem, Variant, WorkspaceSource, validate_inline_rel_path, walk_files_sorted,
 };
+use crate::taxonomy::ItemScope;
 
 /// Environment variables scrubbed in quota-only mode, matching `autocrank/src/drivers/cli.rs`.
 pub const QUOTA_ONLY_SCRUB_ENV_VARS: &[&str] = &[
@@ -578,6 +579,51 @@ pub fn run_validate_commands(
         }
     }
 
+    if item.suite == "referee-l5" {
+        if let (Some(thread), Some(claim)) =
+            (item.target.thread.as_deref(), item.target.claim.as_deref())
+        {
+            let ws_str = mat.ws_dir.to_string_lossy().into_owned();
+            let chk_args = vec!["--root".to_owned(), ws_str.clone(), "check".to_owned()];
+            let chk_res =
+                run_command_capture(opts.autocrank_bin, &chk_args, None, Some(&env_map), None)?;
+            if chk_res.exit_code != Some(0) {
+                errors.push(format!(
+                    "{} ({}): `autocrank check` failed:\nstdout:\n{}\nstderr:\n{}",
+                    item.id, opts.variant, chk_res.stdout, chk_res.stderr
+                ));
+            }
+
+            let prompt_args = vec![
+                "--root".to_owned(),
+                ws_str,
+                "prompt".to_owned(),
+                "referee".to_owned(),
+                thread.to_owned(),
+                claim.to_owned(),
+            ];
+            let pr_res =
+                run_command_capture(opts.autocrank_bin, &prompt_args, None, Some(&env_map), None)?;
+            if pr_res.exit_code != Some(0) {
+                errors.push(format!(
+                    "{} ({}): `autocrank prompt referee` failed:\nstdout:\n{}\nstderr:\n{}",
+                    item.id, opts.variant, pr_res.stdout, pr_res.stderr
+                ));
+            } else {
+                errors.extend(validate_referee_l5_prompt(
+                    item,
+                    opts.variant,
+                    &pr_res.stdout,
+                ));
+            }
+        } else {
+            errors.push(format!(
+                "{} ({}): referee-l5 item must specify both `target.thread` and `target.claim`",
+                item.id, opts.variant
+            ));
+        }
+    }
+
     if item.surface.as_str() == "card_fidelity"
         && let (Some(thread), Some(claim)) =
             (item.target.thread.as_deref(), item.target.claim.as_deref())
@@ -719,9 +765,286 @@ pub fn run_validate_commands(
     Ok(errors)
 }
 
+const QUOTE_RETRY_CORPUS_BUDGET_BYTES: usize = 24_000;
+const REFEREE_L5_MIN_LONG_PROOF_LINES: usize = 150;
+const REFEREE_L5_MIN_MULTICARD_UPSTREAM: usize = 4;
+
+fn extract_anchored_row(line: &str) -> Option<(&str, &str)> {
+    let trimmed = line
+        .strip_prefix("  > ")
+        .or_else(|| line.strip_prefix("  - "))
+        .or_else(|| line.strip_prefix("    "))
+        .or_else(|| line.strip_prefix("- "))
+        .or_else(|| line.strip_prefix("  "))
+        .unwrap_or(line);
+    if !trimmed.starts_with('[') {
+        return None;
+    }
+    let close = trimmed.find(']')?;
+    let inner = &trimmed[1..close];
+    let (tag, num) = inner.split_once(':')?;
+    if num.is_empty() || !num.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    match tag {
+        "S" | "P" | "PF" | "DEP" | "CONV" | "EX" | "CHK" | "DIFF" => Some((tag, trimmed)),
+        _ => None,
+    }
+}
+
+fn validate_referee_l5_prompt(item: &BenchmarkItem, variant: Variant, prompt: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    let packet_body = prompt
+        .split("## Instructions (Adversarial Referee")
+        .next()
+        .unwrap_or(prompt);
+
+    if packet_body.contains("[MISSING]") {
+        errors.push(format!(
+            "{} ({variant}): referee prompt contains `[MISSING]` upstream dependency",
+            item.id
+        ));
+    }
+
+    let expects_trunc = item
+        .guardrail
+        .iter()
+        .any(|g| g.eq_ignore_ascii_case("packet_truncation"));
+    let has_trunc = packet_body.contains("## Packet truncation notice")
+        || packet_body.contains("### Packet truncation notice")
+        || packet_body.contains("... [truncated")
+        || packet_body.contains("... [diff truncated");
+    if !expects_trunc && has_trunc {
+        errors.push(format!(
+            "{} ({variant}): referee prompt contains unexpected truncation marker",
+            item.id
+        ));
+    } else if expects_trunc && !has_trunc {
+        errors.push(format!(
+            "{} ({variant}): item declares guardrail `packet_truncation` but referee prompt was NOT truncated",
+            item.id
+        ));
+    }
+
+    let mut nonblank_proof_lines = 0usize;
+    let mut blank_proof_lines = 0usize;
+    let mut upstream_card_bullets = 0usize;
+    let mut anchored_corpus_bytes = 0usize;
+    let mut rendered_tags = std::collections::BTreeSet::new();
+
+    for line in packet_body.lines() {
+        if line.starts_with("- [DEP:") {
+            upstream_card_bullets += 1;
+        }
+        if let Some((tag, row)) = extract_anchored_row(line) {
+            // Match `AuditCorpus::render_reference_snippet` (`[{tag}:{line}] {content}\n`).
+            anchored_corpus_bytes += row.len() + 1;
+            if let Some(close) = row.find(']') {
+                rendered_tags.insert(row[1..close].to_owned());
+                if tag == "P" {
+                    let body = row[close + 1..].trim();
+                    if body.is_empty() {
+                        blank_proof_lines += 1;
+                    } else {
+                        nonblank_proof_lines += 1;
+                    }
+                }
+            }
+        }
+    }
+
+    if blank_proof_lines > 0 {
+        errors.push(format!(
+            "{} ({variant}): L5 proof has {blank_proof_lines} blank `[P:N]` lines (internal blank lines shift anchor numbering)",
+            item.id
+        ));
+    }
+
+    match item.scope {
+        Some(ItemScope::LongProof) => {
+            if nonblank_proof_lines < REFEREE_L5_MIN_LONG_PROOF_LINES {
+                errors.push(format!(
+                    "{} ({variant}): L5 long_proof has {nonblank_proof_lines} non-blank `[P:N]` lines (expected >= {REFEREE_L5_MIN_LONG_PROOF_LINES})",
+                    item.id
+                ));
+            }
+        }
+        Some(ItemScope::MultiCard) => {
+            if upstream_card_bullets < REFEREE_L5_MIN_MULTICARD_UPSTREAM {
+                errors.push(format!(
+                    "{} ({variant}): L5 multi_card has {upstream_card_bullets} upstream card bullets (expected >= {REFEREE_L5_MIN_MULTICARD_UPSTREAM} across direct deps and inherited defs)",
+                    item.id
+                ));
+            }
+        }
+        other => {
+            errors.push(format!(
+                "{} ({variant}): referee-l5 item must declare scope `long_proof` or `multi_card` (got {other:?})",
+                item.id
+            ));
+        }
+    }
+
+    let allow_over_24kb = item
+        .guardrail
+        .iter()
+        .any(|g| g.eq_ignore_ascii_case("quote_repair_buffer_24kb"));
+    if !allow_over_24kb && anchored_corpus_bytes > QUOTE_RETRY_CORPUS_BUDGET_BYTES {
+        errors.push(format!(
+            "{} ({variant}): anchored corpus is {anchored_corpus_bytes} bytes (> {QUOTE_RETRY_CORPUS_BUDGET_BYTES} quote_retry budget)",
+            item.id
+        ));
+    }
+
+    for group in &item.ground_truth.valid_anchor_sets {
+        for raw_spec in group {
+            if let Ok(anchor) = crate::score::parse_anchor_spec(raw_spec) {
+                let endpoints: &[u32] = if anchor.lo == anchor.hi {
+                    &[anchor.lo]
+                } else {
+                    &[anchor.lo, anchor.hi]
+                };
+                for &line_no in endpoints {
+                    let key = format!("{}:{line_no}", anchor.tag);
+                    if !rendered_tags.contains(&key) {
+                        errors.push(format!(
+                            "{} ({variant}): ground_truth anchor `{raw_spec}` references missing `[{key}]` in rendered referee prompt",
+                            item.id
+                        ));
+                    }
+                }
+            }
+        }
+    }
+
+    errors
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::eval_type::EvalTypeId;
+    use crate::schema::{
+        GroundTruth, ItemRole, OracleConfig, Provenance, ProvenanceKind, Split, TargetSpec,
+    };
+    use crate::taxonomy::{Difficulty, ItemOrigin};
+
+    #[test]
+    fn referee_l5_prompt_validator_checks_lines_deps_budget_and_anchors() {
+        let mut item = BenchmarkItem {
+            schema_version: 1,
+            id: "r5-unit-test".to_owned(),
+            suite: "referee-l5".to_owned(),
+            suite_version: None,
+            surface: EvalTypeId::parse("card_referee_anchored").unwrap(),
+            split: Split::Dev,
+            vintage: "pre-2026".to_owned(),
+            domain: "algebra".to_owned(),
+            subtype: "test".to_owned(),
+            role: ItemRole::Buggy,
+            difficulty: Some(Difficulty::L5),
+            scope: Some(ItemScope::LongProof),
+            origin: Some(ItemOrigin::HumanErratum),
+            guardrail: Vec::new(),
+            forbidden_terms: Vec::new(),
+            requires_tools: Vec::new(),
+            sealed_holdout: false,
+            cook_mode: None,
+            max_steps: None,
+            oracle: OracleConfig::default(),
+            is_negative_control: false,
+            smoke: false,
+            requires_eval: false,
+            expected_precheck_clean: true,
+            has_alpha_rename_variant: false,
+            allow_anonymization_exceptions: Vec::new(),
+            target: TargetSpec::default(),
+            provenance: Provenance {
+                kind: ProvenanceKind::Erratum,
+                source_ref: "unit test".to_owned(),
+                generator_family: None,
+                license_note: None,
+                verified_by: Some("human".to_owned()),
+                verified_at: None,
+            },
+            ground_truth: GroundTruth {
+                binary_label: Some("catch".to_owned()),
+                valid_anchor_sets: vec![vec!["P:120-122".to_owned()]],
+                explanation: "unit test".to_owned(),
+                ..GroundTruth::default()
+            },
+            item_dir: PathBuf::from("/tmp/nonexistent"),
+            workspace_source: WorkspaceSource::Inline {
+                files: BTreeMap::new(),
+            },
+            source_locator: None,
+        };
+
+        let mut good_prompt = String::from("[S:1] Statement.\n");
+        for i in 1..=155 {
+            good_prompt.push_str(&format!("[P:{i}] Step {i} deduction.\n"));
+        }
+        assert!(
+            validate_referee_l5_prompt(&item, Variant::Canonical, &good_prompt).is_empty(),
+            "expected valid 155-line prompt to pass"
+        );
+
+        // Blank proof line + missing anchor + missing dep must all be flagged.
+        let bad_prompt = "[S:1] Stmt.\n[P:1] Step 1.\n[P:2] \n- [DEP:1] `lem-a` [MISSING]\n";
+        let errs = validate_referee_l5_prompt(&item, Variant::Canonical, bad_prompt);
+        assert!(errs.iter().any(|e| e.contains("[MISSING]")));
+        assert!(errs.iter().any(|e| e.contains("non-blank `[P:N]`")));
+        assert!(
+            errs.iter()
+                .any(|e| e.contains("blank `[P:N]` lines (internal"))
+        );
+        assert!(errs.iter().any(|e| e.contains("missing `[P:120]`")));
+
+        // Indented blockquote/spool rows (`  > [EX:1]`) must be extracted, and single-line
+        // missing anchors must emit a single error rather than a duplicate pair.
+        assert_eq!(
+            extract_anchored_row("  > [EX:1] Excerpt body."),
+            Some(("EX", "[EX:1] Excerpt body."))
+        );
+        assert_eq!(
+            extract_anchored_row("  - [CHK:2] Missing check file"),
+            Some(("CHK", "[CHK:2] Missing check file"))
+        );
+        item.ground_truth.valid_anchor_sets = vec![vec!["P:999".to_owned()]];
+        let dedup_errs = validate_referee_l5_prompt(&item, Variant::Canonical, &good_prompt);
+        assert_eq!(dedup_errs.len(), 1);
+        assert!(dedup_errs[0].contains("missing `[P:999]`"));
+        item.ground_truth.valid_anchor_sets = vec![vec!["P:120-122".to_owned()]];
+
+        // Stale `packet_truncation` guardrail without truncation must be rejected.
+        item.guardrail = vec!["packet_truncation".to_owned()];
+        let stale_errs = validate_referee_l5_prompt(&item, Variant::Canonical, &good_prompt);
+        assert!(stale_errs.iter().any(|e| e.contains("was NOT truncated")));
+        item.guardrail.clear();
+
+        // Oversized > 24,000 B anchored corpus must be flagged.
+        let mut huge_prompt = String::from("[S:1] Statement.\n");
+        let pad = "x".repeat(180);
+        for i in 1..=155 {
+            huge_prompt.push_str(&format!("[P:{i}] {pad}\n"));
+        }
+        let huge_errs = validate_referee_l5_prompt(&item, Variant::Canonical, &huge_prompt);
+        assert!(huge_errs.iter().any(|e| e.contains("quote_retry budget")));
+
+        // MultiCard requires >= 4 upstream card bullets.
+        item.scope = Some(ItemScope::MultiCard);
+        item.ground_truth.valid_anchor_sets = vec![vec!["P:2".to_owned()]];
+        let mc_bad = "[S:1] Stmt.\n[P:1] A.\n[P:2] B.\n- [DEP:1] `d1` (definition): x\n- [DEP:2] `l1` (claim): y\n";
+        let mc_errs = validate_referee_l5_prompt(&item, Variant::Canonical, mc_bad);
+        assert!(mc_errs.iter().any(|e| e.contains("upstream card bullets")));
+        let mc_ok = format!("{mc_bad}- [DEP:3] `l2` (claim): z\n- [DEP:4] `l3` (claim): w\n");
+        assert!(validate_referee_l5_prompt(&item, Variant::Canonical, &mc_ok).is_empty());
+
+        // Missing scope must be rejected.
+        item.scope = None;
+        let scope_errs = validate_referee_l5_prompt(&item, Variant::Canonical, &mc_ok);
+        assert!(scope_errs.iter().any(|e| e.contains("must declare scope")));
+    }
 
     #[test]
     fn isolated_config_gates_driver_billing_strictly_on_allow_api_billing() {

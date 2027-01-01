@@ -1,0 +1,3 @@
+title = "Asymmetric Anisotropic Robin Eigenvalue Bounds"
+question = "Prove that among bounded Lipschitz domains of fixed volume, the reflected support ball minimizes the positive-cone asymmetric anisotropic Robin eigenvalue."
+mode = "informal"

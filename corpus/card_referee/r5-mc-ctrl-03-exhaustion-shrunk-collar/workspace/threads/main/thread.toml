@@ -1,0 +1,3 @@
+title = "Proper Collar Embeddings into Interiors"
+question = "Construct a proper smooth embedding R: M -> Int(M) whose compositions with iota: Int(M) -> M are smoothly homotopic to the identity maps."
+mode = "informal"

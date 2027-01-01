@@ -1,0 +1,3 @@
+title = "Good Reduction via Completed Unramified Fields"
+question = "Prove that an elliptic curve over a complete discrete valuation field with perfect residue field has good reduction whenever its l-power torsion is rational over K^{nr}."
+mode = "informal"

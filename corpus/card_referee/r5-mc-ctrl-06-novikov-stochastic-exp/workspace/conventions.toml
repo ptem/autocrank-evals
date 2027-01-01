@@ -1,0 +1,3 @@
+[symbols.stoch_exp]
+symbol = "\\mathcal{E}(M)_t"
+definition = "Stochastic exponential of a continuous local martingale M with M_0 = 0 and quadratic variation <M>: E(M)_t := exp(M_t - (1/2) <M>_t)."

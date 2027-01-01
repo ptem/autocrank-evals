@@ -1,0 +1,36 @@
+schema_version = 1
+id = "r5-lp-bug-01-unbounded-ss-lim1-omission"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "homological_algebra"
+subtype = "buried_algebraic_error"
+role = "buggy"
+difficulty = "L5"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Boardman", "Cartan", "Eilenberg", "Weibel", "Milnor", "Mittag-Leffler"]
+
+[target]
+thread = "main"
+claim = "complete-filtered-spectral-sequence-convergence"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. M. Boardman (1999), Conditionally convergent spectral sequences, Contemp. Math. 239, 49-84 (Example 0.2 & Theorem 7.1); H. Cartan & S. Eilenberg (1956), Homological Algebra, Ch. XV; C. Weibel (1994), Example 5.5.8 & Theorem 5.5.10"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:121-123"], ["P:121"], ["P:122"], ["P:123"]]
+explanation = "False theorem and buried lim^1 error at lines 117-119 (twin of r5-lp-ctrl-01): in the long exact sequence of lim for 0 -> Z^{n-1}(Q_m) -> Q_m^{n-1} -> B^n(Q_m) -> 0, the connecting map lim Q_m^{n-1} -> lim B^n(Q_m) need NOT be surjective, so lim^1 Q_m^{n-1} = 0 and lim^1 B^n(Q_m) = 0 do NOT imply lim^1 Z^{n-1}(Q_m) = 0 (rather lim^1 Z^{n-1}(Q_m) ~= coker(C^{n-1} -> lim B^n(Q_m)))! Counterexample: C^0 = prod_{k>=1} Z (F^0 = C^0, F^1 = 0), C^1 = prod_{k>=1} Z (F^p = prod_{k>=p} Z for p>=1), d(x)_k = x_k - 2 x_{k+1}. Exhaustive, Hausdorff, and complete, yet E_infty = 0 everywhere while H^1(C) ~= Z_2 / Z != 0 and F^p H^1(C) = H^1(C) for all p >= 0."

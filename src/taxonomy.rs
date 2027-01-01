@@ -495,6 +495,7 @@ mod tests {
             cat.version_for("fidelity-l3"),
             Some(SuiteVersion::new(1, 0))
         );
+        assert_eq!(cat.version_for("referee-l5"), Some(SuiteVersion::new(1, 0)));
 
         let expanded_v1 = cat.expand_suite_filters(&BTreeSet::from(["v1-core".to_owned()]));
         assert_eq!(

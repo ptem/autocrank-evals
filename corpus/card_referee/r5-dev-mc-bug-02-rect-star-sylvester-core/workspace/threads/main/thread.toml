@@ -1,0 +1,3 @@
+title = "Rectangular Conjugate-Transpose Matrix Equations"
+question = "Characterize unique solvability of A X B + C X^* D = E via the full spectrum of its (n+m)x(n+m) block pencil."
+mode = "informal"

@@ -1,0 +1,35 @@
+schema_version = 1
+id = "r5-mc-ctrl-04-neron-ogg-shafarevich-hat"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "arithmetic_geometry"
+subtype = "valid_control_minimal_pair"
+role = "control"
+difficulty = "L5"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Silverman", "Neron", "Néron", "Ogg", "Shafarevich", "Kodaira", "Serre-Tate"]
+
+[target]
+thread = "main"
+claim = "completed-unramified-torsion-good-reduction"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. H. Silverman, The Arithmetic of Elliptic Curves (2nd ed., 2009), Theorem VII.7.1 repaired via completion L = hat(K^{nr}); J.-P. Serre & J. Tate (1968), Ann. of Math. 88, 492-517"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Valid airtight control (minimal-pair twin of r5-mc-bug-05): explicitly passes from incomplete K^{nr} to its completion L = hat(K^{nr}), verifies completeness, residue field k-bar, and minimal-model invariance over O_L, and invokes `lem-finite-component-group-index` legitimately on complete L."

@@ -1,0 +1,36 @@
+schema_version = 1
+id = "r5-lp-bug-03-volterra-resolvent-level-unclosed"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "functional_analysis"
+subtype = "buried_algebraic_error"
+role = "buggy"
+difficulty = "L5"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Liang", "Yang", "JMAA", "Volterra", "Banach-Steinhaus", "Datko"]
+
+[target]
+thread = "main"
+claim = "resolvent-family-growth-bound-attainment"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. Liang & H. Yang, J. Math. Anal. Appl. 468 (2018), 116-127 & Corrigendum, J. Math. Anal. Appl. 506 (2022), 125690 (falsely treating the limsup growth level subspace M_tau as norm-closed)"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:108-110"], ["P:108"], ["P:110"]]
+explanation = "True theorem with buried fatal gap at lines 104-106 (Liang-Yang JMAA 2022 Corrigendum): line 104 illegally swaps limsup_{t -> infty} and lim_{n -> infty} to claim the level subspace M_tau = {x : omega_x(S) <= tau} is norm-closed! Counterexample: on X = L^2([0, infty)), the left-shift semigroup (S(t)f)(s) = f(s + t) has omega_0(S) = 0; every compactly supported f in C_c([0, infty)) has S(t)f = 0 for large t (so omega_f(S) = -infty), hence for EVERY tau < 0, M_tau contains C_c([0, infty)) and is DENSE in X (closure = X != M_tau, since f(s) = (1+s)^{-1} has omega_f(S) = 0 > tau)! The valid proof avoids M_tau and writes X \\ G = bigcup_{k, m >= 1} E(omega_0 - 1/k, m) using the genuinely closed sets E(alpha, m) of line 68."

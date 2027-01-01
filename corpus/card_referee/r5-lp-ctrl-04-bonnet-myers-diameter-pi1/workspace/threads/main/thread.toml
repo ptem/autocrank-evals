@@ -1,0 +1,3 @@
+title = "Positive Ricci Curvature Diameter and Fundamental Group"
+question = "Prove that a complete connected n-manifold (n >= 2) with Ric(v, v) >= ((n - 1)/r^2) g(v, v) has diameter <= pi r, is compact, and has finite fundamental group."
+mode = "informal"

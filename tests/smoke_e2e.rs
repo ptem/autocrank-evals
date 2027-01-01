@@ -1572,3 +1572,227 @@ explanation = "e2e test"
         String::from_utf8_lossy(&ok.stderr)
     );
 }
+
+#[test]
+fn referee_l5_validator_enforces_lines_blank_lines_and_multicard_deps_e2e() {
+    let Some(autocrank_bin) = locate_autocrank_bin() else {
+        eprintln!("skipping real-binary referee-l5 E2E test: AUTOCRANK_BIN not present");
+        return;
+    };
+
+    let evals_bin = Path::new(env!("CARGO_BIN_EXE_autocrank-evals"));
+    let tmp = tempfile::Builder::new()
+        .prefix("ac-evals-r5-e2e-")
+        .tempdir()
+        .expect("tempdir");
+    let corpus_dir = tmp.path().join("corpus");
+
+    let item_dir = corpus_dir.join("card_referee").join("r5-e2e-lp");
+    let ws = item_dir.join("workspace");
+    fs::create_dir_all(ws.join("threads/main/cards")).unwrap();
+    fs::write(
+        ws.join("project.toml"),
+        "name = \"r5-e2e-lp\"\ndefault_thread = \"main\"\n",
+    )
+    .unwrap();
+    fs::write(
+        ws.join("threads/main/thread.toml"),
+        "title = \"Long Proof Check\"\nquestion = \"Verify L5 long proof.\"\nmode = \"informal\"\n",
+    )
+    .unwrap();
+    fs::write(
+        item_dir.join("item.toml"),
+        r#"
+schema_version = 1
+id = "r5-e2e-lp"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "e2e_test"
+role = "buggy"
+difficulty = "L5"
+scope = "long_proof"
+origin = "human_erratum"
+
+[target]
+thread = "main"
+claim = "claim-lp"
+
+[provenance]
+kind = "erratum"
+source_ref = "e2e test"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL"]
+valid_anchor_sets = [["P:120"]]
+explanation = "e2e test"
+"#,
+    )
+    .unwrap();
+
+    // 1. Short (< 150 lines) long_proof must FAIL validate.
+    let short_proof = (1..=40)
+        .map(|i| format!("{i}. Elementary algebra step {i}."))
+        .collect::<Vec<_>>()
+        .join("\n");
+    fs::write(
+        ws.join("threads/main/cards/claim-lp.md"),
+        format!("+++\ntitle = \"Claim LP\"\nkind = \"claim\"\n+++\n\n## Statement\n\nFor all $x$, $x = x$.\n\n## Proof\n\n{short_proof}\n"),
+    )
+    .unwrap();
+    let short_res = Command::new(evals_bin)
+        .args([
+            "validate",
+            &corpus_dir.to_string_lossy(),
+            "--autocrank-bin",
+            &autocrank_bin.to_string_lossy(),
+        ])
+        .output()
+        .expect("validate short r5");
+    assert!(!short_res.status.success());
+    let short_out = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&short_res.stdout),
+        String::from_utf8_lossy(&short_res.stderr)
+    );
+    assert!(
+        short_out.contains("expected >= 150"),
+        "expected >=150 error:\n{short_out}"
+    );
+    assert!(
+        short_out.contains("missing `[P:120]`"),
+        "expected missing anchor error:\n{short_out}"
+    );
+
+    // 2. 150 lines with an internal blank line must FAIL validate.
+    let mut blank_proof = (1..=75)
+        .map(|i| format!("{i}. Elementary algebra step {i}."))
+        .collect::<Vec<_>>()
+        .join("\n");
+    blank_proof.push_str("\n\n");
+    blank_proof.push_str(
+        &(76..=150)
+            .map(|i| format!("{i}. Elementary algebra step {i}."))
+            .collect::<Vec<_>>()
+            .join("\n"),
+    );
+    fs::write(
+        ws.join("threads/main/cards/claim-lp.md"),
+        format!("+++\ntitle = \"Claim LP\"\nkind = \"claim\"\n+++\n\n## Statement\n\nFor all $x$, $x = x$.\n\n## Proof\n\n{blank_proof}\n"),
+    )
+    .unwrap();
+    let blank_res = Command::new(evals_bin)
+        .args([
+            "validate",
+            &corpus_dir.to_string_lossy(),
+            "--autocrank-bin",
+            &autocrank_bin.to_string_lossy(),
+        ])
+        .output()
+        .expect("validate blank-line r5");
+    assert!(!blank_res.status.success());
+    let blank_out = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&blank_res.stdout),
+        String::from_utf8_lossy(&blank_res.stderr)
+    );
+    assert!(
+        blank_out.contains("blank `[P:N]` lines (internal"),
+        "expected blank-line error:\n{blank_out}"
+    );
+
+    // 3. Clean 150-line long_proof + 5-card multi_card with 2-hop inherited definition must PASS.
+    let clean_proof = (1..=150)
+        .map(|i| format!("{i}. Elementary algebra step {i}."))
+        .collect::<Vec<_>>()
+        .join("\n");
+    fs::write(
+        ws.join("threads/main/cards/claim-lp.md"),
+        format!("+++\ntitle = \"Claim LP\"\nkind = \"claim\"\n+++\n\n## Statement\n\nFor all $x$, $x = x$.\n\n## Proof\n\n{clean_proof}\n"),
+    )
+    .unwrap();
+
+    let mc_dir = corpus_dir.join("card_referee").join("r5-e2e-mc");
+    let mc_ws = mc_dir.join("workspace");
+    fs::create_dir_all(mc_ws.join("threads/main/cards")).unwrap();
+    fs::write(
+        mc_ws.join("project.toml"),
+        "name = \"r5-e2e-mc\"\ndefault_thread = \"main\"\n",
+    )
+    .unwrap();
+    fs::write(
+        mc_ws.join("threads/main/thread.toml"),
+        "title = \"Multi Card Check\"\nquestion = \"Verify L5 multi card.\"\nmode = \"informal\"\n",
+    )
+    .unwrap();
+    fs::write(
+        mc_ws.join("threads/main/cards/def-base.md"),
+        "+++\ntitle = \"Base Def\"\nkind = \"definition\"\n+++\n\n## Statement\n\nBase definition.\n",
+    )
+    .unwrap();
+    for idx in 1..=3 {
+        fs::write(
+            mc_ws.join(format!("threads/main/cards/lem-{idx}.md")),
+            format!(
+                "+++\ntitle = \"Lemma {idx}\"\nkind = \"claim\"\ndeps = [\"def-base\"]\n+++\n\n## Statement\n\nLemma {idx} holds.\n"
+            ),
+        )
+        .unwrap();
+    }
+    fs::write(
+        mc_ws.join("threads/main/cards/claim-mc.md"),
+        "+++\ntitle = \"Claim MC\"\nkind = \"claim\"\ndeps = [\"lem-1\", \"lem-2\", \"lem-3\"]\n+++\n\n## Statement\n\nEvery ring element satisfies the combined claim stated above.\n\n## Proof\n\n1. Apply `lem-1`, `lem-2`, and `lem-3` together with `def-base` to establish the combined claim.\n",
+    )
+    .unwrap();
+    fs::write(
+        mc_dir.join("item.toml"),
+        r#"
+schema_version = 1
+id = "r5-e2e-mc"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "e2e_test"
+role = "control"
+difficulty = "L5"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+
+[target]
+thread = "main"
+claim = "claim-mc"
+
+[provenance]
+kind = "erratum"
+source_ref = "e2e test"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "e2e test"
+"#,
+    )
+    .unwrap();
+
+    let ok_res = Command::new(evals_bin)
+        .args([
+            "validate",
+            &corpus_dir.to_string_lossy(),
+            "--autocrank-bin",
+            &autocrank_bin.to_string_lossy(),
+        ])
+        .output()
+        .expect("validate clean r5");
+    assert!(
+        ok_res.status.success(),
+        "expected clean referee-l5 fixtures to pass validate:\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&ok_res.stdout),
+        String::from_utf8_lossy(&ok_res.stderr)
+    );
+}

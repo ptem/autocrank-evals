@@ -1,0 +1,36 @@
+schema_version = 1
+id = "r5-dev-mc-bug-01-abelian-hasse-norm-sylow"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "subtle_missing_hypothesis"
+role = "buggy"
+difficulty = "L5"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Hasse", "Tate cohomology", "Serre", "Cassels", "Frohlich", "Fröhlich", "biquadratic"]
+
+[target]
+thread = "main"
+claim = "abelian-extension-local-global-norm"
+
+[provenance]
+kind = "erratum"
+source_ref = "H. Hasse (1931), Nachr. Ges. Wiss. Gottingen, 64-69; J. Tate (1967), Global Class Field Theory, in Cassels & Frohlich Algebraic Number Theory, Ch. VII Section 11.4 p. 198 & Ex. 5 (counterexample Q(sqrt(13), sqrt(17))/Q where G_2 = C_2 x C_2 is non-cyclic)"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:18-19"], ["P:18"], ["P:19"]]
+explanation = "False theorem and cross-card hypothesis violation at steps 18-19: `lem-sylow-primary-reduction` reduces abelian G to its abelian Sylow p-subgroups G_p, which need NOT be cyclic (e.g. G_2 = C_2 x C_2 for L = Q(sqrt(13), sqrt(17))/Q). Step 18 invokes `lem-cyclic-cohomology-periodicity` (requiring cyclic H) on non-cyclic G_p. In Q(sqrt(13), sqrt(17))/Q, 5^2 = 25 is a local norm at all places yet not a global norm."

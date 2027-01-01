@@ -1,0 +1,35 @@
+schema_version = 1
+id = "r5-lp-ctrl-03-john-nirenberg-bmo-tail"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "harmonic_analysis"
+subtype = "valid_control_long_proof"
+role = "control"
+difficulty = "L5"
+scope = "long_proof"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["John", "Nirenberg", "Grafakos", "Calderon", "Calderón", "Zygmund", "BMO"]
+
+[target]
+thread = "main"
+claim = "bounded-mean-oscillation-exponential-tail"
+
+[provenance]
+kind = "erratum"
+source_ref = "F. John & L. Nirenberg (1961), Comm. Pure Appl. Math. 14, 415-426; L. Grafakos, Modern Fourier Analysis (3rd ed., 2014), Theorem 3.1.6"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Valid airtight control: complete 152-line proof of the John-Nirenberg exponential tail bound with exact optimal stopping height alpha = e, inline dyadic weak-(1,1) Lebesgue differentiation proof, and exact constant e * exp(-lambda / (2^n e ||f||_*))."

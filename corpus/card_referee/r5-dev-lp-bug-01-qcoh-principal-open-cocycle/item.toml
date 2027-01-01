@@ -1,0 +1,36 @@
+schema_version = 1
+id = "r5-dev-lp-bug-01-qcoh-principal-open-cocycle"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "algebraic_geometry"
+subtype = "buried_algebraic_error"
+role = "buggy"
+difficulty = "L5"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Stacks", "01PW", "Grothendieck", "Hartshorne"]
+
+[target]
+thread = "main"
+claim = "principal-open-sections-qcqs"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "The Stacks Project Tag 01PW (Lemma 28.18.2, Sections over principal opens): historical commit fixing the missing trivializing-section cocycle factor g_{ij}^{e_0} when gluing raw module lifts across double overlaps"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:105-116"], ["P:105"], ["P:112"], ["P:116"]]
+explanation = "True statement with buried non-local gluing bug in Stage 4 (lines 105-116 vs lines 8-11): on V_{ijk} subset U_i cap U_j, f_j = g_{ij} f_i (line 11), so a_{ijk} / f_i^{e_0} = b_{ijk} / f_j^{e_0} implies b_{ijk} = g_{ij}^{e_0} a_{ijk} (NOT a_{ijk} = b_{ijk}) in the localization. Comparing raw module sections a_{ijk} - b_{ijk} (line 101) and asserting alpha(f_i)^N a_{ijk} = beta(f_j)^N b_{ijk} (line 108) and w_i = w_j from u~_i = u~_j (line 112, ignoring q_i^{e_0+N} = g_{ij}^{e_0+N} q_j^{e_0+N}) all fail whenever L is nontrivial."

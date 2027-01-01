@@ -1,0 +1,35 @@
+schema_version = 1
+id = "r5-mc-ctrl-02-reflexive-monotone-sum"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "optimization"
+subtype = "valid_control_minimal_pair"
+role = "control"
+difficulty = "L5"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Rockafellar", "Fitzpatrick", "Attouch", "Brezis", "Brézis", "Simons", "Zalinescu"]
+
+[target]
+thread = "main"
+claim = "reflexive-banach-monotone-sum-maximality"
+
+[provenance]
+kind = "erratum"
+source_ref = "R. T. Rockafellar (1970), Trans. Amer. Math. Soc. 149, 75-88; S. Simons & C. Zalinescu (2005), J. Nonlinear Convex Anal. 6, 1-22"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Valid airtight control (minimal-pair twin of r5-mc-bug-02): assumes reflexive X = X^{**}, verifies the closed-subspace domain qualification and properness of h, checks every hypothesis of `lem-reflexive-duality-maximality`, and concludes A + B is maximally monotone."

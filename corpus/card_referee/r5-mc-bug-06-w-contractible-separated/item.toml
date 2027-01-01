@@ -1,0 +1,36 @@
+schema_version = 1
+id = "r5-mc-bug-06-w-contractible-separated"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "subtle_proof_gap"
+role = "buggy"
+difficulty = "L5"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Stacks", "0986", "de Jong", "Bhatt", "Scholze", "pro-etale", "61.11.6"]
+
+[target]
+thread = "main"
+claim = "finite-algebra-over-w-contractible-ring"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "The Stacks Project Tag 0986 (Lemma 61.11.6), Reader Comments #5952 & #6136 and proof-fixing commit by J. de Jong (April 30, 2021): separatedness does not force unique closed specialization over a non-henselian w-local base"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:22-24"], ["P:22"], ["P:23"], ["P:24"], ["P:23-24"]]
+explanation = "True statement with broken proof (steps 22-24): separatedness (`lem-separated-valuative-uniqueness`) only enforces uniqueness for a FIXED valuation ring map Spec R -> X, whereas y ~> y_1 and y ~> y_2 come from DIFFERENT valuation rings (or different maps Spec R_1 -> X and Spec R_2 -> X). Counterexample to steps 22-24: A = Z_{(5)} -> B = Z_{(5)}[i] is finite and separated over the w-local (local!) ring A, yet (0) in Spec B specializes to TWO distinct closed points (2+i) and (2-i) over (5)! The valid proof must use `lem-w-contractible-local-strictly-henselian` to split B tensor_A A_{x_0} = prod B_i into local factors, so the prime y lies in a unique factor B_i and hence has a unique maximal ideal above it."

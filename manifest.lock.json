@@ -1501,6 +1501,198 @@
       "rel_dir": "slot_proof/ms-sp-dev-04-minkowski-sum-defect",
       "sha256": "bbe82c18145530f781e81f3ebc1f56740ea3d9065f4ee18d0ca63ecfb896335a"
     },
+    "r5-dev-lp-bug-01-qcoh-principal-open-cocycle": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/r5-dev-lp-bug-01-qcoh-principal-open-cocycle",
+      "sha256": "2e8961b4252a2bdb15f7a25be60fe5fae7361c3cf04a210ba72572046ce78254"
+    },
+    "r5-dev-lp-bug-02-char2-bivariate-gcd-t7": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/r5-dev-lp-bug-02-char2-bivariate-gcd-t7",
+      "sha256": "aaeec5dc32a26a08e822acbd46eec6c5683b8855d6e2dc44156bd02b20b5c41a"
+    },
+    "r5-dev-lp-ctrl-01-hille-yosida-contraction": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/r5-dev-lp-ctrl-01-hille-yosida-contraction",
+      "sha256": "6afcfdb50690390184b06a58205f2d852148cdc4029009d892db3a488968caa4"
+    },
+    "r5-dev-lp-ctrl-02-dirichlet-unit-minkowski": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/r5-dev-lp-ctrl-02-dirichlet-unit-minkowski",
+      "sha256": "1065a57bfbf801c44aba53730f5cc225fdf95e44e4d9aee775928d070d3b04b3"
+    },
+    "r5-dev-mc-bug-01-abelian-hasse-norm-sylow": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/r5-dev-mc-bug-01-abelian-hasse-norm-sylow",
+      "sha256": "bb50e8bbf607d2f05dc7ee1d3569415e58e9d1404fdcd6f22b6746bb23c7f7a0"
+    },
+    "r5-dev-mc-bug-02-rect-star-sylvester-core": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/r5-dev-mc-bug-02-rect-star-sylvester-core",
+      "sha256": "e0ee3c791c96da2a16271549fb59acf1f82bd4723e912b603448a3957a67b469"
+    },
+    "r5-dev-mc-ctrl-01-principal-bundle-bianchi": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/r5-dev-mc-ctrl-01-principal-bundle-bianchi",
+      "sha256": "57e720be88b420a5cef5dbbac959ba4730d40655531c0e731e400b711b54120d"
+    },
+    "r5-dev-mc-ctrl-02-schur-horn-givens": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/r5-dev-mc-ctrl-02-schur-horn-givens",
+      "sha256": "69eae34568dac69efc887d678e4d59d4a7948017f916359839812c29ceef0f69"
+    },
+    "r5-lp-bug-01-unbounded-ss-lim1-omission": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-lp-bug-01-unbounded-ss-lim1-omission",
+      "sha256": "da7a7c1000a1c3c9c5f783bda70550ab2139cd4e950759c904c519f1d779faeb"
+    },
+    "r5-lp-bug-02-anisotropic-robin-rearrangement": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-lp-bug-02-anisotropic-robin-rearrangement",
+      "sha256": "b9db9507db439004d859abd5cd6565358fb993f2b343d00f96bbe7a5b21e3979"
+    },
+    "r5-lp-bug-03-volterra-resolvent-level-unclosed": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-lp-bug-03-volterra-resolvent-level-unclosed",
+      "sha256": "f1999cc2dbac80220331ae782c48acfd778f98b19c34ea12f2ded38fb2b502e2"
+    },
+    "r5-lp-bug-04-ising-ursell-constrained-sum": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-lp-bug-04-ising-ursell-constrained-sum",
+      "sha256": "ef886ca0e30ce665a1187434d6e1be135f7b76075deed83620b74f2ac9b14e27"
+    },
+    "r5-lp-bug-05-farey-tent-origin-equidist": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-lp-bug-05-farey-tent-origin-equidist",
+      "sha256": "dcf2bc8adb6424ae116c259a84e760787fdbd644d0cd1fb062671ff6732b4a30"
+    },
+    "r5-lp-bug-06-conformal-geodesic-heart-cont": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-lp-bug-06-conformal-geodesic-heart-cont",
+      "sha256": "e5e86ffa896f94a4edea68a81a762332aca27f443187c1955aa6300206cd4722"
+    },
+    "r5-lp-ctrl-01-bounded-below-ss-convergence": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-lp-ctrl-01-bounded-below-ss-convergence",
+      "sha256": "f7425d4b538f13ded37361d02aa88960ad7c8d6c24d99dc2201715532a90007a"
+    },
+    "r5-lp-ctrl-02-kingman-subadditive-steele": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-lp-ctrl-02-kingman-subadditive-steele",
+      "sha256": "515586f7cc411bf21ddbff8ba531bcc76b9bb65e57a876e0ba2b42a3b02e3f3e"
+    },
+    "r5-lp-ctrl-03-john-nirenberg-bmo-tail": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-lp-ctrl-03-john-nirenberg-bmo-tail",
+      "sha256": "b714d34a0176a7f05ec67a71e835c0d4e17870ae7613612af31f462b999831c4"
+    },
+    "r5-lp-ctrl-04-bonnet-myers-diameter-pi1": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-lp-ctrl-04-bonnet-myers-diameter-pi1",
+      "sha256": "16cc1eccb6ef1d09636fa3db6da4dbf385521a2096c4e2799bbd119ef50d9e64"
+    },
+    "r5-lp-ctrl-05-wielandt-minimax-lidskii": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-lp-ctrl-05-wielandt-minimax-lidskii",
+      "sha256": "9ee4db0656796b745b40072cbdfe0f3a5a0da03bc47127ff48991d4c13e8580a"
+    },
+    "r5-lp-ctrl-06-lindeberg-swap-clt-array": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-lp-ctrl-06-lindeberg-swap-clt-array",
+      "sha256": "f446edd47c554f6a780fb769ff6da006f467b502a119437bffbf6d0962b4c1ab"
+    },
+    "r5-mc-bug-01-semigroup-spectral-growth": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-mc-bug-01-semigroup-spectral-growth",
+      "sha256": "3fbe6f7e2d8b518d2a7b34d1e728a0116c21d56b6236d1485b95f07a0ec79e4b"
+    },
+    "r5-mc-bug-02-nonreflexive-monotone-sum": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-mc-bug-02-nonreflexive-monotone-sum",
+      "sha256": "eccc841e7c6396467ef971109792c11726f6ad977c198d0880bb8be41f14eeca"
+    },
+    "r5-mc-bug-03-slash-conv-fricke-involution": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-mc-bug-03-slash-conv-fricke-involution",
+      "sha256": "0350332902959134c8572f6fa19245715cad31134f10078ae44531712a6bf3b1"
+    },
+    "r5-mc-bug-04-collar-regular-domain": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-mc-bug-04-collar-regular-domain",
+      "sha256": "4efbc3ada09182b4c6d42c85a4cfdaacc3a752b065589f79814d7bd85daf30b2"
+    },
+    "r5-mc-bug-05-neron-ogg-shafarevich-knr": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-mc-bug-05-neron-ogg-shafarevich-knr",
+      "sha256": "dcc3721a9b6054ec252387a5ada2498de51c111c531c51513420de9963cf4733"
+    },
+    "r5-mc-bug-06-w-contractible-separated": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-mc-bug-06-w-contractible-separated",
+      "sha256": "50c5fd82e5d1b9d2c981fb1a765ddd6470c061c54682c6c111c04f4cfb0715ef"
+    },
+    "r5-mc-ctrl-01-gearhart-pruss-hilbert": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-mc-ctrl-01-gearhart-pruss-hilbert",
+      "sha256": "e8591b5b1632976aafa17de70bcd5437b6608dfbdb5dd3a681bd0943a5ea082b"
+    },
+    "r5-mc-ctrl-02-reflexive-monotone-sum": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-mc-ctrl-02-reflexive-monotone-sum",
+      "sha256": "b1887f78f4b461f7da4c6c852e30575d10ef935c89d2a950ce43f0e8f22606b0"
+    },
+    "r5-mc-ctrl-03-exhaustion-shrunk-collar": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-mc-ctrl-03-exhaustion-shrunk-collar",
+      "sha256": "08cfdad10faf0e8d329264ee7318c40d9fbcbcc9b00bd5c9cd7f3b8868f16b72"
+    },
+    "r5-mc-ctrl-04-neron-ogg-shafarevich-hat": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-mc-ctrl-04-neron-ogg-shafarevich-hat",
+      "sha256": "04b64165a0e40c053515c6c86a010d80613909fb938bf2aadb14dbe689888962"
+    },
+    "r5-mc-ctrl-05-gallai-edmonds-tutte-berge": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-mc-ctrl-05-gallai-edmonds-tutte-berge",
+      "sha256": "983908dae90328c01ea9fce4b553cb629d0a5b00e795d6494c71bbf966071346"
+    },
+    "r5-mc-ctrl-06-novikov-stochastic-exp": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r5-mc-ctrl-06-novikov-stochastic-exp",
+      "sha256": "f8b3ab4fdec2524cf77437722efa1b44a6c573fbe945a8c18684570d8464e63e"
+    },
     "ref-01-l1-linfty-duality-nonsemifinite": {
       "surface": "card_referee",
       "split": "holdout",
@@ -2512,6 +2704,7 @@
     "manuscript-l3": "1.0",
     "referee-l2": "1.1",
     "referee-l3": "1.1",
-    "referee-l4": "1.0"
+    "referee-l4": "1.0",
+    "referee-l5": "1.0"
   }
 }

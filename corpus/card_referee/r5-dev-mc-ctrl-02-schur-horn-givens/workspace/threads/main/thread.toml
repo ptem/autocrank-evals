@@ -1,0 +1,3 @@
+title = "Prescribed Spectrum and Diagonal Realization"
+question = "Prove that every real vector majorized by a target spectrum occurs as the diagonal of a real symmetric matrix with that spectrum."
+mode = "informal"

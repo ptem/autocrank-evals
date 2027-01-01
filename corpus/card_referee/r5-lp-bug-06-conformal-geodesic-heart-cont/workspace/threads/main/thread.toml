@@ -1,0 +1,3 @@
+title = "Exit-Time Continuity Under Weak Boundary Convexity"
+question = "Determine whether weak outward boundary curvature (X^2 rho >= 0 at tangencies) and absence of boundary orbit intervals force continuity of the first-exit time T on Omega."
+mode = "informal"

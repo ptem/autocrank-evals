@@ -1,0 +1,35 @@
+schema_version = 1
+id = "r5-lp-ctrl-04-bonnet-myers-diameter-pi1"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "differential_geometry"
+subtype = "valid_control_long_proof"
+role = "control"
+difficulty = "L5"
+scope = "long_proof"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Bonnet", "Myers", "Hopf-Rinow", "John Lee", "GTM 176", "do Carmo"]
+
+[target]
+thread = "main"
+claim = "ricci-lower-bound-diameter-fundamental-group"
+
+[provenance]
+kind = "erratum"
+source_ref = "S. B. Myers (1941), Duke Math. J. 8, 401-404; J. M. Lee, Introduction to Riemannian Manifolds (2nd ed., 2018), GTM 176, Theorem 11.7 & Corollary 11.8"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Valid airtight control: complete 150-line proof with pinned curvature sign verified on S^2, full coordinate derivation of the second variation of energy, parallel orthonormal frame test variations, and explicit proof of geodesic completeness of the universal Riemannian covering manifold."

@@ -1,0 +1,36 @@
+schema_version = 1
+id = "r5-lp-bug-06-conformal-geodesic-heart-cont"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "2026+"
+domain = "differential_geometry"
+subtype = "buried_algebraic_error"
+role = "buggy"
+difficulty = "L5"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Cameron", "Dunajski", "Tod", "2205.07978", "2601.21201", "conformal geodesic", "heart"]
+
+[target]
+thread = "main"
+claim = "weakly-convex-boundary-exit-time-continuity"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "P. Cameron, M. Dunajski & K. P. Tod, Conformal geodesics cannot spiral (arXiv:2205.07978) & Erratum arXiv:2601.21201 (Jan 2026): smooth (non-strict / higher-order degenerate) grazing tangency causes discontinuous downward jump in exit time/radius"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:116-118"], ["P:116"], ["P:118"]]
+explanation = "False theorem and buried calculus/geometry bug at lines 112-114 (inspired by Cameron-Dunajski-Tod Erratum arXiv:2601.21201): f'(0) = 0 and f''(0) = 0 (>= 0!) does NOT forbid a strict local maximum of f! Counterexample: f(s) = -s^4 (or C^infty flat -exp(-1/s^2)) has f(0) = 0, f(s) < 0 for all s != 0, unique critical point s = 0 with f'(0) = 0 and f''(0) = 0 >= 0 (so hypothesis (ii) holds at EVERY tangency!), and zero boundary orbit intervals! Closing z > -x^4 into a smooth bounded domain Omega in R^2 with X = partial_x (and right boundary x = 1) gives T(-1/2, 0) = 3/2 (grazes (0, 0) internally and re-enters Omega), whereas T(-1/2, -eps) = 1/2 - eps^{1/4} -> 1/2 < 3/2 as eps -> 0^+, refuting continuity of T!"

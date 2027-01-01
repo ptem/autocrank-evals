@@ -1,0 +1,3 @@
+title = "Unramified Torsion and Good Reduction"
+question = "Prove that an elliptic curve over a complete discrete valuation field with perfect residue field has good reduction whenever its l-power torsion is defined over the maximal unramified extension."
+mode = "informal"

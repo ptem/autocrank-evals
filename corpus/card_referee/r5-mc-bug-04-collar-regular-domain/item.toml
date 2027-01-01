@@ -1,0 +1,36 @@
+schema_version = 1
+id = "r5-mc-bug-04-collar-regular-domain"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "differential_topology"
+subtype = "subtle_proof_gap"
+role = "buggy"
+difficulty = "L5"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["John Lee", "Smooth Manifolds", "Theorem 9.26", "GTM 218"]
+
+[target]
+thread = "main"
+claim = "manifold-boundary-interior-proper-embedding"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. M. Lee, Introduction to Smooth Manifolds (2nd ed., 2013), GTM 218, Theorem 9.26 (p. 223) & Official Errata (unshrunk collar E_0([0, a] x dM) need not be closed in M when dM is noncompact; must shrink E_0 using an exhaustion function)"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:10-25"], ["P:10"], ["P:11"], ["P:25"]]
+explanation = "True statement with broken proof (steps 10-11, 18, 25; minimal-pair twin of r5-mc-ctrl-03): when dM is noncompact, being closed in U_0 = E_0([0, 1) x dM) does NOT imply E_0([0, a] x dM) is closed in M! Counterexample: M = R^2 \\ bigcup_n D_n where D_n are disjoint open disks accumulating only at infinity along distinct rays from 0; on each circle dD_n, attach a thin annular collar with a long disjoint spoke along its ray reaching within 1/n of 0. Then E_0(a, x_n) -> 0 in Int(M) \\ U_0, so K_0 is NOT closed in M and E_0|_{[0, b] x dM} is NOT proper, breaking smoothness of H (step 18) and `lem-proper-slice-regular-domain` (step 25, which also cites properness on [0, a] rather than the required [0, b])."

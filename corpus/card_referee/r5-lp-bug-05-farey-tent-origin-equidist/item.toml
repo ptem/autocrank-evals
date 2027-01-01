@@ -1,0 +1,40 @@
+schema_version = 1
+id = "r5-lp-bug-05-farey-tent-origin-equidist"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "2026+"
+domain = "ergodic_theory"
+subtype = "degenerate_check_trap"
+role = "buggy"
+difficulty = "L5"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Dajani", "Kraaikamp", "Sanderson", "Farey", "MCOM", "4178", "Portmanteau", "Hopf"]
+
+[target]
+thread = "main"
+claim = "piecewise-fractional-map-fattening-continuity"
+[[target.run_checks]]
+thread = "main"
+claim = "piecewise-fractional-map-fattening-continuity"
+check_id = "check-fattening-continuity"
+
+[provenance]
+kind = "erratum"
+source_ref = "K. Dajani, C. Kraaikamp & S. Sanderson, Math. Comp. 94 (2025) & Corrigendum (2026, DOI 10.1090/MCOM/4178): epsilon-fattening continuity and vague upper semicontinuity fail at the infinite-measure pole (0, 0) when (0, 0) lies in closure(A)"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL", check_audit = "FAIL" }
+valid_anchor_sets = [["P:88-99"], ["P:88"], ["P:89"], ["P:98"], ["P:99"]]
+explanation = "False theorem (both (i) and (ii) fail!) and buried measure-theory + vague-convergence bugs at lines 84-86 and 94-95 (P:88-90, P:98-99): continuity from above for decreasing sets E_k requires mu(E_{k_0}) < infty for SOME k_0 (NOT merely mu(cap E_k) < infty!). Counterexample: A = {(x, y) in (0, 1)^2 : y <= x^2} has mu(A) = int_0^1 (1 + x - x^2)^{-1} dx ~= 0.8608 < infty and mu(partial A cap Omega) = 0, yet (0, 0) lies in closure(A), so EVERY A^eps contains the quarter-disk B((0, 0), eps) cap Omega, forcing mu(A^eps) = +infty for ALL eps > 0! Moreover, mu_n := mu + 10 delta_{(1/n, 1/n^2)} converges vaguely to mu on C_c(Omega) (since (1/n, 1/n^2) leaves every compact K subset Omega), yet mu_n(A) = mu(A) + 10 for all n, refuting (ii) and lines 94-95. The naive falsification check tests only rectangles inside [0.05, 0.95]^2 bounded away from (0, 0)."

@@ -1,0 +1,2 @@
+name = "ferromagnetic-four-point-cumulant-bounds"
+default_thread = "main"

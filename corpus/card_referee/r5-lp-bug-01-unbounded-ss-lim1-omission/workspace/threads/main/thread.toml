@@ -1,0 +1,3 @@
+title = "Complete Filtered Spectral Sequence Convergence"
+question = "Determine whether an exhaustive, Hausdorff, complete decreasing filtration on a cochain complex always yields strong convergence of its spectral sequence."
+mode = "informal"

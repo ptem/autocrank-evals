@@ -1,0 +1,3 @@
+title = "Exponential Tail of Bounded Mean Oscillation"
+question = "Prove the uniform exponential tail inequality for functions of bounded mean oscillation on axes-parallel cubes in R^n."
+mode = "informal"

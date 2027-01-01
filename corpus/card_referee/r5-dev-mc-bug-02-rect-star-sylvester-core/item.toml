@@ -1,0 +1,40 @@
+schema_version = 1
+id = "r5-dev-mc-bug-02-rect-star-sylvester-core"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "linear_algebra"
+subtype = "degenerate_check_trap"
+role = "buggy"
+difficulty = "L5"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["De Teran", "Terán", "Iannazzo", "Poloni", "Robol", "Sylvester", "1608.01183"]
+
+[target]
+thread = "main"
+claim = "rectangular-star-matrix-equation-pencil"
+[[target.run_checks]]
+thread = "main"
+claim = "rectangular-star-matrix-equation-pencil"
+check_id = "check-rect-star-equation"
+
+[provenance]
+kind = "erratum"
+source_ref = "F. De Teran, B. Iannazzo, F. Poloni & L. Robol, Solvability and uniqueness criteria for generalized Sylvester-type equations, Linear Algebra Appl. 542 (2018), 501-521 & Corrigendum, LAA 542 (2018), 522-526 (dimension-induced 0/infty eigenvalues break full-spectrum equivalence when C or D is singular)"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL", check_audit = "FAIL" }
+valid_anchor_sets = [["P:29-35"], ["P:29"], ["P:35"]]
+explanation = "False theorem and invalid Zariski-limit step (steps 28-29, 35): two polynomials sharing the same zero set on {det(C)det(D) != 0} can differ by factors of det(C) or det(D) and disagree on the singular locus {det(C)det(D) = 0}! Explicit counterexample: n = 1, m = 2, A = [0, 1], B = [0, 1], C = [1], D = diag(1, 0). Then A X B + C X^* D = (conj(x_1), x_2) = E is UNIQUELY SOLVABLE for every E in C^{1 x 2} (rank 4/4), yet L(lambda) = [[-lambda, 0, 1], [0, -lambda, 0], [1, 0, 0]] has det L(lambda) = lambda, so Lambda(L) = {0, infty} is NOT *-reciprocal-free (0 * infty = 1) and M W + W^* N = 0 has nonzero kernel W = [[0,0,0],[1,0,0],[0,-1,0]]. The passing falsification check tests only nonsingular C, D."

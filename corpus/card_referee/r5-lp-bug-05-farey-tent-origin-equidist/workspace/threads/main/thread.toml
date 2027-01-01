@@ -1,0 +1,3 @@
+title = "Infinite-Measure Two-Dimensional Fractional Map"
+question = "Determine whether finite-measure boundary-null sets under d mu = (x + y - xy)^{-2} dx dy always satisfy lim_{eps -> 0} mu(A^eps) = mu(A) and vague upper semicontinuity."
+mode = "informal"

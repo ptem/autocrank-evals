@@ -1,0 +1,3 @@
+title = "Stochastic Exponential Uniform Integrability"
+question = "Prove that E[exp((1/2) <M>_infty)] < infty implies the stochastic exponential E(M) is a uniformly integrable martingale."
+mode = "informal"

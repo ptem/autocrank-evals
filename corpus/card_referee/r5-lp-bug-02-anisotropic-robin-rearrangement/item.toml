@@ -1,0 +1,36 @@
+schema_version = 1
+id = "r5-lp-bug-02-anisotropic-robin-rearrangement"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "pde"
+subtype = "buried_algebraic_error"
+role = "buggy"
+difficulty = "L5"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Pellacci", "Pisante", "Schiera", "2503.05294", "Bossel", "Daners", "Wulff", "Finsler", "Della Pietra", "Gavitone"]
+
+[target]
+thread = "main"
+claim = "asymmetric-anisotropic-robin-eigenvalue-bound"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "B. Pellacci, G. Pisante & D. Schiera, J. Differential Equations 378 (2024) & Corrigendum arXiv:2503.05294 (March 2025): asymmetric Finsler orientation flip between F(nu_{U_t}) and F(-nu_{U_t}) on superlevel sets"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:122-124"], ["P:122"], ["P:124"]]
+explanation = "True theorem with buried asymmetric-norm sign bug at lines 118-120 (Pellacci-Pisante-Schiera Corrigendum arXiv:2503.05294): line 3 explicitly states F is NOT assumed symmetric (e.g. Randers norm F(xi) = |xi| + <b, xi> with 0 < |b| < 1). On {u = t}, nu_{U_t} = -nabla u / |nabla u|, so F(nabla u)/|nabla u| = F(-nu_{U_t}) = tilde{F}(nu_{U_t}) != F(nu_{U_t}), and on {u > t} cap dOmega, F(-nu_Omega) = tilde{F}(nu_{U_t}) != F(nu_{U_t})! Line 118 silently equates F(-v) = F(v) and applies P_F(U_t) instead of the reflected perimeter P_{tilde{F}}(U_t) (line 24)."

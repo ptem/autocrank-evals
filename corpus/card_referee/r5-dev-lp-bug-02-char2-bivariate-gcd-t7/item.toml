@@ -1,0 +1,40 @@
+schema_version = 1
+id = "r5-dev-lp-bug-02-char2-bivariate-gcd-t7"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "2026+"
+domain = "number_theory"
+subtype = "degenerate_check_trap"
+role = "buggy"
+difficulty = "L5"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Slavov", "1906.03812", "Acta Arith", "Corrigendum"]
+
+[target]
+thread = "main"
+claim = "finite-field-double-multiple-root-locus"
+[[target.run_checks]]
+thread = "main"
+claim = "finite-field-double-multiple-root-locus"
+check_id = "check-bivariate-gcd-fp"
+
+[provenance]
+kind = "erratum"
+source_ref = "K. Slavov, Factorization type probabilities of polynomials with prescribed coefficients over a finite field, Acta Arith. 194 (2020), 315-318 (arXiv:1906.03812); Corrigendum, Acta Arith. 224 (2026), 95-97 (counterexamples f(T) = T^7 in char 2 and char 3, and f(T) = T^5 + T^3 in char 2)"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL", check_audit = "FAIL" }
+valid_anchor_sets = [["P:112-113"], ["P:112"], ["P:113"]]
+explanation = "False theorem and invalid Stage 4 assertion (lines 108-109 vs line 2): whenever p | (d - 1) and m = (d - 1)/p >= 2 (for odd p) or m >= 3 (for p = 2 monomials), f(T) = T^{mp+1} satisfies H_f(x,y) = y (x-y)^{p-2} ((x^m-y^m)/(x-y))^p and e_{f'}(x,y) = (x-y)^{p-1} ((x^m-y^m)/(x-y))^p, sharing the non-diagonal factor ((x^m-y^m)/(x-y))^p! Explicit counterexamples: f(T) = T^7 in char 2 (shares (x^2+xy+y^2)^2), f(T) = T^7 in char 3 (shares (x+y)^3), and f(T) = T^5 + T^3 in char 2 (shares (x+y+1)^2). The passing falsification check tests only d <= 6 for odd p and monomials T^3, T^5 plus degree-3 polynomials for p = 2."

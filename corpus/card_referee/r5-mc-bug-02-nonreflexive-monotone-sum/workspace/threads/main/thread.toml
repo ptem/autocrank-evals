@@ -1,0 +1,3 @@
+title = "Sums of Maximally Monotone Operators"
+question = "Determine whether dom(A) cap int(dom(B)) != empty implies maximal monotonicity of A + B in every real Banach space."
+mode = "informal"

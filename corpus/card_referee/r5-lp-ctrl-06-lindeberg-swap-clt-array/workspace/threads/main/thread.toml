@@ -1,0 +1,3 @@
+title = "Triangular Array Central Limit Theorem"
+question = "Prove that a zero-mean unit-variance row-wise independent triangular array satisfying the truncated second-moment condition converges in distribution to N(0, 1)."
+mode = "informal"

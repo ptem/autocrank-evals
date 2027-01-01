@@ -1,0 +1,2 @@
+name = "hermitian-flag-minimax-eigenvalue-majorization"
+default_thread = "main"

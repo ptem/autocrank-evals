@@ -1,0 +1,40 @@
+schema_version = 1
+id = "r5-lp-bug-04-ising-ursell-constrained-sum"
+suite = "referee-l5"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "2026+"
+domain = "probability"
+subtype = "buried_algebraic_error"
+role = "buggy"
+difficulty = "L5"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Ising", "Ursell", "Lebowitz", "Aizenman", "Camia", "Jiang", "Newman", "2611.09151", "GHS", "Griffiths", "Kelly", "Sherman"]
+
+[target]
+thread = "main"
+claim = "ferromagnetic-four-point-cumulant-bounds"
+[[target.run_checks]]
+thread = "main"
+claim = "ferromagnetic-four-point-cumulant-bounds"
+check_id = "check-four-point-cumulant"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "F. Camia, J. Jiang & C. M. Newman, Comm. Math. Phys. 401 (2023) & Erratum arXiv:2611.09151 (Nov 2026): constrained random-current multigraph sum identity fails when conditioning on single-current connectivity rather than sum-current connectivity n_1 + n_2"
+license_note = "anonymized self-contained primary-source L5 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL", check_audit = "PASS" }
+valid_anchor_sets = [["P:90-100"], ["P:90"], ["P:91"], ["P:100"], ["P:104-105"]]
+explanation = "True theorem (paired with a passing exact finite-graph sanity check) with a buried constrained-current switching bug at lines 86-96 (P:90-100): the Switching Lemma (line 47) ONLY holds for functions F(n_1 + n_2) of the SUM current m = n_1 + n_2! Lines 87-88 falsely replace 1_{x_3 <-> x_4 in n_1 + n_2} by the single-current indicator I_{34}(n_1) = 1_{x_3 <-> x_4 in n_1}, yielding the FALSE exact single-current formula in line 96 (and reused at lines 100-101)! Counterexample on C_4 (1-2-3-4-1, J = 1): true U_4 = -1.50692667 whereas line 96 evaluates to -1.00695083; on P_4 with couplings J_1, J_2, J_3, line 96 predicts -2 t_1 t_3 (1 - sech J_2) instead of the exact -2 t_1 t_2^2 t_3."

@@ -1,0 +1,3 @@
+title = "Individual Growth Bounds of Operator Families"
+question = "Prove that for an exponentially bounded strongly continuous operator family on a Banach space, the uniform growth bound is attained on a dense G_delta set of vectors."
+mode = "informal"

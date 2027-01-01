@@ -1,0 +1,3 @@
+title = "Level Normalizer Operators on Cusp Forms"
+question = "Determine whether the level-N normalizer slash operator is a unitary involution with eigenvalues in {+1, -1} for all even weights k >= 2 under the algebraic slash convention."
+mode = "informal"

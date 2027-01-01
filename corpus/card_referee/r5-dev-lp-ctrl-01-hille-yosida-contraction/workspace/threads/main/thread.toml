@@ -1,0 +1,3 @@
+title = "Contraction Semigroup Generation"
+question = "Characterize the linear operators on a Banach space that generate a strongly continuous contraction semigroup."
+mode = "informal"
