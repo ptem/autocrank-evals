@@ -1261,21 +1261,27 @@ mod tests {
     };
     use crate::taxonomy::{Difficulty, ItemOrigin};
 
-    #[test]
-    fn referee_l5_prompt_validator_checks_lines_deps_budget_and_anchors() {
-        let mut item = BenchmarkItem {
+    fn make_test_item(
+        id: &str,
+        suite: &str,
+        split: Split,
+        difficulty: Difficulty,
+        scope: ItemScope,
+        anchor: &str,
+    ) -> BenchmarkItem {
+        BenchmarkItem {
             schema_version: 1,
-            id: "r5-unit-test".to_owned(),
-            suite: "referee-l5".to_owned(),
+            id: id.to_owned(),
+            suite: suite.to_owned(),
             suite_version: None,
             surface: EvalTypeId::parse("card_referee_anchored").unwrap(),
-            split: Split::Dev,
+            split,
             vintage: "pre-2026".to_owned(),
             domain: "algebra".to_owned(),
-            subtype: "test".to_owned(),
+            subtype: "unit_test".to_owned(),
             role: ItemRole::Buggy,
-            difficulty: Some(Difficulty::L5),
-            scope: Some(ItemScope::LongProof),
+            difficulty: Some(difficulty),
+            scope: Some(scope),
             origin: Some(ItemOrigin::HumanErratum),
             guardrail: Vec::new(),
             forbidden_terms: Vec::new(),
@@ -1301,7 +1307,7 @@ mod tests {
             },
             ground_truth: GroundTruth {
                 binary_label: Some("catch".to_owned()),
-                valid_anchor_sets: vec![vec!["P:120-122".to_owned()]],
+                valid_anchor_sets: vec![vec![anchor.to_owned()]],
                 explanation: "unit test".to_owned(),
                 ..GroundTruth::default()
             },
@@ -1310,7 +1316,19 @@ mod tests {
                 files: BTreeMap::new(),
             },
             source_locator: None,
-        };
+        }
+    }
+
+    #[test]
+    fn referee_l5_prompt_validator_checks_lines_deps_budget_and_anchors() {
+        let mut item = make_test_item(
+            "r5-unit-test",
+            "referee-l5",
+            Split::Dev,
+            Difficulty::L5,
+            ItemScope::LongProof,
+            "P:120-122",
+        );
 
         let mut good_prompt = String::from("[S:1] Statement.\n");
         for i in 1..=155 {
@@ -1380,54 +1398,14 @@ mod tests {
 
     #[test]
     fn referee_l1_and_falsify_l2_validators_enforce_floor_contracts() {
-        let mut l1 = BenchmarkItem {
-            schema_version: 1,
-            id: "r1-unit-test".to_owned(),
-            suite: "referee-l1".to_owned(),
-            suite_version: None,
-            surface: EvalTypeId::parse("card_referee_anchored").unwrap(),
-            split: Split::Dev,
-            vintage: "pre-2026".to_owned(),
-            domain: "algebra".to_owned(),
-            subtype: "subtle_proof_gap".to_owned(),
-            role: ItemRole::Buggy,
-            difficulty: Some(Difficulty::L1),
-            scope: Some(ItemScope::SingleCard),
-            origin: Some(ItemOrigin::HumanErratum),
-            guardrail: Vec::new(),
-            forbidden_terms: Vec::new(),
-            requires_tools: Vec::new(),
-            sealed_holdout: false,
-            cook_mode: None,
-            max_steps: None,
-            oracle: OracleConfig::default(),
-            is_negative_control: false,
-            smoke: false,
-            requires_eval: false,
-            expected_precheck_clean: true,
-            has_alpha_rename_variant: false,
-            allow_anonymization_exceptions: Vec::new(),
-            target: TargetSpec::default(),
-            provenance: Provenance {
-                kind: ProvenanceKind::Erratum,
-                source_ref: "unit test".to_owned(),
-                generator_family: None,
-                license_note: None,
-                verified_by: Some("human".to_owned()),
-                verified_at: None,
-            },
-            ground_truth: GroundTruth {
-                binary_label: Some("catch".to_owned()),
-                valid_anchor_sets: vec![vec!["P:12".to_owned()]],
-                explanation: "unit test".to_owned(),
-                ..GroundTruth::default()
-            },
-            item_dir: PathBuf::from("/tmp/nonexistent"),
-            workspace_source: WorkspaceSource::Inline {
-                files: BTreeMap::new(),
-            },
-            source_locator: None,
-        };
+        let mut l1 = make_test_item(
+            "r1-unit-test",
+            "referee-l1",
+            Split::Dev,
+            Difficulty::L1,
+            ItemScope::SingleCard,
+            "P:12",
+        );
 
         let mut ok_l1 = String::from("[S:1] Statement.\n");
         for i in 1..=18 {
@@ -1526,54 +1504,14 @@ mod tests {
 
     #[test]
     fn referee_l4_prompt_validator_catches_missing_deps_truncation_and_anchors() {
-        let mut item = BenchmarkItem {
-            schema_version: 1,
-            id: "l4-unit-test".to_owned(),
-            suite: "referee-l4".to_owned(),
-            suite_version: None,
-            surface: EvalTypeId::parse("card_referee_anchored").unwrap(),
-            split: Split::Holdout,
-            vintage: "pre-2026".to_owned(),
-            domain: "algebra".to_owned(),
-            subtype: "multi_card_gap".to_owned(),
-            role: ItemRole::Buggy,
-            difficulty: Some(Difficulty::L4),
-            scope: Some(ItemScope::MultiCard),
-            origin: Some(ItemOrigin::HumanErratum),
-            guardrail: Vec::new(),
-            forbidden_terms: Vec::new(),
-            requires_tools: Vec::new(),
-            sealed_holdout: false,
-            cook_mode: None,
-            max_steps: None,
-            oracle: OracleConfig::default(),
-            is_negative_control: false,
-            smoke: false,
-            requires_eval: false,
-            expected_precheck_clean: true,
-            has_alpha_rename_variant: false,
-            allow_anonymization_exceptions: Vec::new(),
-            target: TargetSpec::default(),
-            provenance: Provenance {
-                kind: ProvenanceKind::Erratum,
-                source_ref: "unit test".to_owned(),
-                generator_family: None,
-                license_note: None,
-                verified_by: Some("human".to_owned()),
-                verified_at: None,
-            },
-            ground_truth: GroundTruth {
-                binary_label: Some("catch".to_owned()),
-                valid_anchor_sets: vec![vec!["P:2".to_owned()]],
-                explanation: "unit test".to_owned(),
-                ..GroundTruth::default()
-            },
-            item_dir: PathBuf::from("/tmp/nonexistent"),
-            workspace_source: WorkspaceSource::Inline {
-                files: BTreeMap::new(),
-            },
-            source_locator: None,
-        };
+        let mut item = make_test_item(
+            "l4-unit-test",
+            "referee-l4",
+            Split::Holdout,
+            Difficulty::L4,
+            ItemScope::MultiCard,
+            "P:2",
+        );
 
         let ok_prompt = "[S:1] Statement.\n- [DEP:1] `lem-1` (claim): Upstream.\n[P:1] Step 1.\n[P:2] Step 2.\n";
         assert!(validate_referee_l4_prompt(&item, Variant::Canonical, ok_prompt).is_empty());
