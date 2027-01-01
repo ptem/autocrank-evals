@@ -1,0 +1,3 @@
+title = "Point-Line Incidence Constants"
+question = "Derive an explicit upper bound on point-line incidences in R^2 from the refined dense crossing-number inequality."
+mode = "informal"

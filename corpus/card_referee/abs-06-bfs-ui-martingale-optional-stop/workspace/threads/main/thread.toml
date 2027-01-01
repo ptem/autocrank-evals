@@ -1,0 +1,3 @@
+title = "Square-Integrable Martingale Stopping"
+question = "Prove a.s. and L^1 closure and the unbounded optional stopping identity for martingales with square-summable increments."
+mode = "informal"

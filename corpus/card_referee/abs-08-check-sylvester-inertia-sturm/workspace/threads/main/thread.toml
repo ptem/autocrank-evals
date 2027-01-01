@@ -1,0 +1,3 @@
+title = "Quadratic Form Congruence Invariants"
+question = "Prove that real symmetric congruence S^T A S with invertible S preserves the triple of positive, negative, and zero eigenvalue multiplicities."
+mode = "informal"

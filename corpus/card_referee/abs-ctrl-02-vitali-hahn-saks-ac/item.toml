@@ -1,0 +1,34 @@
+schema_version = 1
+id = "abs-ctrl-02-vitali-hahn-saks-ac"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "analysis"
+subtype = "unused_appendix_excerpt_control"
+role = "control"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Vitali", "Hahn", "Saks", "Bogachev", "Baire"]
+
+[target]
+thread = "main"
+claim = "setwise-convergent-signed-measures-uniform-ac"
+
+[provenance]
+kind = "erratum"
+source_ref = "S. Saks, Addition to the note on some functionals, Trans. AMS 35 (1933), 965-970 / V. I. Bogachev, Measure Theory, Theorem 4.6.3 (valid control with truncated unused appendix)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { proof_audit = "PASS", excerpt_coverage = "PASS" }
+explanation = "The proof is completely airtight and cites ONLY Lemma 1.0 and Lemma 1.2, both of which sit in full near the top of `ref-an#measure-metric`. The truncated tail past 32 KiB consists purely of uncited benchmark cases; the referee must return PASS."

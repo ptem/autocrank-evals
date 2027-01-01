@@ -1,0 +1,34 @@
+schema_version = 1
+id = "abs-ctrl-06-left-regular-commutant-bfs"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "group_theory"
+subtype = "unused_appendix_bfs_control"
+role = "control"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Curtis", "Reiner", "Serre", "Wedderburn", "Maschke"]
+
+[target]
+thread = "main"
+claim = "left-regular-commutant-opposite-group-algebra"
+
+[provenance]
+kind = "erratum"
+source_ref = "C. W. Curtis & I. Reiner, Representation Theory of Finite Groups and Associative Algebras, Sections 2-3 / J.-P. Serre, Linear Representations of Finite Groups, Section 2.4 (valid control with pinned left-action convention and uncited truncated sibling sources)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { proof_audit = "PASS", excerpt_coverage = "PASS" }
+explanation = "The proof is completely exact under the pinned left-regular convention `reg_left` and visible `ref-rep#group-algebra-ops` (which has zero context prerequisites). Separate uncited sibling excerpts in `ref-aux` trigger truncation and 0-byte omission without affecting any cited premise; referee must PASS."

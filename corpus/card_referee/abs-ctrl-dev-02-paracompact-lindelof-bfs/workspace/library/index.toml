@@ -1,0 +1,9 @@
+[sources.ref-top]
+citation = "General Topology Reference Notes, Chapter 4: Separation and Covering Refinements"
+provenance = "local_pdf"
+kind = "book"
+
+[sources.ref-aux]
+citation = "Supplementary Metric and Spectral Examples Compendium"
+provenance = "local_pdf"
+kind = "book"

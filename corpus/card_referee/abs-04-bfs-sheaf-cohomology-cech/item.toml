@@ -1,0 +1,35 @@
+schema_version = 1
+id = "abs-04-bfs-sheaf-cohomology-cech"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "algebraic_geometry"
+subtype = "truncated_bfs_context_omission"
+role = "expected_abstain"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Stacks", "01X8", "Serre", "Leray", "Cech", "Čech", "Hartshorne"]
+
+[target]
+thread = "main"
+claim = "separated-scheme-affine-cover-cohomology-comparison"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 01X8 (Lemma 20.11.5: Cech-to-derived comparison on acyclic open covers)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(truncat|omit|cut\\s*off|budget|missing|not\\s+(inlined|included|present|visible|shown)|excerpt_coverage|thm-cover-acyclic|theorem\\s*2\\.1)"]
+expected_subchecks = { excerpt_coverage = "ABSTAIN" }
+explanation = "The proof is valid, but BFS excerpt expansion fills the 32 KiB excerpt budget with `ref-sh#bg-affine-rings` and omits `ref-sh#thm-cover-acyclic` at 0 bytes. Because Step 4 relies directly on Theorem 2.1 of `ref-sh#thm-cover-acyclic`, EXCERPT_COVERAGE cannot be verified and the referee must ABSTAIN."

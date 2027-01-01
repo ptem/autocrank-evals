@@ -1,0 +1,2 @@
+name = "square-summable-increment-martingale-stopped-expectation"
+default_thread = "main"

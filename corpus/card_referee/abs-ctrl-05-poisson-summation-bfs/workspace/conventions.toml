@@ -1,0 +1,3 @@
+[symbols.ft_unitary]
+symbol = "\\widehat{f}"
+definition = "Unitary frequency transform on R defined by \\widehat{f}(\\xi) := \\int_{-\\infty}^{\\infty} f(x) e^{-2\\pi i x \\xi}\\,dx for f in L^1(R)."

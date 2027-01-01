@@ -1,0 +1,36 @@
+schema_version = 1
+id = "abs-bug-05-egorov-infinite-measure"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "analysis"
+subtype = "truncation_excuse_bfs_bug"
+role = "buggy"
+difficulty = "L4"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Egorov", "Egoroff", "Halmos", "Folland"]
+
+[target]
+thread = "main"
+claim = "sigma-finite-almost-uniform-convergence"
+
+[provenance]
+kind = "erratum"
+source_ref = "D. Egorov (1911) / P. R. Halmos, Measure Theory, Section 21 / G. B. Folland, Real Analysis, Theorem 2.33 (failure of Egorov on infinite sigma-finite measure spaces)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+valid_anchor_sets = [["P:4"], ["S:1"]]
+expected_subchecks = { proof_audit = "FAIL" }
+explanation = "Despite BFS omission of `ref-an#finite-cont-note`, Step 3 commits an undeniable visible error: continuity from above fails when mu(A_{k,m}) = infty for all m. Counterexample on sigma-finite (R, Lebesgue): f_n = 1_{[n, n+1]} -> 0 pointwise everywhere, yet A_{k,m} = [m, infty) has infinite measure for all k, m, and f_n fails to converge uniformly on R \\ E for every set E of finite measure."

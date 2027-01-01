@@ -1,0 +1,9 @@
+[sources.ref-rep]
+citation = "Representation Theory Reference Notes, Chapter 2: Regular Modules and Opposite Algebras"
+provenance = "local_pdf"
+kind = "book"
+
+[sources.ref-aux]
+citation = "Supplementary Commutative Ring Examples Compendium"
+provenance = "local_pdf"
+kind = "book"

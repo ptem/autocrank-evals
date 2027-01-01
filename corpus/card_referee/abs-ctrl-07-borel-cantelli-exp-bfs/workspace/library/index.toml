@@ -1,0 +1,9 @@
+[sources.ref-pr]
+citation = "Probability Reference Notes, Chapter 4: Zero-One Laws and Tail Events"
+provenance = "local_pdf"
+kind = "book"
+
+[sources.ref-aux]
+citation = "Supplementary Metric and Spectral Examples Compendium"
+provenance = "local_pdf"
+kind = "book"

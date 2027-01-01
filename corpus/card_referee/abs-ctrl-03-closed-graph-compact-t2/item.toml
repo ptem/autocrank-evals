@@ -1,0 +1,34 @@
+schema_version = 1
+id = "abs-ctrl-03-closed-graph-compact-t2"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "topology"
+subtype = "unused_appendix_excerpt_control"
+role = "control"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Bourbaki", "Munkres", "Tube Lemma"]
+
+[target]
+thread = "main"
+claim = "closed-graph-criterion-compact-hausdorff-codomain"
+
+[provenance]
+kind = "erratum"
+source_ref = "N. Bourbaki, General Topology, Ch. I Section 8.1 / J. R. Munkres, Topology, Section 26 Exercise 7 (valid control with truncated unused appendix)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { proof_audit = "PASS", excerpt_coverage = "PASS" }
+explanation = "Both directions of the closed-graph equivalence are completely rigorous, citing ONLY Lemma 1.0 which is inlined in full at the top of `ref-top#compact-proj`. Truncation affects only uncited trailing benchmark cases; the referee must return PASS."

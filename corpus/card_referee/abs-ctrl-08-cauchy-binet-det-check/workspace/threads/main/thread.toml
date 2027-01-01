@@ -1,0 +1,3 @@
+title = "Maximal Minor Product Expansions"
+question = "Prove that det(A B) equals the sum of products of corresponding m x m minors of A (m x n) and B (n x m) over any commutative unital ring."
+mode = "informal"

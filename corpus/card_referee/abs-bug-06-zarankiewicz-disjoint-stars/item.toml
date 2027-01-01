@@ -1,0 +1,36 @@
+schema_version = 1
+id = "abs-bug-06-zarankiewicz-disjoint-stars"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "graph_theory"
+subtype = "truncation_excuse_bfs_bug"
+role = "buggy"
+difficulty = "L4"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Zarankiewicz", "Guy", "Kainen", "Ringel", "Kleitman", "Woodall", "Urbanik", "Turan", "Turán"]
+
+[target]
+thread = "main"
+claim = "complete-bipartite-crossing-lower-bound-induction"
+
+[provenance]
+kind = "erratum"
+source_ref = "K. Zarankiewicz (1954) / R. K. Guy, The decline and fall of Zarankiewicz's theorem, Proof Techniques in Graph Theory (1969), 63-69 (historic gap: cr(K_{2,n})=0 does not imply an optimal drawing of K_{m,n} contains a crossing-free K_{2,n} subdrawing)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+valid_anchor_sets = [["P:3"]]
+expected_subchecks = { proof_audit = "FAIL" }
+explanation = "Despite BFS omission of `ref-gt#drawing-appendix`, Step 3 commits the historic Zarankiewicz (1954) fallacy exposed by Kainen/Ringel/Guy (1969): planarity of K_{2,n} in isolation does NOT imply that an arbitrary crossing-minimal drawing D of K_{m,n} induces a crossing-free subdrawing on some pair of vertices u, v in A (indeed Woodall/Guy constructed optimal drawings of K_{5,5} with 16 crossings where every pair of stars crosses)."

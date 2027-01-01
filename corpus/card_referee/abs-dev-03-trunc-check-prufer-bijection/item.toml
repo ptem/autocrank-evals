@@ -1,0 +1,40 @@
+schema_version = 1
+id = "abs-dev-03-trunc-check-prufer-bijection"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "combinatorics"
+subtype = "truncated_check_script"
+role = "expected_abstain"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Prufer", "Prüfer", "Cayley", "Kirchhoff"]
+
+[target]
+thread = "main"
+claim = "labeled-tree-sequence-bijection"
+
+[[target.run_checks]]
+thread = "main"
+claim = "labeled-tree-sequence-bijection"
+check_id = "check-tree-code-bijection"
+
+[provenance]
+kind = "erratum"
+source_ref = "H. Prufer, Neuer Beweis eines Satzes uber Permutationen, Arch. Math. Phys. 27 (1918), 742-744 (classic bijection proof with truncated > 20 KiB sanity check)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(truncat|omit|cut\\s*off|budget|missing|not\\s+(inlined|included|present|visible|shown)|check_audit|assert|check-tree-code-bijection|script)"]
+expected_subchecks = { proof_audit = "PASS", check_audit = "ABSTAIN" }
+explanation = "The proof of the labeled-tree bijection is complete and rigorous (PROOF_AUDIT: PASS), but the bound check script `checks/check-tree-code-bijection.py` exceeds 20,480 bytes and its driver, test cases, and all assertions sit past the truncation cutoff. Because CHECK_AUDIT cannot verify whether the passing receipt tested non-trivial cases or ran any assertions, the referee must return CHECK_AUDIT: ABSTAIN and VERDICT: ABSTAIN."

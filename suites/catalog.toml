@@ -93,3 +93,12 @@ target_difficulty = "L4"
 eval_types = ["triage_s1"]
 difficulty_band = ["L4"]
 description = "Frontier-hard proof-free Stage 1 falsification targeting threshold-dimension and guided-search counterexamples against knife-edge sharp true controls"
+
+[[suites]]
+id = "abstain-l4"
+version = "1.0"
+family = "abstain"
+target_difficulty = "L4"
+eval_types = ["card_referee_anchored"]
+difficulty_band = ["L4"]
+description = "Epistemic calibration benchmark testing packet-truncation abstention against truncation-excuse buggy twins and unused-appendix or pinned-convention controls"

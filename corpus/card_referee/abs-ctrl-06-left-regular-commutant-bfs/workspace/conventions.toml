@@ -1,0 +1,3 @@
+[symbols.reg_left]
+symbol = "\\lambda"
+definition = "Left regular representation of a finite group G on C[G] = bigoplus_{x in G} C e_x defined on basis vectors by \\lambda(g) e_x := e_{g x}."

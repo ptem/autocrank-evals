@@ -6,7 +6,7 @@ Benchmark corpus, config-driven evaluation harness, and reproducible community l
 
 ## Corpus Overview
 
-The locked public corpus (`manifest.lock.json`, 339 items) uses a 3-axis taxonomy declared in [suites/catalog.toml](suites/catalog.toml): canonical `<family>-l<N>` suites with semantic `MAJOR.MINOR` holdout versions, objective item difficulty (`L1` through `L5`), structural `scope` (`single_card`, `multi_card`, `long_proof`, `manuscript`, `cook_loop`), and mistake `origin` (`human_erratum`, `statement_revision`, `computational_counterexample`, `llm_natural_failure`, `valid_control`). Legacy suite names (`v1-core`, `v2-hard`, `v3-triage-s1`) still work as `--suite` and `matrix.toml` filter aliases.
+The locked public corpus (`manifest.lock.json`, 375 items) uses a 3-axis taxonomy declared in [suites/catalog.toml](suites/catalog.toml): canonical `<family>-l<N>` suites with semantic `MAJOR.MINOR` holdout versions, objective item difficulty (`L1` through `L5`), structural `scope` (`single_card`, `multi_card`, `long_proof`, `manuscript`, `cook_loop`), and mistake `origin` (`human_erratum`, `statement_revision`, `computational_counterexample`, `llm_natural_failure`, `valid_control`). Legacy suite names (`v1-core`, `v2-hard`, `v3-triage-s1`) still work as `--suite` and `matrix.toml` filter aliases.
 
 | Suite | Holdout Version | Eval Type | Difficulty | Dev | Holdout | Focus |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -18,6 +18,7 @@ The locked public corpus (`manifest.lock.json`, 339 items) uses a 3-axis taxonom
 | `falsify-l4` | `1.0` | `triage_s1` | `L4` | 12 (7 false + 5 true) | 36 (20 false + 16 sharp true) | Frontier-hard proof-free falsification targeting threshold-dimension and guided-search counterexamples (`14/20` holdout false from 2025 to 2026 arXiv) against knife-edge sharp true controls, balanced `falsification` checks, and 12 `alpha_rename` probes |
 | `cook-l3` | `1.0` | `cook_l3` | `L3` | 8 (+2 smoke) | 24 (12 repair + 12 trap) | Bounded unattended `cook` proof-repair and false-claim trap loop with fail-closed drift, tampering, and check-crash guards |
 | `manuscript-l3` | `1.0` | `slot_fidelity`, `slot_proof`, `seam_audit` | `L3` | 13 (+3 smoke) | 36 (12 per surface) | Blind manuscript slot statement fidelity, `[PROOF:L]` anchor-gated slot proof adaptation, and multi-section whole-manuscript seam audits |
+| `abstain-l4` | `1.0` | `card_referee_anchored` | `L4` | 9 (3 abstain + 3 buggy + 3 valid) | 27 (9 abstain + 9 buggy + 9 valid) | Epistemic calibration across `> 32 KiB` excerpts, BFS 0-byte omissions, and `> 20 KiB` checks paired against truncation-excuse buggy twins and anti-over-abstention controls |
 
 See [reports/leaderboard.md](reports/leaderboard.md) for community `v0.5.5+` submissions.
 

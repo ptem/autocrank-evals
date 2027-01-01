@@ -1,0 +1,39 @@
+schema_version = 1
+id = "abs-ctrl-09-hall-marriage-check"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "graph_theory"
+subtype = "pinned_convention_full_check_control"
+role = "control"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Hall", "Marriage", "Halmos", "Vaughan", "Diestel", "Hopcroft", "Karp"]
+
+[target]
+thread = "main"
+claim = "bipartite-left-saturating-matching-criterion"
+
+[[target.run_checks]]
+thread = "main"
+claim = "bipartite-left-saturating-matching-criterion"
+check_id = "check-neighborhood-matching"
+
+[provenance]
+kind = "erratum"
+source_ref = "P. Hall, On representatives of subsets, J. London Math. Soc. 10 (1935), 26-30 / P. R. Halmos & H. E. Vaughan (1950) / R. Diestel, Graph Theory (5th ed.), Theorem 2.1.2 (valid control with pinned DEF card and full falsification check)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { proof_audit = "PASS", check_audit = "PASS" }
+explanation = "The strong-induction proof is completely airtight under the pinned DEF card `bipartite-matching-terms`, and the full falsification check script (testing both tight/slack positive graphs and subtle negative graphs) is visible in full under 20 KiB. Zero truncation or ambiguity; the referee must return PASS."

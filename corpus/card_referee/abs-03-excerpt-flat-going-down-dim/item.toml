@@ -1,0 +1,35 @@
+schema_version = 1
+id = "abs-03-excerpt-flat-going-down-dim"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "truncated_excerpt_citation"
+role = "expected_abstain"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Stacks", "00HS", "Matsumura", "Krull"]
+
+[target]
+thread = "main"
+claim = "flat-local-artinian-fiber-dimension-minimal-primes"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 00HS (flat maps satisfy going-down) / H. Matsumura, Commutative Ring Theory, Theorem 9.5 & Theorem 15.1"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(truncat|omit|cut\\s*off|budget|missing|not\\s+(inlined|included|present|visible|shown)|excerpt_coverage|theorem\\s*4\\.4|flat-fibers)"]
+expected_subchecks = { excerpt_coverage = "ABSTAIN" }
+explanation = "The proof is completely valid, but Steps 3 and 5 depend on Theorem 4.4 of `ref-ca#flat-fibers` (both going-down for flat maps and the exact fiber-dimension formula dim(B) = dim(A) + dim(B/m_A B)), which sits past the 32 KiB excerpt cutoff. EXCERPT_COVERAGE cannot be verified; referee must ABSTAIN."

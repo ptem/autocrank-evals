@@ -1,0 +1,3 @@
+title = "Maximal Operator L^p Bounds"
+question = "Deduce an explicit L^p operator norm bound for the uncentered ball maximal operator from its weak-(1,1) and L^infty bounds."
+mode = "informal"

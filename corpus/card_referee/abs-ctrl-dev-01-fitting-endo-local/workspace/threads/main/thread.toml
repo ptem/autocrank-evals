@@ -1,0 +1,3 @@
+title = "Module Endomorphism Decompositions"
+question = "Prove the kernel-image direct sum decomposition for any endomorphism of a finite-length module."
+mode = "informal"

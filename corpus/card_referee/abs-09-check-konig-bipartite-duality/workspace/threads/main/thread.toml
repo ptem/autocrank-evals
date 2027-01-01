@@ -1,0 +1,3 @@
+title = "Bipartite Matching-Cover Duality"
+question = "Prove that in every finite bipartite graph the maximum cardinality of a matching equals the minimum cardinality of a vertex cover."
+mode = "informal"

@@ -1,0 +1,3 @@
+title = "Overring Quotient Bounds"
+question = "Bound the length and prime spectrum size of nonzero quotients of intermediate rings over one-dimensional Noetherian domains."
+mode = "informal"

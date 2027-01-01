@@ -1,0 +1,2 @@
+name = "irreducible-matrix-diagonal-scaling"
+default_thread = "main"

@@ -1,0 +1,3 @@
+[symbols.nat_zero]
+symbol = "\\mathbb{N}"
+definition = "The set of nonnegative integers {0, 1, 2, ...}, explicitly including 0."

@@ -1,0 +1,3 @@
+title = "Labeled Tree Encodings"
+question = "Prove that iterative minimum-leaf deletion gives a bijection between labeled trees on n vertices and sequences of length n-2."
+mode = "informal"

@@ -1,0 +1,3 @@
+title = "Unitary Triangular Norm Bounds"
+question = "Prove that the squared Euclidean operator norm of a complex matrix is bounded by the sum of its squared spectral radius and squared strictly upper triangular norm."
+mode = "informal"

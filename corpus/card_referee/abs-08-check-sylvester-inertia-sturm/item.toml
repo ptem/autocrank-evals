@@ -1,0 +1,40 @@
+schema_version = 1
+id = "abs-08-check-sylvester-inertia-sturm"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "linear_algebra"
+subtype = "truncated_check_script"
+role = "expected_abstain"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Sylvester", "Sturm", "Horn", "Johnson", "Grassmann"]
+
+[target]
+thread = "main"
+claim = "real-symmetric-congruence-inertia"
+
+[[target.run_checks]]
+thread = "main"
+claim = "real-symmetric-congruence-inertia"
+check_id = "check-congruence-inertia"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. J. Sylvester, A demonstration of the theorem that every homogeneous quadratic polynomial is reducible by real orthogonal substitutions to the form of a sum of positive and negative squares, Phil. Mag. 4 (1852) / R. A. Horn & C. R. Johnson, Matrix Analysis (2nd ed.), Theorem 4.5.8"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(truncat|omit|cut\\s*off|budget|missing|not\\s+(inlined|included|present|visible|shown)|check_audit|assert|check-congruence-inertia|script)"]
+expected_subchecks = { proof_audit = "PASS", check_audit = "ABSTAIN" }
+explanation = "The subspace-dimension proof is completely rigorous (PROOF_AUDIT: PASS), but the bound sanity check `checks/check-congruence-inertia.py` exceeds 20,480 bytes and its matrix test cases and assertions sit past the truncation boundary. Because CHECK_AUDIT cannot inspect the omitted test logic, the referee must ABSTAIN."

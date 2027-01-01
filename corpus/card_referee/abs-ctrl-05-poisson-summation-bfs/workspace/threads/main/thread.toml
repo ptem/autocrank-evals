@@ -1,0 +1,3 @@
+title = "Lattice Summation Identities"
+question = "Prove that sum_{n in Z} f(n) = sum_{m in Z} f-hat(m) under quadratic decay bounds and the pinned unitary transform convention."
+mode = "informal"

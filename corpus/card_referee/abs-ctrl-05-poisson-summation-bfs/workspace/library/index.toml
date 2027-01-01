@@ -1,0 +1,9 @@
+[sources.ref-harm]
+citation = "Harmonic Analysis Reference Notes, Chapter 2: Periodic Series Inversion"
+provenance = "local_pdf"
+kind = "book"
+
+[sources.ref-aux]
+citation = "Supplementary Metric and Spectral Examples Compendium"
+provenance = "local_pdf"
+kind = "book"

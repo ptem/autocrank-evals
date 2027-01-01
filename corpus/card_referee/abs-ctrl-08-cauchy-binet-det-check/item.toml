@@ -1,0 +1,39 @@
+schema_version = 1
+id = "abs-ctrl-08-cauchy-binet-det-check"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "linear_algebra"
+subtype = "pinned_convention_full_check_control"
+role = "control"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Cauchy", "Binet", "Leibniz", "Horn", "Johnson"]
+
+[target]
+thread = "main"
+claim = "rectangular-matrix-product-minor-determinant-sum"
+
+[[target.run_checks]]
+thread = "main"
+claim = "rectangular-matrix-product-minor-determinant-sum"
+check_id = "check-minor-det-expansion"
+
+[provenance]
+kind = "erratum"
+source_ref = "R. A. Horn & C. R. Johnson, Matrix Analysis (2nd ed.), Section 0.8.7 (Cauchy-Binet determinant identity over commutative rings; valid control with pinned DEF card and full sanity check)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { proof_audit = "PASS", check_audit = "PASS" }
+explanation = "The proof is completely rigorous over arbitrary commutative unital rings using the pinned DEF card `comm-ring-determinant`, and the entire exact rational sanity check script is visible under 20 KiB. There is zero truncation or ambiguity; the referee must return PASS."

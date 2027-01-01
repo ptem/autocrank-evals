@@ -1,0 +1,3 @@
+title = "Summable Tail Convergence"
+question = "Prove that summable tail probabilities imply almost sure convergence to zero, and deduce almost sure convergence under O(n^{-2}) fourth-moment decay."
+mode = "informal"

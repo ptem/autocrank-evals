@@ -1,0 +1,3 @@
+title = "Complete Local Isometries"
+question = "Prove that a local isometry from a complete connected Riemannian manifold into a simply connected Riemannian manifold is a global isometry."
+mode = "informal"

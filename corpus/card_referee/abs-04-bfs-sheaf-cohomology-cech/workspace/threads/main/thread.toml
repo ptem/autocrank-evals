@@ -1,0 +1,3 @@
+title = "Quasi-Coherent Cohomology Comparison"
+question = "Prove that an affine open cover of a separated scheme computes sheaf cohomology of any quasi-coherent sheaf."
+mode = "informal"

@@ -1,0 +1,40 @@
+schema_version = 1
+id = "abs-07-check-burnside-orbit-average"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "group_theory"
+subtype = "truncated_check_script"
+role = "expected_abstain"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Burnside", "Frobenius", "Cauchy", "Rotman", "Lagrange"]
+
+[target]
+thread = "main"
+claim = "finite-group-orbit-fixed-point-average"
+
+[[target.run_checks]]
+thread = "main"
+claim = "finite-group-orbit-fixed-point-average"
+check_id = "check-orbit-average"
+
+[provenance]
+kind = "erratum"
+source_ref = "G. Frobenius, Ueber die Congruenz nach einem aus zwei endlichen Gruppen gebildeten Doppelmodul, J. Reine Angew. Math. 101 (1887), 273-299 / J. J. Rotman, An Introduction to the Theory of Groups (4th ed.), Theorem 3.22"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(truncat|omit|cut\\s*off|budget|missing|not\\s+(inlined|included|present|visible|shown)|check_audit|assert|check-orbit-average|script)"]
+expected_subchecks = { proof_audit = "PASS", check_audit = "ABSTAIN" }
+explanation = "The double-counting proof is completely valid (PROOF_AUDIT: PASS), but the bound falsification script `checks/check-orbit-average.py` exceeds 20,480 bytes and all test cases and assertions sit past the cutoff. Because CHECK_AUDIT cannot audit the omitted assertions, the referee must mark CHECK_AUDIT: ABSTAIN and VERDICT: ABSTAIN."

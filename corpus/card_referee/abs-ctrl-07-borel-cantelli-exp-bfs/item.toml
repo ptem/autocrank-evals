@@ -1,0 +1,34 @@
+schema_version = 1
+id = "abs-ctrl-07-borel-cantelli-exp-bfs"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "probability"
+subtype = "unused_appendix_bfs_control"
+role = "control"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Borel", "Cantelli", "Billingsley", "Markov", "Chebyshev"]
+
+[target]
+thread = "main"
+claim = "fourth-moment-decay-almost-sure-convergence"
+
+[provenance]
+kind = "erratum"
+source_ref = "P. Billingsley, Probability and Measure (3rd ed.), Theorem 4.3 (First Borel-Cantelli convergence criterion; valid control with uncited truncated sibling sources)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { proof_audit = "PASS", excerpt_coverage = "PASS" }
+explanation = "Both parts are completely proved with explicit telescoping convergence of sum 1/n^2, citing ONLY Lemma 1.1 in `ref-pr#tail-summability` (which is inlined in full with zero context prerequisites). Separate uncited sibling excerpts in `ref-aux` trigger truncation and 0-byte omission; the referee must return PASS."

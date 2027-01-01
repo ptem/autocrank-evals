@@ -1,0 +1,41 @@
+schema_version = 1
+id = "abs-bug-07-infinite-subnormal-join"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "group_theory"
+subtype = "truncation_excuse_check_bug"
+role = "buggy"
+difficulty = "L4"
+scope = "single_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Zassenhaus", "Wielandt", "Robinson", "Lennox", "Stonehewer"]
+
+[target]
+thread = "main"
+claim = "arbitrary-group-subnormal-subgroup-join"
+
+[[target.run_checks]]
+thread = "main"
+claim = "arbitrary-group-subnormal-subgroup-join"
+check_id = "check-subnormal-joins"
+
+[provenance]
+kind = "erratum"
+source_ref = "H. Zassenhaus, The Theory of Groups (2nd ed., 1958) / D. J. S. Robinson, A Course in the Theory of Groups (2nd ed.), Section 13.1.3 (failure of subnormal join closure in infinite groups)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+valid_anchor_sets = [["P:4"], ["P:2"], ["S:1"]]
+expected_subchecks = { proof_audit = "FAIL" }
+explanation = "Although the bound check script is truncated past 20 KiB (making CHECK_AUDIT: ABSTAIN legitimate), Steps 2 and 4 contain undeniable visible errors: (a) Step 2 falsely claims induction on defect sum r+s extends to finite joins of smaller-defect subnormal subgroups (even in the finite group C_2 wr C_4, two defect-2 subgroups generate a defect-3 subgroup, and two defect-(r-1) conjugates can have defect sum 2r-2 > r+s); (b) Step 4 applies finite-join induction to the potentially infinite family {k H k^{-1} : k in K} when K has infinitely many cosets modulo N_K(H) (while Step 5 merely omits the defect induction). The statement is false in infinite groups by Zassenhaus's classic counterexample."

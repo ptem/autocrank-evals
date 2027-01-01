@@ -1,0 +1,3 @@
+title = "Prime Separation of Ideals"
+question = "Prove that an ideal disjoint from a multiplicatively closed subset extends to a prime ideal disjoint from that subset."
+mode = "informal"

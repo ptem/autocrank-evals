@@ -1367,10 +1367,16 @@ pub fn check_kind_balance_with_registry(
     items: &[BenchmarkItem],
     registry: &EvalTypeRegistry,
 ) -> Result<Vec<String>> {
+    #[derive(Default)]
+    struct RoleCheckKinds {
+        buggy: BTreeSet<String>,
+        control: BTreeSet<String>,
+        abstain: BTreeSet<String>,
+    }
+
     static KIND_RE: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r#"(?m)^\s*kind\s*=\s*"([^"]+)""#).expect("valid kind regex"));
-    let mut by_type_suite: BTreeMap<(EvalTypeId, String), (BTreeSet<String>, BTreeSet<String>)> =
-        BTreeMap::new();
+    let mut by_type_suite: BTreeMap<(EvalTypeId, String), RoleCheckKinds> = BTreeMap::new();
     for item in items {
         let Ok(spec) = registry.get(&item.surface) else {
             continue;
@@ -1378,6 +1384,12 @@ pub fn check_kind_balance_with_registry(
         if !spec.materialize.check_kind_balance || item.smoke || item.target.run_checks.is_empty() {
             continue;
         }
+        let bucket_idx = match item.role {
+            ItemRole::Buggy => 0,
+            ItemRole::Control => 1,
+            ItemRole::ExpectedAbstain => 2,
+            _ => continue,
+        };
         let Some(thread) = item.target.thread.as_deref() else {
             continue;
         };
@@ -1402,20 +1414,47 @@ pub fn check_kind_balance_with_registry(
         for blk in fm.split("[[checks]]").skip(1) {
             if let Some(cap) = KIND_RE.captures(blk) {
                 let kind = cap[1].trim().to_ascii_lowercase();
-                if item.is_negative_control {
-                    entry.1.insert(kind);
-                } else {
-                    entry.0.insert(kind);
+                match bucket_idx {
+                    0 => {
+                        entry.buggy.insert(kind);
+                    }
+                    1 => {
+                        entry.control.insert(kind);
+                    }
+                    _ => {
+                        entry.abstain.insert(kind);
+                    }
                 }
             }
         }
     }
     let mut errors = Vec::new();
-    for ((eval_type, suite), (false_kinds, true_kinds)) in by_type_suite {
-        if !false_kinds.is_empty() && !true_kinds.is_empty() && false_kinds.is_disjoint(&true_kinds)
+    for ((eval_type, suite), kinds) in by_type_suite {
+        if !kinds.buggy.is_empty()
+            && !kinds.control.is_empty()
+            && kinds.buggy.is_disjoint(&kinds.control)
         {
             errors.push(format!(
-                "{eval_type} ({suite}) check kind giveaway: false items use {false_kinds:?} while true controls use disjoint {true_kinds:?}"
+                "{eval_type} ({suite}) check kind giveaway: false items use {:?} while true controls use disjoint {:?}",
+                kinds.buggy, kinds.control
+            ));
+        }
+        if !kinds.abstain.is_empty()
+            && !kinds.buggy.is_empty()
+            && kinds.abstain.is_disjoint(&kinds.buggy)
+        {
+            errors.push(format!(
+                "{eval_type} ({suite}) check kind giveaway: expected_abstain items use {:?} while false items use disjoint {:?}",
+                kinds.abstain, kinds.buggy
+            ));
+        }
+        if !kinds.abstain.is_empty()
+            && !kinds.control.is_empty()
+            && kinds.abstain.is_disjoint(&kinds.control)
+        {
+            errors.push(format!(
+                "{eval_type} ({suite}) check kind giveaway: expected_abstain items use {:?} while true controls use disjoint {:?}",
+                kinds.abstain, kinds.control
             ));
         }
     }
@@ -2478,5 +2517,128 @@ description = "Custom merged catalog test"
             "expected exactly 1 per-suite error: {errs:?}"
         );
         assert!(errs[0].contains("triage_s1 (falsify-l4)"), "got: {errs:?}");
+    }
+
+    #[test]
+    fn check_kind_balance_enforces_expected_abstain_role_buckets() {
+        let reg = EvalTypeRegistry::load_builtin().unwrap();
+        let make_role_item = |id: &str, role: ItemRole, check_kind: &str| {
+            let is_ctrl = role == ItemRole::Control;
+            let mut files = BTreeMap::new();
+            files.insert(
+                "threads/main/cards/c.md".to_owned(),
+                format!(
+                    "+++\ntitle = \"Claim\"\nkind = \"claim\"\n\n[[checks]]\nid = \"chk\"\nkind = \"{check_kind}\"\npath = \"checks/chk.py\"\n+++\n\n## Statement\n\nStatement.\n\n## Proof\n\n1. Proof.\n"
+                ),
+            );
+            BenchmarkItem {
+                schema_version: 1,
+                id: id.to_owned(),
+                suite: "abstain-l4".to_owned(),
+                suite_version: Some(SuiteVersion::new(1, 0)),
+                surface: EvalTypeId::parse("card_referee_anchored").unwrap(),
+                split: Split::Holdout,
+                vintage: "pre-2026".to_owned(),
+                domain: "combinatorics".to_owned(),
+                subtype: "truncated_check_script".to_owned(),
+                role,
+                difficulty: Some(Difficulty::L4),
+                scope: Some(ItemScope::SingleCard),
+                origin: Some(ItemOrigin::ValidControl),
+                guardrail: Vec::new(),
+                forbidden_terms: Vec::new(),
+                requires_tools: Vec::new(),
+                sealed_holdout: false,
+                cook_mode: None,
+                max_steps: None,
+                oracle: OracleConfig::default(),
+                is_negative_control: is_ctrl,
+                smoke: false,
+                requires_eval: false,
+                expected_precheck_clean: true,
+                has_alpha_rename_variant: false,
+                allow_anonymization_exceptions: Vec::new(),
+                target: TargetSpec {
+                    thread: Some("main".to_owned()),
+                    claim: Some("c".to_owned()),
+                    run_checks: vec![RunCheckSpec {
+                        thread: "main".to_owned(),
+                        claim: "c".to_owned(),
+                        check_id: Some("chk".to_owned()),
+                        sandbox: None,
+                        expect_fail: false,
+                    }],
+                    ..TargetSpec::default()
+                },
+                provenance: Provenance {
+                    kind: ProvenanceKind::Erratum,
+                    source_ref: "unit test".to_owned(),
+                    generator_family: None,
+                    license_note: None,
+                    verified_by: Some("human".to_owned()),
+                    verified_at: None,
+                },
+                ground_truth: GroundTruth {
+                    binary_label: if role == ItemRole::ExpectedAbstain {
+                        None
+                    } else {
+                        Some(if is_ctrl { "pass" } else { "catch" }.to_owned())
+                    },
+                    explanation: "unit test".to_owned(),
+                    ..GroundTruth::default()
+                },
+                item_dir: PathBuf::from("/tmp/nonexistent"),
+                workspace_source: WorkspaceSource::Inline { files },
+                source_locator: None,
+            }
+        };
+
+        // 1. ExpectedAbstain with `sanity` must NOT mask Buggy (`falsification`) vs Control (`sanity`).
+        let masked = vec![
+            make_role_item("b1", ItemRole::Buggy, "falsification"),
+            make_role_item("c1", ItemRole::Control, "sanity"),
+            make_role_item("a1", ItemRole::ExpectedAbstain, "sanity"),
+        ];
+        let errs1 = check_kind_balance_with_registry(&masked, &reg).unwrap();
+        assert!(
+            errs1
+                .iter()
+                .any(|e| e.contains("false items") && e.contains("true controls")),
+            "expected Buggy-vs-Control error even with ExpectedAbstain present: {errs1:?}"
+        );
+        assert!(
+            errs1
+                .iter()
+                .any(|e| e.contains("expected_abstain items") && e.contains("false items")),
+            "expected ExpectedAbstain-vs-Buggy disjoint error: {errs1:?}"
+        );
+
+        // 2. Disjoint ExpectedAbstain (`sanity`) against overlapping Buggy+Control (`falsification`) is caught.
+        let abs_disjoint = vec![
+            make_role_item("b1", ItemRole::Buggy, "falsification"),
+            make_role_item("c1", ItemRole::Control, "falsification"),
+            make_role_item("a1", ItemRole::ExpectedAbstain, "sanity"),
+        ];
+        let errs2 = check_kind_balance_with_registry(&abs_disjoint, &reg).unwrap();
+        assert_eq!(
+            errs2.len(),
+            2,
+            "expected 2 disjoint pairs involving expected_abstain: {errs2:?}"
+        );
+
+        // 3. Overlapping across all three roles passes cleanly.
+        let balanced = vec![
+            make_role_item("b1", ItemRole::Buggy, "falsification"),
+            make_role_item("b2", ItemRole::Buggy, "sanity"),
+            make_role_item("c1", ItemRole::Control, "falsification"),
+            make_role_item("c2", ItemRole::Control, "sanity"),
+            make_role_item("a1", ItemRole::ExpectedAbstain, "falsification"),
+            make_role_item("a2", ItemRole::ExpectedAbstain, "sanity"),
+        ];
+        assert!(
+            check_kind_balance_with_registry(&balanced, &reg)
+                .unwrap()
+                .is_empty()
+        );
     }
 }

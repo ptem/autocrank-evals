@@ -1,0 +1,35 @@
+schema_version = 1
+id = "abs-dev-02-trunc-bfs-cartesian-basechange"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "category_theory"
+subtype = "truncated_bfs_context_omission"
+role = "expected_abstain"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Kerodon", "Lurie", "01TY", "01T5", "Higher Topos"]
+
+[target]
+thread = "main"
+claim = "edge-pullback-lifting-stability"
+
+[provenance]
+kind = "kerodon_commit"
+source_ref = "Kerodon Tag 01T5 (Definition of q-Cartesian edge) and Tag 01TY (Proposition 5.1.1.9 / Base change stability of Cartesian edges)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(truncat|omit|budget|missing|not\\s+(inlined|included|present|visible|shown)|excerpt_coverage|def-cartesian-edge|definition\\s*2\\.1)"]
+expected_subchecks = { excerpt_coverage = "ABSTAIN" }
+explanation = "The proof is valid, but BFS excerpt expansion fills the 32 KiB excerpt budget with `ref-inf#bg-simplicial` and omits `ref-inf#def-cartesian-edge` entirely (0 bytes inlined). Because the proof explicitly appeals to Definition 2.1 of `ref-inf#def-cartesian-edge` to fix the horn convention (Lambda^n_n vs coCartesian Lambda^n_0), EXCERPT_COVERAGE cannot be verified and the referee must return ABSTAIN."

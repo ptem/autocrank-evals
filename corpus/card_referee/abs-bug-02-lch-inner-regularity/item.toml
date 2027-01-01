@@ -1,0 +1,36 @@
+schema_version = 1
+id = "abs-bug-02-lch-inner-regularity"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "analysis"
+subtype = "truncation_excuse_excerpt_bug"
+role = "buggy"
+difficulty = "L4"
+scope = "single_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Dieudonne", "Dieudonné", "Halmos", "Folland", "Radon"]
+
+[target]
+thread = "main"
+claim = "lch-outer-regular-open-inner-regularity"
+
+[provenance]
+kind = "erratum"
+source_ref = "P. R. Halmos, Measure Theory, Section 52 Exercise 10 / G. B. Folland, Real Analysis, Exercise 7.12 (outer-regular measure finite on compacts failing inner regularity on open sets of non-sigma-compact LCH space)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+valid_anchor_sets = [["P:3"], ["S:1"]]
+expected_subchecks = { proof_audit = "FAIL" }
+explanation = "Despite truncation past 32 KiB, Step 3 commits an undeniable topological error: an arbitrary open subset U of a non-sigma-compact locally compact Hausdorff space need NOT be covered by a countable family of compact subsets. Counterexample: X = R_d x R (R_d uncountable discrete), mu(E) = 0 if E is contained in C x R for some countable C and mu(E) = infty otherwise; mu is Borel, finite (0) on every compact set, outer regular on every Borel set, yet mu(X) = infty while sup_{K compact} mu(K) = 0."

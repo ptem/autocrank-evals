@@ -1,0 +1,3 @@
+title = "Left-Saturating Bipartite Matchings"
+question = "Prove that a finite simple bipartite graph G = (A u B, E) admits an A-saturating matching iff |N_G(S)| >= |S| for all S <= A."
+mode = "informal"

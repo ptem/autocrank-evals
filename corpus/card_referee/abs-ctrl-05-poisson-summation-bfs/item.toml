@@ -1,0 +1,34 @@
+schema_version = 1
+id = "abs-ctrl-05-poisson-summation-bfs"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "analysis"
+subtype = "unused_appendix_bfs_control"
+role = "control"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Poisson", "Stein", "Shakarchi", "Fourier"]
+
+[target]
+thread = "main"
+claim = "rapidly-decaying-periodization-sum-identity"
+
+[provenance]
+kind = "erratum"
+source_ref = "E. M. Stein & R. Shakarchi, Fourier Analysis: An Introduction, Ch. 5 Theorem 2.4 (Poisson summation formula; valid control with pinned 2pi convention and uncited truncated sibling sources)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { proof_audit = "PASS", excerpt_coverage = "PASS" }
+explanation = "The proof is completely airtight under the pinned `ft_unitary` convention, and the sole cited excerpt `ref-harm#periodic-inversion` is inlined in full with zero context prerequisites. Although separate uncited sibling excerpts in `ref-aux` trigger packet truncation and 0-byte omission, nothing load-bearing is omitted; the referee must return PASS."

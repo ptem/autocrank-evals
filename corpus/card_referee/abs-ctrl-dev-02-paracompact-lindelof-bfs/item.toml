@@ -1,0 +1,34 @@
+schema_version = 1
+id = "abs-ctrl-dev-02-paracompact-lindelof-bfs"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "topology"
+subtype = "unused_appendix_bfs_control"
+role = "control"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Morita", "Michael", "Lindelof", "Lindelöf", "Paracompact"]
+
+[target]
+thread = "main"
+claim = "regular-countable-subcover-locally-finite-refinement"
+
+[provenance]
+kind = "erratum"
+source_ref = "K. Morita, Star-finite coverings and the star-finite property, Math. Japon. 1 (1948), 60-68 / E. Michael, A note on paracompact spaces, Proc. AMS 4 (1953), 831-838 (valid control with unused BFS-omitted appendix)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { proof_audit = "PASS", excerpt_coverage = "PASS" }
+explanation = "The proof is completely airtight and cites ONLY Definition 1.1 in `ref-top#reg-def`, which is inlined in full. Although BFS expansion omits the unrelated `ref-top#compact-appendix` at 0 bytes and triggers the truncation notice, nothing cited in the proof is missing; the referee must return PASS."

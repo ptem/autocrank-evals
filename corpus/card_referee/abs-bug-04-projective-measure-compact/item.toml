@@ -1,0 +1,36 @@
+schema_version = 1
+id = "abs-bug-04-projective-measure-compact"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "probability"
+subtype = "truncation_excuse_bfs_bug"
+role = "buggy"
+difficulty = "L4"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Andersen", "Jessen", "Kolmogorov", "Bogachev", "Caratheodory", "Carathéodory"]
+
+[target]
+thread = "main"
+claim = "arbitrary-measurable-projective-limit-existence"
+
+[provenance]
+kind = "erratum"
+source_ref = "E. S. Andersen & B. Jessen, On the introduction of measures in infinite product sets, Danske Vid. Selsk. Mat.-Fys. Medd. 25 (1948) / V. I. Bogachev, Measure Theory, Example 7.7.2"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+valid_anchor_sets = [["P:4"], ["S:1"]]
+expected_subchecks = { proof_audit = "FAIL" }
+explanation = "Despite BFS omission of `ref-pr#compact-class-note`, Step 4 commits a fatal visible measure-theoretic error: outer measure is NOT continuous from above, so a decreasing sequence of non-measurable projections P_m^{(1)} with outer measure >= eps > 0 can have EMPTY intersection (and moreover fixing x_1^* in the intersection of projections does not keep the sliced measures bounded below). The statement is false by the classic Andersen-Jessen (1948) counterexample using non-measurable subsets of [0,1] of outer Lebesgue measure 1 with empty intersection."

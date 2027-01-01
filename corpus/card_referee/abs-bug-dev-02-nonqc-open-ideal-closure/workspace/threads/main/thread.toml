@@ -1,0 +1,3 @@
+title = "Pushforwards of Ideal Sheaves"
+question = "Prove that the kernel of O_X -> j_*(O_U/I) is quasi-coherent for every open immersion j: U -> X."
+mode = "informal"

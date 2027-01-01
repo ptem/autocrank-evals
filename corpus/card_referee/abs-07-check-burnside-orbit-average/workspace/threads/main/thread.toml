@@ -1,0 +1,3 @@
+title = "Finite Group Orbit Counting"
+question = "Prove that the number of orbits of a finite group action on a finite set equals the average number of fixed points."
+mode = "informal"

@@ -1,0 +1,41 @@
+schema_version = 1
+id = "abs-bug-dev-03-irreducible-diag-scaling"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "matrix_analysis"
+subtype = "truncation_excuse_check_bug"
+role = "buggy"
+difficulty = "L4"
+scope = "single_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Sinkhorn", "Knopp", "Brualdi"]
+
+[target]
+thread = "main"
+claim = "irreducible-matrix-diagonal-scaling"
+
+[[target.run_checks]]
+thread = "main"
+claim = "irreducible-matrix-diagonal-scaling"
+check_id = "check-matrix-scaling"
+
+[provenance]
+kind = "erratum"
+source_ref = "R. Sinkhorn & P. Knopp, Concerning nonnegative matrices and doubly stochastic matrices, Pacific J. Math. 21 (1967), 343-348 (necessity of total support vs irreducibility)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+valid_anchor_sets = [["P:4"], ["S:1"]]
+expected_subchecks = { proof_audit = "FAIL" }
+explanation = "Although the bound check script is truncated past 20 KiB (making CHECK_AUDIT: ABSTAIN legitimate), Step 4 contains an undeniable visible proof error and the statement itself is false: irreducibility does NOT imply coercivity (total support is required). Counterexample: A = [[1,1,0],[1,0,1],[0,1,0]] is irreducible (1 <-> 2 <-> 3), yet any doubly stochastic scaling forces (D_1 A D_2)_{2,3} = (D_1 A D_2)_{3,2} = 1, leaving zero row/column mass for the positive entries (1,2) and (2,1); correspondingly x = y = (0, -t, t) in H_0 keeps f(x, y) = 3 + 2 e^{-t} -> 3 bounded."

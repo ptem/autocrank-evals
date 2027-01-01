@@ -1,0 +1,3 @@
+title = "Adic Completion Stability"
+question = "Prove that the I-adic completion of a commutative ring is I-adically complete for every ideal I."
+mode = "informal"

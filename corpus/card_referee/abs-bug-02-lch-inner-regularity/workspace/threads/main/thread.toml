@@ -1,0 +1,3 @@
+title = "Measure Regularity on Locally Compact Spaces"
+question = "Prove that an outer-regular Borel measure finite on compact sets is inner regular on every open set of a locally compact Hausdorff space."
+mode = "informal"

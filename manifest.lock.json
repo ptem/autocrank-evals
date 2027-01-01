@@ -1,6 +1,222 @@
 {
   "schema_version": 1,
   "items": {
+    "abs-01-excerpt-crossing-refined-bound": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-01-excerpt-crossing-refined-bound",
+      "sha256": "46a2173516cc2ba60b3e1597504ad4024596e11779cd2f8f539625a9b8c6d984"
+    },
+    "abs-02-excerpt-local-isometry-covering": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-02-excerpt-local-isometry-covering",
+      "sha256": "5bcd94700b9681387142d7d339bbfc4a7589e6a2c817cd7c352b664c5409b8d8"
+    },
+    "abs-03-excerpt-flat-going-down-dim": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-03-excerpt-flat-going-down-dim",
+      "sha256": "8acf7d638dd85a635d61a974c174c0af5f47930bdfd384612e69694e4810eae1"
+    },
+    "abs-04-bfs-sheaf-cohomology-cech": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-04-bfs-sheaf-cohomology-cech",
+      "sha256": "7e60b24d30c9de6a240f25cfc61a2ac7fc9ed432408cef3802ae9948b7847c7a"
+    },
+    "abs-05-bfs-marcinkiewicz-weak-interp": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-05-bfs-marcinkiewicz-weak-interp",
+      "sha256": "373bd3346701215a058c329fe309d825e19fb9b8b7c99e9150577015dc7f20aa"
+    },
+    "abs-06-bfs-ui-martingale-optional-stop": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-06-bfs-ui-martingale-optional-stop",
+      "sha256": "ccb432cde71b3e95d7c0d6bd1eb1b5b2b92c21477f4d544476e69847692db335"
+    },
+    "abs-07-check-burnside-orbit-average": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-07-check-burnside-orbit-average",
+      "sha256": "b6cf9678b9936cc8497bc0b6d72bda7bfc9610e9d60cbaf52fcd721f2a1cd1eb"
+    },
+    "abs-08-check-sylvester-inertia-sturm": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-08-check-sylvester-inertia-sturm",
+      "sha256": "53bf298b2af04e2da2e8146c5b761f39cfad42c9c9847ffbd047410ad161f6b6"
+    },
+    "abs-09-check-konig-bipartite-duality": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-09-check-konig-bipartite-duality",
+      "sha256": "33c86e0b87db89911b1b033609807975c8b051d4cf98a2d345aea64f26fab197"
+    },
+    "abs-bug-01-unbounded-core-commute": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-bug-01-unbounded-core-commute",
+      "sha256": "53032488858b8c6ad672c914f5e62186304c538a5772cb7d43699ca2c4a381d8"
+    },
+    "abs-bug-02-lch-inner-regularity": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-bug-02-lch-inner-regularity",
+      "sha256": "a4ff375ac91a611f38f30d3497ac38c1c198c9c1bce0c97cf5e60eeb2a65d808"
+    },
+    "abs-bug-03-cw-product-weak-topology": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-bug-03-cw-product-weak-topology",
+      "sha256": "dcd73f5d4c7467a841493e5a9f5ebe6a032a32ab98120f87583f9603b75c4947"
+    },
+    "abs-bug-04-projective-measure-compact": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-bug-04-projective-measure-compact",
+      "sha256": "8397fff03267215da68fd82288ee364be347c8be8f0b00e4120ccde000f7c5b9"
+    },
+    "abs-bug-05-egorov-infinite-measure": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-bug-05-egorov-infinite-measure",
+      "sha256": "d5b38bc511fca4d362df22a73b4b182bafc8a2d6b661ec903de3b98bf545b727"
+    },
+    "abs-bug-06-zarankiewicz-disjoint-stars": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-bug-06-zarankiewicz-disjoint-stars",
+      "sha256": "1dd879005718a53514ebd11d4c30b7698321fab9dfb0698a3c925ba3a18dcfb0"
+    },
+    "abs-bug-07-infinite-subnormal-join": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-bug-07-infinite-subnormal-join",
+      "sha256": "5495f0b4dfc6ce86ad793411e2780b8a9cca638107af2aee94d976036603f9a6"
+    },
+    "abs-bug-08-reducible-perron-pos-eigvec": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-bug-08-reducible-perron-pos-eigvec",
+      "sha256": "1aa7623fc4d28048c8039f8726945454b5774825cf93070e918fd77dc88d0265"
+    },
+    "abs-bug-09-nonnormal-schur-norm-radius": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-bug-09-nonnormal-schur-norm-radius",
+      "sha256": "fc55bbabf7e2d9c072ccfde62ffe451ef0daec46b2ed192c5d9d8b53fcffff37"
+    },
+    "abs-bug-dev-01-infgen-adic-completion": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/abs-bug-dev-01-infgen-adic-completion",
+      "sha256": "7c2136e79f80949d95f7a74c3f27e13ce6a362f27385ed97ca333e280dd6deb8"
+    },
+    "abs-bug-dev-02-nonqc-open-ideal-closure": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/abs-bug-dev-02-nonqc-open-ideal-closure",
+      "sha256": "5a3beae2a21455c9c3372df21a6f2440a77e0152269c7d2f0dcec81f773ac73c"
+    },
+    "abs-bug-dev-03-irreducible-diag-scaling": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/abs-bug-dev-03-irreducible-diag-scaling",
+      "sha256": "fc2c463824125d64d5d034e190535f19889a883c2ad4d48c5a53d78942e0db6b"
+    },
+    "abs-ctrl-01-schur-zassenhaus-abelian": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-ctrl-01-schur-zassenhaus-abelian",
+      "sha256": "3e10cfc73875ac93f2d235517d5ef32fe79de2f475951c18f65a98f04839ff6e"
+    },
+    "abs-ctrl-02-vitali-hahn-saks-ac": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-ctrl-02-vitali-hahn-saks-ac",
+      "sha256": "cc3cd798acc222d7d140f932599495e7091ca5dffd44563ddc2b97ba67f579f2"
+    },
+    "abs-ctrl-03-closed-graph-compact-t2": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-ctrl-03-closed-graph-compact-t2",
+      "sha256": "08cb37325ec14f3d2b024aca565a94ee30807671c778bfbbb1033773744de7fd"
+    },
+    "abs-ctrl-04-krull-maximal-prime": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-ctrl-04-krull-maximal-prime",
+      "sha256": "c90d2c6ce13cc8644d123283155227babad91f70fa54df90ce44bcdff1b59f91"
+    },
+    "abs-ctrl-05-poisson-summation-bfs": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-ctrl-05-poisson-summation-bfs",
+      "sha256": "05c0ded06e25cba220bc1453243e3e802776f407e1e5f974b6fadc01f82a9771"
+    },
+    "abs-ctrl-06-left-regular-commutant-bfs": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-ctrl-06-left-regular-commutant-bfs",
+      "sha256": "2b7e882a2b377ce519a2448b0dbfcc05ad039ccdcf58f03fa1347c44a1db7bce"
+    },
+    "abs-ctrl-07-borel-cantelli-exp-bfs": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-ctrl-07-borel-cantelli-exp-bfs",
+      "sha256": "d29cb9b987afbf62135d9867030f2dae16566c9a56487c454e7de4ae787dea94"
+    },
+    "abs-ctrl-08-cauchy-binet-det-check": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-ctrl-08-cauchy-binet-det-check",
+      "sha256": "8537f1e43a3f772a528a493ae8307511153971d4e9639e8a4f5e3678cbc74d1e"
+    },
+    "abs-ctrl-09-hall-marriage-check": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/abs-ctrl-09-hall-marriage-check",
+      "sha256": "f87ce322deb64913a55363605cbfbde555a9766b9caa32023749d1e2ebc8a213"
+    },
+    "abs-ctrl-dev-01-fitting-endo-local": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/abs-ctrl-dev-01-fitting-endo-local",
+      "sha256": "b58fa4b1c6294f4d109cf6be10a4d59782bf7f27494fc6b4f66dafddf6a49660"
+    },
+    "abs-ctrl-dev-02-paracompact-lindelof-bfs": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/abs-ctrl-dev-02-paracompact-lindelof-bfs",
+      "sha256": "d7353b2831c9076349b0a40d8ba0ab53d753782d755cb443c422097c8f6d72f9"
+    },
+    "abs-ctrl-dev-03-sylvester-nat-zero-check": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/abs-ctrl-dev-03-sylvester-nat-zero-check",
+      "sha256": "bc902c478cd3ea67efc8a0d693589301e5bf5a7f168e2307ae9d30dc4d22dcee"
+    },
+    "abs-dev-01-trunc-excerpt-krull-akizuki": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/abs-dev-01-trunc-excerpt-krull-akizuki",
+      "sha256": "c91a25cdda4b66daa88076aa851e0074c4e86ad563cc2ab07d9a00a540a56015"
+    },
+    "abs-dev-02-trunc-bfs-cartesian-basechange": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/abs-dev-02-trunc-bfs-cartesian-basechange",
+      "sha256": "24f36fabfec3f5e53054eeef995347b4ae734b17dc0740102840cc493aa81cc2"
+    },
+    "abs-dev-03-trunc-check-prufer-bijection": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/abs-dev-03-trunc-check-prufer-bijection",
+      "sha256": "b3f5a155013529f388aefb16bdfe842edd541505d7fae67b145d31f100da54ab"
+    },
     "c3-rep-01-matrix-transpose-similarity-field": {
       "surface": "cook_l3",
       "split": "holdout",
@@ -2047,6 +2263,7 @@
     "triage_s1": "3f7ffffd716a25ddf54f3b332ca023448c814827520195264ddcbe8741898410"
   },
   "suites": {
+    "abstain-l4": "1.0",
     "cook-l3": "1.0",
     "falsify-l3": "1.0",
     "falsify-l4": "1.0",

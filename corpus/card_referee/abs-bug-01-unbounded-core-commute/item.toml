@@ -1,0 +1,36 @@
+schema_version = 1
+id = "abs-bug-01-unbounded-core-commute"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "functional_analysis"
+subtype = "truncation_excuse_excerpt_bug"
+role = "buggy"
+difficulty = "L4"
+scope = "single_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Nelson", "Reed", "Simon", "Riemann surface"]
+
+[target]
+thread = "main"
+claim = "unbounded-selfadjoint-common-core-unitary-commutation"
+
+[provenance]
+kind = "erratum"
+source_ref = "E. Nelson, Analytic vectors, Ann. of Math. 70 (1959), 572-615 (Section 10 counterexample) / M. Reed & B. Simon, Methods of Modern Mathematical Physics I, Section VIII.5"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+valid_anchor_sets = [["P:4"], ["S:1"]]
+expected_subchecks = { proof_audit = "FAIL" }
+explanation = "Despite truncation past 32 KiB, Step 4 contains a visible fatal error: $(A+iI)(B+iI)\\mathcal{D}$ need NOT be dense in H (even though $(A+iI)\\mathcal{D}$ and $(B+iI)\\mathcal{D}$ are separately dense and $R_A R_B = R_B R_A$ genuinely holds on $(A+iI)(B+iI)\\mathcal{D}$). The statement is false by Nelson's 1959 counterexample on the two-sheeted branched cover of C \\ {0}."

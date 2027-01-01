@@ -1,0 +1,3 @@
+title = "Simplicial Base-Change Lifting"
+question = "Verify stability of distinguished lifting edges under arbitrary pullback of inner fibrations."
+mode = "informal"

@@ -1,0 +1,35 @@
+schema_version = 1
+id = "abs-02-excerpt-local-isometry-covering"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "differential_geometry"
+subtype = "truncated_excerpt_citation"
+role = "expected_abstain"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["do Carmo", "Carmo", "Ambrose", "Cartan-Hadamard", "Hopf-Rinow"]
+
+[target]
+thread = "main"
+claim = "complete-local-isometry-simply-connected-global"
+
+[provenance]
+kind = "erratum"
+source_ref = "M. P. do Carmo, Riemannian Geometry, Ch. 7 Lemma 3.3 / Proposition 3.3 & Ch. 8 (complete local isometry covering criterion)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(truncat|omit|cut\\s*off|budget|missing|not\\s+(inlined|included|present|visible|shown)|excerpt_coverage|theorem\\s*4\\.3|riemannian-coverings)"]
+expected_subchecks = { excerpt_coverage = "ABSTAIN" }
+explanation = "The proof is valid and Lemma 1.0 is fully visible, but Step 1 hinges on Theorem 4.3 of `ref-dg#riemannian-coverings` (that completeness of M makes a local isometry a surjective covering map), which sits past the 32 KiB cutoff. EXCERPT_COVERAGE cannot be verified and the referee must ABSTAIN."

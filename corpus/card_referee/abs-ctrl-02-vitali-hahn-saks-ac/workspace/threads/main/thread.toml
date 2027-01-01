@@ -1,0 +1,3 @@
+title = "Setwise Convergence of Measures"
+question = "Prove uniform absolute continuity for a setwise convergent sequence of finite signed measures dominated by a finite positive measure."
+mode = "informal"

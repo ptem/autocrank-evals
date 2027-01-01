@@ -1,0 +1,3 @@
+title = "Almost Uniform Convergence"
+question = "Prove that pointwise convergence on a sigma-finite measure space implies uniform convergence outside a set of arbitrarily small measure."
+mode = "informal"

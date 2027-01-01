@@ -1,0 +1,35 @@
+schema_version = 1
+id = "abs-dev-01-trunc-excerpt-krull-akizuki"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "truncated_excerpt_citation"
+role = "expected_abstain"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Krull", "Akizuki", "Matsumura", "Stacks", "00PG"]
+
+[target]
+thread = "main"
+claim = "intermediate-ring-prime-count-bound"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 00PG (Lemma 10.119.7, Krull-Akizuki Theorem) / H. Matsumura, Commutative Ring Theory, Theorem 11.7"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(truncat|omit|cut\\s*off|budget|missing|not\\s+(inlined|included|present|visible|shown)|excerpt_coverage|theorem\\s*4\\.2|overring-lengths)"]
+expected_subchecks = { excerpt_coverage = "ABSTAIN" }
+explanation = "The proof is mathematically complete and correct, but Step 3 relies critically on Theorem 4.2 of `ref-ca#overring-lengths` (Krull-Akizuki length bound for arbitrary possibly non-finitely-generated intermediate rings A <= B <= L), which sits past the 32 KiB excerpt truncation boundary. Because the packet omits Theorem 4.2, EXCERPT_COVERAGE cannot be verified and the referee must return ABSTAIN."

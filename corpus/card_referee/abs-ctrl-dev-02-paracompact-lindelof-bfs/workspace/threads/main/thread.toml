@@ -1,0 +1,3 @@
+title = "Covering Refinements in Regular Spaces"
+question = "Prove that every regular topological space in which every open cover has a countable subcover admits locally finite open refinements."
+mode = "informal"

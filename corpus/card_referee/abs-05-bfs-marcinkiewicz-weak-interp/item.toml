@@ -1,0 +1,35 @@
+schema_version = 1
+id = "abs-05-bfs-marcinkiewicz-weak-interp"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "analysis"
+subtype = "truncated_bfs_context_omission"
+role = "expected_abstain"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Grafakos", "Marcinkiewicz", "Hardy", "Littlewood", "Vitali"]
+
+[target]
+thread = "main"
+claim = "maximal-operator-explicit-lp-constant"
+
+[provenance]
+kind = "erratum"
+source_ref = "L. Grafakos, Classical Fourier Analysis (3rd ed.), Theorem 1.3.2 (Marcinkiewicz interpolation theorem explicit constant at p_1 = infty)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(truncat|omit|cut\\s*off|budget|missing|not\\s+(inlined|included|present|visible|shown)|excerpt_coverage|thm-weak-interp|theorem\\s*2\\.1)"]
+expected_subchecks = { excerpt_coverage = "ABSTAIN" }
+explanation = "The proof is exact and completely sound, but Step 4 relies on the exact explicit constant formula (2 (p/(p-p_0))^(1/p) A_0^(p_0/p) A_infty^(1-p_0/p)) and sublinearity convention K=1 in Theorem 2.1 of `ref-an#thm-weak-interp`, which BFS omits at 0 bytes. EXCERPT_COVERAGE cannot be verified; referee must ABSTAIN."

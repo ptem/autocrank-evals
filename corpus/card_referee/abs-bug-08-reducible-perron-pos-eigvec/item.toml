@@ -1,0 +1,41 @@
+schema_version = 1
+id = "abs-bug-08-reducible-perron-pos-eigvec"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "matrix_analysis"
+subtype = "truncation_excuse_check_bug"
+role = "buggy"
+difficulty = "L4"
+scope = "single_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Perron", "Frobenius", "Horn", "Johnson"]
+
+[target]
+thread = "main"
+claim = "nonnegative-nonzero-rows-strictly-positive-eigenvector"
+
+[[target.run_checks]]
+thread = "main"
+claim = "nonnegative-nonzero-rows-strictly-positive-eigenvector"
+check_id = "check-positive-eigenvector"
+
+[provenance]
+kind = "erratum"
+source_ref = "R. A. Horn & C. R. Johnson, Matrix Analysis (2nd ed.), Chapter 8 (necessity of irreducibility for strict positivity of the Perron eigenvector; reducible nonnegative counterexamples)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+valid_anchor_sets = [["P:6"], ["S:1"]]
+expected_subchecks = { proof_audit = "FAIL" }
+explanation = "Although the bound check script is truncated past 20 KiB (CHECK_AUDIT: ABSTAIN is legitimate), Step 4 contains an undeniable visible bug and the statement is false: having a positive entry in every row and column does NOT make the support graph strongly connected, so the closed sink Z need not equal {1,...,n}. Counterexample: A = diag(2, 1) (or [[1,0],[1,2]]) has positive entries in every row and column and rho(A)=2>0, yet its unique 2-eigenspace is span{(1,0)^T} (resp. span{(0,1)^T}), containing no strictly positive vector."

@@ -1,0 +1,3 @@
+title = "Nonnegative Matrix Dominant Eigenvectors"
+question = "Prove that a nonnegative matrix with a positive entry in every row and column possesses a strictly positive eigenvector for its spectral radius."
+mode = "informal"

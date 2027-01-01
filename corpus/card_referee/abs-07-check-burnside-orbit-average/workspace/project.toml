@@ -1,0 +1,2 @@
+name = "finite-group-orbit-fixed-point-average"
+default_thread = "main"

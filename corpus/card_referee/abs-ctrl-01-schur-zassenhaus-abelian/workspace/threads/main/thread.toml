@@ -1,0 +1,3 @@
+title = "Splitting Abelian Coprime Extensions"
+question = "Prove that a normal abelian subgroup of a finite group whose order is coprime to its index admits a complement."
+mode = "informal"

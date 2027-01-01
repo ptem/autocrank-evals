@@ -1,0 +1,3 @@
+title = "Complete Bipartite Crossing Numbers"
+question = "Prove the inductive lower bound on the planar crossing number of complete bipartite graphs K_{m, n}."
+mode = "informal"

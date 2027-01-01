@@ -1,0 +1,36 @@
+schema_version = 1
+id = "abs-bug-03-cw-product-weak-topology"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "topology"
+subtype = "truncation_excuse_excerpt_bug"
+role = "buggy"
+difficulty = "L4"
+scope = "single_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Dowker", "Hatcher", "Whitehead", "Milnor"]
+
+[target]
+thread = "main"
+claim = "arbitrary-cw-product-coincides-with-weak-topology"
+
+[provenance]
+kind = "erratum"
+source_ref = "C. H. Dowker, Topology of metric complexes, Amer. J. Math. 74 (1952), 555-577 / A. Hatcher, Algebraic Topology, Appendix Example A.6"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+valid_anchor_sets = [["P:5"], ["P:4"], ["S:1"]]
+expected_subchecks = { proof_audit = "FAIL" }
+explanation = "Despite truncation past 32 KiB, Steps 4-5 contain two undeniable visible errors: (a) a union of rectangles union_{K,L} (V_{K,L} x W_{K,L}) is NOT equal to the Cartesian product V x W (cross-terms V_{K1,L1} x W_{K2,L2} need not lie in U), and (b) V_{K,L} open in K does not even make V intersect K' open in other finite subcomplexes K'. By Dowker (1952), the product topology is strictly coarser than the CW weak topology for X = bigvee_{|A|=c} S^1 and Y = bigvee_{n=1}^infty S^1."

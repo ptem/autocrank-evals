@@ -1,0 +1,3 @@
+title = "Closed Graph Characterization"
+question = "Prove that a map from any topological space into a compact Hausdorff space is continuous iff its graph is closed."
+mode = "informal"

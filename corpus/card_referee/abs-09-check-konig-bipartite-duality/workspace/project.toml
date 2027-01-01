@@ -1,0 +1,2 @@
+name = "bipartite-max-matching-min-vertex-cover"
+default_thread = "main"

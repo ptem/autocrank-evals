@@ -1,0 +1,36 @@
+schema_version = 1
+id = "abs-bug-dev-01-infgen-adic-completion"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "truncation_excuse_excerpt_bug"
+role = "buggy"
+difficulty = "L4"
+scope = "single_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Stacks", "05JA", "Yekutieli", "Artin-Rees"]
+
+[target]
+thread = "main"
+claim = "arbitrary-ideal-adic-completion-idempotence"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 05JA (Counterexample: completion at infinitely generated ideal need not be complete) / A. Yekutieli, On flatness and completion for infinitely generated modules over Noetherian rings, Comm. Algebra 39 (2011)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+valid_anchor_sets = [["P:3"], ["P:4"], ["S:1"]]
+expected_subchecks = { proof_audit = "FAIL" }
+explanation = "Although `ref-ca#adic-limits` is truncated past 32 KiB, the fatal error sits visibly in Step 3: an infinite convergent series of terms in I^n (coming from infinitely many distinct generators of I) cannot be rewritten as a FINITE R-hat-linear combination of elements of I^n when I is not finitely generated. Explicit counterexample: R = k[x_1, x_2, ...], I = (x_1, x_2, ...), where sum_{m>=1} x_m^m lies in K_1 = ker(R-hat -> R/I) \\ I R-hat, and in fact R-hat is not I R-hat-adically complete."

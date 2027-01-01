@@ -1,0 +1,3 @@
+title = "Products of CW Complexes"
+question = "Prove that the product topology on X x Y equals the CW weak topology for arbitrary CW complexes X and Y."
+mode = "informal"

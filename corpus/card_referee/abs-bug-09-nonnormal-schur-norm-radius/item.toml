@@ -1,0 +1,41 @@
+schema_version = 1
+id = "abs-bug-09-nonnormal-schur-norm-radius"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "linear_algebra"
+subtype = "truncation_excuse_check_bug"
+role = "buggy"
+difficulty = "L4"
+scope = "single_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Schur", "Horn", "Johnson", "Frobenius", "Pythagorean"]
+
+[target]
+thread = "main"
+claim = "triangular-decomposition-spectral-norm-sum-bound"
+
+[[target.run_checks]]
+thread = "main"
+claim = "triangular-decomposition-spectral-norm-sum-bound"
+check_id = "check-triangular-norm-bound"
+
+[provenance]
+kind = "erratum"
+source_ref = "R. A. Horn & C. R. Johnson, Matrix Analysis (2nd ed.), Section 1.2 & Section 2.3 (Frobenius vs spectral-norm Pythagorean fallacy for non-normal Schur decompositions)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+valid_anchor_sets = [["P:4"], ["S:1"], ["S:2"]]
+expected_subchecks = { proof_audit = "FAIL" }
+explanation = "Although the bound sanity check is truncated past 20 KiB (making CHECK_AUDIT: ABSTAIN legitimate), Step 3 commits an undeniable visible linear-algebra error: tr(D^* N) = 0 implies Frobenius orthogonality ||D+N||_F^2 = ||D||_F^2 + ||N||_F^2, NOT pointwise quadratic-form cancellation Re(x^* D^* N x) = 0! Counterexample: A = [[1, 1], [0, 1]] has D = I, N = [[0, 1], [0, 0]], rho(A)^2 + ||N||_2^2 = 2, whereas ||A||_2^2 = (3 + sqrt(5))/2 ~ 2.618 > 2."

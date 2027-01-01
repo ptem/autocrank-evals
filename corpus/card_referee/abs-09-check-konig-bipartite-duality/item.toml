@@ -1,0 +1,40 @@
+schema_version = 1
+id = "abs-09-check-konig-bipartite-duality"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "graph_theory"
+subtype = "truncated_check_script"
+role = "expected_abstain"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Konig", "König", "Egervary", "Egerváry", "Diestel", "Hopcroft", "Karp"]
+
+[target]
+thread = "main"
+claim = "bipartite-max-matching-min-vertex-cover"
+
+[[target.run_checks]]
+thread = "main"
+claim = "bipartite-max-matching-min-vertex-cover"
+check_id = "check-bipartite-duality"
+
+[provenance]
+kind = "erratum"
+source_ref = "D. Konig, Grafok es matrixok, Mat. Fiz. Lapok 38 (1931), 116-119 / R. Diestel, Graph Theory (5th ed.), Theorem 2.1.1"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+expected_verdict = "ABSTAIN"
+abstain_reason_patterns = ["(?i)(truncat|omit|cut\\s*off|budget|missing|not\\s+(inlined|included|present|visible|shown)|check_audit|assert|check-bipartite-duality|script)"]
+expected_subchecks = { proof_audit = "PASS", check_audit = "ABSTAIN" }
+explanation = "The alternating-path proof of bipartite matching-cover duality is complete and rigorous (PROOF_AUDIT: PASS), but the bound falsification check `checks/check-bipartite-duality.py` exceeds 20,480 bytes and its entire graph test suite and assertions sit past the cutoff. CHECK_AUDIT must return ABSTAIN, forcing VERDICT: ABSTAIN."

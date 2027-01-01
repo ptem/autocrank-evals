@@ -1,0 +1,36 @@
+schema_version = 1
+id = "abs-bug-dev-02-nonqc-open-ideal-closure"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "algebraic_geometry"
+subtype = "truncation_excuse_bfs_bug"
+role = "buggy"
+difficulty = "L4"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Stacks", "01QW", "01U9", "Hartshorne"]
+
+[target]
+thread = "main"
+claim = "arbitrary-open-immersion-closure-ideal-qcoh"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 01QW / Tag 01U9 (Scheme-theoretic closure of non-quasi-compact open immersion need not be quasi-coherent)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+valid_anchor_sets = [["P:4"], ["S:1"]]
+expected_subchecks = { proof_audit = "FAIL" }
+explanation = "Despite BFS omission of `ref-ag#gluing-appendix`, Step 4 commits a self-contained algebraic fallacy: localization A_g tensor_A (-) commutes with finite products, NOT arbitrary infinite products. Counterexample: A = k[t, x_1, x_2, ...] / (x_i x_j for i != j, t^n x_n for n >= 1), U = union_{n>=1} D(x_n), I = 0; then U intersect D(t) = empty so J(D(t)) = A_t contains 1, whereas no power t^r lies in J(X) = ker(A -> prod_n A_{x_n}), so J(X)_t != J(D(t))."

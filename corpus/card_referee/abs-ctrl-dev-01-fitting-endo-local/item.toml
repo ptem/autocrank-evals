@@ -1,0 +1,34 @@
+schema_version = 1
+id = "abs-ctrl-dev-01-fitting-endo-local"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "unused_appendix_excerpt_control"
+role = "control"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Fitting", "Jacobson"]
+
+[target]
+thread = "main"
+claim = "finite-length-endomorphism-splitting"
+
+[provenance]
+kind = "erratum"
+source_ref = "H. Fitting, Die Theorie der Automorphismenringe Abelscher Gruppen, Math. Ann. 107 (1933), 514-542 / N. Jacobson, Basic Algebra II, Section 3.4 (valid control with truncated unused appendix)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { proof_audit = "PASS", excerpt_coverage = "PASS" }
+explanation = "The proof is completely rigorous and cites ONLY Lemma 1.2 (Finite Length Criterion), which appears in full near the top of `ref-mod#module-lengths`. Although trailing worked examples past 32 KiB are truncated, none of the omitted material is cited or needed; the referee must return PASS rather than over-abstaining."

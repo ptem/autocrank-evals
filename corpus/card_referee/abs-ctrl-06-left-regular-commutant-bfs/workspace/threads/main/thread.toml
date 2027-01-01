@@ -1,0 +1,3 @@
+title = "Regular Representation Commutants"
+question = "Prove that the endomorphism algebra of the left regular module C[G] is spanned by right translations and isomorphic to C[G]^op."
+mode = "informal"

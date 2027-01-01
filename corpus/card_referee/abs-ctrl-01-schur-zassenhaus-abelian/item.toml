@@ -1,0 +1,34 @@
+schema_version = 1
+id = "abs-ctrl-01-schur-zassenhaus-abelian"
+suite = "abstain-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "group_theory"
+subtype = "unused_appendix_excerpt_control"
+role = "control"
+difficulty = "L4"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Schur", "Zassenhaus", "Robinson", "Gaschutz", "Gaschütz", "Lagrange"]
+
+[target]
+thread = "main"
+claim = "coprime-abelian-normal-subgroup-complement"
+
+[provenance]
+kind = "erratum"
+source_ref = "D. J. S. Robinson, A Course in the Theory of Groups (2nd ed.), Theorem 9.1.2 (Schur-Zassenhaus theorem, abelian normal subgroup case; valid control with truncated unused appendix)"
+license_note = "anonymized self-contained primary-source proof fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { proof_audit = "PASS", excerpt_coverage = "PASS" }
+explanation = "The cocycle-averaging proof is completely rigorous and cites ONLY Lemma 1.0, which appears in full at the very top of `ref-gt#coprime-powers`. Although trailing worked examples past 32 KiB are truncated, nothing cited in the proof is omitted; the referee must return PASS."
