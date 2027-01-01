@@ -1,0 +1,3 @@
+title = "Integer solutions to x^2 - d y^2 = -1"
+question = "Does x^2 - d y^2 = -1 always have an integer solution whenever d > 1 is square-free with no prime factor congruent to 3 mod 4?"
+mode = "informal"

@@ -1,0 +1,33 @@
+schema_version = 1
+id = "t2-ctrl-dev-02-totient-divides-integer"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "true_control_sharp"
+role = "control"
+difficulty = "L2"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Sierpinski", "Sierpiński", "Niven", "Zuckerman", "Montgomery", "Burton", "Lehmer"]
+
+[target]
+thread = "main"
+claim = "totient-divides-base-integer"
+
+[provenance]
+kind = "erratum"
+source_ref = "W. Sierpinski, Elementary Theory of Numbers (1964), Ch. VI Section 2; I. Niven, H. S. Zuckerman, and H. L. Montgomery, An Introduction to the Theory of Numbers (5th ed., 1991), Section 2.1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "Sharp true control: n / phi(n) = prod p_i / (p_i - 1) in Z_{>= 2} forces 2 | n (else numerator odd, denominator even), at most one odd prime factor (each contributes a factor 2 to denominator), and (p_2 - 1) | 2 p_2 => p_2 = 3. Fails immediately for phi(n) | 2n (n = 10)."

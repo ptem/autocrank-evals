@@ -1,0 +1,3 @@
+title = "Quotients by products of comaximal ideals"
+question = "In a commutative ring R with identity 1, if ideals I and J satisfy I + J = R, must I cap J = IJ and R/(IJ) be isomorphic to R/I x R/J?"
+mode = "informal"

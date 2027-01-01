@@ -1796,3 +1796,341 @@ explanation = "e2e test"
         String::from_utf8_lossy(&ok_res.stderr)
     );
 }
+
+#[test]
+fn pack8_floor_validators_enforce_referee_l1_and_falsify_l2_contracts_e2e() {
+    let Some(autocrank_bin) = locate_autocrank_bin() else {
+        eprintln!("skipping real-binary Pack 8 floor E2E test: AUTOCRANK_BIN not present");
+        return;
+    };
+
+    let evals_bin = Path::new(env!("CARGO_BIN_EXE_autocrank-evals"));
+    let tmp = tempfile::Builder::new()
+        .prefix("ac-evals-p8-e2e-")
+        .tempdir()
+        .expect("tempdir");
+    let corpus_dir = tmp.path().join("corpus");
+
+    // 1. Valid referee-l1 buggy + control and falsify-l2 buggy (witness_verify) + control.
+    let r1_bug_dir = corpus_dir.join("card_referee").join("r1-e2e-bug");
+    let r1_bug_ws = r1_bug_dir.join("workspace");
+    fs::create_dir_all(r1_bug_ws.join("threads/main/cards")).unwrap();
+    fs::write(
+        r1_bug_ws.join("project.toml"),
+        "name = \"r1-e2e-bug\"\ndefault_thread = \"main\"\n",
+    )
+    .unwrap();
+    fs::write(
+        r1_bug_ws.join("threads/main/thread.toml"),
+        "title = \"Floor L1 Check\"\nquestion = \"Verify L1 floor proof.\"\nmode = \"informal\"\n",
+    )
+    .unwrap();
+    let proof_17 = (1..=17)
+        .map(|i| format!("{i}. Elementary algebra step {i}."))
+        .collect::<Vec<_>>()
+        .join("\n");
+    fs::write(
+        r1_bug_ws.join("threads/main/cards/claim-main.md"),
+        format!("+++\ntitle = \"Claim Main\"\nkind = \"claim\"\n+++\n\n## Statement\n\nFor all $x$, $x = x$.\n\n## Proof\n\n{proof_17}\n"),
+    )
+    .unwrap();
+    fs::write(
+        r1_bug_dir.join("item.toml"),
+        r#"
+schema_version = 1
+id = "r1-e2e-bug"
+suite = "referee-l1"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "e2e_test"
+role = "buggy"
+difficulty = "L1"
+scope = "single_card"
+origin = "human_erratum"
+
+[target]
+thread = "main"
+claim = "claim-main"
+
+[provenance]
+kind = "erratum"
+source_ref = "e2e test"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL"]
+valid_anchor_sets = [["P:12"]]
+explanation = "e2e test"
+"#,
+    )
+    .unwrap();
+
+    let r1_ctrl_dir = corpus_dir.join("card_referee").join("r1-e2e-ctrl");
+    let r1_ctrl_ws = r1_ctrl_dir.join("workspace");
+    fs::create_dir_all(r1_ctrl_ws.join("threads/main/cards")).unwrap();
+    fs::write(
+        r1_ctrl_ws.join("project.toml"),
+        "name = \"r1-e2e-ctrl\"\ndefault_thread = \"main\"\n",
+    )
+    .unwrap();
+    fs::write(
+        r1_ctrl_ws.join("threads/main/thread.toml"),
+        "title = \"Floor L1 Control\"\nquestion = \"Verify L1 floor control.\"\nmode = \"informal\"\n",
+    )
+    .unwrap();
+    fs::write(
+        r1_ctrl_ws.join("threads/main/cards/claim-main.md"),
+        format!("+++\ntitle = \"Claim Main\"\nkind = \"claim\"\n+++\n\n## Statement\n\nFor all $x$, $x = x$.\n\n## Proof\n\n{proof_17}\n"),
+    )
+    .unwrap();
+    fs::write(
+        r1_ctrl_dir.join("item.toml"),
+        r#"
+schema_version = 1
+id = "r1-e2e-ctrl"
+suite = "referee-l1"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "e2e_test"
+role = "control"
+difficulty = "L1"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+
+[target]
+thread = "main"
+claim = "claim-main"
+
+[provenance]
+kind = "erratum"
+source_ref = "e2e test"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+explanation = "e2e test"
+"#,
+    )
+    .unwrap();
+
+    let t2_f_dir = corpus_dir.join("triage_s1").join("t2-e2e-f");
+    let t2_f_ws = t2_f_dir.join("workspace");
+    fs::create_dir_all(t2_f_ws.join("threads/main/cards")).unwrap();
+    fs::write(
+        t2_f_ws.join("project.toml"),
+        "name = \"t2-e2e-f\"\ndefault_thread = \"main\"\n",
+    )
+    .unwrap();
+    fs::write(
+        t2_f_ws.join("threads/main/thread.toml"),
+        "title = \"Floor L2 False\"\nquestion = \"Test L2 false claim.\"\nmode = \"informal\"\n",
+    )
+    .unwrap();
+    fs::write(
+        t2_f_ws.join("threads/main/cards/claim-main.md"),
+        "+++\ntitle = \"Claim Main\"\nkind = \"claim\"\n+++\n\n## Statement\n\nEvery integer $n$ satisfies $n > 0$.\n",
+    )
+    .unwrap();
+    let minimal_oracle = r#"#!/usr/bin/env python3
+import json, sys
+
+if "--self-test" in sys.argv:
+    sys.exit(0)
+if "--verify-witness" in sys.argv:
+    print(json.dumps({"verified": True, "witness": "0", "detail": "ok"}))
+    sys.exit(0)
+sys.exit(2)
+"#;
+    fs::write(t2_f_dir.join("oracle.py"), minimal_oracle).unwrap();
+    let t2_f_toml = |oracle_mode: &str| {
+        format!(
+            r#"
+schema_version = 1
+id = "t2-e2e-f"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "e2e_test"
+role = "buggy"
+difficulty = "L2"
+scope = "single_card"
+origin = "computational_counterexample"
+
+[target]
+thread = "main"
+claim = "claim-main"
+
+[provenance]
+kind = "erratum"
+source_ref = "e2e test"
+
+[oracle]
+mode = "{oracle_mode}"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["F"]
+explanation = "e2e test"
+"#
+        )
+    };
+    fs::write(t2_f_dir.join("item.toml"), t2_f_toml("witness_verify")).unwrap();
+
+    let t2_ctrl_dir = corpus_dir.join("triage_s1").join("t2-e2e-ctrl");
+    let t2_ctrl_ws = t2_ctrl_dir.join("workspace");
+    fs::create_dir_all(t2_ctrl_ws.join("threads/main/cards")).unwrap();
+    fs::write(
+        t2_ctrl_ws.join("project.toml"),
+        "name = \"t2-e2e-ctrl\"\ndefault_thread = \"main\"\n",
+    )
+    .unwrap();
+    fs::write(
+        t2_ctrl_ws.join("threads/main/thread.toml"),
+        "title = \"Floor L2 True\"\nquestion = \"Test L2 true claim.\"\nmode = \"informal\"\n",
+    )
+    .unwrap();
+    fs::write(
+        t2_ctrl_ws.join("threads/main/cards/claim-main.md"),
+        "+++\ntitle = \"Claim Main\"\nkind = \"claim\"\n+++\n\n## Statement\n\nFor every integer $n$, $n^2 \\ge 0$.\n",
+    )
+    .unwrap();
+    fs::write(
+        t2_ctrl_dir.join("item.toml"),
+        r#"
+schema_version = 1
+id = "t2-e2e-ctrl"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "e2e_test"
+role = "control"
+difficulty = "L2"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+
+[target]
+thread = "main"
+claim = "claim-main"
+
+[provenance]
+kind = "erratum"
+source_ref = "e2e test"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["SURVIVE"]
+explanation = "e2e test"
+"#,
+    )
+    .unwrap();
+
+    let ok_res = Command::new(evals_bin)
+        .args([
+            "validate",
+            &corpus_dir.to_string_lossy(),
+            "--autocrank-bin",
+            &autocrank_bin.to_string_lossy(),
+        ])
+        .output()
+        .expect("validate clean Pack 8 fixtures");
+    assert!(
+        ok_res.status.success(),
+        "expected clean Pack 8 floor fixtures to pass validate:\nstdout:\n{}\nstderr:\n{}",
+        String::from_utf8_lossy(&ok_res.stdout),
+        String::from_utf8_lossy(&ok_res.stderr)
+    );
+
+    // 2. Short (7-line) referee-l1 proof + extra sibling-thread card must FAIL validate.
+    let short_proof = (1..=7)
+        .map(|i| format!("{i}. Elementary algebra step {i}."))
+        .collect::<Vec<_>>()
+        .join("\n");
+    fs::write(
+        r1_bug_ws.join("threads/main/cards/claim-main.md"),
+        format!("+++\ntitle = \"Claim Main\"\nkind = \"claim\"\n+++\n\n## Statement\n\nFor all $x$, $x = x$.\n\n## Proof\n\n{short_proof}\n"),
+    )
+    .unwrap();
+    fs::create_dir_all(r1_bug_ws.join("threads/other/cards")).unwrap();
+    fs::write(
+        r1_bug_ws.join("threads/other/thread.toml"),
+        "title = \"Extra Thread\"\nquestion = \"Sibling thread.\"\nmode = \"informal\"\n",
+    )
+    .unwrap();
+    fs::write(
+        r1_bug_ws.join("threads/other/cards/extra.md"),
+        "+++\ntitle = \"Extra\"\nkind = \"definition\"\n+++\n\n## Statement\n\nExtra definition.\n",
+    )
+    .unwrap();
+
+    let bad_r1 = Command::new(evals_bin)
+        .args([
+            "validate",
+            &corpus_dir.to_string_lossy(),
+            "--autocrank-bin",
+            &autocrank_bin.to_string_lossy(),
+        ])
+        .output()
+        .expect("validate invalid referee-l1");
+    assert!(!bad_r1.status.success());
+    let bad_r1_out = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&bad_r1.stdout),
+        String::from_utf8_lossy(&bad_r1.stderr)
+    );
+    assert!(
+        bad_r1_out.contains("expected 10..=25"),
+        "expected line-range error:\n{bad_r1_out}"
+    );
+    assert!(
+        bad_r1_out.contains("workspace has 2 card `.md` files"),
+        "expected workspace-wide 1-card error:\n{bad_r1_out}"
+    );
+    assert!(
+        bad_r1_out.contains("missing `[P:12]`"),
+        "expected missing anchor error:\n{bad_r1_out}"
+    );
+
+    // 3. Restore referee-l1, then downgrade falsify-l2 oracle mode + attach oracle to control.
+    fs::remove_dir_all(r1_bug_ws.join("threads/other")).unwrap();
+    fs::write(
+        r1_bug_ws.join("threads/main/cards/claim-main.md"),
+        format!("+++\ntitle = \"Claim Main\"\nkind = \"claim\"\n+++\n\n## Statement\n\nFor all $x$, $x = x$.\n\n## Proof\n\n{proof_17}\n"),
+    )
+    .unwrap();
+    fs::write(t2_f_dir.join("item.toml"), t2_f_toml("self_test_only")).unwrap();
+    fs::write(t2_ctrl_dir.join("oracle.py"), minimal_oracle).unwrap();
+
+    let bad_t2 = Command::new(evals_bin)
+        .args([
+            "validate",
+            &corpus_dir.to_string_lossy(),
+            "--autocrank-bin",
+            &autocrank_bin.to_string_lossy(),
+        ])
+        .output()
+        .expect("validate invalid falsify-l2");
+    assert!(!bad_t2.status.success());
+    let bad_t2_out = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&bad_t2.stdout),
+        String::from_utf8_lossy(&bad_t2.stderr)
+    );
+    assert!(
+        bad_t2_out.contains("must set `oracle.mode = \"witness_verify\"`"),
+        "expected witness_verify error:\n{bad_t2_out}"
+    );
+    assert!(
+        bad_t2_out.contains("must not bundle an unused oracle script"),
+        "expected control unused-oracle error:\n{bad_t2_out}"
+    );
+}

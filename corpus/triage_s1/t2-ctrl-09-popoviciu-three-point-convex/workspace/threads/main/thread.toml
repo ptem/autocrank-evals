@@ -1,0 +1,3 @@
+title = "Three-point inequalities for convex functions"
+question = "Does every convex function f on an interval satisfy (f(x)+f(y)+f(z))/3 + f((x+y+z)/3) >= (2/3)[f((x+y)/2)+f((y+z)/2)+f((z+x)/2)]?"
+mode = "informal"

@@ -1,0 +1,3 @@
+title = "Product series of two convergent series"
+question = "If sum a_n = A and sum b_n = B converge in R, must their convolution product sum c_n converge to AB?"
+mode = "informal"

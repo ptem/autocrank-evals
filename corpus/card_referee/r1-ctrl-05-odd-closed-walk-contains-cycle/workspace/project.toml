@@ -1,0 +1,2 @@
+name = "odd-closed-walk-cycle-extraction"
+default_thread = "main"

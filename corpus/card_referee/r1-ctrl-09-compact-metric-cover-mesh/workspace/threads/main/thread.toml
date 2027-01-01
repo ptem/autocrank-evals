@@ -1,0 +1,3 @@
+title = "Diameter thresholds for open covers in compact metric spaces"
+question = "Does every open cover of a nonempty compact metric space admit a positive threshold delta such that every subset of diameter < delta lies in one cover element?"
+mode = "informal"

@@ -1,0 +1,3 @@
+title = "Determinant formulas for block matrices"
+question = "Does a 2x2 block matrix with invertible S always satisfy det([[P, Q], [R, S]]) = det(PS - QR)?"
+mode = "informal"

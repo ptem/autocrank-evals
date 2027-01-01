@@ -1,0 +1,35 @@
+schema_version = 1
+id = "r1-ctrl-08-onesided-variance-tail-bound"
+suite = "referee-l1"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "probability"
+subtype = "valid_control"
+role = "control"
+difficulty = "L1"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Cantelli", "Chebyshev", "Grimmett", "Stirzaker"]
+
+[target]
+thread = "main"
+claim = "onesided-variance-deviation-bound"
+
+[provenance]
+kind = "erratum"
+source_ref = "F. P. Cantelli, Sui confini della probabilita, Atti Congr. Internaz. Mat. Bologna 6 (1928), 47-59, p. 53; G. R. Grimmett and D. R. Stirzaker, Probability and Random Processes (3rd ed., 2001), Problem 7.11.9"
+license_note = "anonymized self-contained primary-source L1 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Valid control (Cantelli's one-sided inequality): uses the one-way event inclusion {Y >= t} subset {(Y + u)^2 >= (t + u)^2} for u >= 0 and t > 0 (valid even when Y + u can be negative on other outcomes!), applies Markov's inequality, and optimizes at u = sigma^2 / t >= 0 (valid for both sigma = 0 and sigma > 0)."

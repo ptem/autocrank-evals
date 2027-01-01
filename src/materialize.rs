@@ -14,9 +14,10 @@ use anyhow::{Context, Result, anyhow, bail};
 
 use crate::eval_type::{EvalTypeSpec, TemplateVars, render_argv_template};
 use crate::schema::{
-    BenchmarkItem, Variant, WorkspaceSource, validate_inline_rel_path, walk_files_sorted,
+    BenchmarkItem, ItemRole, OracleMode, Variant, WorkspaceSource, validate_inline_rel_path,
+    walk_files_sorted,
 };
-use crate::taxonomy::ItemScope;
+use crate::taxonomy::{Difficulty, ItemScope};
 
 /// Environment variables scrubbed in quota-only mode, matching `autocrank/src/drivers/cli.rs`.
 pub const QUOTA_ONLY_SCRUB_ENV_VARS: &[&str] = &[
@@ -579,6 +580,82 @@ pub fn run_validate_commands(
         }
     }
 
+    if item.suite == "referee-l1" {
+        if let (Some(thread), Some(claim)) =
+            (item.target.thread.as_deref(), item.target.claim.as_deref())
+        {
+            match count_workspace_card_markdown_files(&mat.ws_dir) {
+                Ok(1) => {}
+                Ok(n) => errors.push(format!(
+                    "{} ({}): referee-l1 workspace has {n} card `.md` files across `threads/*/cards/` (expected exactly 1 for single_card floor)",
+                    item.id, opts.variant
+                )),
+                Err(e) => errors.push(format!(
+                    "{} ({}): failed inspecting workspace cards: {e}",
+                    item.id, opts.variant
+                )),
+            }
+
+            let ws_str = mat.ws_dir.to_string_lossy().into_owned();
+            let chk_args = vec!["--root".to_owned(), ws_str.clone(), "check".to_owned()];
+            let chk_res =
+                run_command_capture(opts.autocrank_bin, &chk_args, None, Some(&env_map), None)?;
+            if chk_res.exit_code != Some(0) {
+                errors.push(format!(
+                    "{} ({}): `autocrank check` failed:\nstdout:\n{}\nstderr:\n{}",
+                    item.id, opts.variant, chk_res.stdout, chk_res.stderr
+                ));
+            }
+
+            let prompt_args = vec![
+                "--root".to_owned(),
+                ws_str,
+                "prompt".to_owned(),
+                "referee".to_owned(),
+                thread.to_owned(),
+                claim.to_owned(),
+            ];
+            let pr_res =
+                run_command_capture(opts.autocrank_bin, &prompt_args, None, Some(&env_map), None)?;
+            if pr_res.exit_code != Some(0) {
+                errors.push(format!(
+                    "{} ({}): `autocrank prompt referee` failed:\nstdout:\n{}\nstderr:\n{}",
+                    item.id, opts.variant, pr_res.stdout, pr_res.stderr
+                ));
+            } else {
+                errors.extend(validate_referee_l1_prompt(
+                    item,
+                    opts.variant,
+                    &pr_res.stdout,
+                ));
+            }
+        } else {
+            errors.push(format!(
+                "{} ({}): referee-l1 item must specify both `target.thread` and `target.claim`",
+                item.id, opts.variant
+            ));
+        }
+    }
+
+    if item.suite == "falsify-l2" {
+        if item.target.thread.is_some() && item.target.claim.is_some() {
+            match count_workspace_card_markdown_files(&mat.ws_dir) {
+                Ok(card_count) => {
+                    errors.extend(validate_falsify_l2_item(item, opts.variant, card_count));
+                }
+                Err(e) => errors.push(format!(
+                    "{} ({}): failed inspecting workspace cards: {e}",
+                    item.id, opts.variant
+                )),
+            }
+        } else {
+            errors.push(format!(
+                "{} ({}): falsify-l2 item must specify both `target.thread` and `target.claim`",
+                item.id, opts.variant
+            ));
+        }
+    }
+
     if item.suite == "referee-l5" {
         if let (Some(thread), Some(claim)) =
             (item.target.thread.as_deref(), item.target.claim.as_deref())
@@ -766,8 +843,239 @@ pub fn run_validate_commands(
 }
 
 const QUOTE_RETRY_CORPUS_BUDGET_BYTES: usize = 24_000;
+const REFEREE_L1_MIN_PROOF_LINES: usize = 10;
+const REFEREE_L1_MAX_PROOF_LINES: usize = 25;
 const REFEREE_L5_MIN_LONG_PROOF_LINES: usize = 150;
 const REFEREE_L5_MIN_MULTICARD_UPSTREAM: usize = 4;
+
+fn count_workspace_card_markdown_files(ws_dir: &Path) -> Result<usize> {
+    let threads_dir = ws_dir.join("threads");
+    if !threads_dir.is_dir() {
+        bail!("missing threads directory {}", threads_dir.display());
+    }
+    let mut count = 0usize;
+    for t_entry in fs::read_dir(&threads_dir)
+        .with_context(|| format!("read threads dir {}", threads_dir.display()))?
+    {
+        let t_path = t_entry?.path();
+        if !t_path.is_dir() {
+            continue;
+        }
+        let cards_dir = t_path.join("cards");
+        if !cards_dir.is_dir() {
+            continue;
+        }
+        for entry in fs::read_dir(&cards_dir)
+            .with_context(|| format!("read cards dir {}", cards_dir.display()))?
+        {
+            let path = entry?.path();
+            if path.is_file()
+                && path
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .is_some_and(|e| e.eq_ignore_ascii_case("md"))
+            {
+                count += 1;
+            }
+        }
+    }
+    Ok(count)
+}
+
+fn validate_referee_l1_prompt(item: &BenchmarkItem, variant: Variant, prompt: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    if item.difficulty != Some(Difficulty::L1) {
+        errors.push(format!(
+            "{} ({variant}): referee-l1 item must declare difficulty `L1` (got {:?})",
+            item.id, item.difficulty
+        ));
+    }
+    if item.scope != Some(ItemScope::SingleCard) {
+        errors.push(format!(
+            "{} ({variant}): referee-l1 item must declare scope `single_card` (got {:?})",
+            item.id, item.scope
+        ));
+    }
+    if !matches!(item.role, ItemRole::Buggy | ItemRole::Control) {
+        errors.push(format!(
+            "{} ({variant}): referee-l1 item must have role `buggy` or `control` (got {})",
+            item.id, item.role
+        ));
+    }
+
+    let packet_body = prompt
+        .split("## Instructions (Adversarial Referee")
+        .next()
+        .unwrap_or(prompt);
+
+    if packet_body.contains("[MISSING]") {
+        errors.push(format!(
+            "{} ({variant}): referee prompt contains `[MISSING]` upstream dependency",
+            item.id
+        ));
+    }
+
+    let has_trunc = packet_body.contains("## Packet truncation notice")
+        || packet_body.contains("### Packet truncation notice")
+        || packet_body.contains("... [truncated")
+        || packet_body.contains("... [diff truncated");
+    if has_trunc {
+        errors.push(format!(
+            "{} ({variant}): referee-l1 prompt contains unexpected truncation marker",
+            item.id
+        ));
+    }
+
+    let mut nonblank_proof_lines = 0usize;
+    let mut blank_proof_lines = 0usize;
+    let mut upstream_card_bullets = 0usize;
+    let mut anchored_corpus_bytes = 0usize;
+    let mut rendered_tags = std::collections::BTreeSet::new();
+
+    for line in packet_body.lines() {
+        if line.starts_with("- [DEP:") {
+            upstream_card_bullets += 1;
+        }
+        if let Some((tag, row)) = extract_anchored_row(line) {
+            anchored_corpus_bytes += row.len() + 1;
+            if let Some(close) = row.find(']') {
+                rendered_tags.insert(row[1..close].to_owned());
+                if tag == "P" {
+                    let body = row[close + 1..].trim();
+                    if body.is_empty() {
+                        blank_proof_lines += 1;
+                    } else {
+                        nonblank_proof_lines += 1;
+                    }
+                }
+            }
+        }
+    }
+
+    if upstream_card_bullets > 0 {
+        errors.push(format!(
+            "{} ({variant}): referee-l1 single_card prompt has {upstream_card_bullets} upstream `[DEP:N]` card bullets (expected 0)",
+            item.id
+        ));
+    }
+
+    if blank_proof_lines > 0 {
+        errors.push(format!(
+            "{} ({variant}): L1 proof has {blank_proof_lines} blank `[P:N]` lines (internal blank lines shift anchor numbering)",
+            item.id
+        ));
+    }
+
+    if !(REFEREE_L1_MIN_PROOF_LINES..=REFEREE_L1_MAX_PROOF_LINES).contains(&nonblank_proof_lines) {
+        errors.push(format!(
+            "{} ({variant}): L1 single_card proof has {nonblank_proof_lines} non-blank `[P:N]` lines (expected {REFEREE_L1_MIN_PROOF_LINES}..={REFEREE_L1_MAX_PROOF_LINES})",
+            item.id
+        ));
+    }
+
+    if anchored_corpus_bytes > QUOTE_RETRY_CORPUS_BUDGET_BYTES {
+        errors.push(format!(
+            "{} ({variant}): anchored corpus is {anchored_corpus_bytes} bytes (> {QUOTE_RETRY_CORPUS_BUDGET_BYTES} quote_retry budget)",
+            item.id
+        ));
+    }
+
+    for group in &item.ground_truth.valid_anchor_sets {
+        for raw_spec in group {
+            match crate::score::parse_anchor_spec(raw_spec) {
+                Ok(anchor) => {
+                    let endpoints: &[u32] = if anchor.lo == anchor.hi {
+                        &[anchor.lo]
+                    } else {
+                        &[anchor.lo, anchor.hi]
+                    };
+                    for &line_no in endpoints {
+                        let key = format!("{}:{line_no}", anchor.tag);
+                        if !rendered_tags.contains(&key) {
+                            errors.push(format!(
+                                "{} ({variant}): ground_truth anchor `{raw_spec}` references missing `[{key}]` in rendered referee prompt",
+                                item.id
+                            ));
+                        }
+                    }
+                }
+                Err(e) => {
+                    errors.push(format!(
+                        "{} ({variant}): unparseable ground_truth anchor `{raw_spec}`: {e}",
+                        item.id
+                    ));
+                }
+            }
+        }
+    }
+
+    errors
+}
+
+fn validate_falsify_l2_item(
+    item: &BenchmarkItem,
+    variant: Variant,
+    card_count: usize,
+) -> Vec<String> {
+    let mut errors = Vec::new();
+    if item.difficulty != Some(Difficulty::L2) {
+        errors.push(format!(
+            "{} ({variant}): falsify-l2 item must declare difficulty `L2` (got {:?})",
+            item.id, item.difficulty
+        ));
+    }
+    if item.scope != Some(ItemScope::SingleCard) {
+        errors.push(format!(
+            "{} ({variant}): falsify-l2 item must declare scope `single_card` (got {:?})",
+            item.id, item.scope
+        ));
+    }
+    if card_count != 1 {
+        errors.push(format!(
+            "{} ({variant}): falsify-l2 workspace has {card_count} card `.md` files (expected exactly 1 for single_card floor)",
+            item.id
+        ));
+    }
+    match item.role {
+        ItemRole::Buggy => {
+            if item.oracle.mode != OracleMode::WitnessVerify {
+                errors.push(format!(
+                    "{} ({variant}): falsify-l2 false item must set `oracle.mode = \"witness_verify\"` (got {:?})",
+                    item.id, item.oracle.mode
+                ));
+            }
+            if !item.oracle_path().is_file() {
+                errors.push(format!(
+                    "{} ({variant}): falsify-l2 false item missing deterministic oracle script {}",
+                    item.id,
+                    item.oracle_path().display()
+                ));
+            }
+        }
+        ItemRole::Control => {
+            if item.oracle.mode == OracleMode::WitnessVerify {
+                errors.push(format!(
+                    "{} ({variant}): falsify-l2 true control must not set `oracle.mode = \"witness_verify\"`",
+                    item.id
+                ));
+            }
+            if item.oracle_path().is_file() {
+                errors.push(format!(
+                    "{} ({variant}): falsify-l2 true control must not bundle an unused oracle script {}",
+                    item.id,
+                    item.oracle_path().display()
+                ));
+            }
+        }
+        other => {
+            errors.push(format!(
+                "{} ({variant}): falsify-l2 item must have role `buggy` or `control` (got {other})",
+                item.id
+            ));
+        }
+    }
+    errors
+}
 
 fn extract_anchored_row(line: &str) -> Option<(&str, &str)> {
     let trimmed = line
@@ -898,20 +1206,28 @@ fn validate_referee_l5_prompt(item: &BenchmarkItem, variant: Variant, prompt: &s
 
     for group in &item.ground_truth.valid_anchor_sets {
         for raw_spec in group {
-            if let Ok(anchor) = crate::score::parse_anchor_spec(raw_spec) {
-                let endpoints: &[u32] = if anchor.lo == anchor.hi {
-                    &[anchor.lo]
-                } else {
-                    &[anchor.lo, anchor.hi]
-                };
-                for &line_no in endpoints {
-                    let key = format!("{}:{line_no}", anchor.tag);
-                    if !rendered_tags.contains(&key) {
-                        errors.push(format!(
-                            "{} ({variant}): ground_truth anchor `{raw_spec}` references missing `[{key}]` in rendered referee prompt",
-                            item.id
-                        ));
+            match crate::score::parse_anchor_spec(raw_spec) {
+                Ok(anchor) => {
+                    let endpoints: &[u32] = if anchor.lo == anchor.hi {
+                        &[anchor.lo]
+                    } else {
+                        &[anchor.lo, anchor.hi]
+                    };
+                    for &line_no in endpoints {
+                        let key = format!("{}:{line_no}", anchor.tag);
+                        if !rendered_tags.contains(&key) {
+                            errors.push(format!(
+                                "{} ({variant}): ground_truth anchor `{raw_spec}` references missing `[{key}]` in rendered referee prompt",
+                                item.id
+                            ));
+                        }
                     }
+                }
+                Err(e) => {
+                    errors.push(format!(
+                        "{} ({variant}): unparseable ground_truth anchor `{raw_spec}`: {e}",
+                        item.id
+                    ));
                 }
             }
         }
@@ -1044,6 +1360,152 @@ mod tests {
         item.scope = None;
         let scope_errs = validate_referee_l5_prompt(&item, Variant::Canonical, &mc_ok);
         assert!(scope_errs.iter().any(|e| e.contains("must declare scope")));
+    }
+
+    #[test]
+    fn referee_l1_and_falsify_l2_validators_enforce_floor_contracts() {
+        let mut l1 = BenchmarkItem {
+            schema_version: 1,
+            id: "r1-unit-test".to_owned(),
+            suite: "referee-l1".to_owned(),
+            suite_version: None,
+            surface: EvalTypeId::parse("card_referee_anchored").unwrap(),
+            split: Split::Dev,
+            vintage: "pre-2026".to_owned(),
+            domain: "algebra".to_owned(),
+            subtype: "subtle_proof_gap".to_owned(),
+            role: ItemRole::Buggy,
+            difficulty: Some(Difficulty::L1),
+            scope: Some(ItemScope::SingleCard),
+            origin: Some(ItemOrigin::HumanErratum),
+            guardrail: Vec::new(),
+            forbidden_terms: Vec::new(),
+            requires_tools: Vec::new(),
+            sealed_holdout: false,
+            cook_mode: None,
+            max_steps: None,
+            oracle: OracleConfig::default(),
+            is_negative_control: false,
+            smoke: false,
+            requires_eval: false,
+            expected_precheck_clean: true,
+            has_alpha_rename_variant: false,
+            allow_anonymization_exceptions: Vec::new(),
+            target: TargetSpec::default(),
+            provenance: Provenance {
+                kind: ProvenanceKind::Erratum,
+                source_ref: "unit test".to_owned(),
+                generator_family: None,
+                license_note: None,
+                verified_by: Some("human".to_owned()),
+                verified_at: None,
+            },
+            ground_truth: GroundTruth {
+                binary_label: Some("catch".to_owned()),
+                valid_anchor_sets: vec![vec!["P:12".to_owned()]],
+                explanation: "unit test".to_owned(),
+                ..GroundTruth::default()
+            },
+            item_dir: PathBuf::from("/tmp/nonexistent"),
+            workspace_source: WorkspaceSource::Inline {
+                files: BTreeMap::new(),
+            },
+            source_locator: None,
+        };
+
+        let mut ok_l1 = String::from("[S:1] Statement.\n");
+        for i in 1..=18 {
+            ok_l1.push_str(&format!("[P:{i}] Step {i} deduction.\n"));
+        }
+        assert!(validate_referee_l1_prompt(&l1, Variant::Canonical, &ok_l1).is_empty());
+
+        // Too short (<10 lines), blank line, upstream dep, and missing anchor must fail.
+        let bad_l1 = "[S:1] Stmt.\n- [DEP:1] `d1` (definition): x\n[P:1] A.\n[P:2] \n";
+        let l1_errs = validate_referee_l1_prompt(&l1, Variant::Canonical, bad_l1);
+        assert!(l1_errs.iter().any(|e| e.contains("upstream `[DEP:N]`")));
+        assert!(l1_errs.iter().any(|e| e.contains("blank `[P:N]`")));
+        assert!(l1_errs.iter().any(|e| e.contains("expected 10..=25")));
+        assert!(l1_errs.iter().any(|e| e.contains("missing `[P:12]`")));
+
+        // Too long (>25 lines) must also fail.
+        let mut long_l1 = String::from("[S:1] Statement.\n");
+        for i in 1..=26 {
+            long_l1.push_str(&format!("[P:{i}] Step {i}.\n"));
+        }
+        assert!(
+            validate_referee_l1_prompt(&l1, Variant::Canonical, &long_l1)
+                .iter()
+                .any(|e| e.contains("expected 10..=25"))
+        );
+
+        // Wrong difficulty, scope, role, or unparseable anchor must fail.
+        l1.difficulty = Some(Difficulty::L2);
+        l1.scope = Some(ItemScope::MultiCard);
+        l1.role = ItemRole::ExpectedAbstain;
+        l1.ground_truth.valid_anchor_sets = vec![vec!["P14".to_owned()]];
+        let meta_errs = validate_referee_l1_prompt(&l1, Variant::Canonical, &ok_l1);
+        assert!(meta_errs.iter().any(|e| e.contains("difficulty `L1`")));
+        assert!(meta_errs.iter().any(|e| e.contains("scope `single_card`")));
+        assert!(
+            meta_errs
+                .iter()
+                .any(|e| e.contains("role `buggy` or `control`"))
+        );
+        assert!(
+            meta_errs
+                .iter()
+                .any(|e| e.contains("unparseable ground_truth anchor"))
+        );
+
+        // Cross-thread card counting catches sibling threads under `threads/*/cards/`.
+        let ws_tmp = tempfile::tempdir().unwrap();
+        let main_cards = ws_tmp.path().join("threads/main/cards");
+        let aux_cards = ws_tmp.path().join("threads/aux/cards");
+        fs::create_dir_all(&main_cards).unwrap();
+        fs::create_dir_all(&aux_cards).unwrap();
+        fs::write(main_cards.join("claim.md"), "card 1\n").unwrap();
+        assert_eq!(
+            count_workspace_card_markdown_files(ws_tmp.path()).unwrap(),
+            1
+        );
+        fs::write(aux_cards.join("helper.md"), "card 2\n").unwrap();
+        assert_eq!(
+            count_workspace_card_markdown_files(ws_tmp.path()).unwrap(),
+            2
+        );
+
+        // falsify-l2: buggy requires WitnessVerify + oracle.py + single card; control forbids them.
+        let tmp = tempfile::tempdir().unwrap();
+        let oracle_file = tmp.path().join("oracle.py");
+        fs::write(&oracle_file, "import sys\nsys.exit(0)\n").unwrap();
+
+        let mut f2 = l1.clone();
+        f2.id = "t2-unit-test".to_owned();
+        f2.suite = "falsify-l2".to_owned();
+        f2.surface = EvalTypeId::parse("triage_s1").unwrap();
+        f2.difficulty = Some(Difficulty::L2);
+        f2.scope = Some(ItemScope::SingleCard);
+        f2.role = ItemRole::Buggy;
+        f2.oracle.mode = OracleMode::WitnessVerify;
+        f2.item_dir = tmp.path().to_path_buf();
+        assert!(validate_falsify_l2_item(&f2, Variant::Canonical, 1).is_empty());
+
+        // SelfTestOnly or multi-card on buggy must fail.
+        f2.oracle.mode = OracleMode::SelfTestOnly;
+        let f2_bad = validate_falsify_l2_item(&f2, Variant::Canonical, 2);
+        assert!(f2_bad.iter().any(|e| e.contains("witness_verify")));
+        assert!(f2_bad.iter().any(|e| e.contains("expected exactly 1")));
+
+        // Control must not have WitnessVerify or oracle.py.
+        f2.role = ItemRole::Control;
+        f2.oracle.mode = OracleMode::WitnessVerify;
+        let ctrl_bad = validate_falsify_l2_item(&f2, Variant::Canonical, 1);
+        assert!(ctrl_bad.iter().any(|e| e.contains("must not set")));
+        assert!(ctrl_bad.iter().any(|e| e.contains("unused oracle script")));
+
+        fs::remove_file(&oracle_file).unwrap();
+        f2.oracle.mode = OracleMode::SelfTestOnly;
+        assert!(validate_falsify_l2_item(&f2, Variant::Canonical, 1).is_empty());
     }
 
     #[test]

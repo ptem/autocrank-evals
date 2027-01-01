@@ -1501,6 +1501,150 @@
       "rel_dir": "slot_proof/ms-sp-dev-04-minkowski-sum-defect",
       "sha256": "bbe82c18145530f781e81f3ebc1f56740ea3d9065f4ee18d0ca63ecfb896335a"
     },
+    "r1-bug-01-block-det-noncommuting-schur": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r1-bug-01-block-det-noncommuting-schur",
+      "sha256": "120b711a2711854c8985229ba1ee229f4d8235b3c1b140aa1b03701d3732ed62"
+    },
+    "r1-bug-02-strict-deriv-evt-discontinuous": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r1-bug-02-strict-deriv-evt-discontinuous",
+      "sha256": "f615f37efdca77c126acb7311a7b40e564aa7c4c9be060ef910e32f2a5ab5989"
+    },
+    "r1-bug-03-cauchy-product-conditional-series": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r1-bug-03-cauchy-product-conditional-series",
+      "sha256": "d9129b1f65b051b27b54edbdc0247f297964764e8d4fcd5c7d3855f58a02468b"
+    },
+    "r1-bug-04-tiling-recurrence-missing-n2-base": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r1-bug-04-tiling-recurrence-missing-n2-base",
+      "sha256": "5a36d2a3f86e03e07d924ee5ea1984db2953734760edda843d8f2b0413917c71"
+    },
+    "r1-bug-05-even-closed-trail-parity-split": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r1-bug-05-even-closed-trail-parity-split",
+      "sha256": "55c7f2b09f4482dd69e7b204726bf107b1751e98ffdbc970899e5bf160c33bc6"
+    },
+    "r1-bug-06-euler-exponent-reduction-nonsquarefree": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r1-bug-06-euler-exponent-reduction-nonsquarefree",
+      "sha256": "5cb9f0b390ad48782930095302861f519a59dfede7bc9a199d4de02fc69b746f"
+    },
+    "r1-bug-07-domain-irreducible-implies-prime": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r1-bug-07-domain-irreducible-implies-prime",
+      "sha256": "811200297486fe09d0e644aaa6c68aefbaa1de7b819f8d596e47e64eda78ce90"
+    },
+    "r1-bug-08-pairwise-indep-triple-expectation": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r1-bug-08-pairwise-indep-triple-expectation",
+      "sha256": "f76979f2d5a8b8f6027943406beb1fc12da3435b37b5a544c6050d07db653226"
+    },
+    "r1-bug-09-complete-metric-bounded-compact": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r1-bug-09-complete-metric-bounded-compact",
+      "sha256": "7ec428478c8bc5b25a6d8c7ecd6e5da44e63a2ecb7971d822372d5da41271520"
+    },
+    "r1-ctrl-01-block-det-commuting-perturbation": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r1-ctrl-01-block-det-commuting-perturbation",
+      "sha256": "7b36115aa68d731a7bd88e6adc44bf9beaa8d223cd747ff882e6da2c890e9e94"
+    },
+    "r1-ctrl-02-monotone-series-dyadic-condensation": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r1-ctrl-02-monotone-series-dyadic-condensation",
+      "sha256": "37cbc1cf7d28e9856444e32ec3c923069710e26c7e10a23fcac8b7fb8150ff13"
+    },
+    "r1-ctrl-03-cauchy-product-one-absolute": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r1-ctrl-03-cauchy-product-one-absolute",
+      "sha256": "c9547396350a9e879aa6ca8624d28e7c99583a0b73e00d8a06cc41cbb79e7110"
+    },
+    "r1-ctrl-04-nonconsecutive-fibonacci-representation": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r1-ctrl-04-nonconsecutive-fibonacci-representation",
+      "sha256": "c9ae27fe5a1b6d7da8b7c4d590d48c16078e5dafefed3b22b7386a14f60152fa"
+    },
+    "r1-ctrl-05-odd-closed-walk-contains-cycle": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r1-ctrl-05-odd-closed-walk-contains-cycle",
+      "sha256": "cf679b2917eacffe9fd7d3edc3d2103edba0a37cd72983e23bd82b912ba88d4d"
+    },
+    "r1-ctrl-06-factorial-congruence-primality": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r1-ctrl-06-factorial-congruence-primality",
+      "sha256": "6295b4f2c53f8999ffc92451eb3cdd26d2a48ac5786630d70215fea68f54c63d"
+    },
+    "r1-ctrl-07-comaximal-ideals-product-quotient": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r1-ctrl-07-comaximal-ideals-product-quotient",
+      "sha256": "526de4e107178837ef7d9ec4b4c05d23c9cb55564aa67846d1e69e4c572c709d"
+    },
+    "r1-ctrl-08-onesided-variance-tail-bound": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r1-ctrl-08-onesided-variance-tail-bound",
+      "sha256": "95212e8c208d93446762a4f56c72c7419b81f98d4d89684cc1dbd04f92653818"
+    },
+    "r1-ctrl-09-compact-metric-cover-mesh": {
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "rel_dir": "card_referee/r1-ctrl-09-compact-metric-cover-mesh",
+      "sha256": "789c40409ff685f7d225cc376bba296c95d7f051fb739030e8578162233dec5d"
+    },
+    "r1-dev-bug-01-pointwise-deriv-limit-swap": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/r1-dev-bug-01-pointwise-deriv-limit-swap",
+      "sha256": "11c5c1bc8af0cf320b922bca4ffca9e920f32dd0fb4810f027abb3b3ab4e855e"
+    },
+    "r1-dev-bug-02-nonnormal-subgroup-product-closure": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/r1-dev-bug-02-nonnormal-subgroup-product-closure",
+      "sha256": "a12dc9ec140b4907112d3145d5401d4513ab03bc4279b0fb2b3fba32c6f4dbc9"
+    },
+    "r1-dev-bug-03-complex-symmetric-real-eigs": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/r1-dev-bug-03-complex-symmetric-real-eigs",
+      "sha256": "e3f1ba82bdd8b95bf943272e48bf0ad4033cd0730e06f7b3cc28518459a2b4e2"
+    },
+    "r1-dev-ctrl-01-derivative-intermediate-value": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/r1-dev-ctrl-01-derivative-intermediate-value",
+      "sha256": "25a9e5b2cd4979d57882e8294e1ee2667918a87fe4aed245d3e762d2698bcf6f"
+    },
+    "r1-dev-ctrl-02-normal-subgroup-product-closure": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/r1-dev-ctrl-02-normal-subgroup-product-closure",
+      "sha256": "a82f782e4c47af81aa3b5a80b3b44c69a0fcc2f1e1a3a194d54e256588f9dc7f"
+    },
+    "r1-dev-ctrl-03-skew-symmetric-cayley-orthogonal": {
+      "surface": "card_referee_anchored",
+      "split": "dev",
+      "rel_dir": "card_referee/r1-dev-ctrl-03-skew-symmetric-cayley-orthogonal",
+      "sha256": "54db67edbbb5b2f2aebbb823a4329fc5b46917b43b788e452537f886625853d6"
+    },
     "r5-dev-lp-bug-01-qcoh-principal-open-cocycle": {
       "surface": "card_referee_anchored",
       "split": "dev",
@@ -2155,6 +2299,150 @@
       "rel_dir": "triage_s1/t1-f-20-half-order-entropy-power-add",
       "sha256": "fbc02cc56bbf28f3812b67d5136ae2a8d7331b99131c34ba6795feabec9c2ad0"
     },
+    "t2-ctrl-01-frobenius-rank-subadditivity": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t2-ctrl-01-frobenius-rank-subadditivity",
+      "sha256": "7f7e5e537f441f0fa6fbd98754d28a4c4d262dd9e45987552f587944c379e129"
+    },
+    "t2-ctrl-02-super-catalan-integrality": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t2-ctrl-02-super-catalan-integrality",
+      "sha256": "35c6c47c8c9624d59246b0c02e7be5d0d883f745c102dae7f99206dd94a78e1f"
+    },
+    "t2-ctrl-03-strong-tournament-pancyclic": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t2-ctrl-03-strong-tournament-pancyclic",
+      "sha256": "561413326e257303563f8eb399833f8bd5b4207cb6447753bce6aa36dc9fe1fd"
+    },
+    "t2-ctrl-04-petersen-bridgeless-cubic-matching": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t2-ctrl-04-petersen-bridgeless-cubic-matching",
+      "sha256": "ee8a9ca9742d95b4dbda5d6d28637dbd39f16b372b6787d7e90f9ce07cb2576e"
+    },
+    "t2-ctrl-05-frobenius-group-roots-multiplicity": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t2-ctrl-05-frobenius-group-roots-multiplicity",
+      "sha256": "6f51d3ccb678c30caba5be4c92bb2d655dd090bfe190409e15393e8b0eed2406"
+    },
+    "t2-ctrl-06-hutchinson-kurtz-real-roots": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t2-ctrl-06-hutchinson-kurtz-real-roots",
+      "sha256": "c78ed70d1473ad27b143982486948f16324984fcf174456509d6a1005db1832f"
+    },
+    "t2-ctrl-07-harris-monotone-correlation": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t2-ctrl-07-harris-monotone-correlation",
+      "sha256": "3b60f046579525002ba96cbfd6ca538b925e4a6e2a57b7a4998db9175d9f136d"
+    },
+    "t2-ctrl-08-debruijn-erdos-exact-cover": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t2-ctrl-08-debruijn-erdos-exact-cover",
+      "sha256": "b568149e5d88b32ee15b5c6f007fd21ccce9bab170373f063bb1b1fbb7db7ce8"
+    },
+    "t2-ctrl-09-popoviciu-three-point-convex": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t2-ctrl-09-popoviciu-three-point-convex",
+      "sha256": "30ef60ef68a2adfa325fc24fa6cec1a5f75ad669a55cc55770be941e133c1603"
+    },
+    "t2-ctrl-dev-01-ostrowski-taussky-det": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/t2-ctrl-dev-01-ostrowski-taussky-det",
+      "sha256": "8f5220791baff8411a7822f6cece20f84a0734d7ed62dcdf3eef46075feb2887"
+    },
+    "t2-ctrl-dev-02-totient-divides-integer": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/t2-ctrl-dev-02-totient-divides-integer",
+      "sha256": "4782e5c4adcbe28de8b38669a58b5a97be739360b6938e53377040d5532f85ed"
+    },
+    "t2-ctrl-dev-03-bhatia-davis-variance": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/t2-ctrl-dev-03-bhatia-davis-variance",
+      "sha256": "938cfc730b4a60e8a486ee7674ed58b4862f64ebc9ead239f1fa9bc986c7dadd"
+    },
+    "t2-dev-01-spd-jordan-product-psd": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/t2-dev-01-spd-jordan-product-psd",
+      "sha256": "13c5f18f45d9346d50836e376e0bbd673975798e39054edfcf44d548347c7bdd"
+    },
+    "t2-dev-02-negative-pell-no-three-mod-four": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/t2-dev-02-negative-pell-no-three-mod-four",
+      "sha256": "05657f6a45d984d24f4b7d950ed44dd18a36a7ee214a43a6b83063a17c461ecc"
+    },
+    "t2-dev-03-double-zero-cond-exp-indep": {
+      "surface": "triage_s1",
+      "split": "dev",
+      "rel_dir": "triage_s1/t2-dev-03-double-zero-cond-exp-indep",
+      "sha256": "e5f4ed58e3a3823d85c5910159ce84bf43a07b71253c42c898255d5fb2b61997"
+    },
+    "t2-f-01-same-char-min-poly-similar": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t2-f-01-same-char-min-poly-similar",
+      "sha256": "c7c7a02e02cba50ecc5d721d31fbb9e0e3a3fc11dad4beea86889e165d6be06b"
+    },
+    "t2-f-02-odd-prime-plus-power-two": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t2-f-02-odd-prime-plus-power-two",
+      "sha256": "313d67616f73fda35d412fcf3af61fe543f9acff50cc51790c0ef250e7f98356"
+    },
+    "t2-f-03-bipartite-two-list-coloring": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t2-f-03-bipartite-two-list-coloring",
+      "sha256": "cd65aab6cdb7e2d447719d6fe7432ab643abf35f309605d050035bf0037a42f2"
+    },
+    "t2-f-04-connected-cospectral-isomorphic": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t2-f-04-connected-cospectral-isomorphic",
+      "sha256": "1b904aa7dc6e4a4da16f70a225ac882ff6c5f3fc7832ebc5c1a17cfd0e6b10e5"
+    },
+    "t2-f-05-group-order-multiset-isomorphic": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t2-f-05-group-order-multiset-isomorphic",
+      "sha256": "444b41f8e1907e71ca41728dcfc248b94d7e8c08d2d64585cc04852a26e710e3"
+    },
+    "t2-f-06-positive-coeff-poly-left-half": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t2-f-06-positive-coeff-poly-left-half",
+      "sha256": "cbb1d388ef715188bb2ddacc4767143c3dbf2d6475d22da67b6d8ae30e9a1e26"
+    },
+    "t2-f-07-stochastic-dominance-transitivity": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t2-f-07-stochastic-dominance-transitivity",
+      "sha256": "a6c760aafcb2ca6eaffe29709ec4462f9fc48eff1e427788321f41f2ac90b3c3"
+    },
+    "t2-f-08-empty-lattice-tetrahedron-volume": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t2-f-08-empty-lattice-tetrahedron-volume",
+      "sha256": "8e8b6d748f9e7641489923714ab4e949d4ae47dc5e1c980b90a4c964df0970b3"
+    },
+    "t2-f-09-linewise-strict-min-polynomial": {
+      "surface": "triage_s1",
+      "split": "holdout",
+      "rel_dir": "triage_s1/t2-f-09-linewise-strict-min-polynomial",
+      "sha256": "5a464dd245a4dfe51a3aaa41bcf3777fba0f784d2b945c1c11388133a979f223"
+    },
     "t4-ctrl-01-psd-quadratic-trace-mid": {
       "surface": "triage_s1",
       "split": "holdout",
@@ -2697,11 +2985,13 @@
   "suites": {
     "abstain-l4": "1.0",
     "cook-l3": "1.0",
+    "falsify-l2": "1.0",
     "falsify-l3": "1.0",
     "falsify-l4": "1.0",
     "fidelity-l2": "1.0",
     "fidelity-l3": "1.0",
     "manuscript-l3": "1.0",
+    "referee-l1": "1.0",
     "referee-l2": "1.1",
     "referee-l3": "1.1",
     "referee-l4": "1.0",

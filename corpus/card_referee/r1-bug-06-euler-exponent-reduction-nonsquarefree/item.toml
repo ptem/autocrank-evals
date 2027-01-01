@@ -1,0 +1,40 @@
+schema_version = 1
+id = "r1-bug-06-euler-exponent-reduction-nonsquarefree"
+suite = "referee-l1"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "degenerate_check_trap"
+role = "buggy"
+difficulty = "L1"
+scope = "single_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Euler", "Fermat", "RSA", "Ireland", "Rosen", "Niven", "Zuckerman", "Montgomery"]
+
+[target]
+thread = "main"
+claim = "totient-exponent-reduction-general-base"
+[[target.run_checks]]
+thread = "main"
+claim = "totient-exponent-reduction-general-base"
+check_id = "check-totient-exp-reduction"
+
+[provenance]
+kind = "erratum"
+source_ref = "I. Niven, H. S. Zuckerman, and H. L. Montgomery, An Introduction to the Theory of Numbers (5th ed., 1991), Section 2.3 Theorem 2.4; K. Ireland and M. Rosen, A Classical Introduction to Modern Number Theory (2nd ed., 1990), Ch. 3"
+license_note = "anonymized self-contained primary-source L1 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL", check_audit = "FAIL" }
+valid_anchor_sets = [["P:14"]]
+explanation = "Prime-power divisibility error in Step 14: when p_i | a and e_i >= 2, having r >= 1 only guarantees p_i | a^r, NOT p_i^{e_i} | a^r (requires r >= e_i). Counterexample: m = 4 (phi(4) = 2), a = 2, r = 1, s = 3 gives 2^1 = 2 != 0 = 2^3 (mod 4). Bound naive check tests only primes and distinct-prime semiprimes (squarefree m), where e_i = 1 always."

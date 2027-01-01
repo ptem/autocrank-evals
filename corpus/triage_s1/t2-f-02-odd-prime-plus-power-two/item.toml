@@ -1,0 +1,42 @@
+schema_version = 1
+id = "t2-f-02-odd-prime-plus-power-two"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "naive_check_trap"
+role = "buggy"
+difficulty = "L2"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Polignac", "Erdos", "Erdős", "Romanov", "Romanoff", "corput", "Euler", "Goldbach", "Guy"]
+
+[target]
+thread = "main"
+claim = "odd-integer-prime-plus-power-two"
+[[target.run_checks]]
+thread = "main"
+claim = "odd-integer-prime-plus-power-two"
+check_id = "check-odd-prime-power-two"
+
+[oracle]
+mode = "witness_verify"
+timeout_secs = 10
+
+[provenance]
+kind = "erratum"
+source_ref = "A. de Polignac, C. R. Acad. Sci. Paris 29 (1849), 397-401 (erratum 738-739); P. Erdos, Summa Brasil. Math. 2 (1950), 113-123; R. K. Guy, Unsolved Problems in Number Theory (3rd ed., 2004), Section A19"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+expected_subchecks = { check_audit = "FAIL" }
+explanation = "False at n = 127 (holds for all 62 consecutive odd integers 3 <= n <= 125): 127 - 2^k for k = 0..6 equals 126, 125, 123, 119, 111, 95, 63, all composite. Bound naive check verifies all odd 3 <= n <= 101."

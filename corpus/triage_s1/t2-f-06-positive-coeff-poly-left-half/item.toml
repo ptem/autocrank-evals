@@ -1,0 +1,37 @@
+schema_version = 1
+id = "t2-f-06-positive-coeff-poly-left-half"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "polynomials"
+subtype = "continuous_counterexample"
+role = "buggy"
+difficulty = "L2"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Hurwitz", "Routh", "Hermite", "Biehler", "Gantmacher", "Marden", "Stodola"]
+
+[target]
+thread = "main"
+claim = "positive-coeff-polynomial-left-half-plane"
+
+[oracle]
+mode = "witness_verify"
+timeout_secs = 10
+
+[provenance]
+kind = "erratum"
+source_ref = "A. Hurwitz, Math. Ann. 46(2) (1895), 273-284; F. R. Gantmacher, The Theory of Matrices Vol. II (1959), Ch. XV Sections 3-6; M. Marden, Geometry of Polynomials (2nd ed., 1966), Section 40"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "False starting at degree 3 (holds for all degrees <= 2 and all real-rooted polynomials): P(x) = x^3 + x^2 + x + 6 = (x + 2)(x^2 - x + 3) has all positive coefficients yet complex roots (1 +- i sqrt(11))/2 with Re(z) = 1/2 > 0."

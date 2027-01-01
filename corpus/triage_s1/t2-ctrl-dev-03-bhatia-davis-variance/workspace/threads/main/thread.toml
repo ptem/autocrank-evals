@@ -1,0 +1,3 @@
+title = "Sharp variance bounds for bounded random variables"
+question = "Does a random variable X in [m, M] with mean mu always satisfy Var(X) <= (M - mu)(mu - m)?"
+mode = "informal"

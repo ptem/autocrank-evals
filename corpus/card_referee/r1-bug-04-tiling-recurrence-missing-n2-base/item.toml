@@ -1,0 +1,36 @@
+schema_version = 1
+id = "r1-bug-04-tiling-recurrence-missing-n2-base"
+suite = "referee-l1"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "combinatorics"
+subtype = "subtle_proof_gap"
+role = "buggy"
+difficulty = "L1"
+scope = "single_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Graham", "Knuth", "Patashnik", "Rosen", "Gunderson", "Polya", "Jacobsthal"]
+
+[target]
+thread = "main"
+claim = "grid-domino-square-tiling-count"
+
+[provenance]
+kind = "erratum"
+source_ref = "R. L. Graham, D. E. Knuth, and O. Patashnik, Concrete Mathematics (2nd ed., 1994), Sections 7.1-7.2; K. H. Rosen, Discrete Mathematics and Its Applications (8th ed., 2019), Section 5.2 (missing second base case for order-2 strong induction)"
+license_note = "anonymized self-contained primary-source L1 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:12-13"], ["P:12"], ["P:13"]]
+explanation = "Missing second base case n = 2 in strong induction for a second-order recurrence: the recurrence c_n = c_{n-1} + 2 c_{n-2} was only established for n >= 3 (and at n = 2, index n - 2 = 0 lies outside the induction hypothesis k >= 1). Actually c_2 = 3 (two vertical dominoes, two horizontal dominoes, or one 2x2 square), not 2^{2-1} = 2."

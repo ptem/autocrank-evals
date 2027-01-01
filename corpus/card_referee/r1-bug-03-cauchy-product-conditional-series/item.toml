@@ -1,0 +1,36 @@
+schema_version = 1
+id = "r1-bug-03-cauchy-product-conditional-series"
+suite = "referee-l1"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "real_analysis"
+subtype = "missing_hypothesis"
+role = "buggy"
+difficulty = "L1"
+scope = "single_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Mertens", "Cauchy", "Rudin", "Gelbaum", "Olmsted", "Leibniz"]
+
+[target]
+thread = "main"
+claim = "convolution-product-series-convergence"
+
+[provenance]
+kind = "erratum"
+source_ref = "W. Rudin, Principles of Mathematical Analysis (3rd ed., 1976), Example 3.49 & Theorem 3.50; B. R. Gelbaum and J. M. H. Olmsted, Counterexamples in Analysis (2003), Ch. 6"
+license_note = "anonymized self-contained primary-source L1 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:11"]]
+explanation = "Missing absolute convergence hypothesis in Step 11: convergence of sum a_k does NOT imply sum |a_k| < infty, so the tail sum_{k > M} |a_k| need not converge or vanish. Counterexample: a_n = b_n = (-1)^n / sqrt(n + 1) both converge, yet |c_n| >= 1 for all n so sum c_n diverges."

@@ -1,0 +1,2 @@
+name = "block-matrix-determinant-reduction"
+default_thread = "main"

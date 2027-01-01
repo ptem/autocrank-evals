@@ -1,0 +1,33 @@
+schema_version = 1
+id = "t2-ctrl-04-petersen-bridgeless-cubic-matching"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "graph_theory"
+subtype = "true_control_sharp"
+role = "control"
+difficulty = "L2"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Petersen", "Tutte", "Sylvester", "Diestel", "West", "1-factor"]
+
+[target]
+thread = "main"
+claim = "bridgeless-cubic-perfect-matching"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. Petersen, Die Theorie der regularen graphs, Acta Math. 15 (1891), 193-220; R. Diestel, Graph Theory (5th ed., 2017), Corollary 2.2.2; D. B. West, Introduction to Graph Theory (2nd ed., 2001), Corollary 3.3.8"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "Sharp true control (Petersen's 1891 theorem): for every S subset V, each odd component C of G - S sends an odd number of edges to S and != 1 (no bridge), hence >= 3, so 3 q(G-S) <= e(G-S, S) <= 3|S|, giving a perfect matching by Tutte's theorem. Knife-edge: fails with bridges (16-vertex cubic), fails for 4-regular bridgeless, and traps models confusing perfect matching with Hamiltonicity."

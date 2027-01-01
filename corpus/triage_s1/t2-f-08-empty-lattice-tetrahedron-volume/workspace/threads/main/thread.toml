@@ -1,0 +1,3 @@
+title = "Volumes of empty integer tetrahedra in R^3"
+question = "Must every non-degenerate integer tetrahedron in R^3 containing no other lattice points have volume 1/6?"
+mode = "informal"

@@ -1,0 +1,3 @@
+title = "Expectations of products under pairwise independence"
+question = "Does pairwise independence of finite-valued random variables X, Y, Z imply E[XYZ] = E[X] E[Y] E[Z]?"
+mode = "informal"

@@ -1,0 +1,3 @@
+title = "Convergence of monotone series via dyadic sampling"
+question = "For a non-increasing nonnegative sequence (a_n), does sum a_n converge iff sum 2^k a_{2^k} converges?"
+mode = "informal"

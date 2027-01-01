@@ -1,0 +1,3 @@
+title = "Determinant formulas for commuting block matrices"
+question = "Does a 2x2 block matrix with CD = DC always satisfy det([[A, B], [C, D]]) = det(AD - BC)?"
+mode = "informal"

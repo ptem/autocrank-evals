@@ -1,0 +1,3 @@
+title = "Values attained by a derivative on a closed interval"
+question = "If f is differentiable on [a, b] with f'(a) < gamma < f'(b), must f'(c) = gamma for some interior point c?"
+mode = "informal"

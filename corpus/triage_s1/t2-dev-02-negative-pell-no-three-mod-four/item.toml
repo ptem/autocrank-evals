@@ -1,0 +1,42 @@
+schema_version = 1
+id = "t2-dev-02-negative-pell-no-three-mod-four"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "naive_check_trap"
+role = "buggy"
+difficulty = "L2"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Pell", "Lagrange", "Niven", "Zuckerman", "Montgomery", "Davenport", "Stevenhagen", "Nagell"]
+
+[target]
+thread = "main"
+claim = "negative-unit-quadratic-diophantine"
+[[target.run_checks]]
+thread = "main"
+claim = "negative-unit-quadratic-diophantine"
+check_id = "check-negative-unit-small"
+
+[oracle]
+mode = "witness_verify"
+timeout_secs = 10
+
+[provenance]
+kind = "erratum"
+source_ref = "I. Niven, H. S. Zuckerman, and H. L. Montgomery, An Introduction to the Theory of Numbers (5th ed., 1991), Section 7.8; H. Davenport, The Higher Arithmetic (8th ed., 2008), Ch. IV; P. Stevenhagen, Experiment. Math. 2(2) (1993), 121-136"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+expected_subchecks = { check_audit = "FAIL" }
+explanation = "False at d = 34 = 2 * 17: holds for all 7 admissible d <= 33 and every prime p == 1 (mod 4), but sqrt(34) = [5; bar(1, 4, 1, 10)] has even period length 4, so x^2 - 34 y^2 = -1 has no integer solution. Bound naive check stops at d <= 30 and primes p <= 400."

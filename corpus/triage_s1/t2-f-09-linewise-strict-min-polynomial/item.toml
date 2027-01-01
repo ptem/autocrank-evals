@@ -1,0 +1,37 @@
+schema_version = 1
+id = "t2-f-09-linewise-strict-min-polynomial"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "real_analysis"
+subtype = "continuous_counterexample"
+role = "buggy"
+difficulty = "L2"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Peano", "Genocchi", "Gelbaum", "Olmsted", "Apostol"]
+
+[target]
+thread = "main"
+claim = "linewise-strict-minimum-polynomial"
+
+[oracle]
+mode = "witness_verify"
+timeout_secs = 10
+
+[provenance]
+kind = "erratum"
+source_ref = "A. Genocchi and G. Peano, Calcolo differenziale e principii di calcolo integrale (1884), Annotazioni Sections 133-136; B. R. Gelbaum and J. M. H. Olmsted, Counterexamples in Analysis (1964), Ch. 8; T. M. Apostol, Mathematical Analysis (2nd ed., 1974), Ch. 12"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "False starting at total degree 4 (holds for every bivariate polynomial of degree <= 3): f(x, y) = (y - x^2)(y - 2 x^2) = y^2 - 3 x^2 y + 2 x^4 has a strict local minimum at t = 0 along every straight line (at, bt), yet f(t, (3/2) t^2) = -(1/4) t^4 < 0 for all t != 0."

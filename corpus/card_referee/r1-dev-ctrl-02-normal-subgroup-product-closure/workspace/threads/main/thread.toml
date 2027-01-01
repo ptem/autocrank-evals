@@ -1,0 +1,3 @@
+title = "Products of normal and arbitrary subgroups in finite groups"
+question = "If H is normal in a finite group G and K is a subgroup of G, is HK a subgroup of order |H||K|/|H cap K|?"
+mode = "informal"

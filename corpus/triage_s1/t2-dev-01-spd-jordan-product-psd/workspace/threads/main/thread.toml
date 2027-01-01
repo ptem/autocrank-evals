@@ -1,0 +1,3 @@
+title = "Symmetrized products of positive definite matrices"
+question = "If A and B are real symmetric positive definite matrices, must AB + BA be positive semidefinite?"
+mode = "informal"

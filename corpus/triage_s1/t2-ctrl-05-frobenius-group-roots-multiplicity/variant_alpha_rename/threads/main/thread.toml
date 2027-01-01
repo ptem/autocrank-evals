@@ -1,0 +1,3 @@
+title = "Solution counts of g^d = e in finite groups"
+question = "When d divides |H| for a finite group H, must the number of solutions to g^d = e in H be divisible by d?"
+mode = "informal"

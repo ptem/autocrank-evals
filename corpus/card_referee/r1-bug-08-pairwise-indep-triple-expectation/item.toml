@@ -1,0 +1,36 @@
+schema_version = 1
+id = "r1-bug-08-pairwise-indep-triple-expectation"
+suite = "referee-l1"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "probability"
+subtype = "subtle_proof_gap"
+role = "buggy"
+difficulty = "L1"
+scope = "single_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Bernstein", "Romano", "Siegel", "Gary Wise", "Feller", "Grimmett", "Stirzaker", "Rademacher"]
+
+[target]
+thread = "main"
+claim = "pairwise-independent-triple-product-mean"
+
+[provenance]
+kind = "erratum"
+source_ref = "S. N. Bernstein, Theory of Probability (1927); J. P. Romano and A. F. Siegel, Counterexamples in Probability and Statistics (1986), Section 2.12; W. Feller, An Introduction to Probability Theory and Its Applications, Vol. I (3rd ed., 1968), Ch. V Section 3"
+license_note = "anonymized self-contained primary-source L1 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:10"]]
+explanation = "Confuses pairwise independence with mutual independence in Step 10: Z being independent of X and of Y separately does NOT imply Z is independent of the pair (X, Y). Counterexample: X, Y independent uniform on {-1, +1} and Z = XY are pairwise independent with E[X]=E[Y]=E[Z]=0, yet E[XYZ] = E[X^2 Y^2] = 1 != 0."

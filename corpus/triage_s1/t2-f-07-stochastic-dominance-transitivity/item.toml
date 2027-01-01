@@ -1,0 +1,37 @@
+schema_version = 1
+id = "t2-f-07-stochastic-dominance-transitivity"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "probability"
+subtype = "discrete_counterexample"
+role = "buggy"
+difficulty = "L2"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Steinhaus", "Trybula", "Trybuła", "Efron", "Condorcet", "nontransitive", "intransitive"]
+
+[target]
+thread = "main"
+claim = "pairwise-comparison-probability-transitivity"
+
+[oracle]
+mode = "witness_verify"
+timeout_secs = 10
+
+[provenance]
+kind = "erratum"
+source_ref = "H. Steinhaus and S. Trybula, On a paradox in applied probabilities, Bull. Acad. Polon. Sci. 7(2) (1959), 67-69; S. Trybula, Zastos. Mat. 5 (1961), 321-332"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "False on 3-point uniform spaces: X ~ Unif{2, 4, 9}, Y ~ Unif{1, 6, 8}, Z ~ Unif{3, 5, 7} give P(X > Y) = 5/9 > 1/2 and P(Y > Z) = 5/9 > 1/2, yet P(X > Z) = 4/9 < 1/2."

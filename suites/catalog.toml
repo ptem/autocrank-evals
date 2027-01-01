@@ -120,3 +120,21 @@ target_difficulty = "L5"
 eval_types = ["card_referee_anchored"]
 difficulty_band = ["L5"]
 description = "Frontier anchor-gated referee benchmark with 150+ line long proofs and 5-to-6-card multi-hop dependency DAGs against airtight controls"
+
+[[suites]]
+id = "referee-l1"
+version = "1.0"
+family = "referee"
+target_difficulty = "L1"
+eval_types = ["card_referee_anchored"]
+difficulty_band = ["L1"]
+description = "Local-model floor anchor-gated single-card proof audit (10-25 line explicit proofs) with minimal-pair twins"
+
+[[suites]]
+id = "falsify-l2"
+version = "1.0"
+family = "falsify"
+target_difficulty = "L2"
+eval_types = ["triage_s1"]
+difficulty_band = ["L2"]
+description = "Local-model floor proof-free single-card falsification with deterministic witness-verifying oracles against sharp true controls"

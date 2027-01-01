@@ -1,0 +1,36 @@
+schema_version = 1
+id = "r1-dev-bug-01-pointwise-deriv-limit-swap"
+suite = "referee-l1"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "real_analysis"
+subtype = "quantifier_swap"
+role = "buggy"
+difficulty = "L1"
+scope = "single_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Rudin", "Abbott", "Gelbaum", "Olmsted", "Moore", "Osgood"]
+
+[target]
+thread = "main"
+claim = "uniform-limit-derivative-exchange"
+
+[provenance]
+kind = "erratum"
+source_ref = "W. Rudin, Principles of Mathematical Analysis (3rd ed., 1976), Ch. 7 Section 7.1 & Theorem 7.17; S. Abbott, Understanding Analysis (2nd ed., 2015), Section 6.3 (f_n(x) = x/(1 + n x^2))"
+license_note = "anonymized self-contained primary-source L1 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:12"]]
+explanation = "Invalid double-limit interchange: uniform convergence of f_n -> f guarantees pointwise convergence of the difference quotients D_n(x) -> D(x) for each fixed x != x_0, NOT uniform convergence of D_n(x) in x (or of f_n'). Interchanging lim_{x->x_0} and lim_{n->infty} fails for f_n(x) = x/(1 + n x^2), which converges uniformly to f = 0 (f'(0) = 0) while f_n'(0) = 1 -> 1."

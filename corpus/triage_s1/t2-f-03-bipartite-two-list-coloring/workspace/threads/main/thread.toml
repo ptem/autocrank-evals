@@ -1,0 +1,3 @@
+title = "List coloring of bipartite graphs"
+question = "Does every finite simple bipartite graph admit a proper coloring from arbitrary 2-element vertex color lists?"
+mode = "informal"

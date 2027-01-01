@@ -1,0 +1,3 @@
+title = "Spectral properties of complex symmetric matrices"
+question = "Does every complex matrix satisfying A^T = A have exclusively real eigenvalues?"
+mode = "informal"

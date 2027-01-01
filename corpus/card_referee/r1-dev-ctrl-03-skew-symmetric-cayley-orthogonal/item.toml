@@ -1,0 +1,35 @@
+schema_version = 1
+id = "r1-dev-ctrl-03-skew-symmetric-cayley-orthogonal"
+suite = "referee-l1"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "linear_algebra"
+subtype = "valid_control"
+role = "control"
+difficulty = "L1"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Cayley", "Horn", "Johnson", "Artin"]
+
+[target]
+thread = "main"
+claim = "skew-symmetric-rational-orthogonal-map"
+
+[provenance]
+kind = "erratum"
+source_ref = "R. A. Horn and C. R. Johnson, Matrix Analysis (2nd ed., 2013), Sections 2.1 & 4.4 (Cayley transform of real skew-symmetric matrices); M. Artin, Algebra (2nd ed., 2011), Ch. 8"
+license_note = "anonymized self-contained primary-source L1 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Valid control (Cayley transform of real skew-symmetric matrices): over R, v^T A v = 0 implies ker(I + A) = {0}, (I + A)^T = I - A gives invertibility of I - A, and direct expansion (I + A)(I - A) = I - A^2 = (I - A)(I + A) collapses Q^T Q to I_n with zero unstated steps."

@@ -1,0 +1,36 @@
+schema_version = 1
+id = "r1-bug-07-domain-irreducible-implies-prime"
+suite = "referee-l1"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "missing_hypothesis"
+role = "buggy"
+difficulty = "L1"
+scope = "single_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Dummit", "Foote", "Artin", "Ireland", "Rosen", "Bezout", "Euclid", "UFD", "PID"]
+
+[target]
+thread = "main"
+claim = "domain-irreducible-divisibility"
+
+[provenance]
+kind = "erratum"
+source_ref = "D. S. Dummit and R. M. Foote, Abstract Algebra (3rd ed., 2004), Section 8.3 (Z[sqrt(-5)] counterexample); M. Artin, Algebra (2nd ed., 2011), Section 12.2"
+license_note = "anonymized self-contained primary-source L1 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:11"]]
+explanation = "Unjustified Bezout identity in Step 11: having only unit common divisors does not imply (pi, a) = (1) in a general integral domain (requires a PID/Bezout domain). Counterexample: in Z[sqrt(-5)], pi = 2 is irreducible, 2 | (1 + sqrt(-5))(1 - sqrt(-5)) = 6, yet 2 divides neither factor and (2, 1 + sqrt(-5)) != Z[sqrt(-5)]."

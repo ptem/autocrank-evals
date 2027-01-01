@@ -1,0 +1,2 @@
+name = "totient-divides-base-integer"
+default_thread = "main"

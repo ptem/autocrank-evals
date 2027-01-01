@@ -1,0 +1,39 @@
+schema_version = 1
+id = "r1-ctrl-06-factorial-congruence-primality"
+suite = "referee-l1"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "valid_control_with_check"
+role = "control"
+difficulty = "L1"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Wilson", "Hardy", "Wright", "Ireland", "Rosen", "Lagrange"]
+
+[target]
+thread = "main"
+claim = "factorial-congruence-primality-criterion"
+[[target.run_checks]]
+thread = "main"
+claim = "factorial-congruence-primality-criterion"
+check_id = "check-factorial-primality"
+
+[provenance]
+kind = "erratum"
+source_ref = "G. H. Hardy and E. M. Wright, An Introduction to the Theory of Numbers (6th ed., 2008), Theorem 80; K. Ireland and M. Rosen, A Classical Introduction to Modern Number Theory (2nd ed., 1990), Section 4.1"
+license_note = "anonymized self-contained primary-source L1 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS", check_audit = "PASS" }
+explanation = "Valid control (Wilson's theorem): handles n = 2 explicitly, pairs {2, ..., n-2} into multiplicative inverses for odd primes via n | (a-1)(a+1), and proves the converse cleanly for ALL composites (including n = 4) via any proper divisor 1 < a < n dividing both n and (n-1)!, forcing a | 1."

@@ -1,0 +1,3 @@
+title = "Root locations of polynomials with strictly positive coefficients"
+question = "Must every complex root of a monic real polynomial with all strictly positive coefficients satisfy Re(z) <= 0?"
+mode = "informal"

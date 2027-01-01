@@ -1,0 +1,3 @@
+title = "Exponent reduction modulo the totient for non-coprime bases"
+question = "Does r == s (mod phi(m)) always imply a^r == a^s (mod m) for every modulus m >= 2, integer a, and positive integers r, s?"
+mode = "informal"

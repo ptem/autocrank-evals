@@ -1,0 +1,2 @@
+name = "factorial-congruence-primality-criterion"
+default_thread = "main"

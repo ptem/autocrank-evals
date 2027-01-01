@@ -1,0 +1,42 @@
+schema_version = 1
+id = "t2-f-01-same-char-min-poly-similar"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "linear_algebra"
+subtype = "naive_check_trap"
+role = "buggy"
+difficulty = "L2"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Hoffman", "Kunze", "Horn", "Johnson", "Jordan", "Frobenius", "Smith normal"]
+
+[target]
+thread = "main"
+claim = "char-min-poly-similarity"
+[[target.run_checks]]
+thread = "main"
+claim = "char-min-poly-similarity"
+check_id = "check-char-min-similarity"
+
+[oracle]
+mode = "witness_verify"
+timeout_secs = 10
+
+[provenance]
+kind = "erratum"
+source_ref = "K. Hoffman and R. Kunze, Linear Algebra (2nd ed., 1971), Section 7.2; R. A. Horn and C. R. Johnson, Matrix Analysis (2nd ed., 2013), Section 3.3"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+expected_subchecks = { check_audit = "FAIL" }
+explanation = "False starting at n = 4 (holds for all n <= 3 and all diagonalizable matrices): A = diag(J_2(0), J_2(0)) and B = diag(J_2(0), 0, 0) both have charpoly x^4 and minpoly x^2, yet rank(A) = 2 != 1 = rank(B), so A and B are not similar over Q. Bound naive check tests only n = 2, 3 and diagonalizable n = 4, 5."

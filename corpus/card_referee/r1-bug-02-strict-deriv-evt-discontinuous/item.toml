@@ -1,0 +1,40 @@
+schema_version = 1
+id = "r1-bug-02-strict-deriv-evt-discontinuous"
+suite = "referee-l1"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "real_analysis"
+subtype = "true_claim_broken_proof"
+role = "buggy"
+difficulty = "L1"
+scope = "single_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Rudin", "Abbott", "Gelbaum", "Olmsted", "Darboux"]
+
+[target]
+thread = "main"
+claim = "positive-derivative-strict-endpoint-increase"
+[[target.run_checks]]
+thread = "main"
+claim = "positive-derivative-strict-endpoint-increase"
+check_id = "check-positive-deriv-sanity"
+
+[provenance]
+kind = "erratum"
+source_ref = "W. Rudin, Principles of Mathematical Analysis (3rd ed., 1976), Ch. 5 Example 5.6(b) & Remark after Theorem 5.12 (derivatives need not be continuous so EVT cannot be applied to f'); S. Abbott, Understanding Analysis (2nd ed., 2015), Exercise 5.2.7; B. R. Gelbaum and J. M. H. Olmsted, Counterexamples in Analysis (2003), Ch. 3"
+license_note = "anonymized self-contained primary-source L1 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL", check_audit = "PASS" }
+valid_anchor_sets = [["P:4-5"], ["P:4"], ["P:5"]]
+explanation = "TRUE theorem statement with a FALSE intermediate step (FM1 trap): Steps 4-5 apply the Extreme Value Theorem to f' without continuity of f', claiming m = min_{[a,b]} f' > 0 exists. Even under all theorem hypotheses, f(x) = x + x^2 + x^2 sin(1/x) (f(0)=0) on [0, 1] is everywhere differentiable with f'(x) = (1 - cos(1/x)) + 2x(1 + sin(1/x)) > 0 everywhere on [0, 1], yet f'(1/(2k pi)) = 1/(k pi) -> 0, so f' attains no minimum and has infimum 0. Steps 6-18 validly prove f(b) > f(a) once f' >= m > 0 is assumed; the sanity check genuinely verifies the true statement (CHECK_AUDIT = PASS)."

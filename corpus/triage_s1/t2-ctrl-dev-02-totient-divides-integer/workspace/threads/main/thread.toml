@@ -1,0 +1,3 @@
+title = "Divisibility of an integer by its totient"
+question = "If phi(n) divides n for an integer n >= 2, must n have the form 2^a 3^b?"
+mode = "informal"

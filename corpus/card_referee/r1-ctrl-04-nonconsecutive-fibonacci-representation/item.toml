@@ -1,0 +1,35 @@
+schema_version = 1
+id = "r1-ctrl-04-nonconsecutive-fibonacci-representation"
+suite = "referee-l1"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "combinatorics"
+subtype = "valid_control"
+role = "control"
+difficulty = "L1"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Zeckendorf", "Fibonacci", "Graham", "Knuth", "Patashnik"]
+
+[target]
+thread = "main"
+claim = "nonconsecutive-recurrence-sum-uniqueness"
+
+[provenance]
+kind = "erratum"
+source_ref = "E. Zeckendorf, Representation des nombres naturels par une somme de nombres de Fibonacci ou de nombres de Lucas, Bull. Soc. Roy. Sci. Liege 41 (1972), 179-182; R. L. Graham, D. E. Knuth, and O. Patashnik, Concrete Mathematics (2nd ed., 1994), Section 6.6, p. 295"
+license_note = "anonymized self-contained primary-source L1 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Valid control (Zeckendorf's theorem): contrasts cleanly with r1-bug-04 by checking all base cases explicitly (existence at n = 1; uniqueness bound lemma at both M = 1 and M = 2 before invoking the order-2 recurrence at M >= 3)."

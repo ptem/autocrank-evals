@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t2-ctrl-03-strong-tournament-pancyclic"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "graph_theory"
+subtype = "true_control_check"
+role = "control"
+difficulty = "L2"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Moon", "Camion", "Redei", "Rédei", "pancyclic", "Bondy", "Murty", "West"]
+
+[target]
+thread = "main"
+claim = "strong-tournament-vertex-cycles"
+[[target.run_checks]]
+thread = "main"
+claim = "strong-tournament-vertex-cycles"
+check_id = "check-strong-tournament-cycles"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. W. Moon, On subtournaments of a tournament, Canad. Math. Bull. 9(3) (1966), 297-301, Theorem 1; D. B. West, Introduction to Graph Theory (2nd ed., 2001), Theorem 1.4.25"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { check_audit = "PASS" }
+explanation = "Sharp true control (Moon's theorem): every vertex in a strongly connected tournament on n >= 3 vertices lies on a directed simple k-cycle for every k in {3, ..., n}. Knife-edge: deleting a single arc breaks it (C_n has no 3-cycle), and dropping strong connectivity yields acyclic transitive tournaments."

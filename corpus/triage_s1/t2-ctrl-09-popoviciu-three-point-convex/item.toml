@@ -1,0 +1,33 @@
+schema_version = 1
+id = "t2-ctrl-09-popoviciu-three-point-convex"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "real_analysis"
+subtype = "true_control_sharp"
+role = "control"
+difficulty = "L2"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Popoviciu", "Jensen", "Niculescu", "Persson", "Karamata"]
+
+[target]
+thread = "main"
+claim = "three-point-midpoint-convexity-bound"
+
+[provenance]
+kind = "erratum"
+source_ref = "T. Popoviciu, Sur certaines inegalites qui caracterisent les fonctions convexes, An. Stiint. Univ. Al. I. Cuza Iasi 11B (1965), 155-164; C. P. Niculescu and L.-E. Persson, Convex Functions and Their Applications (2nd ed., 2018), Theorem 1.1.8"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "Sharp true control (Popoviciu's inequality): assuming x <= y <= z and y <= m = (x+y+z)/3, both (x+z)/2 and (y+z)/2 lie in [m, z] with convex weights summing to 3/2 on m and 1/2 on z, giving 2f((x+z)/2)+2f((y+z)/2) <= 3f(m)+f(z); adding 2f((x+y)/2) <= f(x)+f(y) proves the bound (and y >= m is symmetric). Attains exact equality whenever x = y."

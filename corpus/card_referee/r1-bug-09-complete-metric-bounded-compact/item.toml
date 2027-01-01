@@ -1,0 +1,36 @@
+schema_version = 1
+id = "r1-bug-09-complete-metric-bounded-compact"
+suite = "referee-l1"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "point_set_topology"
+subtype = "missing_hypothesis"
+role = "buggy"
+difficulty = "L1"
+scope = "single_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Heine", "Borel", "Munkres", "Steen", "Seebach", "Rudin", "Bolzano", "Weierstrass"]
+
+[target]
+thread = "main"
+claim = "complete-metric-closed-bounded-sequential"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. R. Munkres, Topology (2nd ed., 2000), Section 45 Theorem 45.1; L. A. Steen and J. A. Seebach Jr., Counterexamples in Topology (2nd ed., 1995), Space #1 (infinite discrete metric space); W. Rudin, Principles of Mathematical Analysis (3rd ed., 1976), Ch. 2 Exercise 16"
+license_note = "anonymized self-contained primary-source L1 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:5"]]
+explanation = "Confuses boundedness with total boundedness in Step 5: in an infinite-dimensional or infinite discrete complete metric space (e.g., N with d(m, n) = 1_{m != n}), K = N is closed, complete, and bounded (diameter 1), yet cannot be covered by finitely many balls of radius 1/2 and has no convergent subsequence."

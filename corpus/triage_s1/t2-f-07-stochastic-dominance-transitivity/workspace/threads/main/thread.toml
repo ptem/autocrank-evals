@@ -1,0 +1,3 @@
+title = "Pairwise order probabilities of independent discrete random variables"
+question = "For independent finite-valued random variables X, Y, Z, do P(X > Y) > 1/2 and P(Y > Z) > 1/2 imply P(X > Z) >= 1/2?"
+mode = "informal"

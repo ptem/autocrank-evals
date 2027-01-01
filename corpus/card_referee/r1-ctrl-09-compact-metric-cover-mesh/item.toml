@@ -1,0 +1,35 @@
+schema_version = 1
+id = "r1-ctrl-09-compact-metric-cover-mesh"
+suite = "referee-l1"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "point_set_topology"
+subtype = "valid_control"
+role = "control"
+difficulty = "L1"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Lebesgue", "Munkres"]
+
+[target]
+thread = "main"
+claim = "compact-metric-cover-mesh-threshold"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. R. Munkres, Topology (2nd ed., 2000), Section 27 Lemma 27.5 (open-cover diameter threshold for compact metric spaces)"
+license_note = "anonymized self-contained primary-source L1 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Valid control (Lebesgue number lemma): explicitly handles X in U and A = emptyset, proves 1-Lipschitz continuity of d_i(x) = d(x, C_i) on nonempty closed complements C_i, proves f(x) > 0 everywhere, extracts delta = min f > 0 by compactness, and uses averaging at any x_0 in A to find U_k containing A."

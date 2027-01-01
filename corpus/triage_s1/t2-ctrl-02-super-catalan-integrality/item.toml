@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t2-ctrl-02-super-catalan-integrality"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "true_control_check"
+role = "control"
+difficulty = "L2"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Catalan", "super-Catalan", "super ballot", "Gessel", "Landau", "Legendre"]
+
+[target]
+thread = "main"
+claim = "two-variable-factorial-ratio-integrality"
+[[target.run_checks]]
+thread = "main"
+claim = "two-variable-factorial-ratio-integrality"
+check_id = "check-factorial-ratio-int"
+
+[provenance]
+kind = "erratum"
+source_ref = "E. Catalan, Question 1135, Nouv. Ann. Math. (2) 13 (1874), 207; E. Landau, Nouv. Ann. Math. (3) 19 (1900), 344-362; I. M. Gessel, J. Symbolic Comput. 14(2-3) (1992), 179-194"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { check_audit = "PASS" }
+explanation = "Sharp true control (super-Catalan integrality): floor(2x) + floor(2y) >= floor(x) + floor(y) + floor(x+y) for all x, y >= 0 implies non-negative p-adic valuation for every prime p via Legendre's formula. Fails immediately for the 3-variable analog at (1,1,1) (8/6 = 4/3)."

@@ -1,0 +1,3 @@
+title = "Cycles inside even closed trails"
+question = "Does every finite simple graph containing a closed trail of positive even length contain an even cycle?"
+mode = "informal"

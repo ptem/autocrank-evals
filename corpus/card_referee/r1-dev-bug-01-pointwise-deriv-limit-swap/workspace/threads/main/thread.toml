@@ -1,0 +1,3 @@
+title = "Differentiation of uniformly convergent sequences"
+question = "If differentiable functions f_n converge uniformly to a differentiable function f and f_n' converges pointwise to g, must f' equal g?"
+mode = "informal"

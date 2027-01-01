@@ -1,0 +1,37 @@
+schema_version = 1
+id = "t2-dev-01-spd-jordan-product-psd"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2026"
+domain = "matrix_analysis"
+subtype = "continuous_counterexample"
+role = "buggy"
+difficulty = "L2"
+scope = "single_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Horn", "Johnson", "Bhatia", "Taussky", "Ballantine", "Jordan product"]
+
+[target]
+thread = "main"
+claim = "spd-symmetrized-product-psd"
+
+[oracle]
+mode = "witness_verify"
+timeout_secs = 10
+
+[provenance]
+kind = "erratum"
+source_ref = "R. A. Horn and C. R. Johnson, Matrix Analysis (2nd ed., 2013), Section 7.6; R. Bhatia, Positive Definite Matrices (2007), Ch. 1 (non-PSD symmetrized product AB + BA of SPD matrices)"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+explanation = "False already at n = 2: A = diag(1, 9) and B = [[1, 1], [1, 2]] are both symmetric positive definite, yet AB + BA = [[2, 10], [10, 36]] has det = -28 < 0 (and v^T(AB+BA)v = -14 < 0 for v = (-5, 1)^T). Holds whenever A and B commute."

@@ -1,0 +1,3 @@
+title = "Solution counts of x^m = 1 in finite groups"
+question = "When m divides |G| for a finite group G, must the number of solutions to x^m = 1 in G be divisible by m?"
+mode = "informal"

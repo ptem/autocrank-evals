@@ -1,0 +1,2 @@
+name = "absolute-convolution-product-series"
+default_thread = "main"

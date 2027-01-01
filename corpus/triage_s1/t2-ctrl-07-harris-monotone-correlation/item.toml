@@ -1,0 +1,33 @@
+schema_version = 1
+id = "t2-ctrl-07-harris-monotone-correlation"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "probability"
+subtype = "true_control_sharp"
+role = "control"
+difficulty = "L2"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Harris", "FKG", "Fortuin", "Kasteleyn", "Ginibre", "Kleitman", "Alon", "Spencer", "Grimmett"]
+
+[target]
+thread = "main"
+claim = "product-cube-monotone-correlation"
+
+[provenance]
+kind = "erratum"
+source_ref = "T. E. Harris, Math. Proc. Cambridge Philos. Soc. 56(1) (1960), 13-20, Lemma 4.1; N. Alon and J. H. Spencer, The Probabilistic Method (4th ed., 2016), Theorem 6.3.2"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "Sharp true control (Harris inequality): proved by induction on n via conditioning on X_n and the n = 1 identity E[fg] - E[f]E[g] = (f(1)-f(0))(g(1)-g(0)) p_1(1-p_1) >= 0. Holds for arbitrary inhomogeneous p_i in [0, 1] and signed functions f, g; fails immediately if independence is dropped."

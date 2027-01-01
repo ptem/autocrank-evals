@@ -1,0 +1,33 @@
+schema_version = 1
+id = "t2-ctrl-08-debruijn-erdos-exact-cover"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "combinatorics"
+subtype = "true_control_sharp"
+role = "control"
+difficulty = "L2"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["de Bruijn", "Bruijn", "Erdos", "Erdős", "Fisher", "Fano", "Majumdar", "Bose", "van Lint", "Wilson"]
+
+[target]
+thread = "main"
+claim = "exact-pair-cover-block-lower-bound"
+
+[provenance]
+kind = "erratum"
+source_ref = "N. G. de Bruijn and P. Erdos, On a combinatorial problem, Indag. Math. 10 (1948), 421-423; J. H. van Lint and R. M. Wilson, A Course in Combinatorics (2nd ed., 2001), Theorem 19.1"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "Sharp true control (de Bruijn-Erdos theorem): incidence matrix M satisfies M M^T = diag(r_i - 1) + J, which is strictly positive definite whenever all r_i >= 2 (and if some |L_j| = n - 1, the family is a near-pencil with m = n), forcing m >= rank(M) = n. Relaxing 'exactly one' to 'at least one' fails at n = 6, m = 3."

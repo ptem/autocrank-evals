@@ -1,0 +1,3 @@
+title = "One-sided tail inequalities from variance"
+question = "Does every real random variable with finite mean mu and variance sigma^2 satisfy P(X - mu >= t) <= sigma^2 / (sigma^2 + t^2) for all t > 0?"
+mode = "informal"

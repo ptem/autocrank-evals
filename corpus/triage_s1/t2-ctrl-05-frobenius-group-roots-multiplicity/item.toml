@@ -1,0 +1,33 @@
+schema_version = 1
+id = "t2-ctrl-05-frobenius-group-roots-multiplicity"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "group_theory"
+subtype = "true_control_sharp"
+role = "control"
+difficulty = "L2"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Frobenius", "Sylow", "Isaacs", "Robinson"]
+
+[target]
+thread = "main"
+claim = "finite-group-power-roots-divisibility"
+
+[provenance]
+kind = "erratum"
+source_ref = "G. Frobenius, Sitzungsber. Preuss. Akad. Wiss. Berlin (1895), 981-993; I. M. Isaacs and G. R. Robinson, Amer. Math. Monthly 99(4) (1992), 352-354; I. M. Isaacs, Finite Group Theory (2008), Theorem 9.12"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "Sharp true control (Frobenius 1895 theorem): whenever m | |G|, m divides #{x in G : x^m = 1}. Tempting because {x : x^m = 1} is usually not a subgroup and its size need not divide |G| (e.g., S_3, m = 2 gives count 4 not dividing 6), and replacing x^m = 1 with exact order m fails immediately (V_4, m = 2 gives 3)."

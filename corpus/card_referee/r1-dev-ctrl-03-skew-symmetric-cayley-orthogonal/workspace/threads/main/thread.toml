@@ -1,0 +1,3 @@
+title = "Rational transforms of real skew-symmetric matrices"
+question = "For a real skew-symmetric matrix A, is I + A always invertible and is (I - A)(I + A)^{-1} orthogonal?"
+mode = "informal"

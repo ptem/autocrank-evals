@@ -1,0 +1,40 @@
+schema_version = 1
+id = "r1-dev-bug-02-nonnormal-subgroup-product-closure"
+suite = "referee-l1"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "algebra"
+subtype = "degenerate_check_trap"
+role = "buggy"
+difficulty = "L1"
+scope = "single_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Dummit", "Foote", "Artin", "Lagrange"]
+
+[target]
+thread = "main"
+claim = "finite-subgroup-product-order"
+[[target.run_checks]]
+thread = "main"
+claim = "finite-subgroup-product-order"
+check_id = "check-subgroup-product"
+
+[provenance]
+kind = "erratum"
+source_ref = "D. S. Dummit and R. M. Foote, Abstract Algebra (3rd ed., 2004), Section 3.2 Propositions 13-14 (|HK| = |H||K|/|H cap K| always holds, while HK <= G requires HK = KH); M. Artin, Algebra (2nd ed., 2011), Ch. 2 Section 2.8"
+license_note = "anonymized self-contained primary-source L1 referee fixture"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL", check_audit = "FAIL" }
+valid_anchor_sets = [["P:13-16"], ["P:13"], ["P:16"]]
+explanation = "Missing HK = KH (or normality) hypothesis: the cardinality derivation |HK| = |H||K|/|H cap K| (Steps 1-9) is completely valid, but Steps 13 and 16 silently assert KH = HK to reorder k_1 h_2 = h_2' k_1' and k^{-1} h^{-1} in HK. In S_3 with H = {e, (1 2)} and K = {e, (1 3)}, |HK| = 4 does not divide 6 and (1 3)(1 2) = (1 2 3) is not in HK. The bound check only tests abelian groups and normal rotation subgroups of D_n."

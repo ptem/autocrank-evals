@@ -1,0 +1,38 @@
+schema_version = 1
+id = "t2-ctrl-dev-01-ostrowski-taussky-det"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "dev"
+vintage = "pre-2026"
+domain = "matrix_analysis"
+subtype = "true_control_check"
+role = "control"
+difficulty = "L2"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Ostrowski", "Taussky", "Horn", "Johnson"]
+
+[target]
+thread = "main"
+claim = "positive-symmetric-part-determinant"
+[[target.run_checks]]
+thread = "main"
+claim = "positive-symmetric-part-determinant"
+check_id = "check-symmetric-part-det"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. M. Ostrowski and O. Taussky, On the variation of the determinant of a positive definite matrix, Indag. Math. 13 (1951), 383-385; R. A. Horn and C. R. Johnson, Matrix Analysis (2nd ed., 2013), Theorem 7.8.19, p. 509"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+expected_subchecks = { check_audit = "PASS" }
+explanation = "Sharp true control (Ostrowski-Taussky theorem): writing A = H + S = H^{1/2}(I + K)H^{1/2} with real skew-symmetric K = H^{-1/2} S H^{-1/2}, the nonzero eigenvalues of K come in pairs +-i beta_j, so det(I + K) = prod(1 + beta_j^2) >= 1 with equality iff S = 0. Fails immediately if H is indefinite in odd dimension."

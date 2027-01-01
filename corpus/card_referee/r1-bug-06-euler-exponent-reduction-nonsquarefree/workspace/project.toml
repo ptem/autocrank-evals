@@ -1,0 +1,2 @@
+name = "totient-exponent-reduction-general-base"
+default_thread = "main"

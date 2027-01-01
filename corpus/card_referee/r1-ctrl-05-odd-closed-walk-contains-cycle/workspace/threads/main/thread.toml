@@ -1,0 +1,3 @@
+title = "Cycles inside odd closed walks"
+question = "Does every finite simple graph containing a closed walk of odd length contain an odd cycle?"
+mode = "informal"

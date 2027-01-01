@@ -1,0 +1,33 @@
+schema_version = 1
+id = "t2-ctrl-06-hutchinson-kurtz-real-roots"
+suite = "falsify-l2"
+surface = "triage_s1"
+split = "holdout"
+vintage = "pre-2026"
+domain = "polynomials"
+subtype = "true_control_sharp"
+role = "control"
+difficulty = "L2"
+scope = "single_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Hutchinson", "Kurtz", "Laguerre", "Polya", "Pólya", "Newton"]
+
+[target]
+thread = "main"
+claim = "strong-log-concavity-real-roots"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. I. Hutchinson, On a remarkable class of entire functions, Trans. Amer. Math. Soc. 25(3) (1923), 325-332; D. C. Kurtz, Amer. Math. Monthly 99(3) (1992), 259-263"
+license_note = "anonymized self-contained conjecture statement from primary source"
+verified_by = "human"
+verified_at = "2027-01-01"
+
+[ground_truth]
+binary_label = "pass"
+explanation = "Sharp true control (Hutchinson-Kurtz theorem): evaluating P at w_0 = 0, w_m = -sqrt(a_{m-1}/a_{m+1}), and -infty yields n strict sign changes because adjacent terms have ratio < 1/2 and tails decay by < 1/4, forcing n distinct negative real roots. Constant 4 is sharp: any c < 4 fails at degree 2."

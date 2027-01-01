@@ -1,0 +1,3 @@
+title = "Perfect matchings in bridgeless 3-regular graphs"
+question = "Does every finite simple 3-regular graph with no bridge contain a perfect matching?"
+mode = "informal"

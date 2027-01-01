@@ -1,0 +1,3 @@
+title = "Products of subgroups in finite groups"
+question = "Is the product set HK of two subgroups H, K of a finite group G always a subgroup of order |H||K|/|H cap K|?"
+mode = "informal"
