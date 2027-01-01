@@ -13,7 +13,7 @@ use autocrank_evals::materialize::{
 };
 use autocrank_evals::matrix::{MatrixRunOptions, run_matrix};
 use autocrank_evals::oracle::{DEFAULT_ORACLE_TIMEOUT_SECS, run_oracle_self_test};
-use autocrank_evals::runner::{EvalMode, RunOptions, check_bwrap_preflight, run_suite};
+use autocrank_evals::runner::{EvalMode, RunOptions, check_sandbox_preflight, run_suite};
 use autocrank_evals::schema::{
     DiscoveryFilter, Split, Variant, build_manifest_extended, check_anonymization,
     check_kind_balance_with_registry, discover_items_extended, verify_manifest_extended,
@@ -134,7 +134,7 @@ struct RunArgs {
     skip_prechecks: bool,
     #[arg(long)]
     allow_api_billing: bool,
-    /// Do not fail upfront if bwrap preflight fails.
+    /// Do not fail upfront if OS sandbox preflight (`bwrap` on Linux, Seatbelt on macOS) fails.
     #[arg(long)]
     allow_no_sandbox: bool,
     #[arg(long, default_value_t = 960)]
@@ -173,7 +173,7 @@ struct ValidateArgs {
     /// Verify manifest.lock.json hashes match disk exactly.
     #[arg(long)]
     check_manifest: bool,
-    /// Allow running oracle.py --self-test without bwrap sandbox.
+    /// Allow running oracle.py --self-test without an OS sandbox.
     #[arg(long)]
     allow_no_sandbox: bool,
 }
@@ -194,7 +194,7 @@ struct MatrixArgs {
     /// Explicitly authorize `billing_exempt = true` on LAN/Tailscale or keyed loopback targets.
     #[arg(long)]
     allow_lan_exempt: bool,
-    /// Do not fail upfront if bwrap preflight fails.
+    /// Do not fail upfront if OS sandbox preflight (`bwrap` on Linux, Seatbelt on macOS) fails.
     #[arg(long)]
     allow_no_sandbox: bool,
     /// Skip `autocrank doctor --probe --json` HTTP endpoint preflight.
@@ -256,7 +256,7 @@ struct PackageArgs {
     /// Split a multi-suite run into one submission directory per suite.
     #[arg(long)]
     split_by_suite: bool,
-    /// Allow packaging/verification when bwrap sandbox is unavailable.
+    /// Allow packaging/verification when the OS sandbox is unavailable.
     #[arg(long)]
     allow_no_sandbox: bool,
 }
@@ -281,7 +281,7 @@ struct VerifySubmissionArgs {
     /// Re-run repo-tracked `oracle.py --verify-witness` checks on reported catch witnesses.
     #[arg(long)]
     verify_oracles: bool,
-    /// Allow running witness oracles without `bwrap` when `--verify-oracles` is set.
+    /// Allow running witness oracles without an OS sandbox when `--verify-oracles` is set.
     #[arg(long)]
     allow_no_sandbox: bool,
     /// Print full VerificationReport as JSON instead of Markdown.
@@ -375,7 +375,7 @@ fn cmd_validate(args: ValidateArgs) -> Result<()> {
 
     let has_oracles = items.iter().any(|it| it.oracle_path().is_file());
     let oracle_no_sandbox = if has_oracles && !args.allow_no_sandbox {
-        let (ok, _) = check_bwrap_preflight();
+        let (ok, _) = check_sandbox_preflight();
         !ok
     } else {
         args.allow_no_sandbox

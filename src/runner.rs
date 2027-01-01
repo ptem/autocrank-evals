@@ -567,7 +567,7 @@ pub fn get_autocrank_version(bin_path: &Path) -> Option<String> {
 #[must_use]
 pub fn detect_sandbox_backend(allow_no_sandbox: bool) -> String {
     if cfg!(target_os = "linux") {
-        if check_bwrap_preflight().0 {
+        if check_sandbox_preflight().0 {
             "bwrap".to_owned()
         } else if allow_no_sandbox {
             "none".to_owned()
@@ -575,9 +575,67 @@ pub fn detect_sandbox_backend(allow_no_sandbox: bool) -> String {
             "unavailable".to_owned()
         }
     } else if cfg!(target_os = "macos") {
-        "seatbelt".to_owned()
+        if check_sandbox_preflight().0 {
+            "seatbelt".to_owned()
+        } else if allow_no_sandbox {
+            "none".to_owned()
+        } else {
+            "unavailable".to_owned()
+        }
     } else {
         "none".to_owned()
+    }
+}
+
+/// Fail-loud OS sandbox probe (`bwrap` on Linux, Seatbelt `/usr/bin/sandbox-exec` on macOS).
+#[must_use]
+pub fn check_sandbox_preflight() -> (bool, String) {
+    #[cfg(target_os = "linux")]
+    {
+        check_bwrap_preflight()
+    }
+    #[cfg(target_os = "macos")]
+    {
+        check_seatbelt_preflight()
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    {
+        (
+            false,
+            format!(
+                "no supported OS sandbox backend on {}",
+                std::env::consts::OS
+            ),
+        )
+    }
+}
+
+/// Fail-loud probe matching `autocrank`'s macOS Seatbelt (`sandbox-exec`) check.
+#[cfg(any(target_os = "macos", test))]
+#[must_use]
+pub fn check_seatbelt_preflight() -> (bool, String) {
+    let args: Vec<String> = ["-p", "(version 1)(allow default)", "/usr/bin/true"]
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect();
+
+    match run_command_capture(
+        Path::new("/usr/bin/sandbox-exec"),
+        &args,
+        None,
+        None,
+        Some(Duration::from_secs(10)),
+    ) {
+        Ok(out) if out.exit_code == Some(0) => (true, "seatbelt ok".to_owned()),
+        Ok(out) => {
+            let msg = if !out.stderr.trim().is_empty() {
+                out.stderr.trim().to_owned()
+            } else {
+                format!("seatbelt probe exited {:?}", out.exit_code)
+            };
+            (false, msg)
+        }
+        Err(err) => (false, format!("seatbelt probe error: {err}")),
     }
 }
 
@@ -2011,7 +2069,8 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
         bail!("zero items matched filters");
     }
 
-    // Preflight bwrap whenever eval_mode == Auto OR any selected item uses sandboxed oracle/scorer.
+    // Preflight OS sandbox (`bwrap` on Linux, Seatbelt on macOS) whenever eval_mode == Auto
+    // OR any selected item uses a sandboxed oracle or external scorer.
     let needs_sandbox_for_scorers = items.iter().any(|it| {
         it.uses_witness_oracle()
             || registry
@@ -2019,10 +2078,10 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
                 .is_ok_and(EvalTypeSpec::uses_external_scorer)
     });
     if (opts.eval_mode == EvalMode::Auto || needs_sandbox_for_scorers) && !opts.allow_no_sandbox {
-        let (ok, msg) = check_bwrap_preflight();
+        let (ok, msg) = check_sandbox_preflight();
         if !ok {
             bail!(
-                "bwrap sandbox preflight failed ({msg}). Re-run outside a nested sandbox, disable eval/oracles, or pass --allow-no-sandbox."
+                "OS sandbox preflight failed ({msg}). Re-run outside a nested sandbox, disable eval/oracles, or pass --allow-no-sandbox."
             );
         }
     }

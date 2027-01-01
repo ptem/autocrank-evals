@@ -46,7 +46,7 @@ nix develop
 nix develop .#full
 ```
 
-Sandboxed `autocrank-eval` execution and `oracle.py` witness verification use Linux `bwrap`. Official Holdout leaderboard runs require Linux with `bwrap` enabled. On macOS, you can still run Exploratory sweeps with `--allow-no-sandbox` (and `--eval-mode off` when skipping `autocrank-eval`), or run inside a Linux VM or container.
+Sandboxed `autocrank-eval` execution and `oracle.py` witness verification use `bwrap` (`bubblewrap`) on Linux and built-in Seatbelt (`sandbox-exec`) on macOS, so both platforms support Official Holdout runs out of the box. Passing `--allow-no-sandbox` skips sandboxing (for example inside nested containers) and classifies the run as Exploratory.
 
 ### Validate the corpus
 

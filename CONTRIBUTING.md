@@ -8,13 +8,13 @@ Community results are stored in append-only directories under `submissions/<YYYY
 
 ### Official vs. exploratory tiers
 
-Runs qualify for the **Official Holdout Leaderboard (`official`)** when they cover one complete canonical suite on `split = "holdout"` and `variant = "canonical"`, run at least `k >= 3` repeated trials per item with `>= 95%` `ok` trials (zero `precheck_blocked`), record zero tool isolation breaches, keep sandboxing enabled (Linux `bwrap`), use `autocrank >= v0.5.5`, and match `manifest.lock.json` on both `corpus_slice_sha256` and `suite_versions`. Because the legacy alias `--suite v1-core` expands to two suites (`referee-l2` and `fidelity-l2`), either run those suites separately or pass `--split-by-suite` to `package`.
+Runs qualify for the **Official Holdout Leaderboard (`official`)** when they cover one complete canonical suite on `split = "holdout"` and `variant = "canonical"`, run at least `k >= 3` repeated trials per item with `>= 95%` `ok` trials (zero `precheck_blocked`), record zero tool isolation breaches, keep OS sandboxing enabled (`bwrap` on Linux or Seatbelt on macOS), use `autocrank >= v0.5.5`, and match `manifest.lock.json` on both `corpus_slice_sha256` and `suite_versions`. Because the legacy alias `--suite v1-core` expands to two suites (`referee-l2` and `fidelity-l2`), either run those suites separately or pass `--split-by-suite` to `package`.
 
-Valid runs that do not meet every official requirement (`k = 1` or `k = 2`, `dev` splits, `alpha_rename` contamination runs, `--allow-no-sandbox` runs on macOS, filtered slices via `--difficulty`/`--scope`/`--origin`, or custom `eval_types` overrides) are still welcome. They appear in the **Exploratory** section of the leaderboard alongside the exact reasons for their tier, and can be filtered or re-aggregated by `k` later.
+Valid runs that do not meet every official requirement (`k = 1` or `k = 2`, `dev` splits, `alpha_rename` contamination runs, `--allow-no-sandbox` runs, filtered slices via `--difficulty`/`--scope`/`--origin`, or custom `eval_types` overrides) are still welcome. They appear in the **Exploratory** section of the leaderboard alongside the exact reasons for their tier, and can be filtered or re-aggregated by `k` later.
 
 ### Step 1: Run the evaluation locally
 
-Confirm `autocrank --version` reports `0.5.5` or newer (prebuilt binaries are on the [autocrank releases page](https://github.com/ptem/autocrank/releases)). On Linux, `bwrap` (`bubblewrap`) must be installed for sandboxed `eval=auto` and `oracle.py` verification; on macOS, pass `--allow-no-sandbox` for an Exploratory run or run inside a Linux container or VM.
+Confirm `autocrank --version` reports `0.5.5` or newer (prebuilt binaries are on the [autocrank releases page](https://github.com/ptem/autocrank/releases)). Sandboxed `eval=auto` and `oracle.py` verification use `bwrap` (`bubblewrap`) on Linux and built-in Seatbelt (`sandbox-exec`) on macOS. If you run inside a nested sandbox or an unsupported OS, pass `--allow-no-sandbox` (which classifies the run as Exploratory).
 
 #### Subscription CLI (`claude-code`, `codex`, `gemini-cli`, `agy-cli`)
 
@@ -75,7 +75,7 @@ cargo run --release -- package runs/falsify-l3-holdout-opus \
 
 You can also pass `--out submissions/2026-12-31-<custom-slug>` to choose the folder name directly, `--split-by-suite` to split a multi-suite run into one bundle per suite, or repeatable `--extra key=value` flags to record extra serving metadata under `meta.json` (`submission.extra`).
 
-`package` deduplicates `--resume` logs, strips `stderr_tail`/`stdout_tail`/`error`, scrubs host paths, writes `results.jsonl.gz`, and runs `verify-submission` automatically. You can re-run the deterministic verifier on its own, or add `--verify-oracles` inside `nix develop` (or any Linux environment with `bwrap` and math Python packages) to re-execute repo-tracked `oracle.py` witness checks:
+`package` deduplicates `--resume` logs, strips `stderr_tail`/`stdout_tail`/`error`, scrubs host paths, writes `results.jsonl.gz`, and runs `verify-submission` automatically. You can re-run the deterministic verifier on its own, or add `--verify-oracles` inside `nix develop` (or any Linux/macOS environment with math Python packages) to re-execute repo-tracked `oracle.py` witness checks inside the OS sandbox:
 
 ```bash
 # Deterministic CI verification:

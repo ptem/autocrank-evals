@@ -10,6 +10,8 @@ permissions:
 jobs:
   classify-and-verify:
     runs-on: ubuntu-latest
+    outputs:
+      is_submission: ${{ steps.scope.outputs.is_submission }}
     steps:
       - name: Checkout pull request head
         uses: actions/checkout@v4
@@ -165,5 +167,27 @@ jobs:
         run: |
           set -euo pipefail
           cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test --locked
+
+  macos-harness-check:
+    needs: classify-and-verify
+    if: needs.classify-and-verify.outputs.is_submission != 'true'
+    runs-on: macos-latest
+    steps:
+      - name: Checkout pull request head
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Cache Cargo artifacts (macOS harness PR)
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run macOS clippy and Seatbelt sandbox tests
+        run: |
+          set -euo pipefail
           cargo clippy --all-targets -- -D warnings
           cargo test --locked
