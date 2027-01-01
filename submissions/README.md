@@ -1,6 +1,6 @@
-# Community Evaluation Submissions (`submissions/`)
+# Community submissions (`submissions/`)
 
-This directory is append-only. Each merged subdirectory represents one verified evaluation run produced by `autocrank-evals package`:
+This directory is append-only. Each merged folder is one verified evaluation run produced by `autocrank-evals package`:
 
 ```text
 submissions/
@@ -10,14 +10,12 @@ submissions/
     results.jsonl.gz
 ```
 
-## Rules
+Open submission PRs from a branch named `eval/<slug>` adding one new `submissions/<YYYY-MM-DD>-<slug>/` folder and nothing outside it. Do not modify existing submission folders or edit `reports/leaderboard.md` by hand; merging a verified PR triggers `.github/workflows/leaderboard.yml` to regenerate `reports/leaderboard.md` automatically.
 
-- Open submission PRs from a branch named `eval/<slug>` adding exactly one new `submissions/<YYYY-MM-DD>-<slug>/` folder and zero changes outside it.
-- Do not modify existing submission folders or edit `reports/leaderboard.md` manually. Merging a verified submission triggers `.github/workflows/leaderboard.yml` to regenerate `reports/leaderboard.md`.
-- Compare any two submissions directly:
+You can compare any two merged bundles directly:
 
 ```bash
 autocrank-evals compare submissions/<baseline> submissions/<candidate>
 ```
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md) for the full submission workflow.
+See [CONTRIBUTING.md](../CONTRIBUTING.md) for the full run, packaging, and PR steps.

@@ -9,7 +9,7 @@
 #
 # Then package each finished cell into `submissions/`:
 #
-#   cargo run --release -- package runs/my-local-matrix/falsify-l3-holdout/local-model \
+#   cargo run --release -- package runs/my-local-matrix/referee-l1-holdout/local-model \
 #     --out-root submissions/ \
 #     --contributor your-github-handle
 #
@@ -62,16 +62,32 @@ hardware = "1x RTX 4090 24GB"
 # context_length = 32768
 # hardware = "1x RTX 4090 24GB"
 
-# Official-qualifying complete holdout slice (`k = 3`):
+# Official-qualifying local-model floor slices (18 holdout items each, `k = 3`):
 [[slices]]
-name = "falsify-l3-holdout"
-suite = ["falsify-l3"]
+name = "referee-l1-holdout"
+suite = ["referee-l1"]
 split = ["holdout"]
 
-# Uncomment for a faster exploratory sanity run on `dev` (`k = 1` override optional):
+[[slices]]
+name = "falsify-l2-holdout"
+suite = ["falsify-l2"]
+split = ["holdout"]
+
+# Uncomment to step up to harder research suites once the floor suites look solid:
 # [[slices]]
-# name = "falsify-l3-dev"
+# name = "referee-l2-holdout"
+# suite = ["referee-l2"]
+# split = ["holdout"]
+#
+# [[slices]]
+# name = "falsify-l3-holdout"
 # suite = ["falsify-l3"]
+# split = ["holdout"]
+
+# Uncomment for a fast exploratory sanity check on `dev` (`k = 1` override optional):
+# [[slices]]
+# name = "referee-l1-dev"
+# suite = ["referee-l1"]
 # split = ["dev"]
 
 # Uncomment when running two targets to generate a paired bootstrap + McNemar diff:

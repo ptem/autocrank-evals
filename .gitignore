@@ -1,5 +1,7 @@
 /target
 runs/
 .tmp/
+.agents/
+/AGENTS.md
 .direnv/
 .DS_Store

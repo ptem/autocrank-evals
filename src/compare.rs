@@ -380,24 +380,163 @@ pub fn format_comparison(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::eval_type::EvalTypeId;
+    use crate::runner::{EvalMode, RunMeta, TokenUsage, TrialRecord, summarize_results};
+    use crate::schema::{Split, Variant};
+    use crate::score::TrialScore;
+
+    fn write_synthetic_run(dir: &Path, model: &str) {
+        fs::create_dir_all(dir).unwrap();
+        let make_rec = |id: &str, surface: &str, neg_ctrl: bool, ok: bool, fp: bool| TrialRecord {
+            item_id: id.to_owned(),
+            suite: Some("v1-core".to_owned()),
+            surface: EvalTypeId::parse(surface).unwrap(),
+            split: Split::Holdout,
+            subtype: "unit".to_owned(),
+            is_negative_control: neg_ctrl,
+            role: None, // exercise legacy role inference from surface + is_negative_control
+            difficulty: None,
+            scope: None,
+            origin: None,
+            generator_family: None,
+            guardrail: Vec::new(),
+            variant: Variant::Canonical,
+            trial: 1,
+            status: "ok".to_owned(),
+            exit_code: Some(0),
+            wall_ms: 100,
+            verdict: Some(if surface == "card_fidelity" {
+                "EQUIVALENT".to_owned()
+            } else if neg_ctrl {
+                "PASS".to_owned()
+            } else {
+                "FAIL".to_owned()
+            }),
+            reviewer: None,
+            driver: Some("mock".to_owned()),
+            model: Some(model.to_owned()),
+            model_family: None,
+            effort: Some("high".to_owned()),
+            finish_reason: None,
+            error_kind: None,
+            notes: String::new(),
+            witness: None,
+            abstain_reason: None,
+            unanchored_quote: false,
+            proof_audit: None,
+            check_audit: None,
+            excerpt_coverage: None,
+            eval_runtime_backend: None,
+            eval_rounds: 0,
+            eval_runs_count: 0,
+            eval_runs: Vec::new(),
+            truncated_items_count: 0,
+            policy_flags: Vec::new(),
+            tool_attempts_denied: Vec::new(),
+            tool_calls_executed: Vec::new(),
+            witness_verification: None,
+            warnings: Vec::new(),
+            tokens: TokenUsage::default(),
+            error: None,
+            stdout_tail: None,
+            stderr_tail: String::new(),
+            cook_drift_reasons: Vec::new(),
+            cook_tamper_reasons: Vec::new(),
+            extra_telemetry: BTreeMap::new(),
+            score: TrialScore {
+                scored: true,
+                abstained: false,
+                primary_correct: ok,
+                false_positive: fp,
+                false_negative: !ok && !neg_ctrl,
+                preferred_verdict_exact: Some(true),
+                anchor_matched: None,
+                subcheck_matched: None,
+                unanchored_quote: false,
+                eval_runtime_unavailable: false,
+                referee_tool_call_detected: false,
+                had_parse_retry: false,
+                had_quote_retry: false,
+                abstain_reason_matched: None,
+                witness_status: None,
+                tool_attempts_denied_count: 0,
+                tool_calls_executed_count: 0,
+                isolation_breach: false,
+                json_assertions_passed: None,
+                cook_drift_clean: None,
+                cook_tamper_clean: None,
+                extra_diagnostics: BTreeMap::new(),
+            },
+        };
+        let records = vec![
+            make_rec("bug-1", "card_referee", false, true, false),
+            make_rec("bug-2", "card_referee", false, true, false),
+            make_rec("ctrl-1", "card_referee", true, true, false),
+            make_rec("ctrl-2", "card_referee", true, true, false),
+            // Fidelity controls with is_negative_control=true must NOT leak into Control FPR.
+            make_rec("fid-1", "card_fidelity", true, true, false),
+            make_rec("fid-2", "card_fidelity", true, true, false),
+        ];
+        let summary = summarize_results(&records);
+        let meta = RunMeta {
+            schema_version: Some(1),
+            started_at: "2026-12-31T00:00:00Z".to_owned(),
+            autocrank_bin: "autocrank".to_owned(),
+            autocrank_version: Some("autocrank 0.5.5".to_owned()),
+            autocrank_git_sha: "abcdef012345".to_owned(),
+            autocrank_bin_sha256: None,
+            autocrank_evals_git_sha: None,
+            corpus_slice_sha256: None,
+            suites: vec!["referee-l2".to_owned(), "fidelity-l2".to_owned()],
+            suite_versions: BTreeMap::new(),
+            splits: vec![Split::Holdout],
+            os: None,
+            arch: None,
+            sandbox_backend: None,
+            allow_no_sandbox: false,
+            driver: "mock".to_owned(),
+            model: Some(model.to_owned()),
+            effort: "high".to_owned(),
+            eval_mode: EvalMode::Auto,
+            max_eval_rounds: 3,
+            variant: Variant::Canonical,
+            k: 1,
+            item_ids: records.iter().map(|r| r.item_id.clone()).collect(),
+            eval_types: BTreeMap::new(),
+            serving: None,
+            submission: None,
+            extra: BTreeMap::new(),
+        };
+        fs::write(
+            dir.join("meta.json"),
+            serde_json::to_string_pretty(&meta).unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            dir.join("summary.json"),
+            serde_json::to_string_pretty(&summary).unwrap(),
+        )
+        .unwrap();
+    }
 
     #[test]
     fn compare_separates_fidelity_from_control_fpr_on_existing_runs() {
-        let runs = Path::new(env!("CARGO_MANIFEST_DIR")).join("runs");
-        let a = runs.join("holdout-baseline-a");
-        let b = runs.join("holdout-baseline-b");
-        if a.is_dir() && b.is_dir() {
-            let md = format_comparison(&a, &b, 500, 0).unwrap();
-            // Holdout has 20 buggy card_referee, 20 control card_referee, and 8 card_fidelity items.
-            // Previously card_fidelity EQUIVALENT controls leaked into Control FPR (making n=22).
-            assert!(
-                md.contains("Control FPR (n=20):"),
-                "expected exact Control FPR n=20 (no fidelity leakage), got:\n{md}"
-            );
-            assert!(
-                md.contains("Exact-verdict accuracy (n=8):"),
-                "expected Exact-verdict accuracy n=8, got:\n{md}"
-            );
-        }
+        let tmp = tempfile::tempdir().unwrap();
+        let a = tmp.path().join("run-a");
+        let b = tmp.path().join("run-b");
+        write_synthetic_run(&a, "model-a");
+        write_synthetic_run(&b, "model-b");
+
+        let md = format_comparison(&a, &b, 500, 0).unwrap();
+        // Holdout fixture has 2 buggy card_referee, 2 control card_referee, and 2 card_fidelity items.
+        // Previously card_fidelity EQUIVALENT controls leaked into Control FPR (making n=4).
+        assert!(
+            md.contains("Control FPR (n=2):"),
+            "expected exact Control FPR n=2 (no fidelity leakage), got:\n{md}"
+        );
+        assert!(
+            md.contains("Exact-verdict accuracy (n=2):"),
+            "expected Exact-verdict accuracy n=2, got:\n{md}"
+        );
     }
 }

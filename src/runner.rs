@@ -2336,21 +2336,71 @@ billing_exempt = true
 
     #[test]
     fn legacy_run_summary_and_meta_deserialize_cleanly() {
-        let runs_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("runs");
-        let sample = runs_dir.join("holdout-baseline-a");
-        if sample.is_dir() {
-            let meta: RunMeta =
-                serde_json::from_str(&fs::read_to_string(sample.join("meta.json")).unwrap())
-                    .unwrap();
-            let sum: RunSummary =
-                serde_json::from_str(&fs::read_to_string(sample.join("summary.json")).unwrap())
-                    .unwrap();
-            assert!(!meta.item_ids.is_empty());
-            assert_eq!(sum.items, 48);
-            // Verify fidelity items infer ExactTarget (never leaking into binary Control).
-            let fid = &sum.per_item["fid-01-quasicompact-fip-image"];
-            assert_eq!(fid.effective_role(), ItemRole::ExactTarget);
-        }
+        // Legacy v0.5.4-era meta.json + summary.json omitting newer optional fields (`role`,
+        // `suite`, `autocrank_version`, `corpus_slice_sha256`, `serving`, `submission`, etc.).
+        let legacy_meta_json = r#"{
+            "started_at": "2026-12-25T12:00:00Z",
+            "autocrank_bin": "autocrank",
+            "autocrank_git_sha": "2d9459d4f5ff",
+            "driver": "mock-driver",
+            "model": "baseline-model",
+            "effort": "high",
+            "eval_mode": "auto",
+            "max_eval_rounds": 3,
+            "variant": "canonical",
+            "k": 3,
+            "item_ids": ["fid-01-quasicompact-fip-image", "ctrl-01"]
+        }"#;
+        let legacy_summary_json = r#"{
+            "items": 2,
+            "trials": 6,
+            "overall_majority": { "k": 2, "n": 2, "rate": 1.0, "lo": 0.34, "hi": 1.0 },
+            "buggy_catch_majority": { "k": 0, "n": 0, "rate": 0.0, "lo": 0.0, "hi": 0.0 },
+            "control_fpr_majority": { "k": 0, "n": 1, "rate": 0.0, "lo": 0.0, "hi": 0.79 },
+            "status_counts": { "ok": 6 },
+            "policy_flag_counts": {},
+            "total_tokens": { "input": 100, "cache_write": 0, "cache_read": 0, "output": 50 },
+            "total_wall_ms": 1200,
+            "per_item": {
+                "fid-01-quasicompact-fip-image": {
+                    "surface": "card_fidelity",
+                    "split": "holdout",
+                    "subtype": "equivalent",
+                    "is_negative_control": true,
+                    "k": 3,
+                    "hits": 3,
+                    "mean": 1.0,
+                    "strict": true,
+                    "majority": true,
+                    "pass_at_k": true,
+                    "verdicts": ["EQUIVALENT", "EQUIVALENT", "EQUIVALENT"],
+                    "statuses": ["ok", "ok", "ok"]
+                },
+                "ctrl-01": {
+                    "surface": "card_referee",
+                    "split": "holdout",
+                    "subtype": "valid_control",
+                    "is_negative_control": true,
+                    "k": 3,
+                    "hits": 3,
+                    "mean": 1.0,
+                    "strict": true,
+                    "majority": true,
+                    "pass_at_k": true,
+                    "verdicts": ["PASS", "PASS", "PASS"],
+                    "statuses": ["ok", "ok", "ok"]
+                }
+            }
+        }"#;
+
+        let meta: RunMeta = serde_json::from_str(legacy_meta_json).unwrap();
+        let sum: RunSummary = serde_json::from_str(legacy_summary_json).unwrap();
+        assert_eq!(meta.item_ids.len(), 2);
+        assert_eq!(sum.items, 2);
+        // Verify fidelity items infer ExactTarget (never leaking into binary Control).
+        let fid = &sum.per_item["fid-01-quasicompact-fip-image"];
+        assert_eq!(fid.effective_role(), ItemRole::ExactTarget);
+        assert_eq!(sum.per_item["ctrl-01"].effective_role(), ItemRole::Control);
     }
 
     #[test]
