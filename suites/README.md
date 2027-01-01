@@ -32,5 +32,5 @@ You can filter runs by suite (canonical ID or legacy alias), difficulty, scope, 
 ```bash
 autocrank-evals run --suite referee-l4 --split holdout --k 3 ...
 autocrank-evals run --difficulty L3 --scope multi_card --split holdout ...
-autocrank-evals matrix matrices/local-starter.example.toml --autocrank-bin /path/to/autocrank --out runs/my-matrix
+autocrank-evals matrix matrices/local-starter.example.toml --out runs/my-matrix
 ```

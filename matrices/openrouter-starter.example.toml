@@ -2,10 +2,10 @@
 #
 # Copy this file to a local working path (e.g. `my-openrouter.toml`), export
 # your API key (`export OPENROUTER_API_KEY=...`), and explicitly authorize
-# metered API billing with `--allow-api-billing`:
+# metered API billing with `--allow-api-billing` (uses `autocrank` from PATH,
+# or pass `--autocrank-bin /path/to/autocrank`):
 #
 #   cargo run --release -- matrix my-openrouter.toml \
-#     --autocrank-bin /path/to/autocrank \
 #     --allow-api-billing \
 #     --out runs/my-openrouter-matrix
 #

@@ -53,9 +53,9 @@ jobs:
           fi
 
           echo "is_submission=true" >> "$GITHUB_OUTPUT"
-          echo "Submission PR detected: enforcing strict append-only single-directory scope."
+          echo "Submission PR detected: enforcing strict append-only submission scope."
 
-          slug=""
+          declare -A seen_dirs=()
           declare -A seen_files=()
           slug_re='^submissions/([0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9][a-z0-9_-]{2,80})/(meta\.json|summary\.json|results\.jsonl\.gz)$'
 
@@ -72,33 +72,37 @@ jobs:
             fi
             dir_slug="${BASH_REMATCH[1]}"
             file_name="${BASH_REMATCH[2]}"
-            if [ -z "$slug" ]; then
-              slug="$dir_slug"
-            elif [ "$slug" != "$dir_slug" ]; then
-              echo "::error::Submission PR touches multiple submission directories ('$slug' and '$dir_slug'). Open one PR per submission directory."
-              exit 1
-            fi
-            seen_files["$file_name"]=1
+            seen_dirs["$dir_slug"]=1
+            seen_files["${dir_slug}/${file_name}"]=1
           done
 
-          if [ -z "$slug" ]; then
+          mapfile -t sorted_slugs < <(printf '%s\n' "${!seen_dirs[@]}" | sort)
+          if [ "${#sorted_slugs[@]}" -eq 0 ]; then
             echo "::error::No submission directory detected."
             exit 1
           fi
-
-          for req in meta.json summary.json results.jsonl.gz; do
-            if [ -z "${seen_files[$req]:-}" ]; then
-              echo "::error::Submission 'submissions/$slug' is missing required file '$req'."
-              exit 1
-            fi
-          done
-
-          if git ls-tree -d --name-only "$BASE_SHA" "submissions/$slug" | grep -q .; then
-            echo "::error::Submission directory 'submissions/$slug' already exists on base branch; submissions are append-only."
+          if [ "${#sorted_slugs[@]}" -gt 25 ]; then
+            echo "::error::Submission PR adds ${#sorted_slugs[@]} directories (maximum 25 per PR)."
             exit 1
           fi
 
-          echo "submission_dir=submissions/$slug" >> "$GITHUB_OUTPUT"
+          submission_dirs=()
+          for slug in "${sorted_slugs[@]}"; do
+            for req in meta.json summary.json results.jsonl.gz; do
+              if [ -z "${seen_files["${slug}/${req}"]:-}" ]; then
+                echo "::error::Submission 'submissions/$slug' is missing required file '$req'."
+                exit 1
+              fi
+            done
+
+            if git ls-tree -d --name-only "$BASE_SHA" "submissions/$slug" | grep -q .; then
+              echo "::error::Submission directory 'submissions/$slug' already exists on base branch; submissions are append-only."
+              exit 1
+            fi
+            submission_dirs+=("submissions/$slug")
+          done
+
+          echo "submission_dirs=${submission_dirs[*]}" >> "$GITHUB_OUTPUT"
 
       - name: Checkout trusted base verifier code
         if: steps.scope.outputs.is_submission == 'true'
@@ -119,10 +123,10 @@ jobs:
         with:
           workspaces: _trusted_base
 
-      - name: Build trusted base verifier and verify submission
+      - name: Build trusted base verifier and verify submission(s)
         if: steps.scope.outputs.is_submission == 'true'
         env:
-          SUBMISSION_DIR: ${{ steps.scope.outputs.submission_dir }}
+          SUBMISSION_DIRS: ${{ steps.scope.outputs.submission_dirs }}
         run: |
           set -euo pipefail
           cargo build --release --locked --manifest-path _trusted_base/Cargo.toml
@@ -132,16 +136,7 @@ jobs:
             suites_args=(--suites-dir _trusted_base/suites)
           fi
 
-          scorecard="$(_trusted_base/target/release/autocrank-evals verify-submission \
-            "$SUBMISSION_DIR" \
-            --corpus _trusted_base/corpus \
-            ${suites_args[@]+"${suites_args[@]}"} \
-            --manifest _trusted_base/manifest.lock.json)"
-
-          printf '%s\n' "$scorecard"
-          printf '%s\n' "$scorecard" >> "$GITHUB_STEP_SUMMARY"
-
-          # Dry-verify combined leaderboard generation across all base submissions + this PR submission.
+          read -r -a dirs <<< "$SUBMISSION_DIRS"
           preview_dir="$(mktemp -d)"
           if [ -d "_trusted_base/submissions" ]; then
             for d in _trusted_base/submissions/*/; do
@@ -149,7 +144,27 @@ jobs:
               cp -R "$d" "$preview_dir/"
             done
           fi
-          cp -R "$SUBMISSION_DIR" "$preview_dir/"
+
+          first=true
+          for sub_dir in "${dirs[@]}"; do
+            scorecard="$(_trusted_base/target/release/autocrank-evals verify-submission \
+              "$sub_dir" \
+              --corpus _trusted_base/corpus \
+              ${suites_args[@]+"${suites_args[@]}"} \
+              --manifest _trusted_base/manifest.lock.json)"
+
+            if [ "$first" = false ]; then
+              printf '\n---\n\n'
+              printf '\n---\n\n' >> "$GITHUB_STEP_SUMMARY"
+            fi
+            first=false
+
+            printf '%s\n' "$scorecard"
+            printf '%s\n' "$scorecard" >> "$GITHUB_STEP_SUMMARY"
+            cp -R "$sub_dir" "$preview_dir/"
+          done
+
+          # Dry-verify combined leaderboard generation across all base submissions + all PR submissions.
           _trusted_base/target/release/autocrank-evals leaderboard \
             --submissions "$preview_dir" \
             --corpus _trusted_base/corpus \

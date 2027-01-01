@@ -1,15 +1,15 @@
 # Starter Matrix: Local OpenAI-Compatible Server (llama-server / vLLM / Ollama)
 #
 # Copy this file to a local working path (e.g. `my-local.toml`), fill in your
-# model ID and hardware details, and run:
+# model ID and hardware details, and run (uses `autocrank` from PATH, or pass
+# `--autocrank-bin /path/to/autocrank`):
 #
 #   cargo run --release -- matrix my-local.toml \
-#     --autocrank-bin /path/to/autocrank \
 #     --out runs/my-local-matrix
 #
-# Then package each finished cell into `submissions/`:
+# Then package all finished cells into `submissions/`:
 #
-#   cargo run --release -- package runs/my-local-matrix/referee-l1-holdout/local-model \
+#   cargo run --release -- package runs/my-local-matrix \
 #     --out-root submissions/ \
 #     --contributor your-github-handle
 #

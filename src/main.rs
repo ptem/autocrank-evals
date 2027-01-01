@@ -13,7 +13,9 @@ use autocrank_evals::materialize::{
 };
 use autocrank_evals::matrix::{MatrixRunOptions, run_matrix};
 use autocrank_evals::oracle::{DEFAULT_ORACLE_TIMEOUT_SECS, run_oracle_self_test};
-use autocrank_evals::runner::{EvalMode, RunOptions, check_sandbox_preflight, run_suite};
+use autocrank_evals::runner::{
+    EvalMode, RunOptions, check_sandbox_preflight, resolve_autocrank_bin, run_suite,
+};
 use autocrank_evals::schema::{
     DiscoveryFilter, Split, Variant, build_manifest_extended, check_anonymization,
     check_kind_balance_with_registry, discover_items_extended, verify_manifest_extended,
@@ -79,8 +81,9 @@ struct RunArgs {
     /// Optional directory containing non-invasive metadata `overlays/*.toml` files.
     #[arg(long)]
     overlays_dir: Option<PathBuf>,
+    /// Path to `autocrank` binary (defaults to `autocrank` on PATH).
     #[arg(long)]
-    autocrank_bin: PathBuf,
+    autocrank_bin: Option<PathBuf>,
     /// Output directory under runs/.
     #[arg(long)]
     out: PathBuf,
@@ -161,9 +164,9 @@ struct ValidateArgs {
     /// Optional directory containing metadata `overlays/*.toml` files.
     #[arg(long)]
     overlays_dir: Option<PathBuf>,
-    /// Path to compiled autocrank binary.
+    /// Path to `autocrank` binary (defaults to `autocrank` on PATH).
     #[arg(long)]
-    autocrank_bin: PathBuf,
+    autocrank_bin: Option<PathBuf>,
     /// Optional manifest.lock.json path (defaults to <corpus>/../manifest.lock.json).
     #[arg(long)]
     manifest: Option<PathBuf>,
@@ -185,7 +188,7 @@ struct MatrixArgs {
     /// Output root directory for all matrix cells and combined report.
     #[arg(long)]
     out: PathBuf,
-    /// Override `[defaults].autocrank_bin` from matrix.toml.
+    /// Override `[defaults].autocrank_bin` from matrix.toml (otherwise searches PATH).
     #[arg(long)]
     autocrank_bin: Option<PathBuf>,
     /// Explicitly authorize metered cloud API / keyed HTTP targets.
@@ -337,12 +340,9 @@ enum Commands {
 }
 
 fn cmd_validate(args: ValidateArgs) -> Result<()> {
-    let autocrank_bin = fs::canonicalize(&args.autocrank_bin).with_context(|| {
-        format!(
-            "autocrank binary not found: {}",
-            args.autocrank_bin.display()
-        )
-    })?;
+    let resolved_bin = resolve_autocrank_bin(args.autocrank_bin)?;
+    let autocrank_bin = fs::canonicalize(&resolved_bin)
+        .with_context(|| format!("autocrank binary not found: {}", resolved_bin.display()))?;
     if !autocrank_bin.is_file() {
         bail!(
             "autocrank binary is not a file: {}",
@@ -615,6 +615,7 @@ fn run_cli() -> Result<()> {
                 }
                 Some(set)
             };
+            let autocrank_bin = resolve_autocrank_bin(autocrank_bin)?;
             let _ = run_suite(&RunOptions {
                 corpus,
                 suites_dir,

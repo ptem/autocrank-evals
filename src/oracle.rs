@@ -509,6 +509,96 @@ fn run_script_sandboxed(
     })
 }
 
+/// Known math Python libraries checked upfront before running `oracle.py` or `autocrank-eval`.
+pub const MATH_PYTHON_MODULES: &[&str] = &["sympy", "numpy", "scipy", "mpmath"];
+
+/// Scan Python source text for imports of known math packages so `run` can fail loud before
+/// Trial 1 if an active `oracle.py` or `run_checks` script would fail with `ModuleNotFoundError`.
+#[must_use]
+pub fn required_math_modules_in_str(raw: &str) -> BTreeSet<&'static str> {
+    let mut needed = BTreeSet::new();
+    for line in raw.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() || trimmed.starts_with('#') {
+            continue;
+        }
+        let code = trimmed.split('#').next().unwrap_or(trimmed);
+        for &pkg in MATH_PYTHON_MODULES {
+            let matches_import = code.strip_prefix("import ").is_some_and(|rest| {
+                rest.split(',').any(|clause| {
+                    let name = clause.split_whitespace().next().unwrap_or("");
+                    name == pkg || name.starts_with(&format!("{pkg}."))
+                })
+            });
+            let matches_from = code.strip_prefix("from ").is_some_and(|rest| {
+                let name = rest.split_whitespace().next().unwrap_or("");
+                name == pkg || name.starts_with(&format!("{pkg}."))
+            });
+            if matches_import || matches_from {
+                needed.insert(pkg);
+            }
+        }
+    }
+    needed
+}
+
+/// Scan a Python script file for imports of known math packages.
+#[must_use]
+pub fn required_math_modules_for_script(script_path: &Path) -> BTreeSet<&'static str> {
+    let Ok(raw) = fs::read_to_string(script_path) else {
+        return BTreeSet::new();
+    };
+    required_math_modules_in_str(&raw)
+}
+
+/// Probe which requested Python modules are missing inside the active sandboxed `python3`
+/// environment (`bwrap` on Linux, Seatbelt on macOS, or unsandboxed when `allow_no_sandbox`).
+pub fn check_python_modules_available(
+    modules: &[&str],
+    allow_no_sandbox: bool,
+) -> Result<Vec<String>> {
+    if modules.is_empty() {
+        return Ok(Vec::new());
+    }
+    let tmp = tempfile::Builder::new()
+        .prefix("ac-eval-pyprobe-")
+        .tempdir()
+        .context("create python module probe tempdir")?;
+    let probe = tmp.path().join("probe_modules.py");
+    fs::write(
+        &probe,
+        r#"import importlib.util, json, sys
+missing = [m for m in sys.argv[1:] if importlib.util.find_spec(m) is None]
+print(json.dumps(missing))
+"#,
+    )?;
+    let args: Vec<String> = modules.iter().map(|m| (*m).to_owned()).collect();
+    let out = run_script_sandboxed(
+        &probe,
+        &args,
+        None,
+        Duration::from_secs(10),
+        allow_no_sandbox,
+    )?;
+    if out.timed_out {
+        bail!("python3 module preflight probe timed out (>10s)");
+    }
+    if out.exit_code != Some(0) {
+        bail!(
+            "python3 module preflight probe failed (exit {:?}): {}",
+            out.exit_code,
+            out.stderr.trim()
+        );
+    }
+    let missing: Vec<String> = serde_json::from_str(out.stdout.trim()).with_context(|| {
+        format!(
+            "parse python3 module preflight output: {}",
+            out.stdout.trim()
+        )
+    })?;
+    Ok(missing)
+}
+
 /// Verify an item's `oracle.py --self-test` cleanly inside the sandbox.
 pub fn run_oracle_self_test(
     script_path: &Path,
@@ -810,5 +900,26 @@ except OSError:
             r#"/tmp/a\"b\\c"#
         );
         assert!(escape_sbpl_path(Path::new("/tmp/bad\npath")).is_err());
+    }
+
+    #[test]
+    fn python_module_scanner_and_preflight_probe_work() {
+        let tmp = tempfile::tempdir().unwrap();
+        let script = tmp.path().join("oracle.py");
+        fs::write(
+            &script,
+            "# import scipy\nimport json, sympy as sp\nfrom mpmath import mp\nfrom numpy.linalg import eigvalsh\n",
+        )
+        .unwrap();
+        let mods = required_math_modules_for_script(&script);
+        assert_eq!(mods, BTreeSet::from(["mpmath", "numpy", "sympy"]));
+
+        let stdlib_only = tmp.path().join("stdlib.py");
+        fs::write(&stdlib_only, "import json, math, sys\n").unwrap();
+        assert!(required_math_modules_for_script(&stdlib_only).is_empty());
+
+        let missing =
+            check_python_modules_available(&["json", "nonexistent_ac_eval_mod_xyz"], true).unwrap();
+        assert_eq!(missing, vec!["nonexistent_ac_eval_mod_xyz".to_owned()]);
     }
 }

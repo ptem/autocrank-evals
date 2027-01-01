@@ -23,12 +23,13 @@ use crate::materialize::{
 };
 use crate::matrix::is_clean_loopback_url;
 use crate::oracle::{
-    DEFAULT_ORACLE_TIMEOUT_SECS, ExternalScorerResult, WitnessStatus, WitnessVerification,
-    run_external_scorer, run_oracle_witness_verify,
+    DEFAULT_ORACLE_TIMEOUT_SECS, ExternalScorerResult, MATH_PYTHON_MODULES, WitnessStatus,
+    WitnessVerification, check_python_modules_available, required_math_modules_for_script,
+    required_math_modules_in_str, run_external_scorer, run_oracle_witness_verify,
 };
 use crate::schema::{
-    BenchmarkItem, DiscoveryFilter, ItemRole, Split, Variant, discover_items_extended,
-    walk_files_sorted,
+    BenchmarkItem, DiscoveryFilter, ItemRole, Split, Variant, WorkspaceSource,
+    discover_items_extended, walk_files_sorted,
 };
 use crate::score::{ScoreInput, TrialScore, score_trial};
 use crate::stats::{
@@ -540,6 +541,38 @@ pub fn check_quota_billing_preflight(driver: &str, allow_api_billing: bool) -> R
         }
     }
     Ok(())
+}
+
+/// Resolve `--autocrank-bin` or locate `autocrank` on `PATH` when omitted.
+pub fn resolve_autocrank_bin(explicit: Option<PathBuf>) -> Result<PathBuf> {
+    if let Some(path) = explicit {
+        return Ok(path);
+    }
+    let exe_name = format!("autocrank{}", std::env::consts::EXE_SUFFIX);
+    if let Some(path_var) = std::env::var_os("PATH") {
+        for dir in std::env::split_paths(&path_var) {
+            let cand = dir.join(&exe_name);
+            if cand.is_file() {
+                #[cfg(unix)]
+                {
+                    use std::os::unix::fs::PermissionsExt;
+                    if fs::metadata(&cand)
+                        .map(|m| m.permissions().mode() & 0o111 != 0)
+                        .unwrap_or(false)
+                    {
+                        return Ok(cand);
+                    }
+                }
+                #[cfg(not(unix))]
+                {
+                    return Ok(cand);
+                }
+            }
+        }
+    }
+    bail!(
+        "could not find `{exe_name}` on PATH; install it from https://github.com/ptem/autocrank/releases or pass --autocrank-bin /path/to/autocrank"
+    );
 }
 
 /// Capture `autocrank --version` string (trimmed single line) for submission provenance.
@@ -2086,6 +2119,92 @@ pub fn run_suite(opts: &RunOptions) -> Result<RunSummary> {
         }
     }
 
+    // Fail loud before Trial 1 if selected witness oracles or workspace `run_checks` scripts
+    // require Python math packages missing from the active (sandboxed) Python environment;
+    // warn upfront when `eval=auto` lacks optional math libraries.
+    let mut required_py_mods: BTreeSet<&'static str> = BTreeSet::new();
+    for it in &items {
+        if it.uses_witness_oracle() {
+            let oracle_path = it.oracle_path();
+            if oracle_path.is_file() {
+                required_py_mods.extend(required_math_modules_for_script(&oracle_path));
+            }
+        }
+        if let Some(thread) = it.target.thread.as_deref()
+            && !it.target.run_checks.is_empty()
+        {
+            let checks_prefix = format!("threads/{thread}/checks/");
+            let specific_ids: BTreeSet<&str> = it
+                .target
+                .run_checks
+                .iter()
+                .filter_map(|c| c.check_id.as_deref())
+                .collect();
+            let scan_all = it.target.run_checks.iter().any(|c| c.check_id.is_none());
+            match &it.workspace_source {
+                WorkspaceSource::Directory(ws_dir) => {
+                    let mut check_dirs = vec![ws_dir.join(&checks_prefix)];
+                    if opts.variant == Variant::AlphaRename {
+                        let alpha_dir = it.alpha_rename_dir().join(&checks_prefix);
+                        if alpha_dir.is_dir() {
+                            check_dirs.push(alpha_dir);
+                        }
+                    }
+                    for dir in check_dirs {
+                        let Ok(entries) = fs::read_dir(&dir) else {
+                            continue;
+                        };
+                        for entry in entries.flatten() {
+                            let p = entry.path();
+                            if p.is_file()
+                                && p.extension()
+                                    .and_then(|e| e.to_str())
+                                    .is_some_and(|e| e.eq_ignore_ascii_case("py"))
+                                && (scan_all
+                                    || p.file_stem()
+                                        .and_then(|s| s.to_str())
+                                        .is_some_and(|s| specific_ids.contains(s)))
+                            {
+                                required_py_mods.extend(required_math_modules_for_script(&p));
+                            }
+                        }
+                    }
+                }
+                WorkspaceSource::Inline { files } => {
+                    for (rel, src) in files {
+                        if let Some(rest) = rel.strip_prefix(&checks_prefix)
+                            && let Some(stem) = rest.strip_suffix(".py")
+                            && (scan_all || specific_ids.contains(stem))
+                        {
+                            required_py_mods.extend(required_math_modules_in_str(src));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if !required_py_mods.is_empty() {
+        let req_vec: Vec<&str> = required_py_mods.into_iter().collect();
+        let missing = check_python_modules_available(&req_vec, opts.allow_no_sandbox)?;
+        if !missing.is_empty() {
+            let list = missing.join(" ");
+            bail!(
+                "selected items require Python package(s) missing from the active python3 environment: {}. Enter `nix develop` or install them (`pip install {list}`) before running.",
+                missing.join(", ")
+            );
+        }
+    } else if opts.eval_mode == EvalMode::Auto
+        && let Ok(missing) =
+            check_python_modules_available(MATH_PYTHON_MODULES, opts.allow_no_sandbox)
+        && !missing.is_empty()
+    {
+        let list = missing.join(" ");
+        eprintln!(
+            "[preflight] warning: active python3 is missing optional math package(s) for autocrank-eval: {} (enter `nix develop` or run `pip install {list}`).",
+            missing.join(", ")
+        );
+    }
+
     fs::create_dir_all(&opts.out_dir)
         .with_context(|| format!("create out_dir {}", opts.out_dir.display()))?;
     let out_dir = fs::canonicalize(&opts.out_dir)?;
@@ -2391,6 +2510,15 @@ billing_exempt = true
         assert_eq!(tok.output, 110);
         assert_eq!(tok.cache_read, 10);
         assert_eq!(tok.reasoning, 20);
+    }
+
+    #[test]
+    fn resolve_autocrank_bin_preserves_explicit_path() {
+        let explicit = PathBuf::from("/custom/path/to/autocrank");
+        assert_eq!(
+            resolve_autocrank_bin(Some(explicit.clone())).unwrap(),
+            explicit
+        );
     }
 
     #[test]

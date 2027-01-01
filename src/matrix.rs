@@ -20,7 +20,8 @@ use crate::materialize::{
     build_isolated_env_with_scrub, run_command_capture, write_isolated_config,
 };
 use crate::runner::{
-    EvalMode, RunOptions, RunSummary, ServingMeta, check_quota_billing_preflight, run_suite,
+    EvalMode, RunOptions, RunSummary, ServingMeta, check_quota_billing_preflight,
+    resolve_autocrank_bin, run_suite,
 };
 use crate::schema::{Split, Variant};
 use crate::taxonomy::{Difficulty, ItemOrigin, ItemScope};
@@ -631,18 +632,13 @@ pub fn run_matrix(opts: &MatrixRunOptions) -> Result<MatrixReport> {
     let base_dir = abs_matrix.parent().unwrap_or_else(|| Path::new("."));
     let cfg = load_matrix_config(&abs_matrix)?;
 
-    let autocrank_bin = opts
-        .autocrank_bin_override
-        .clone()
-        .or_else(|| {
-            cfg.defaults
-                .autocrank_bin
-                .as_ref()
-                .map(|p| resolve_rel_path(base_dir, p))
-        })
-        .ok_or_else(|| {
-            anyhow!("autocrank_bin must be specified via `--autocrank-bin` or `[defaults].autocrank_bin`")
-        })?;
+    let explicit_bin = opts.autocrank_bin_override.clone().or_else(|| {
+        cfg.defaults
+            .autocrank_bin
+            .as_ref()
+            .map(|p| resolve_rel_path(base_dir, p))
+    });
+    let autocrank_bin = resolve_autocrank_bin(explicit_bin)?;
     let corpus = cfg
         .defaults
         .corpus

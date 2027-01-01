@@ -50,10 +50,10 @@ Sandboxed `autocrank-eval` execution and `oracle.py` witness verification use `b
 
 ### Validate the corpus
 
+`validate`, `run`, and `matrix` use `autocrank` from `PATH` automatically (pass `--autocrank-bin /path/to/autocrank` to pin a custom build):
+
 ```bash
-cargo run -- validate corpus/ \
-  --autocrank-bin /path/to/autocrank \
-  --check-manifest
+cargo run -- validate corpus/ --check-manifest
 ```
 
 ### Run an evaluation sweep
@@ -62,8 +62,6 @@ To test a single model against one suite:
 
 ```bash
 cargo run --release -- run \
-  --corpus corpus/ \
-  --autocrank-bin /path/to/autocrank \
   --suite referee-l1 \
   --split holdout \
   --k 3 \
@@ -78,7 +76,6 @@ For local OpenAI-compatible servers (`llama-server`, `vLLM`, `Ollama`) or OpenRo
 
 ```bash
 cargo run --release -- matrix matrices/local-starter.example.toml \
-  --autocrank-bin /path/to/autocrank \
   --out runs/local-starter
 ```
 
