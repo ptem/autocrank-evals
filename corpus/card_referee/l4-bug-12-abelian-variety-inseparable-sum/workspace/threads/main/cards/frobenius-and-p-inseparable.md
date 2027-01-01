@@ -1,6 +1,6 @@
 +++
 title = "Vanishing differential of Frobenius and multiplication-by-p endomorphisms"
-kind = "lemma"
+kind = "claim"
 deps = ["abelian-endomorphism-separability-def", "tangent-differential-separability"]
 +++
 

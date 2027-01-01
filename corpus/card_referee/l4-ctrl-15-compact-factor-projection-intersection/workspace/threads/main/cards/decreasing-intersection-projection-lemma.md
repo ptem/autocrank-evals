@@ -1,6 +1,6 @@
 +++
 title = "Projection commutes with decreasing intersections under compact sections or injectivity"
-kind = "lemma"
+kind = "claim"
 deps = ["transfinite-measurable-hierarchy-def"]
 +++
 

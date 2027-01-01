@@ -1,6 +1,6 @@
 +++
 title = "Projections of closed and countable-union-of-closed sets along a compact factor"
-kind = "lemma"
+kind = "claim"
 deps = ["transfinite-measurable-hierarchy-def"]
 +++
 

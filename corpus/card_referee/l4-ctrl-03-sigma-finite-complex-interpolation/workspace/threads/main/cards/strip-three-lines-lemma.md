@@ -1,6 +1,6 @@
 +++
 title = "Log-convexity maximum bound for bounded holomorphic functions on a vertical strip"
-kind = "lemma"
+kind = "claim"
 +++
 
 ## Statement

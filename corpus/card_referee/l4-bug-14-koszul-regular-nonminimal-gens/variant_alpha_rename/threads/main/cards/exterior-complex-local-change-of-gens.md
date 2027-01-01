@@ -1,6 +1,6 @@
 +++
 title = "Exterior-acyclicity invariance under generator transitions invertible modulo the ideal"
-kind = "lemma"
+kind = "claim"
 deps = ["exterior-acyclic-sequence-def"]
 +++
 

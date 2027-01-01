@@ -1,6 +1,6 @@
 +++
 title = "Positive semidefiniteness via principal minors, nullspace, and Schur complement"
-kind = "lemma"
+kind = "claim"
 +++
 
 ## Statement

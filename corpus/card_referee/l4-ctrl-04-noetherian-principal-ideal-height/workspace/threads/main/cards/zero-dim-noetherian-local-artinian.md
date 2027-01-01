@@ -1,6 +1,6 @@
 +++
 title = "Descending chain condition for a Noetherian ring with a unique prime ideal"
-kind = "lemma"
+kind = "claim"
 +++
 
 ## Statement

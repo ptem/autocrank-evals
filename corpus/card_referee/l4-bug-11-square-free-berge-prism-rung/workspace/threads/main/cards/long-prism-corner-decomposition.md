@@ -1,6 +1,6 @@
 +++
 title = "Structural decomposition of square-free odd-hole-free graphs without long prisms or length-1 rungs"
-kind = "lemma"
+kind = "claim"
 deps = ["square-free-flat-prism-def"]
 +++
 

@@ -1,6 +1,6 @@
 +++
 title = "Vanishing of finitely generated modules stabilized by the maximal ideal of a local ring"
-kind = "lemma"
+kind = "claim"
 +++
 
 ## Statement

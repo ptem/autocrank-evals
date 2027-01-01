@@ -1,6 +1,6 @@
 +++
 title = "Characteristic-free truncated polynomial expansion for higher derivations"
-kind = "lemma"
+kind = "claim"
 deps = ["higher-derivation-hom-def"]
 +++
 

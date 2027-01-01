@@ -1,6 +1,6 @@
 +++
 title = "Contraction and re-localization of symbolic powers of a prime ideal"
-kind = "lemma"
+kind = "claim"
 +++
 
 ## Statement

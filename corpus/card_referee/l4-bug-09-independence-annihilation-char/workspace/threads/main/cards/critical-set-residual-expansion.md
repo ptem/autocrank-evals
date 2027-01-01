@@ -1,6 +1,6 @@
 +++
 title = "Extension of a maximum critical independent set and expansion of the residual subgraph"
-kind = "lemma"
+kind = "claim"
 deps = ["degree-annihilation-critical-def"]
 +++
 

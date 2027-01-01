@@ -1,6 +1,6 @@
 +++
 title = "Surjective endomorphisms of finite free modules are isomorphisms"
-kind = "lemma"
+kind = "claim"
 +++
 
 ## Statement

@@ -1,6 +1,6 @@
 +++
 title = "Uniqueness of idempotent lifts in finite algebras over Jacobson-radical pairs"
-kind = "lemma"
+kind = "claim"
 deps = ["monic-factorization-pair-def"]
 +++
 

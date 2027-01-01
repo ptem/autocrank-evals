@@ -483,7 +483,7 @@ mod tests {
         );
         assert_eq!(cat.version_for("referee-l3"), Some(SuiteVersion::new(1, 1)));
         assert_eq!(cat.version_for("falsify-l3"), Some(SuiteVersion::new(1, 0)));
-        assert_eq!(cat.version_for("referee-l4"), Some(SuiteVersion::new(1, 0)));
+        assert_eq!(cat.version_for("referee-l4"), Some(SuiteVersion::new(1, 1)));
         assert_eq!(cat.version_for("cook-l3"), Some(SuiteVersion::new(1, 0)));
         assert_eq!(
             cat.version_for("manuscript-l3"),

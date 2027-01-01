@@ -1,6 +1,6 @@
 +++
 title = "Base-change compatibility and injective descent for convolution-power annihilation"
-kind = "lemma"
+kind = "claim"
 deps = ["finite-free-hopf-algebra-def"]
 +++
 

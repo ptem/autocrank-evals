@@ -911,13 +911,13 @@
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-bug-04-hankel-contiguous-principal-minor",
-      "sha256": "afb4fb35f8022e9c7c31d7dc132931e3290f0be9c773d0e5f29f40888ac8e537"
+      "sha256": "6d2f458d2811181397616748d0b14472d01def6a475d0c43646e6ea62a8d5693"
     },
     "l4-bug-05-char-p-integrable-log-derivations": {
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-bug-05-char-p-integrable-log-derivations",
-      "sha256": "5cb3938fc4c98538a9cf04735ab0812c55bb239daff46f3ee3df92cc0fd2132c"
+      "sha256": "2da7bdd25b076c08f465e263a779e8ce5ee99797d06b909968e7b2564b5bf867"
     },
     "l4-bug-06-gaussian-extremes-dominating-point": {
       "surface": "card_referee_anchored",
@@ -929,7 +929,7 @@
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-bug-07-group-scheme-order-four-exponent",
-      "sha256": "6444cad509d92d0208853e26761facb64a016688730beb8f820a528d30b859c3"
+      "sha256": "c6ec379bdfec2594e74584afeea40ff547d32f139f71fcb89622ab8a71a8e461"
     },
     "l4-bug-08-stochastic-zcbf-almost-sure-safety": {
       "surface": "card_referee_anchored",
@@ -941,7 +941,7 @@
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-bug-09-independence-annihilation-char",
-      "sha256": "35d3612458b32cd79270108bc0a546cb020f8fc8f7d6736b28f23ba73366918f"
+      "sha256": "5a7a772876662a7b809f6f30c101a215499f37d3f8a159d6079c0ad8d2c71630"
     },
     "l4-bug-10-unscaled-kkt-complexity-penalty": {
       "surface": "card_referee_anchored",
@@ -953,25 +953,25 @@
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-bug-11-square-free-berge-prism-rung",
-      "sha256": "e2d45853e012d0aec4d4f8c27f762f4641f113b0105a45619be2cf88e817e969"
+      "sha256": "9ab4658614af5ee325f232349f044f30335538c46c756708f59baa08e3a84869"
     },
     "l4-bug-12-abelian-variety-inseparable-sum": {
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-bug-12-abelian-variety-inseparable-sum",
-      "sha256": "016733fa8b768888dbe9c51cc6bb6a99303f681f9bcf256e596a80d6411f0ee7"
+      "sha256": "10c86c8f7faee88f60e931bc4ce5332ccce412c104e23fdcbd71fba190bc680e"
     },
     "l4-bug-13-flat-inner-fibration-exponentiable": {
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-bug-13-flat-inner-fibration-exponentiable",
-      "sha256": "47cccaa2754826a774adfe053dae99c85da61fcae0dacc90924bec2edff719b5"
+      "sha256": "8347e20257bebdc09170cfb69cd624a81c563f692ff5ee2c635a21c1a7a2b1c5"
     },
     "l4-bug-14-koszul-regular-nonminimal-gens": {
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-bug-14-koszul-regular-nonminimal-gens",
-      "sha256": "5975c674684432ed5018af4d42cc06c2bcc28fd6d9aa9a07e8273ebf6495b90b"
+      "sha256": "52dd79fbd046d2313e971b4a43dc6dff727d480c6f90055a8fd66725ae13d806"
     },
     "l4-bug-15-kempe-simultaneous-chain-swap": {
       "surface": "card_referee_anchored",
@@ -983,7 +983,7 @@
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-bug-16-borel-projection-intersection",
-      "sha256": "28525f7e8d61e67548bbc4c0460d251a0d16e42b499028dd2d7ef6227ba4e3e1"
+      "sha256": "6a94084c69ba2e6a801b025f4f492e0a3da21d91a841f7870b89bd5cf856cf27"
     },
     "l4-bug-17-real-vs-complex-analytic-locus": {
       "surface": "card_referee_anchored",
@@ -1001,7 +1001,7 @@
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-bug-19-henselian-pair-lifting-gap",
-      "sha256": "5301ff49c8d6e8029d8e7a61ad1f22f32ea3e86e20a8d69c14b96d1c98ea8dac"
+      "sha256": "10841cc0daee7426a78acf4f6fab09cf9b3e3295eb575bdcdfce4fe846cbc996"
     },
     "l4-bug-20-schwarz-lantern-mesh-area": {
       "surface": "card_referee_anchored",
@@ -1067,19 +1067,19 @@
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-ctrl-02-precompact-commutant-invariant-subspace",
-      "sha256": "711a0b03419e66e6171bb05a928623a8581839527206bb3adc6728801f404494"
+      "sha256": "173e5b4953a055710873315c047d95a96def75b30d261d6cf095c3589a38f86e"
     },
     "l4-ctrl-03-sigma-finite-complex-interpolation": {
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-ctrl-03-sigma-finite-complex-interpolation",
-      "sha256": "9b86f53b4fb139fbfc85ac2fec64160fd7d0c96d3d780e0800280fc21cb06ba3"
+      "sha256": "050580da19b53d1e2f6432a1e84f83da4db7d1760cf8fdfb5c057ef8b6af0d80"
     },
     "l4-ctrl-04-noetherian-principal-ideal-height": {
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-ctrl-04-noetherian-principal-ideal-height",
-      "sha256": "cdf4ff5146cda68dae2b3b1ba20f4a3cbd0a9b9d183c21cbdf06527a76787cf7"
+      "sha256": "af3cda035a3f1d17bca2dd5fa5690db759ee029c85aba1f87736233a0e88d107"
     },
     "l4-ctrl-05-pointwise-ergodic-maximal-limit": {
       "surface": "card_referee_anchored",
@@ -1115,25 +1115,25 @@
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-ctrl-10-hankel-tn-repaired-induction",
-      "sha256": "760262a72a784f09f6a61ec4a569493b565d59f2a0df4c89a7844cc7c993823d"
+      "sha256": "e8a6c3ee82c2b3f7b025ccdf10acc011b8daff33a7d95ec7baa9a3b4e6eb5f8c"
     },
     "l4-ctrl-11-char-p-principal-log-derivations": {
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-ctrl-11-char-p-principal-log-derivations",
-      "sha256": "4bc8bd16b38f7996d319a7094ab02e71e871a51bc3e4bf7f3703d755c0dd0870"
+      "sha256": "4731451a85c40ab09c48c98e1bc94a10f307c4027073313c4b34a3c9a5f6689c"
     },
     "l4-ctrl-12-flat-isofibration-exponentiable": {
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-ctrl-12-flat-isofibration-exponentiable",
-      "sha256": "ed2344166531f8d8491649ff08295dda578f320179bdd5361ac35bc35b9fe162"
+      "sha256": "b32559c9d0bd10fb21eb9e07f73cf920c62dea9bf22094b171488fd03d4ea607"
     },
     "l4-ctrl-13-koszul-regular-exact-length": {
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-ctrl-13-koszul-regular-exact-length",
-      "sha256": "ede717f71b007f46bc5a38a2645a23514bdae1262f67700a0bc429c7d77f0b52"
+      "sha256": "56f90a46ac987399ba8721ce06856abbed3821e4135234a846c6e82f3692c518"
     },
     "l4-ctrl-14-planar-five-color-chain-swap": {
       "surface": "card_referee_anchored",
@@ -1145,7 +1145,7 @@
       "surface": "card_referee_anchored",
       "split": "holdout",
       "rel_dir": "card_referee/l4-ctrl-15-compact-factor-projection-intersection",
-      "sha256": "08699544a579b376124add555def82e6be8504e15ed8eea599181882eae684df"
+      "sha256": "054646f104cfb002cb67fbd2f19fc4a2828603b761cc966b59964ec827b17127"
     },
     "l4-ctrl-16-min-angle-polyhedral-area": {
       "surface": "card_referee_anchored",
@@ -2994,7 +2994,7 @@
     "referee-l1": "1.0",
     "referee-l2": "1.1",
     "referee-l3": "1.1",
-    "referee-l4": "1.0",
+    "referee-l4": "1.1",
     "referee-l5": "1.0"
   }
 }

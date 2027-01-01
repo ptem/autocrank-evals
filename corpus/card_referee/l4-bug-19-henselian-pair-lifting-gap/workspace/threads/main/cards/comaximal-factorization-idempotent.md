@@ -1,6 +1,6 @@
 +++
 title = "Idempotent construction from a lifted comaximal monic factorization"
-kind = "lemma"
+kind = "claim"
 deps = ["monic-factorization-pair-def"]
 +++
 

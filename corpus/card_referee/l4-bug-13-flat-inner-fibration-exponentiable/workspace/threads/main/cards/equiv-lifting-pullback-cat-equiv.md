@@ -1,6 +1,6 @@
 +++
 title = "Base change of a categorical equivalence of quasicategories along an equivalence-lifting inner fibration"
-kind = "lemma"
+kind = "claim"
 deps = ["simplicial-fibration-exponentiable-def"]
 +++
 

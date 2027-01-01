@@ -1,6 +1,6 @@
 +++
 title = "Power-norm root decay for compact operators without nonzero eigenvalues"
-kind = "lemma"
+kind = "claim"
 deps = ["precompact-operator-commutant-def", "infinite-dim-compact-not-identity"]
 +++
 

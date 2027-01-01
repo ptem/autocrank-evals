@@ -1,6 +1,6 @@
 +++
 title = "Upper bound on independence number by degree-sum annihilation number"
-kind = "lemma"
+kind = "claim"
 deps = ["degree-annihilation-critical-def"]
 +++
 

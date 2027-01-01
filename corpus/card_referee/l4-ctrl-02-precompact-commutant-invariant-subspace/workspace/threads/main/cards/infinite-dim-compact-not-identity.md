@@ -1,6 +1,6 @@
 +++
 title = "Closed unit ball non-compactness and eigenspace properness for compact operators"
-kind = "lemma"
+kind = "claim"
 deps = ["precompact-operator-commutant-def"]
 +++
 

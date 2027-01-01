@@ -1,6 +1,6 @@
 +++
 title = "Generator criterion for ideal-preserving higher derivations"
-kind = "lemma"
+kind = "claim"
 deps = ["higher-derivation-hom-def"]
 +++
 

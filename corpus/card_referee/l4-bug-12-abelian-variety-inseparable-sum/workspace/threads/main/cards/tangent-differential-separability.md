@@ -1,6 +1,6 @@
 +++
 title = "Differential criterion for separability of abelian-variety endomorphisms"
-kind = "lemma"
+kind = "claim"
 deps = ["abelian-endomorphism-separability-def"]
 +++
 

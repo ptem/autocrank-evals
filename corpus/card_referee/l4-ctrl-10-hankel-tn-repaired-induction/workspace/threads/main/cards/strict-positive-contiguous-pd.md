@@ -1,6 +1,6 @@
 +++
 title = "Strict positivity of contiguous minors implies positive definiteness"
-kind = "lemma"
+kind = "claim"
 deps = ["anti-diagonal-constant-submatrix-def", "psd-principal-minors-and-schur"]
 +++
 

@@ -1,6 +1,6 @@
 +++
 title = "Base change along an inner-horn-flat fibration sends inner anodyne maps to categorical equivalences"
-kind = "lemma"
+kind = "claim"
 deps = ["simplicial-fibration-exponentiable-def"]
 +++
 

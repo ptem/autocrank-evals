@@ -1,6 +1,6 @@
 +++
 title = "Lifting an even pair across a clique cutset"
-kind = "lemma"
+kind = "claim"
 deps = ["square-free-flat-prism-def"]
 +++
 

@@ -1,6 +1,6 @@
 +++
 title = "Order annihilation for split etale finite Hopf algebras over a field"
-kind = "lemma"
+kind = "claim"
 deps = ["finite-free-hopf-algebra-def"]
 +++
 

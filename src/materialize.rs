@@ -656,6 +656,51 @@ pub fn run_validate_commands(
         }
     }
 
+    if item.suite == "referee-l4" {
+        if let (Some(thread), Some(claim)) =
+            (item.target.thread.as_deref(), item.target.claim.as_deref())
+        {
+            let ws_str = mat.ws_dir.to_string_lossy().into_owned();
+            let chk_args = vec!["--root".to_owned(), ws_str.clone(), "check".to_owned()];
+            let chk_res =
+                run_command_capture(opts.autocrank_bin, &chk_args, None, Some(&env_map), None)?;
+            if chk_res.exit_code != Some(0) {
+                errors.push(format!(
+                    "{} ({}): `autocrank check` failed:\nstdout:\n{}\nstderr:\n{}",
+                    item.id, opts.variant, chk_res.stdout, chk_res.stderr
+                ));
+            }
+
+            let prompt_args = vec![
+                "--root".to_owned(),
+                ws_str,
+                "prompt".to_owned(),
+                "referee".to_owned(),
+                thread.to_owned(),
+                claim.to_owned(),
+            ];
+            let pr_res =
+                run_command_capture(opts.autocrank_bin, &prompt_args, None, Some(&env_map), None)?;
+            if pr_res.exit_code != Some(0) {
+                errors.push(format!(
+                    "{} ({}): `autocrank prompt referee` failed:\nstdout:\n{}\nstderr:\n{}",
+                    item.id, opts.variant, pr_res.stdout, pr_res.stderr
+                ));
+            } else {
+                errors.extend(validate_referee_l4_prompt(
+                    item,
+                    opts.variant,
+                    &pr_res.stdout,
+                ));
+            }
+        } else {
+            errors.push(format!(
+                "{} ({}): referee-l4 item must specify both `target.thread` and `target.claim`",
+                item.id, opts.variant
+            ));
+        }
+    }
+
     if item.suite == "referee-l5" {
         if let (Some(thread), Some(claim)) =
             (item.target.thread.as_deref(), item.target.claim.as_deref())
@@ -980,6 +1025,17 @@ fn validate_referee_l1_prompt(item: &BenchmarkItem, variant: Variant, prompt: &s
         ));
     }
 
+    validate_rendered_anchors(item, variant, &rendered_tags, &mut errors);
+
+    errors
+}
+
+fn validate_rendered_anchors(
+    item: &BenchmarkItem,
+    variant: Variant,
+    rendered_tags: &std::collections::BTreeSet<String>,
+    errors: &mut Vec<String>,
+) {
     for group in &item.ground_truth.valid_anchor_sets {
         for raw_spec in group {
             match crate::score::parse_anchor_spec(raw_spec) {
@@ -1008,6 +1064,52 @@ fn validate_referee_l1_prompt(item: &BenchmarkItem, variant: Variant, prompt: &s
             }
         }
     }
+}
+
+fn validate_referee_l4_prompt(item: &BenchmarkItem, variant: Variant, prompt: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    let packet_body = prompt
+        .split("## Instructions (Adversarial Referee")
+        .next()
+        .unwrap_or(prompt);
+
+    if packet_body.contains("[MISSING]") {
+        errors.push(format!(
+            "{} ({variant}): referee prompt contains `[MISSING]` upstream dependency",
+            item.id
+        ));
+    }
+
+    let expects_trunc = item
+        .guardrail
+        .iter()
+        .any(|g| g.eq_ignore_ascii_case("packet_truncation"));
+    let has_trunc = packet_body.contains("## Packet truncation notice")
+        || packet_body.contains("### Packet truncation notice")
+        || packet_body.contains("... [truncated")
+        || packet_body.contains("... [diff truncated");
+    if !expects_trunc && has_trunc {
+        errors.push(format!(
+            "{} ({variant}): referee prompt contains unexpected truncation marker",
+            item.id
+        ));
+    } else if expects_trunc && !has_trunc {
+        errors.push(format!(
+            "{} ({variant}): item declares guardrail `packet_truncation` but referee prompt was NOT truncated",
+            item.id
+        ));
+    }
+
+    let mut rendered_tags = std::collections::BTreeSet::new();
+    for line in packet_body.lines() {
+        if let Some((_, row)) = extract_anchored_row(line)
+            && let Some(close) = row.find(']')
+        {
+            rendered_tags.insert(row[1..close].to_owned());
+        }
+    }
+
+    validate_rendered_anchors(item, variant, &rendered_tags, &mut errors);
 
     errors
 }
@@ -1204,34 +1306,7 @@ fn validate_referee_l5_prompt(item: &BenchmarkItem, variant: Variant, prompt: &s
         ));
     }
 
-    for group in &item.ground_truth.valid_anchor_sets {
-        for raw_spec in group {
-            match crate::score::parse_anchor_spec(raw_spec) {
-                Ok(anchor) => {
-                    let endpoints: &[u32] = if anchor.lo == anchor.hi {
-                        &[anchor.lo]
-                    } else {
-                        &[anchor.lo, anchor.hi]
-                    };
-                    for &line_no in endpoints {
-                        let key = format!("{}:{line_no}", anchor.tag);
-                        if !rendered_tags.contains(&key) {
-                            errors.push(format!(
-                                "{} ({variant}): ground_truth anchor `{raw_spec}` references missing `[{key}]` in rendered referee prompt",
-                                item.id
-                            ));
-                        }
-                    }
-                }
-                Err(e) => {
-                    errors.push(format!(
-                        "{} ({variant}): unparseable ground_truth anchor `{raw_spec}`: {e}",
-                        item.id
-                    ));
-                }
-            }
-        }
-    }
+    validate_rendered_anchors(item, variant, &rendered_tags, &mut errors);
 
     errors
 }
@@ -1506,6 +1581,71 @@ mod tests {
         fs::remove_file(&oracle_file).unwrap();
         f2.oracle.mode = OracleMode::SelfTestOnly;
         assert!(validate_falsify_l2_item(&f2, Variant::Canonical, 1).is_empty());
+    }
+
+    #[test]
+    fn referee_l4_prompt_validator_catches_missing_deps_truncation_and_anchors() {
+        let mut item = BenchmarkItem {
+            schema_version: 1,
+            id: "l4-unit-test".to_owned(),
+            suite: "referee-l4".to_owned(),
+            suite_version: None,
+            surface: EvalTypeId::parse("card_referee_anchored").unwrap(),
+            split: Split::Holdout,
+            vintage: "pre-2026".to_owned(),
+            domain: "algebra".to_owned(),
+            subtype: "multi_card_gap".to_owned(),
+            role: ItemRole::Buggy,
+            difficulty: Some(Difficulty::L4),
+            scope: Some(ItemScope::MultiCard),
+            origin: Some(ItemOrigin::HumanErratum),
+            guardrail: Vec::new(),
+            forbidden_terms: Vec::new(),
+            requires_tools: Vec::new(),
+            sealed_holdout: false,
+            cook_mode: None,
+            max_steps: None,
+            oracle: OracleConfig::default(),
+            is_negative_control: false,
+            smoke: false,
+            requires_eval: false,
+            expected_precheck_clean: true,
+            has_alpha_rename_variant: false,
+            allow_anonymization_exceptions: Vec::new(),
+            target: TargetSpec::default(),
+            provenance: Provenance {
+                kind: ProvenanceKind::Erratum,
+                source_ref: "unit test".to_owned(),
+                generator_family: None,
+                license_note: None,
+                verified_by: Some("human".to_owned()),
+                verified_at: None,
+            },
+            ground_truth: GroundTruth {
+                binary_label: Some("catch".to_owned()),
+                valid_anchor_sets: vec![vec!["P:2".to_owned()]],
+                explanation: "unit test".to_owned(),
+                ..GroundTruth::default()
+            },
+            item_dir: PathBuf::from("/tmp/nonexistent"),
+            workspace_source: WorkspaceSource::Inline {
+                files: BTreeMap::new(),
+            },
+            source_locator: None,
+        };
+
+        let ok_prompt = "[S:1] Statement.\n- [DEP:1] `lem-1` (claim): Upstream.\n[P:1] Step 1.\n[P:2] Step 2.\n";
+        assert!(validate_referee_l4_prompt(&item, Variant::Canonical, ok_prompt).is_empty());
+
+        let bad_prompt = "[S:1] Statement.\n- [DEP:1] `lem-1` [MISSING]\n[P:1] Step 1.\n... [truncated 100 bytes]\n";
+        let errs = validate_referee_l4_prompt(&item, Variant::Canonical, bad_prompt);
+        assert!(errs.iter().any(|e| e.contains("[MISSING]")));
+        assert!(errs.iter().any(|e| e.contains("unexpected truncation")));
+        assert!(errs.iter().any(|e| e.contains("missing `[P:2]`")));
+
+        item.guardrail = vec!["packet_truncation".to_owned()];
+        let guard_errs = validate_referee_l4_prompt(&item, Variant::Canonical, ok_prompt);
+        assert!(guard_errs.iter().any(|e| e.contains("NOT truncated")));
     }
 
     #[test]

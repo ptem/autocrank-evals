@@ -1,6 +1,6 @@
 +++
 title = "Analytic simple-function interpolation family and strip boundary norms"
-kind = "lemma"
+kind = "claim"
 deps = ["sigma-finite-simple-duality"]
 +++
 

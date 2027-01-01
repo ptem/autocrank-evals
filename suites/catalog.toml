@@ -60,7 +60,7 @@ legacy_aliases = ["v3-triage-s1"]
 
 [[suites]]
 id = "referee-l4"
-version = "1.0"
+version = "1.1"
 family = "referee"
 target_difficulty = "L4"
 eval_types = ["card_referee_anchored"]

@@ -1,6 +1,6 @@
 +++
 title = "Simple-function duality norm identity on sigma-finite measure spaces"
-kind = "lemma"
+kind = "claim"
 +++
 
 ## Statement
