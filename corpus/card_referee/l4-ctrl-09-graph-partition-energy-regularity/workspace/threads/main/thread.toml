@@ -1,0 +1,3 @@
+title = "Bounded-Size Regular Vertex Partitions of Finite Graphs"
+question = "Does every finite simple graph admit an epsilon-regular partition of size bounded solely in terms of epsilon?"
+mode = "hybrid"

@@ -1,0 +1,34 @@
+schema_version = 1
+id = "l4-ctrl-13-koszul-regular-exact-length"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "valid_control_minimal_pair"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Stacks", "Koszul", "Vasconcelos", "Kummerer", "066A", "15.31.15"]
+
+[target]
+thread = "main"
+claim = "exterior-acyclic-arbitrary-generating-set"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "The Stacks Project, Tag 066A (Lemma 15.31.15: exact same-length Koszul-regular sequence invariance)"
+license_note = "self-contained airtight minimal-pair control twin of l4-bug-14"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Airtight minimal-pair valid control twin of l4-bug-14: restores the matching-length hypothesis r on g_1, ..., g_r so C_bar : (R/I)^r -> (R/I)^r is a genuine surjective endomorphism of a rank-r free (R/I)-module, hence det(C) maps to a unit in (R/I)^x and exterior-complex-local-change-of-gens applies cleanly."

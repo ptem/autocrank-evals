@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-10-unscaled-kkt-complexity-penalty"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "optimization"
+subtype = "subtle_missing_hypothesis"
+difficulty = "L4"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Cartis", "Gould", "Toint", "1033", "0617", "Math. Program."]
+
+[target]
+thread = "main"
+claim = "quadratic-penalty-unscaled-kkt-complexity"
+
+[provenance]
+kind = "erratum"
+source_ref = "C. Cartis, N. I. M. Gould & P. L. Toint, On the complexity of finding first-order critical points in constrained nonlinear optimization, Math. Program. 144 (2014), 93-106, Lemma 3.5; Corrigendum, Math. Program. 161 (2017), 611-626 (doi:10.1007/s10107-016-1033-z)"
+license_note = "paraphrased self-contained reconstruction of the unscaled penalty-Lipschitz complexity fallacy"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:31"], ["P:30-31"], ["P:29-31"], ["S:1"]]
+explanation = "False O(eps^{-2}) complexity bound and invalid substitution of Lagrangian smoothness for penalty smoothness in step 31 (plus unstated rho = Theta(eps^{-1}) in step 29): even though grad Phi_rho(x_k) = grad_x L(x_k, y_k) AT the single point x_k, the quadratic penalty objective Phi_rho(x) = f(x) + (rho/2)||c(x)||^2 has curvature / gradient Lipschitz constant L_rho = L + rho L_r = Theta(rho) because y(x) = rho c(x) varies with x. Replacing L_rho by L_L = (1 + M_y) L in step 31 is invalid: the actual steepest-descent step size is 1/L_rho = Theta(rho^{-1}), making step 26 yield K = O(rho / eps^2) rather than O(eps^{-2}). Explicit 2D counterexample: take c(x_1, x_2) = sin(x_2) and f(x_1, x_2) = phi(eps * x_1) where phi is smooth, bounded below with O(1) drop, has L-Lipschitz derivative, and slope 2 on [0, 1]; starting from the feasible point x_0 = (1/eps, 0), feasibility |c(x)| <= eps for Phi_rho(x) <= Phi_rho(x_0) forces rho = Theta(eps^{-2}), so L_rho = Theta(eps^{-2}), step size alpha_k = 1/L_rho = Theta(eps^2), and steepest descent moves along x_2 = 0 by Delta x_1 = Theta(eps^3) per step, taking Theta(eps^{-4}) evaluations to cross [0, 1/eps] (and even with rho = Theta(eps^{-1}), Theta(eps^{-3}) evaluations)."

@@ -1,0 +1,38 @@
+schema_version = 1
+id = "l4-ctrl-dev-03-psd-fractional-power-monotonicity"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "matrix_analysis"
+subtype = "valid_control_with_check"
+difficulty = "L4"
+scope = "long_proof"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Pedersen", "Lowner", "Loewner", "Heinz", "Bhatia"]
+
+[target]
+thread = "main"
+claim = "psd-fractional-power-monotonicity"
+[[target.run_checks]]
+thread = "main"
+claim = "psd-fractional-power-monotonicity"
+check_id = "check-psd-power-monotonicity"
+
+[provenance]
+kind = "erratum"
+source_ref = "G. K. Pedersen, Some operator monotone functions, Proc. Amer. Math. Soc. 36 (1972), 309-310; R. Bhatia, Matrix Analysis (Springer, GTM 169, 1997), Ch. V (Lowner-Heinz theorem)"
+license_note = "paraphrased self-contained airtight valid proof"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS", check_audit = "PASS" }
+explanation = "Airtight 70-step proof of the matrix Lowner-Heinz theorem via Pedersen's non-Hermitian spectral-radius midpoint-convexity trick (validly conjugating only powers of B with powers of B and applying rho(X) <= ||X|| to non-Hermitian X), plus explicit singular epsilon->0 closure and a counterexample-search falsification check that confirms zero violations for r in (0, 1] while verifying its own random search finds violations at r = 2."

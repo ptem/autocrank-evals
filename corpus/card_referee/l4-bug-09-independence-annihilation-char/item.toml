@@ -1,0 +1,39 @@
+schema_version = 1
+id = "l4-bug-09-independence-annihilation-char"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "combinatorics"
+subtype = "case_analysis_flaw"
+difficulty = "L4"
+scope = "multi_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Larson", "Pepper", "Hiller", "Konig", "Nemhauser", "Trotter", "2202.07529"]
+
+[target]
+thread = "main"
+claim = "equal-independence-annihilation-characterization"
+[[target.run_checks]]
+thread = "main"
+claim = "equal-independence-annihilation-characterization"
+check_id = "check-bipartite-independence-annihilation"
+
+[provenance]
+kind = "erratum"
+source_ref = "C. E. Larson & R. Pepper, Graphs with equal independence and annihilation numbers, Electron. J. Combin. 18(2) (2011), #P180; disproved by M. Hiller, Counterexamples to the characterisation of graphs with equal independence and annihilation number, Electron. J. Combin. 30(4) (2023), #P4.25 (arXiv:2202.07529)"
+license_note = "paraphrased self-contained multi-card reconstruction with passing bipartite sanity check"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:17"], ["P:17-18"], ["S:1"]]
+explanation = "False characterization and reversed inequality in step 17: from |N_G(I_c)| <= |I_c| (step 12), we have -2|I_c| <= -|I_c| - |N_G(I_c)|, so (n - 2|I_c|)/2 <= (n - |I_c| - |N_G(I_c)|)/2 = n_H / 2 (the inequality in step 17 runs in the OPPOSITE direction!). Counterexample: G = C_3 disjoint-union K_1 (n = 4, m = 3, degrees (0, 2, 2, 2)) has a(G) = 2 >= n/2, alpha(G) = 2 = a(G), yet I_c = {isolated vertex} gives alpha'(G) = 1 != 2 (with H = C_3, n_H = 3, alpha(H) = 1 < 3/2). The passing sanity check tests only bipartite graphs, where Hiller (2023) proved the characterization holds."

@@ -1,0 +1,3 @@
+title = "Associativity of the Quotient Join of Topological Spaces"
+question = "Is the canonical reparametrization bijection between (X * Y) * Z and X * (Y * Z) always a homeomorphism?"
+mode = "informal"

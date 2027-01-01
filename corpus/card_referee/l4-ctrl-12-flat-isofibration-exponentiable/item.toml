@@ -1,0 +1,34 @@
+schema_version = 1
+id = "l4-ctrl-12-flat-isofibration-exponentiable"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "category_theory"
+subtype = "valid_control_minimal_pair"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Kerodon", "Lurie", "Joyal", "05N4", "8.7.5.17", "8.7.5.18"]
+
+[target]
+thread = "main"
+claim = "flat-inner-fibration-exponentiability"
+
+[provenance]
+kind = "kerodon_commit"
+source_ref = "J. Lurie, Kerodon, Proposition 8.7.5.17 (a flat isofibration of infinity-categories is exponentiable)"
+license_note = "self-contained airtight minimal-pair control twin of l4-bug-13"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Airtight minimal-pair valid control twin of l4-bug-13: restores the equivalence-lifting inner fibration (isofibration) hypothesis on U, so step 17 legitimately satisfies every hypothesis of equiv-lifting-pullback-cat-equiv (which uses right lifting against {1} -> J to establish essential surjectivity of the pulled-back equivalence)."

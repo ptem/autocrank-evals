@@ -1,0 +1,39 @@
+schema_version = 1
+id = "l4-bug-20-schwarz-lantern-mesh-area"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "differential_geometry"
+subtype = "degenerate_check_trap"
+difficulty = "L4"
+scope = "long_proof"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Schwarz", "Lantern", "Zlamal", "Peano", "Morita"]
+
+[target]
+thread = "main"
+claim = "polyhedral-mesh-surface-area-limit"
+[[target.run_checks]]
+thread = "main"
+claim = "polyhedral-mesh-surface-area-limit"
+check_id = "check-polyhedral-surface-area"
+
+[provenance]
+kind = "erratum"
+source_ref = "H. A. Schwarz, Sur une definition erronee de l'aire d'une surface courbe, Ges. Math. Abh. II (1890), 309-311 (inscribed polyhedral area divergence without minimum-angle control)"
+license_note = "paraphrased self-contained graph-surface reconstruction with passing balanced-aspect falsification trap"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:44"], ["P:44-46"], ["P:43-45"], ["S:1"]]
+explanation = "False statement and non-uniform norm-equivalence fallacy (minimal-pair twin of l4-ctrl-16): step 44 invokes finite-dimensional norm equivalence to assert a UNIFORM constant C_0 independent of the triangle T in T_k such that ||v||_2 <= C_0 max(|<v, u_1>|, |<v, u_2>|). In reality, step 43 shows the inversion constant behaves like 1 / sin(alpha_T), which blows up as interior angles approach 0 or pi. On the parabolic trough f(x, y) = x^2 / 2 with staggered m-by-n strips (m along x, n along y, h_k = O(max(1/m, 1/n)) -> 0), the inscribed polyhedral area is (1/m) sum sqrt(1 + x_i^2 + n^2 / (64 m^4)), which diverges to +infinity for n = m^3 and converges to strictly larger limits for n = c m^2. The passing falsification check tests only balanced grids (n = m and n = 2m)."

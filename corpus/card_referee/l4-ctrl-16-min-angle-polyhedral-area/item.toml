@@ -1,0 +1,38 @@
+schema_version = 1
+id = "l4-ctrl-16-min-angle-polyhedral-area"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "differential_geometry"
+subtype = "valid_control_minimal_pair"
+difficulty = "L4"
+scope = "long_proof"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Schwarz", "Lantern", "Zlamal", "Peano", "Morita"]
+
+[target]
+thread = "main"
+claim = "polyhedral-mesh-surface-area-limit"
+[[target.run_checks]]
+thread = "main"
+claim = "polyhedral-mesh-surface-area-limit"
+check_id = "check-min-angle-polyhedral-area"
+
+[provenance]
+kind = "erratum"
+source_ref = "M. Zlamal, On the finite element method, Numer. Math. 12 (1968), 394-409 (uniform minimum-angle gradient interpolation and polyhedral surface area convergence)"
+license_note = "self-contained airtight minimal-pair control twin of l4-bug-20"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Airtight minimal-pair valid control twin of l4-bug-20: adds the uniform minimum-angle hypothesis theta_0 in (0, pi/3], proves sin(alpha_T) >= sin(theta_0) > 0 for all triangles via alpha_T in [theta_0, pi - 2 theta_0] and sin(2 theta_0) >= sin(theta_0), and bounds ||g_T - grad f(z)||_2 <= (1 + 2/sin(theta_0)) M_2 h_k uniformly to conclude Area(S_k) -> Area(S)."

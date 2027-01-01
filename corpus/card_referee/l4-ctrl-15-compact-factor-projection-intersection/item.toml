@@ -1,0 +1,34 @@
+schema_version = 1
+id = "l4-ctrl-15-compact-factor-projection-intersection"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "measure_theory"
+subtype = "valid_control_minimal_pair"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Lebesgue", "Suslin", "Souslin", "Kechris", "Lusin", "Borel"]
+
+[target]
+thread = "main"
+claim = "compact-product-measurable-projection"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. S. Kechris, Classical Descriptive Set Theory (Springer, GTM 156, 1995), Sec. 15.A (elementary K_sigma injective-projection Borel invariance)"
+license_note = "self-contained airtight minimal-pair control twin of l4-bug-16"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Airtight minimal-pair valid control twin of l4-bug-16: restricts E to a K_sigma subset K = union K_m on which pi_X|_K is injective, proves finite-intersection closure of Sigma^0_gamma and Pi^0_gamma explicitly in step 11, and legitimately discharges hypothesis (b) of decreasing-intersection-projection-lemma via injectivity of pi_X|_{D_1} on D_1 subset K_m subset K."

@@ -1,0 +1,3 @@
+title = "Contiguous Minors of Anti-Diagonal-Constant Matrices"
+question = "Do nonnegative contiguous minors up to order r imply positive semidefiniteness of contiguous submatrices?"
+mode = "hybrid"

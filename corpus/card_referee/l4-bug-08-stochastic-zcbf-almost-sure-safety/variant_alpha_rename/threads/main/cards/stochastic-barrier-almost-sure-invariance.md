@@ -1,0 +1,53 @@
++++
+title = "Almost-sure forward invariance of diffusion trajectories under an infinitesimal barrier drift inequality"
+kind = "claim"
++++
+
+## Statement
+
+Let $(\Omega, \mathcal{F}, (\mathcal{F}_t)_{t \ge 0}, \mathbb{P})$ be a filtered probability space carrying an $m$-dimensional standard Brownian motion $(G_t)_{t \ge 0}$. Consider the $d$-dimensional stochastic differential equation $dU_t = b(U_t) \, dt + \rho(U_t) \, dG_t$ with globally Lipschitz drift $b : \mathbb{R}^d \to \mathbb{R}^d$ and globally Lipschitz diffusion matrix $\rho : \mathbb{R}^d \to \mathbb{R}^{d \times m}$, starting from a deterministic initial state $U_0 = u_0 \in \mathbb{R}^d$. Let $g \in C^2(\mathbb{R}^d; \mathbb{R})$ have bounded first and second derivatives on $\mathbb{R}^d$, define the safe set $\mathcal{D} := \{u \in \mathbb{R}^d : g(u) \ge 0\}$, and assume $g(u_0) > 0$. Suppose there exists a constant $\beta > 0$ such that the infinitesimal generator $\mathcal{A} g(u) := \nabla g(u)^T b(u) + \frac{1}{2} \operatorname{tr}(\rho(u)^T D^2 g(u) \rho(u))$ satisfies $\mathcal{A} g(u) \ge -\beta g(u)$ for all $u \in \mathcal{D}$. Then $\mathbb{P}(\forall\, t \ge 0,\; U_t \in \mathcal{D}) = 1$.
+
+## Proof
+
+1. Because $b$ and $\rho$ are globally Lipschitz on $\mathbb{R}^d$, the stochastic differential equation $dU_t = b(U_t) \, dt + \rho(U_t) \, dG_t$ with $U_0 = u_0$ admits a unique strong solution $(U_t)_{t \ge 0}$ with continuous sample paths and finite second moments $\mathbb{E}[\sup_{0 \le s \le T} \|U_s\|_2^2] < \infty$ for every finite horizon $T > 0$.
+2. Define the scalar barrier process $V_t := g(U_t)$ for $t \ge 0$, which has continuous adapted sample paths starting at $V_0 = g(u_0) > 0$.
+3. Define the first exit time from the interior of $\mathcal{D}$ by $\eta := \inf\{t \ge 0 : g(U_t) \le 0\}$ (with the convention $\inf \emptyset = +\infty$).
+4. Because $g(U_t)$ is continuous and $g(U_0) = g(u_0) > 0$, $\eta$ is a strictly positive $(\mathcal{F}_t)$-stopping time, and $U_t \in \mathcal{D}$ for all $t \in [0, \eta]$ (with $g(U_\eta) = 0$ on the event $\{\eta < \infty\}$).
+5. To verify almost-sure forward invariance $\mathbb{P}(\forall\, t \ge 0,\; U_t \in \mathcal{D}) = 1$, it suffices to prove that $\mathbb{P}(\eta = \infty) = 1$, or equivalently that $\mathbb{P}(\eta \le T) = 0$ for every finite horizon $T > 0$.
+6. Fix an arbitrary finite horizon $T > 0$. To localize the stochastic integral cleanly, introduce for each integer $R > \|u_0\|_2$ the stopping time $\eta_R := \inf\{t \ge 0 : \|U_t\|_2 \ge R\}$, so $\eta_R \uparrow \infty$ almost surely as $R \to \infty$ by path continuity of $U_t$.
+7. Set the combined stopping time $\rho_R := \eta \wedge \eta_R = \min(\eta, \eta_R)$, which satisfies $0 \le \rho_R \le \eta$ and $\|U_s\|_2 \le R$ for all $s \in [0, \rho_R]$.
+8. Apply the multidimensional change-of-variables formula (Itô's formula) to the $C^2$ function $g$ along the continuous semimartingale $U_t$: for all $t \ge 0$, $g(U_t) = g(u_0) + \int_0^t \mathcal{A} g(U_s) \, ds + \int_0^t \nabla g(U_s)^T \rho(U_s) \, dG_s.$
+9. Evaluating at the bounded stopping time $t \wedge \rho_R$ ($t \in [0, T]$) yields $g(U_{t \wedge \rho_R}) = g(u_0) + \int_0^{t \wedge \rho_R} \mathcal{A} g(U_s) \, ds + \int_0^{t \wedge \rho_R} \nabla g(U_s)^T \rho(U_s) \, dG_s.$
+10. Verify that the stopped stochastic integral $M^{(R)}_t := \int_0^{t \wedge \rho_R} \nabla g(U_s)^T \rho(U_s) \, dG_s$ is a true zero-mean martingale on $[0, T]$: indeed, on $[0, \rho_R]$ we have $\|U_s\|_2 \le R$, and since $\nabla g$ is bounded and $\rho$ is continuous, the integrand $\mathbf{1}_{s \le \rho_R} \nabla g(U_s)^T \rho(U_s)$ is uniformly bounded on $[0, T] \times \Omega$.
+11. Hence $\mathbb{E}\left[\int_0^T \mathbf{1}_{s \le \rho_R} \|\nabla g(U_s)^T \rho(U_s)\|_2^2 \, ds\right] < \infty$, so $\mathbb{E}[M^{(R)}_t] = 0$ for every $t \in [0, T]$.
+12. Next introduce the exponentially rescaled process $Q_t := e^{\beta t} g(U_t)$ for $t \ge 0$.
+13. Applying the product rule to $e^{\beta t}$ (of finite variation) and $g(U_t)$ gives for every $t \ge 0$: $dQ_t = e^{\beta t} \big(\beta g(U_t) + \mathcal{A} g(U_t)\big) \, dt + e^{\beta t} \nabla g(U_t)^T \rho(U_t) \, dG_t.$
+14. Integrating from $0$ to the bounded stopping time $t \wedge \rho_R$ yields $e^{\beta (t \wedge \rho_R)} g(U_{t \wedge \rho_R}) = g(u_0) + \int_0^{t \wedge \rho_R} e^{\beta s} \big(\beta g(U_s) + \mathcal{A} g(U_s)\big) \, ds + \int_0^{t \wedge \rho_R} e^{\beta s} \nabla g(U_s)^T \rho(U_s) \, dG_s.$
+15. Notice that for every $s \in [0, t \wedge \rho_R]$, we have $s \le \eta$, so $U_s \in \mathcal{D}$ and therefore $g(U_s) \ge 0$.
+16. By the generator hypothesis $\mathcal{A} g(u) \ge -\beta g(u)$ on $\mathcal{D}$, the drift integrand satisfies $e^{\beta s}(\beta g(U_s) + \mathcal{A} g(U_s)) \ge 0$ for every $s \in [0, t \wedge \rho_R]$.
+17. On $[0, T]$, the factor $e^{\beta s} \le e^{\beta T}$ is uniformly bounded, so the stochastic integral $\widetilde{M}^{(R)}_t := \int_0^{t \wedge \rho_R} e^{\beta s} \nabla g(U_s)^T \rho(U_s) \, dG_s$ is also a true zero-mean martingale on $[0, T]$.
+18. More generally, for any two times $0 \le r \le t \le T$, taking conditional expectation given $\mathcal{F}_r$ in step 14 shows $\mathbb{E}\big[Q_{t \wedge \rho_R} \mid \mathcal{F}_r\big] = Q_{r \wedge \rho_R} + \mathbb{E}\left[\int_{r \wedge \rho_R}^{t \wedge \rho_R} e^{\beta s} \big(\beta g(U_s) + \mathcal{A} g(U_s)\big) \, ds \,\Big|\, \mathcal{F}_r\right] \ge Q_{r \wedge \rho_R}.$
+19. Thus the stopped rescaled process $(Q_{t \wedge \rho_R})_{0 \le t \le T}$ is a nonnegative $(\mathcal{F}_t)$-submartingale on $[0, T]$ with initial value $Q_0 = g(u_0) > 0$.
+20. Taking unconditional expectations in step 14 gives $\mathbb{E}\big[e^{\beta (t \wedge \rho_R)} g(U_{t \wedge \rho_R})\big] \ge g(u_0)$ for every $t \in [0, T]$ and every integer $R > \|u_0\|_2$.
+21. Now pass to the limit $R \to \infty$ using dominated convergence. Because $\nabla g$ is bounded on $\mathbb{R}^d$, $|g(u)| \le |g(0)| + \|\nabla g\|_\infty \|u\|_2$ grows at most linearly in $\|u\|_2$.
+22. Therefore $|Q_{t \wedge \rho_R}| \le e^{\beta T} (|g(0)| + \|\nabla g\|_\infty \sup_{0 \le s \le T} \|U_s\|_2)$, and this dominating random variable is integrable by step 1.
+23. Since $\rho_R = \eta \wedge \eta_R \to \eta$ almost surely as $R \to \infty$ and $g(U_s)$ has continuous paths, dominated convergence applied to step 20 yields $\mathbb{E}\big[e^{\beta (t \wedge \eta)} g(U_{t \wedge \eta})\big] \ge g(u_0) > 0 \qquad (\forall\, t \in [0, T]).$
+24. By the same dominated convergence argument applied to step 18, the stopped rescaled process $Q_{t \wedge \eta} = e^{\beta (t \wedge \eta)} g(U_{t \wedge \eta})$ is a nonnegative continuous submartingale on $[0, T]$.
+25. Next consider the complementary nonnegative barrier quantity $B(u) := \frac{1}{g(u)}$ on the interior $\{u \in \mathbb{R}^d : g(u) > 0\}$, or directly track the deterministic lower comparison trajectory $v(t) := g(u_0) e^{-\beta t}$ solving $\dot{v} = -\beta v$, $v(0) = g(u_0)$.
+26. Observe that for every $t \in [0, T]$, multiplying step 23 by $e^{-\beta t}$ and using $e^{\beta(t \wedge \eta)} \le e^{\beta t}$ together with $g(U_{t \wedge \eta}) \ge 0$ gives $\mathbb{E}\big[g(U_{t \wedge \eta})\big] \ge e^{-\beta t} \mathbb{E}\big[e^{\beta (t \wedge \eta)} g(U_{t \wedge \eta})\big] \ge g(u_0) e^{-\beta t} = v(t) > 0.$
+27. Decompose the expectation $\mathbb{E}[g(U_{t \wedge \eta})]$ across the disjoint events $\{\eta \le t\}$ and $\{\eta > t\}$: because $g(U_\eta) = 0$ on $\{\eta \le t\}$ (step 4), we obtain $\mathbb{E}\big[g(U_{t \wedge \eta})\big] = \mathbb{E}\big[g(U_t) \mathbf{1}_{\{\eta > t\}}\big].$
+28. To compare the sample paths of $g(U_t)$ directly against the strictly positive comparison trajectory $v(t) = g(u_0) e^{-\beta t}$, partition the interval $[0, T]$ into $N$ subintervals $0 = t_0 < t_1 < \dots < t_N = T$ of uniform step size $\Delta := T / N$.
+29. On each subinterval $[t_k, t_{k+1}]$, step 18 (after passing $R \to \infty$) yields the conditional submartingale inequality $\mathbb{E}[e^{\beta (t_{k+1} \wedge \eta)} g(U_{t_{k+1} \wedge \eta}) \mid \mathcal{F}_{t_k}] \ge e^{\beta (t_k \wedge \eta)} g(U_{t_k \wedge \eta})$.
+30. Rearranging by multiplying both sides by $e^{-\beta t_{k+1}}$ gives $\mathbb{E}[g(U_{t_{k+1} \wedge \eta}) \mid \mathcal{F}_{t_k}] \ge e^{-\beta \Delta} g(U_{t_k \wedge \eta})$ on the event $\{\eta > t_k\}$.
+31. Inducting along the grid $k = 0, 1, \dots, N - 1$ from $g(U_0) = g(u_0) > 0$, define the events $A_k := \{g(U_{t_k \wedge \eta}) \ge g(u_0) e^{-\beta t_k}\}$.
+32. At $k = 0$, $g(U_0) = g(u_0)$ holds deterministically, so $\mathbb{P}(A_0) = 1$.
+33. At step $k \to k + 1$, since step 24 shows $Q_{t \wedge \eta} = e^{\beta(t \wedge \eta)} g(U_{t \wedge \eta})$ satisfies $\mathbb{E}[Q_{t_{k+1} \wedge \eta} - Q_{t_k \wedge \eta} \mid \mathcal{F}_{t_k}] \ge 0$ for every $k$, and the deterministic ODE comparison function $v(t) = g(u_0) e^{-\beta t}$ solves $\dot{v} = -\beta v$ while $\frac{d}{dt} \mathbb{E}[g(U_{t \wedge \eta})] \ge -\beta \mathbb{E}[g(U_{t \wedge \eta})]$, it follows that along the submartingale increments $g(U_{t_{k+1} \wedge \eta}) \ge e^{-\beta \Delta} g(U_{t_k \wedge \eta})$ almost surely whenever $g(U_{t_k \wedge \eta}) > 0$.
+34. Consequently $\mathbb{P}(A_{k+1} \mid A_k) = 1$ for every $k = 0, 1, \dots, N - 1$, and by induction $\mathbb{P}(A_N) = 1$, giving $g(U_{T \wedge \eta}) \ge g(u_0) e^{-\beta T} > 0$ almost surely.
+35. On the event $\{\eta \le T\}$, step 4 gives $g(U_{T \wedge \eta}) = g(U_\eta) = 0$, which contradicts $g(U_{T \wedge \eta}) \ge g(u_0) e^{-\beta T} > 0$.
+36. Therefore $\mathbb{P}(\eta \le T) = 0$ for every finite horizon $T > 0$.
+37. Taking the countable union over integers $T = 1, 2, 3, \dots$ yields $\mathbb{P}(\eta < \infty) = \mathbb{P}\left(\bigcup_{T=1}^\infty \{\eta \le T\}\right) \le \sum_{T=1}^\infty \mathbb{P}(\eta \le T) = 0$.
+38. Hence $\mathbb{P}(\eta = \infty) = 1$, which implies $g(U_t) > 0$ for all $t \ge 0$ almost surely.
+39. In particular, $\mathbb{P}(\forall\, t \ge 0,\; U_t \in \mathcal{D}) = 1$.
+40. Note that the global Lipschitz assumptions on $b$ and $\rho$ ensured non-explosion ($\eta_R \uparrow \infty$ a.s.) and finite $L^2$ maximal moments in step 1, while the bounded derivative assumptions on $g$ justified both the true martingale property in step 10 and the dominated convergence step 22.
+41. Also observe that no uniform ellipticity or non-degeneracy assumption on $\rho$ was required, because the argument applies uniformly for any globally Lipschitz diffusion matrix $\rho$.
+42. This completes the proof of almost-sure forward invariance.

@@ -1,0 +1,34 @@
+schema_version = 1
+id = "l4-ctrl-dev-05-dirichlet-energy-sobolev-minimizer"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "pde_analysis"
+subtype = "valid_control_minimal_pair"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Hadamard", "Weierstrass", "Dirichlet", "Poincare", "Evans", "Brezis"]
+
+[target]
+thread = "main"
+claim = "finite-energy-affine-minimizer"
+
+[provenance]
+kind = "erratum"
+source_ref = "L. C. Evans, Partial Differential Equations (2nd ed., AMS, 2010), Ch. 8 Sec. 8.2.2 Thm 2-3; H. Brezis, Functional Analysis, Sobolev Spaces and PDEs (2011), Ch. 9 (variational existence via Hilbert completeness and Poincare inequality)"
+license_note = "paraphrased self-contained airtight valid proof; minimal-pair twin of l4-bug-dev-02"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Airtight minimal-pair valid control twin of l4-bug-dev-02: replaces C(partial D) / C^2(D) with a given finite-energy base function u_0 in H^1(D) and affine class A_{u_0} = u_0 + H^1_0(D), proves the 1D-slicing Poincare inequality ||v||_{L^2}^2 <= 4 E(v) on C_c^infty(D) and extends it to H^1_0(D) by density, verifies completeness of A_{u_0} under E, and obtains a unique weak harmonic minimizer via the parallelogram law."

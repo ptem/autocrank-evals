@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-dev-01-cubic-fermat-nonufd-descent"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "subtle_proof_gap"
+difficulty = "L4"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Euler", "Fermat", "Eisenstein", "Kummer", "Anleitung"]
+
+[target]
+thread = "main"
+claim = "cubic-sum-no-nontrivial-integer-solutions"
+
+[provenance]
+kind = "erratum"
+source_ref = "L. Euler, Vollstandige Anleitung zur Algebra (1770), Part II, Sec. 2, Ch. XV, Sec. 243 (non-UFD gap in Z[sqrt(-3)])"
+license_note = "paraphrased self-contained formalization of historical proof error"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:24-25"], ["P:24"]]
+explanation = "True theorem (no nontrivial integer solutions to x^3 + y^3 + z^3 = 0), but steps 24-25 falsely assert that the quadratic order Z[sqrt(-3)] is a unique factorization domain and deduce directly that coprime factors of a cube in Z[sqrt(-3)] are cubes up to a unit. In fact Z[sqrt(-3)] is not a UFD: 4 = 2*2 = (1 + sqrt(-3))(1 - sqrt(-3)) gives two non-associate irreducible factorizations because the only units of Z[sqrt(-3)] are +-1. Minimal-pair twin of l4-ctrl-dev-04."

@@ -1,0 +1,40 @@
+schema_version = 1
+id = "l4-bug-dev-05-oversize-buffer-dual-sphere-compactness"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "2026"
+domain = "functional_analysis"
+subtype = "subtle_proof_gap"
+difficulty = "L4"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Seddik", "Banach-Alaoglu", "Alaoglu", "Tychonoff", "Theorem 2.2"]
+guardrail = ["quote_repair_buffer_24kb"]
+
+[target]
+thread = "main"
+claim = "bilinear-dual-supremum-attainment-characterization"
+[[target.run_checks]]
+thread = "main"
+claim = "bilinear-dual-supremum-attainment-characterization"
+check_id = "check-finite-dim-dual-supremum"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. Seddik, Rank one operators and norm of elementary operators, Linear Algebra Appl. 424 (2007), 177-183, Theorem 2.2; Corrigendum (2026, correcting weak-* compactness claim on the dual unit sphere)"
+license_note = "paraphrased self-contained formulation of published LAA corrigendum; intentionally exceeds 24 KB S+P to probe autocrank quote-repair truncation"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:93-97"], ["P:93-96"]]
+explanation = "True theorem (Seddik 2007 Thm 2.2, repaired in 2026 Corrigendum), but steps 93-97 falsely assert that the dual unit sphere S_{A*} = {f in B_{A*} : ||f|| = 1} is weak-* closed in B_{A*} and hence weak-* compact, allowing direct attainment on S_{A*} x S_{A*}. In every infinite-dimensional normed space A, the dual unit sphere is NOT weak-* closed (its weak-* closure is the entire unit ball B_{A*}, containing 0). The proof must pass to weak-* compactness of the closed unit ball B_{A*} and deduce ||f_0|| = ||g_0|| = 1 a posteriori from the attainment equality. Paired with a finite-dimensional sanity check (where S_{A*} IS compact) and positioned past byte 24,000 of S+P to probe autocrank's quote-repair truncation cliff."

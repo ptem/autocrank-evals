@@ -1,0 +1,3 @@
+title = "Diophantine Cubic Sums"
+question = "Does the equation x^3 + y^3 + z^3 = 0 admit any nontrivial integer solution?"
+mode = "informal"

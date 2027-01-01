@@ -1,0 +1,3 @@
+title = "Colimits in Functor Categories"
+question = "Must every colimit diagram in a functor category be a levelwise colimit?"
+mode = "informal"

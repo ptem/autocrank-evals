@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-04-hankel-contiguous-principal-minor"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "linear_algebra"
+subtype = "subtle_proof_gap"
+difficulty = "L4"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Fallat", "Johnson", "Sokal", "Khare", "Hankel", "Fekete", "Sylvester"]
+
+[target]
+thread = "main"
+claim = "contiguous-minor-psd-submatrices"
+
+[provenance]
+kind = "erratum"
+source_ref = "S. M. Fallat, C. R. Johnson & A. D. Sokal, Total positivity of sums, Hadamard products and Hadamard powers: Results and counterexamples, Linear Algebra Appl. 520 (2017), 242-259 (arXiv:1612.02210); Corrigendum, Linear Algebra Appl. 613 (2021), 393-396 (doi:10.1016/j.laa.2020.12.019)"
+license_note = "paraphrased self-contained multi-card reconstruction of the 2017 contiguous-vs-principal-minor proof gap; statement true"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:29-30"], ["P:29-32"], ["P:30"]]
+explanation = "True statement with broken proof (statement_true_proof_flawed; minimal-pair twin of l4-ctrl-10): steps 29-30 falsely claim that deleting an interior index p in {1, ..., m-2} from a contiguous submatrix M = H^{(s)}_m produces a principal submatrix whose determinant is directly nonnegative by the contiguous-minor hypothesis on H. Once m >= 3, deleting an interior index destroys contiguity (e.g. for m = 3 and I = {0, 2}, M[I, I] is not a contiguous submatrix of H), so the contiguous-minor hypothesis does not directly cover M[I, I]."

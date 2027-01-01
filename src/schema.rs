@@ -458,12 +458,22 @@ static ANONYMIZATION_PATTERNS: LazyLock<Vec<(&'static str, Regex)>> = LazyLock::
             Regex::new(r"(?i)\barXiv\s*:\s*\d{4}\.\d{4,5}").expect("valid arxiv regex"),
         ),
         (
+            "arxiv_legacy_id",
+            Regex::new(
+                r"(?i)\b(?:arXiv\s*:\s*)?(?:math|cs|stat|physics|quant-ph|hep-th|math-ph)(?:\.[A-Z]{2})?/\d{7}\b",
+            )
+            .expect("valid legacy arxiv regex"),
+        ),
+        (
             "doi_prefix",
             Regex::new(r"\b10\.\d{4,9}/\S+").expect("valid doi regex"),
         ),
         (
             "stacks_tag",
-            Regex::new(r"\bTag\s+[0-9A-Z]{4}\b").expect("valid stacks tag regex"),
+            Regex::new(
+                r"(?i)\btag\s+(?:[0-9][0-9a-z]{3}|[0-9a-z][0-9][0-9a-z]{2}|[0-9a-z]{2}[0-9][0-9a-z]|[0-9a-z]{3}[0-9])\b|\bTag\s+[0-9A-Z]{4}\b",
+            )
+            .expect("valid stacks tag regex"),
         ),
         (
             "corrigendum_word",
@@ -653,6 +663,15 @@ fn validate_ground_truth(
             if gt.explanation.trim().is_empty() {
                 bail!("{label}: ground_truth.explanation is required");
             }
+            if spec.scoring.require_anchor_match
+                && !expected_ctrl
+                && gt.valid_anchor_sets.is_empty()
+            {
+                bail!(
+                    "{label}: eval_type `{}` requires non-empty ground_truth.valid_anchor_sets on catch items",
+                    spec.id
+                );
+            }
         }
         PrimaryScorerKind::ExactVerdict => {
             let ev = gt
@@ -711,6 +730,18 @@ fn validate_ground_truth(
         Regex::new(pat).with_context(|| {
             format!("{label}: invalid regex `{pat}` in ground_truth.abstain_reason_patterns")
         })?;
+    }
+    for (gi, group) in gt.valid_anchor_sets.iter().enumerate() {
+        if group.is_empty() {
+            bail!("{label}: ground_truth.valid_anchor_sets[{gi}] cannot be empty");
+        }
+        for spec_str in group {
+            crate::score::parse_anchor_spec(spec_str).with_context(|| {
+                format!(
+                    "{label}: invalid anchor `{spec_str}` in ground_truth.valid_anchor_sets[{gi}]"
+                )
+            })?;
+        }
     }
     Ok(())
 }
@@ -2281,6 +2312,17 @@ description = "Custom merged catalog test"
 "#,
         )
         .unwrap();
+        let base_all = discover_items_extended(
+            &corpus,
+            None,
+            None,
+            &reg,
+            &DiscoveryFilter {
+                include_smoke: true,
+                ..DiscoveryFilter::default()
+            },
+        )
+        .unwrap();
         let merged_all = discover_items_extended(
             &corpus,
             Some(&custom_suites),
@@ -2292,9 +2334,10 @@ description = "Custom merged catalog test"
             },
         )
         .unwrap();
-        assert_eq!(merged_all.len(), 156);
+        assert_eq!(merged_all.len(), base_all.len() + 1);
         assert!(merged_all.iter().any(|it| it.suite == "adhoc-l4"));
         assert!(merged_all.iter().any(|it| it.suite == "referee-l3"));
+        assert!(merged_all.iter().any(|it| it.suite == "referee-l4"));
 
         // Two-sided `manifest.suites` check catches version drift immediately.
         let mf_copy = tmp.path().join("manifest.lock.json");

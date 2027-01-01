@@ -1,0 +1,39 @@
+schema_version = 1
+id = "l4-bug-dev-02-dirichlet-energy-c0-minimizer"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "pde_analysis"
+subtype = "degenerate_check_trap"
+difficulty = "L4"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Hadamard", "Weierstrass", "Dirichlet", "Riemann", "Sobolev"]
+
+[target]
+thread = "main"
+claim = "continuous-boundary-harmonic-energy-minimizer"
+[[target.run_checks]]
+thread = "main"
+claim = "continuous-boundary-harmonic-energy-minimizer"
+check_id = "check-harmonic-energy-minimizer"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. Hadamard, Sur le principe de Dirichlet, Bull. Soc. Math. France 34 (1906), 135-138; K. Weierstrass, Uber das sogenannte Dirichlet'sche Princip (1870)"
+license_note = "paraphrased self-contained formulation of historical variational fallacy"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:12-13"], ["P:15"], ["P:21-22"], ["S:1"]]
+explanation = "False statement and broken variational proof: for g(theta) = sum_{k=1}^infty 2^{-k} cos(2^{2k} theta) in C(partial D), the harmonic extension on the unit disk D has infinite quadratic gradient energy pi * sum 2^{2k} * 2^{-2k} = infinity, and every u in C(D_bar) cap C^2(D) matching g on partial D has infinite energy (so step 12 falsely passes from Parseval sum(a_m^2 + b_m^2) < infinity to sum m(a_m^2 + b_m^2) < infinity, and the finite-energy class A_g^fin is empty). Moreover, steps 21-22 falsely deduce that an L^2/H^1 limit inherits C(D_bar) cap C^2(D) regularity and pointwise boundary trace. The passing falsification check tests only finite trigonometric polynomials, which always belong to H^{1/2}(partial D). Minimal-pair twin of l4-ctrl-dev-05."

@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-19-henselian-pair-lifting-gap"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "subtle_proof_gap"
+difficulty = "L4"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Stacks", "Hensel", "Henselian", "Gabber", "Raynaud", "09XI", "15.11.6"]
+
+[target]
+thread = "main"
+claim = "monic-factorization-pair-idempotent-bijection"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "The Stacks Project, Tag 09XI (Lemma 15.11.6: equivalent characterizations of Henselian pairs via idempotent lifting in finite algebras; proof requires applying Cayley-Hamilton specifically to b^2 - b in I B rather than arbitrary integral polynomial of b)"
+license_note = "paraphrased self-contained multi-card reconstruction of the monic-polynomial factorization gap; statement true"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:11"], ["P:10-11"], ["P:11-14"]]
+explanation = "True statement with broken polynomial factorization step (statement_true_proof_flawed): in step 11, an arbitrary matrix (a_{ij}) representing multiplication by b on a generating set x_1, ..., x_r of B as an A-module does NOT need to satisfy bar{P}(T) = T^k (T - 1)^{r-k} in (A/I)[T] when B is not free over A! Because x_1, ..., x_r can have nontrivial relations over A (so b x_i = sum a_{ij} x_j is non-unique), the reduction bar{a}_{ij} of (a_{ij}) modulo I is NOT guaranteed to satisfy (bar{a}_{ij})^2 = (bar{a}_{ij}) as a matrix over A/I, and its characteristic polynomial bar{P}(T) can contain arbitrary extraneous factors (for example, take A = Z_{(5)}, I = (5), B = A/(5) = F_5 with r = 2 redundant generators x_1 = 1, x_2 = 1, b = 1, and matrix a = [[1, 0], [-1, 2]] where a x = x mod 5, giving P(T) = (T - 1)(T - 2), which is NOT of the form T^k (T - 1)^{r-k}!). Even when B is free, if B is a general finite A-algebra one must instead apply Cayley-Hamilton to the element c := b^2 - b in I B (which yields a matrix with entries IN I, so Q(T) = det(T I_r - (a'_{ij})) reduces to T^r mod I, and P(T) := Q(T^2 - T) reduces to T^r (T - 1)^r mod I!)."

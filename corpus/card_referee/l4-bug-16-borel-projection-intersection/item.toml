@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-16-borel-projection-intersection"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "measure_theory"
+subtype = "subtle_missing_hypothesis"
+difficulty = "L4"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Lebesgue", "Suslin", "Souslin", "Kechris", "Lusin", "Borel"]
+
+[target]
+thread = "main"
+claim = "compact-product-measurable-projection"
+
+[provenance]
+kind = "erratum"
+source_ref = "H. Lebesgue, Sur les fonctions representables analytiquement, J. Math. Pures Appl. (6) 1 (1905), 139-216; refuted by M. Suslin, Sur une definition des ensembles mesurables B sans nombres transfinis, C. R. Acad. Sci. Paris 164 (1917), 88-91 (cf. A. S. Kechris, Classical Descriptive Set Theory, Sec. 14)"
+license_note = "paraphrased self-contained multi-card reconstruction of the 1905 Borel projection intersection fallacy"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:23"], ["P:23-24"], ["S:1"]]
+explanation = "False statement and missing compact-section hypothesis (minimal-pair twin of l4-ctrl-15): step 23 invokes part (a) of decreasing-intersection-projection-lemma on a decreasing sequence of Sigma^0_{gamma_n} (even open, at alpha = 2) subsets D_n of X x Y, citing only that Y is compact. Part (a) requires every vertical section D_n^x to be compact (closed) in Y, which fails for open or general measurable sets (e.g. D_n = [0,1] x (0, 1/n) has empty intersection yet every projection is [0,1]); indeed projections of G_delta subsets of [0,1]^2 include non-Borel analytic sets."

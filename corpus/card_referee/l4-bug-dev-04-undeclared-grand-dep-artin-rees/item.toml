@@ -1,0 +1,36 @@
+schema_version = 1
+id = "l4-bug-dev-04-undeclared-grand-dep-artin-rees"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "undeclared_grand_dep_gap"
+difficulty = "L4"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Artin-Rees", "Krull", "Atiyah", "Macdonald", "Stacks", "00MA", "Mittag-Leffler"]
+guardrail = ["transitive_claim_dep_omission"]
+
+[target]
+thread = "main"
+claim = "adic-completion-exactness-ses"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "Stacks Project Tag 00MA (Lemma 10.97.1) & M. F. Atiyah & I. G. Macdonald, Introduction to Commutative Algebra (1969), Prop. 10.12 (autocrank grand-dep Claim visibility probe: main declares only Krull intersection in deps and omits Artin-Rees)"
+license_note = "paraphrased multi-card commutative algebra chain probing transitive Claim dependency visibility"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:23"], ["P:22-24"]]
+explanation = "Probes autocrank's transitive-dependency boundary: artin-rees-submodule-shift (kind='claim') is a grandparent dependency via krull-intersection-noetherian, so it does not enter the blind referee packet. At steps 21-24, the proof of adic-completion-exactness-ses invokes an unproved, undeclared uniform submodule-shift integer c >= 0 such that I^n M cap M' subseteq I^{n-c} M' (which is NOT implied by the declared dependency krull-intersection-noetherian, and does not even require I subseteq J(R)). A rigorous blind referee must flag GAP at P:21-24 rather than accepting the omitted Artin-Rees lemma from pretraining."

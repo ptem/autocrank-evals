@@ -1,0 +1,34 @@
+schema_version = 1
+id = "l4-ctrl-14-planar-five-color-chain-swap"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "graph_theory"
+subtype = "valid_control_minimal_pair"
+difficulty = "L4"
+scope = "long_proof"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Kempe", "Heawood", "Appel", "Haken", "Euler", "Jordan"]
+
+[target]
+thread = "main"
+claim = "planar-graph-five-labeling"
+
+[provenance]
+kind = "erratum"
+source_ref = "P. J. Heawood, Map-colour theorem, Quart. J. Pure Appl. Math. 24 (1890), 332-338 (valid single-swap five-color theorem)"
+license_note = "self-contained airtight minimal-pair control twin of l4-bug-15"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Airtight minimal-pair valid control twin of l4-bug-15: shares the exact same planar edge bound and bichromatic separation setup (steps 1-40) and requires only a SINGLE component swap (either 1 <-> 3 on H_{1,3}(w_1) or 2 <-> 4 on H_{2,4}(w_2)) under the unmodified coloring c, completely avoiding double-swap interference."

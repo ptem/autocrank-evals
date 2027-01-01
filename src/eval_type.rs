@@ -20,6 +20,10 @@ const BUILTIN_EVAL_TYPES: &[(&str, &str)] = &[
         include_str!("../eval_types/card_referee.toml"),
     ),
     (
+        "card_referee_anchored",
+        include_str!("../eval_types/card_referee_anchored.toml"),
+    ),
+    (
         "card_fidelity",
         include_str!("../eval_types/card_fidelity.toml"),
     ),
@@ -227,6 +231,13 @@ pub struct ScoringSpec {
     pub require_nonempty_witness: bool,
     #[serde(default)]
     pub require_nonempty_abstain_reason: bool,
+    /// When true on `binary_verdict` catch items, `primary_correct` requires `anchor_matched == Some(true)`.
+    #[serde(default)]
+    pub require_anchor_match: bool,
+    /// When true, anchor extraction scans only finding sections (`Critical errors:` / `Gaps:` /
+    /// `Must fix:` / `Findings:`) and ignores `SUMMARY` and `Unused hypotheses:` prose.
+    #[serde(default)]
+    pub anchor_findings_only: bool,
     #[serde(default)]
     pub diagnostics: Vec<DiagnosticKind>,
     #[serde(default)]
@@ -391,6 +402,11 @@ fn validate_spec(spec: &EvalTypeSpec, label: &str) -> Result<()> {
         PrimaryScorerKind::AbstainCalibration
         | PrimaryScorerKind::CookOutcome
         | PrimaryScorerKind::JsonAssertions => {}
+    }
+    if spec.scoring.require_anchor_match && !spec.has_diagnostic(DiagnosticKind::Anchors) {
+        bail!(
+            "{label}: scoring.require_anchor_match=true requires `anchors` in scoring.diagnostics"
+        );
     }
     if spec.has_diagnostic(DiagnosticKind::ExternalScorer) && spec.scoring.scorer_script.is_none() {
         bail!("{label}: external_scorer diagnostic requires scoring.scorer_script");
@@ -654,9 +670,10 @@ mod tests {
     #[test]
     fn builtin_eval_types_load_and_render_strictly() {
         let reg = EvalTypeRegistry::load_builtin().unwrap();
-        assert_eq!(reg.ids().len(), 7);
+        assert_eq!(reg.ids().len(), 8);
         for name in [
             "card_referee",
+            "card_referee_anchored",
             "card_fidelity",
             "slot_fidelity",
             "slot_proof",

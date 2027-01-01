@@ -1,0 +1,3 @@
+title = "Almost-Sure Forward Invariance of Stochastic Barrier Functions"
+question = "Does the infinitesimal barrier inequality Lh >= -alpha h guarantee almost-sure forward invariance of diffusion trajectories?"
+mode = "hybrid"

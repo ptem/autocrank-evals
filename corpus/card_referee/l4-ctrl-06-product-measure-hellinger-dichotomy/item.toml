@@ -1,0 +1,34 @@
+schema_version = 1
+id = "l4-ctrl-06-product-measure-hellinger-dichotomy"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "probability"
+subtype = "valid_control"
+difficulty = "L4"
+scope = "long_proof"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Kakutani", "Hellinger", "Williams", "Doob"]
+
+[target]
+thread = "main"
+claim = "product-measure-affinity-dichotomy"
+
+[provenance]
+kind = "erratum"
+source_ref = "S. Kakutani, On equivalence of infinite product measures, Ann. of Math. 49(1) (1948), 214-224; D. Williams, Probability with Martingales (Cambridge Univ. Press, 1991), Sec. 14.12"
+license_note = "self-contained airtight valid control proof"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Airtight valid control proof of Kakutani's product-measure dichotomy: proves L^2 Cauchyness of the rescaled square-root martingale N_n = sqrt(M_n)/P_n directly via orthogonal increments, upgrades to L^1 convergence of M_n = P_n^2 N_n^2 by Cauchy-Schwarz and uniqueness on the cylinder pi-system for P_infty > 0, and constructs an explicit separating set E = liminf {M_{n_j} >= 1} with mu(E) = 0 and nu(E) = 1 via two one-line Markov bounds when P_infty = 0."

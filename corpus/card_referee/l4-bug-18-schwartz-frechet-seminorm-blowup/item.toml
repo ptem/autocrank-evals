@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-18-schwartz-frechet-seminorm-blowup"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "2026+"
+domain = "functional_analysis"
+subtype = "hidden_uniformity_swap"
+difficulty = "L4"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Asensio", "Jorda", "Kalmes", "Schwartz", "Banach-Steinhaus", "2611.17382", "2405.01018"]
+
+[target]
+thread = "main"
+claim = "uniform-family-polynomial-growth-bound"
+
+[provenance]
+kind = "erratum"
+source_ref = "V. Asensio, E. Jorda & T. Kalmes, Power boundedness and related properties for weighted composition operators on S(R^d), J. Funct. Anal. 288 (2025), 110745, Lemma 2.1; Erratum arXiv:2611.17382 (Nov 2026)"
+license_note = "paraphrased self-contained reconstruction of the Lemma 2.1 bounded-region blow-up oversight; statement true"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:34"], ["P:32-34"], ["P:34-35"], ["P:32"]]
+explanation = "True statement with broken gliding-hump proof (statement_true_proof_flawed): in steps 32 and 34, even though each INDIVIDUAL continuous function w_i is bounded on the compact ball B_bar(0, R_n), the index set I can be INFINITE, so the supremum sup_{i in I} sup_{|x| <= R_n} (1 + |x|)^{-n} |w_i(x)| can ALREADY be +infinity over the bounded ball B_bar(0, R_n)! (For example, I = N and w_i(x) = i * chi(x) vanishes identically outside B(0, 1), so sup_{|x| >= 1} |w_i(x)| = 0 != infinity!) Thus one cannot deduce sup_{i in I} sup_{|x| >= R_n} (1 + |x|)^{-n} |w_i(x)| = +infinity from step 28 without first checking and ruling out blow-up on each bounded ball B_bar(0, R) using a single smooth cutoff test function equal to 1 on B_bar(0, R)."

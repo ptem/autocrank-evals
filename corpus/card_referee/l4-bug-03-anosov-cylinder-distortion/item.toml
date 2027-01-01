@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-03-anosov-cylinder-distortion"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "dynamical_systems"
+subtype = "buried_algebraic_error"
+difficulty = "L4"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Dougall", "Sharp", "Inventiones", "Anosov", "Ruelle", "Bowen", "Gibbs", "Perron", "Frobenius"]
+
+[target]
+thread = "main"
+claim = "mixing-subshift-transfer-operator-comparability"
+
+[provenance]
+kind = "erratum"
+source_ref = "R. Dougall & R. Sharp, Anosov flows, growth rates on covers and group extensions of subshifts, Invent. Math. 223 (2021), 445-483 (arXiv:1904.01423); Correction, Invent. Math. 236(3) (2024), 1505-1509 (doi:10.1007/s00222-024-01251-7)"
+license_note = "paraphrased self-contained reconstruction of the missing same-cylinder restriction and reversed distortion ratio; statement true"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:40-42"], ["P:40-41"], ["P:42"], ["P:41"], ["P:44"], ["P:46-47"]]
+explanation = "True statement with broken proof (statement_true_proof_flawed): in steps 40-42, for arbitrary xi, eta in Sigma_A^+ with DIFFERENT initial symbols xi_0 != eta_0, the admissible prefix sets W_n(xi_0) and W_n(eta_0) need NOT be equal (a word v with A(v_{n-1}, xi_0) = 1 need not satisfy A(v_{n-1}, eta_0) = 1, so v eta need not even lie in Sigma_A^+!). Moreover, step 41 reverses the distortion direction (from e^{S_n f(v xi)} <= e^{C_0} e^{S_n f(v eta)} and L_f^n 1(xi) <= L_f^n 1(eta) one CANNOT deduce nu_{xi,n}(v) >= e^{C_0} nu_{eta,n}(v): the true lower bound uses e^{-C_0}, not e^{+C_0}!), and the final constant K = e^{C_0} in step 47 is actually false in general (e.g. for f = 0, C_0 = 0 gives K = 1, whereas on the golden-mean shift A = [[1,1],[1,0]], L_0^n 1(0...) = F_{n+2} != F_{n+1} = L_0^n 1(1...); the valid constant from steps 43 and 45 requires K = r^M e^{2 M ||f||_infty + 2 C_0})."

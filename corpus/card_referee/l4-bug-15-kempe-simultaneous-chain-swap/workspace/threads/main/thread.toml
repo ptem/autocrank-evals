@@ -1,0 +1,3 @@
+title = "Proper Four-Labeling of Planar Graphs"
+question = "Does bichromatic-component swapping inductively yield a proper 4-labeling of every simple planar graph?"
+mode = "hybrid"

@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-dev-08-bivariate-toeplitz-tn-descent"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "2026"
+domain = "linear_algebra"
+subtype = "subtle_proof_gap"
+difficulty = "L4"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Macias", "Marques", "McDaniel", "Seceleanu", "Lorentzian", "IMRN", "Hodge-Riemann"]
+
+[target]
+thread = "main"
+claim = "bivariate-toeplitz-total-nonnegativity-descent"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "P. Macias Marques, C. McDaniel & A. Seceleanu, Corrigendum to 'Higher Lorentzian polynomials, higher Hessians, and the Hodge-Riemann relations for graded oriented Artinian Gorenstein algebras in codimension two', arXiv:2602.09976 (Feb 2026), correcting IMRN 2025(13)"
+license_note = "paraphrased self-contained formulation of the Toeplitz total-nonnegativity descent proof gap"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:44-46"], ["P:45-46"], ["P:43-46"]]
+explanation = "True theorem (proven rigorously in arXiv:2602.09976 via Schur polynomials / Hodge theory for 1 <= i <= floor(d/2)), but steps 44-46 falsely claim that shifting columns/rows embeds any boundary k x k minor M of T_{i-1}^d(c) (with s_1 = 0 and s_k = d - i + 1) as a k x k submatrix of T_i^d(c) — directly contradicting step 33! Already for d = 4, i = 2, the 2 x 2 minor det([[c_1, c_4], [c_0, c_3]]) = c_1 c_3 - c_0 c_4 of T_1^4(c) (2 x 4) is NOT a submatrix minor of T_2^4(c) (3 x 3), because c_0 appears only in row 2 column 0 while c_4 appears only in row 0 column 2 of T_2^4(c). Minimal-pair twin of l4-ctrl-dev-06."

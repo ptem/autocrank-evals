@@ -1,0 +1,39 @@
+schema_version = 1
+id = "l4-bug-06-gaussian-extremes-dominating-point"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "2026+"
+domain = "probability"
+subtype = "deep_subtle_gap"
+difficulty = "L4"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Honnappa", "Pasupathy", "Jaiswal", "1810.12132", "Mills", "Bonferroni"]
+
+[target]
+thread = "main"
+claim = "gaussian-componentwise-maxima-rate"
+[[target.run_checks]]
+thread = "main"
+claim = "gaussian-componentwise-maxima-rate"
+check_id = "check-gaussian-maxima-rate"
+
+[provenance]
+kind = "erratum"
+source_ref = "H. Honnappa, R. Pasupathy & P. Jaiswal, Dominating Points of Gaussian Extremes, arXiv:1810.12132 (v1 Oct 2018; v2 Erratum Dec 2026, refuting Theorem 1 and Lemma 3)"
+license_note = "paraphrased self-contained reconstruction with passing univariate and high-correlation falsification trap"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:38"], ["P:38-39"], ["P:37-39"], ["S:1-2"], ["S:2"]]
+explanation = "False theorem and reversed maximum-vs-sum inequality: in step 38, for lambda >= 0 we have lambda^T M_n = sum_j lambda_j max_i X_{i,j} >= max_i sum_j lambda_j X_{i,j} = max_i lambda^T X_i (NOT <=!), because different coordinates j can attain their maxima at DIFFERENT sample indices i^*(j). Counterexample: take d = 2, Sigma = I_2 (independent standard normals), C = [2, infinity)^2; then I(C) = 2^2 + 2^2 = 8 so the claimed rate is 1 - 8 = -7, whereas by independence P(M_n in a_n C) = P(max_i X_{i,1} >= 2 a_n) * P(max_i X_{i,2} >= 2 a_n) ~ (n^{1-4})^2 = n^{-6}, giving true rate 2 - 8 = -6 != -7. The passing falsification check tests only d = 1 and high correlation rho >= 0.85 where single-sample crossing dominates."

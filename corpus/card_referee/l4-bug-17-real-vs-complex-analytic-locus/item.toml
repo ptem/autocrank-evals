@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-17-real-vs-complex-analytic-locus"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "geometry"
+subtype = "subtle_missing_hypothesis"
+difficulty = "L4"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Wright", "Teichmuller", "JDG", "697-700", "565-575"]
+
+[target]
+thread = "main"
+claim = "hermitian-trace-locus-complement-connected"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. Wright, Erratum to Totally geodesic submanifolds of Teichmuller space, J. Differential Geom. 130(3) (2025), 697-700 (correcting the real-analytic vs complex-analytic locus claim in J. Differential Geom. 115(3) (2020), 565-575)"
+license_note = "paraphrased self-contained complex-geometry reconstruction of the real-analytic vs complex-analytic locus fallacy"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:39"], ["P:38-40"], ["P:39-40"], ["S:1-3"], ["S:3"]]
+explanation = "False statement and real-analytic vs complex-analytic fallacy in step 39: the restricted function psi(zeta) = Delta(p + zeta(q - p)) involves complex conjugates F_{jk}(z) bar{F_{jk}(z)} and is only REAL-analytic on V subset C ~ R^2, NOT holomorphic! The isolated-zeros identity theorem holds for 1-complex-variable holomorphic functions, NOT for real-analytic functions on R^2, whose zero sets have real codimension 1 (1D curves) and disconnect V. Explicit counterexample: n = m = 1, Omega = C, F(z) = [z], G(z) = [1]; then Delta(z) = |z|^2 - 1 is not identically zero, yet Z = {|z| = 1} is the unit circle and Omega minus Z = {|z| < 1} union {|z| > 1} is disconnected."

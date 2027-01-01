@@ -57,3 +57,12 @@ eval_types = ["triage_s1"]
 difficulty_band = ["L3"]
 description = "Proof-free Stage 1 adversarial falsification with sandboxed witness verification against sharp true controls"
 legacy_aliases = ["v3-triage-s1"]
+
+[[suites]]
+id = "referee-l4"
+version = "1.0"
+family = "referee"
+target_difficulty = "L4"
+eval_types = ["card_referee_anchored"]
+difficulty_band = ["L4"]
+description = "Anchor-gated long-proof (60-150 line) and multi-card dependency referee benchmark with minimal-pair bug/control twins"

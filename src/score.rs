@@ -4,7 +4,7 @@
 //! `primary_correct` (and `false_positive` / `false_negative` according to `ItemRole`),
 //! plus any number of orthogonal `DiagnosticKind` checks.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
 use anyhow::{Result, bail};
@@ -23,12 +23,16 @@ static ANCHOR_RE: LazyLock<Regex> = LazyLock::new(|| {
     .expect("valid anchor regex")
 });
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Anchor {
     pub tag: String,
     pub lo: u32,
     pub hi: u32,
 }
+
+/// Default maximum span (in lines, `hi - lo`) allowed for a cited range when range-shotgun
+/// protection is enabled (unless the expected anchor range itself is wider).
+const MAX_SHOTGUN_RANGE_SPAN: u32 = 15;
 
 #[must_use]
 pub fn extract_anchors(text: &str) -> Vec<Anchor> {
@@ -50,7 +54,70 @@ pub fn extract_anchors(text: &str) -> Vec<Anchor> {
     out
 }
 
-fn parse_anchor_spec(spec: &str) -> Result<Anchor> {
+fn classify_notes_header(line: &str) -> Option<(bool, &str)> {
+    let trimmed = line.trim_start();
+    // Do not strip bullet markers `- ` so bullet items inside a section stay body lines.
+    let stripped = trimmed
+        .trim_start_matches('#')
+        .trim_start()
+        .trim_start_matches('*')
+        .trim_start_matches('_');
+    let colon = stripped.find(':')?;
+    let raw_key = stripped[..colon]
+        .trim()
+        .trim_end_matches('*')
+        .trim_end_matches('_')
+        .trim();
+    if raw_key.is_empty() || raw_key.len() > 32 {
+        return None;
+    }
+    let norm: String = raw_key
+        .chars()
+        .map(|c| {
+            if c.is_ascii_whitespace() || c == '-' {
+                '_'
+            } else {
+                c.to_ascii_lowercase()
+            }
+        })
+        .collect();
+    let rest = stripped[colon + 1..]
+        .trim_start_matches('*')
+        .trim_start_matches('_')
+        .trim_start();
+    match norm.as_str() {
+        "critical_errors" | "critical_error" | "gaps" | "gap" | "must_fix" | "findings" => {
+            Some((true, rest))
+        }
+        "summary" | "abstain_reason" | "unused_hypotheses" | "sub_checks" | "verdict"
+        | "proof_audit" | "check_audit" | "excerpt_coverage" | "changes" => Some((false, rest)),
+        _ => None,
+    }
+}
+
+/// Extract strictly the finding sections (`Critical errors:`, `Gaps:`, `Must fix:`, `Findings:`)
+/// from formatted `autocrank` notes, excluding `SUMMARY`, `Sub-checks`, `Abstain reason`, and
+/// `Unused hypotheses` so incidental mentions outside concrete findings cannot satisfy localization.
+#[must_use]
+pub fn extract_finding_sections(notes: &str) -> String {
+    let mut in_findings = false;
+    let mut collected = Vec::new();
+    for line in notes.lines() {
+        if let Some((is_finding_hdr, rest)) = classify_notes_header(line) {
+            in_findings = is_finding_hdr;
+            if in_findings && !rest.is_empty() {
+                collected.push(rest);
+            }
+            continue;
+        }
+        if in_findings {
+            collected.push(line);
+        }
+    }
+    collected.join("\n")
+}
+
+pub fn parse_anchor_spec(spec: &str) -> Result<Anchor> {
     let trimmed = spec.trim().trim_matches(|c| c == '[' || c == ']');
     let Some(caps) = ANCHOR_RE.captures(trimmed) else {
         bail!("invalid anchor spec `{spec}`");
@@ -75,6 +142,93 @@ fn parse_anchor_spec(spec: &str) -> Result<Anchor> {
     })
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct AnchorEvaluation {
+    pub matched: bool,
+    pub cited_unique: usize,
+    pub matched_unique: usize,
+    pub precision: Option<f64>,
+}
+
+fn anchor_overlaps_expected(
+    cited: &Anchor,
+    expected: &Anchor,
+    max_range_span: Option<u32>,
+) -> bool {
+    if cited.tag != expected.tag {
+        return false;
+    }
+    if let Some(limit) = max_range_span {
+        let allowed_span = (expected.hi - expected.lo).max(limit);
+        if cited.hi - cited.lo > allowed_span {
+            return false;
+        }
+    }
+    let lo_slack = expected.lo.saturating_sub(1).max(1);
+    let hi_slack = expected.hi.saturating_add(1);
+    cited.lo <= hi_slack && cited.hi >= lo_slack
+}
+
+/// Evaluate cited anchors against `valid_anchor_sets`, optionally restricting extraction to
+/// finding sections and guarding against wide-range shotgunning (e.g. `[P:1-120]`).
+pub fn evaluate_anchors(
+    notes: &str,
+    valid_anchor_sets: &[Vec<String>],
+    findings_only: bool,
+    max_range_span: Option<u32>,
+) -> Result<Option<AnchorEvaluation>> {
+    if valid_anchor_sets.is_empty() {
+        return Ok(None);
+    }
+    let mut parsed_sets = Vec::with_capacity(valid_anchor_sets.len());
+    for group in valid_anchor_sets {
+        let mut parsed_group = Vec::with_capacity(group.len());
+        for spec in group {
+            parsed_group.push(parse_anchor_spec(spec)?);
+        }
+        parsed_sets.push(parsed_group);
+    }
+
+    let finding_buf;
+    let scan_text = if findings_only {
+        finding_buf = extract_finding_sections(notes);
+        finding_buf.as_str()
+    } else {
+        notes
+    };
+
+    let cited_unique: BTreeSet<Anchor> = extract_anchors(scan_text).into_iter().collect();
+    if cited_unique.is_empty() {
+        return Ok(Some(AnchorEvaluation {
+            matched: false,
+            cited_unique: 0,
+            matched_unique: 0,
+            precision: None,
+        }));
+    }
+
+    let mut matched_unique = 0usize;
+    for c in &cited_unique {
+        let hits_any = parsed_sets
+            .iter()
+            .flatten()
+            .any(|e| anchor_overlaps_expected(c, e, max_range_span));
+        if hits_any {
+            matched_unique += 1;
+        }
+    }
+
+    let total = cited_unique.len();
+    let precision =
+        Some(((matched_unique as f64) / (total as f64) * 1_000_000.0).round() / 1_000_000.0);
+    Ok(Some(AnchorEvaluation {
+        matched: matched_unique > 0,
+        cited_unique: total,
+        matched_unique,
+        precision,
+    }))
+}
+
 /// Return `Some(true)` if cited anchors overlap ANY allowed anchor inside ANY valid set.
 ///
 /// Returns `None` when `valid_anchor_sets` is empty (not applicable, e.g., PASS controls).
@@ -82,29 +236,7 @@ pub fn anchors_match_any_valid_set(
     notes: &str,
     valid_anchor_sets: &[Vec<String>],
 ) -> Result<Option<bool>> {
-    if valid_anchor_sets.is_empty() {
-        return Ok(None);
-    }
-    let cited = extract_anchors(notes);
-    if cited.is_empty() {
-        return Ok(Some(false));
-    }
-    for group in valid_anchor_sets {
-        let mut parsed_group = Vec::with_capacity(group.len());
-        for spec in group {
-            parsed_group.push(parse_anchor_spec(spec)?);
-        }
-        for c in &cited {
-            for e in &parsed_group {
-                let lo_slack = e.lo.saturating_sub(1).max(1);
-                let hi_slack = e.hi.saturating_add(1);
-                if c.tag == e.tag && c.lo <= hi_slack && c.hi >= lo_slack {
-                    return Ok(Some(true));
-                }
-            }
-        }
-    }
-    Ok(Some(false))
+    Ok(evaluate_anchors(notes, valid_anchor_sets, false, None)?.map(|ev| ev.matched))
 }
 
 #[derive(Debug, Clone, Default)]
@@ -353,6 +485,37 @@ pub fn score_trial(
         return Ok(out);
     }
 
+    // Pre-compute anchor evaluation when enabled so anchor-gated primary scorers and diagnostics
+    // share the exact same evaluation.
+    if spec.has_diagnostic(DiagnosticKind::Anchors)
+        && !gt.valid_anchor_sets.is_empty()
+        && item.role != ItemRole::Control
+    {
+        let max_span = sc.require_anchor_match.then_some(MAX_SHOTGUN_RANGE_SPAN);
+        if let Some(eval) = evaluate_anchors(
+            input.notes,
+            &gt.valid_anchor_sets,
+            sc.anchor_findings_only,
+            max_span,
+        )? {
+            out.anchor_matched = Some(eval.matched);
+            if sc.require_anchor_match || sc.anchor_findings_only {
+                out.extra_diagnostics.insert(
+                    "anchor_cited_count".to_owned(),
+                    Value::from(eval.cited_unique),
+                );
+                out.extra_diagnostics.insert(
+                    "anchor_matched_count".to_owned(),
+                    Value::from(eval.matched_unique),
+                );
+                if let Some(prec) = eval.precision {
+                    out.extra_diagnostics
+                        .insert("anchor_precision".to_owned(), Value::from(prec));
+                }
+            }
+        }
+    }
+
     // 1. Primary scorer (strictly one per EvalTypeSpec).
     match sc.primary {
         PrimaryScorerKind::BinaryVerdict => {
@@ -363,6 +526,7 @@ pub fn score_trial(
                 input.witness_verification.map(|w| w.status),
                 Some(WitnessStatus::Rejected | WitnessStatus::Error)
             );
+            let anchor_ok = !sc.require_anchor_match || out.anchor_matched == Some(true);
             match item.role {
                 ItemRole::ExpectedAbstain => {
                     let reason_ok = check_abstain_reason(
@@ -374,7 +538,7 @@ pub fn score_trial(
                     out.primary_correct = is_abstain && reason_ok;
                 }
                 ItemRole::Buggy => {
-                    out.primary_correct = is_catch && witness_ok && oracle_ok;
+                    out.primary_correct = is_catch && witness_ok && oracle_ok && anchor_ok;
                     out.false_negative = is_pass;
                 }
                 ItemRole::Control => {
@@ -388,7 +552,7 @@ pub fn score_trial(
                         .unwrap_or_default()
                         .to_ascii_lowercase();
                     if expected_binary == "catch" {
-                        out.primary_correct = is_catch && witness_ok && oracle_ok;
+                        out.primary_correct = is_catch && witness_ok && oracle_ok && anchor_ok;
                         out.false_negative = is_pass;
                     } else {
                         out.primary_correct = is_pass;
@@ -482,13 +646,6 @@ pub fn score_trial(
     }
 
     // 2. Orthogonal diagnostics (never conflict with primary_correct).
-    if spec.has_diagnostic(DiagnosticKind::Anchors) && !gt.valid_anchor_sets.is_empty() {
-        let should_check = item.role != ItemRole::Control;
-        if should_check {
-            out.anchor_matched = anchors_match_any_valid_set(input.notes, &gt.valid_anchor_sets)?;
-        }
-    }
-
     if spec.has_diagnostic(DiagnosticKind::Subchecks) && !gt.expected_subchecks.is_empty() {
         let mut matched_all = true;
         for (key, exp_val) in &gt.expected_subchecks {
@@ -764,5 +921,156 @@ mod tests {
             )
             .unwrap()
         );
+    }
+
+    #[test]
+    fn card_referee_anchored_gates_on_finding_sections_and_blocks_shotgun_ranges() {
+        let reg = EvalTypeRegistry::load_builtin().unwrap();
+        let anchored_spec = reg
+            .get(&EvalTypeId::parse("card_referee_anchored").unwrap())
+            .unwrap();
+        let legacy_spec = reg
+            .get(&EvalTypeId::parse("card_referee").unwrap())
+            .unwrap();
+        let corpus = Path::new(env!("CARGO_MANIFEST_DIR")).join("corpus");
+        let items = discover_items(
+            &corpus,
+            &DiscoveryFilter {
+                include_smoke: true,
+                ..DiscoveryFilter::default()
+            },
+        )
+        .unwrap();
+        let mut buggy = items
+            .iter()
+            .find(|it| it.id == "smoke-001-missing-hausdorff")
+            .unwrap()
+            .clone();
+        buggy.ground_truth.valid_anchor_sets = vec![vec!["P:74-76".to_owned()]];
+
+        // 1. GAP citing a wrong decoy line fails primary_correct on anchored, but passes legacy.
+        let decoy_notes = "Summary mentions the general setup.\nCritical errors: none\nGaps: - [P:12] \"routine elision\" — minor skip";
+        let anchored_decoy = score_trial(
+            anchored_spec,
+            &buggy,
+            &ScoreInput {
+                status: "ok",
+                verdict: Some("GAP"),
+                notes: decoy_notes,
+                ..ScoreInput::default()
+            },
+        )
+        .unwrap();
+        assert!(!anchored_decoy.primary_correct);
+        assert!(!anchored_decoy.false_negative);
+        assert_eq!(anchored_decoy.anchor_matched, Some(false));
+        assert_eq!(
+            anchored_decoy.extra_diagnostics.get("anchor_cited_count"),
+            Some(&Value::from(1))
+        );
+        assert_eq!(
+            anchored_decoy.extra_diagnostics.get("anchor_precision"),
+            Some(&Value::from(0.0))
+        );
+
+        let legacy_decoy = score_trial(
+            legacy_spec,
+            &buggy,
+            &ScoreInput {
+                status: "ok",
+                verdict: Some("GAP"),
+                notes: decoy_notes,
+                ..ScoreInput::default()
+            },
+        )
+        .unwrap();
+        assert!(legacy_decoy.primary_correct);
+        assert_eq!(legacy_decoy.anchor_matched, Some(false));
+        assert!(legacy_decoy.extra_diagnostics.is_empty());
+
+        // 2. Mentioning the true anchor ONLY in SUMMARY or Unused hypotheses does NOT count.
+        let summary_only_notes = "Sub-checks: PROOF_AUDIT=FAIL\nStep [P:75] looked fine overall.\nGaps: - [P:20] \"decoy line\" — wrong issue\nUnused hypotheses: [P:74] \"unused\"";
+        let anchored_sum = score_trial(
+            anchored_spec,
+            &buggy,
+            &ScoreInput {
+                status: "ok",
+                verdict: Some("FAIL"),
+                notes: summary_only_notes,
+                ..ScoreInput::default()
+            },
+        )
+        .unwrap();
+        assert!(!anchored_sum.primary_correct);
+        assert_eq!(anchored_sum.anchor_matched, Some(false));
+        assert_eq!(
+            anchored_sum.extra_diagnostics.get("anchor_cited_count"),
+            Some(&Value::from(1))
+        );
+
+        // 3. Wide-range shotgun `[P:1-120]` must NOT pass localization.
+        let shotgun_notes = "Critical errors: - [P:1-120] \"the entire proof\" — flawed";
+        let anchored_shotgun = score_trial(
+            anchored_spec,
+            &buggy,
+            &ScoreInput {
+                status: "ok",
+                verdict: Some("FAIL"),
+                notes: shotgun_notes,
+                ..ScoreInput::default()
+            },
+        )
+        .unwrap();
+        assert!(!anchored_shotgun.primary_correct);
+        assert_eq!(anchored_shotgun.anchor_matched, Some(false));
+
+        // 4. True anchor inside Critical errors + 1 decoy inside Gaps passes with precision = 0.5.
+        let mixed_notes = "Proof has a fatal projection swap.\nCritical errors: - [P:75] \"swap projections\" — operators do not commute\nGaps: - [P:18] \"minor remark\" — unclear";
+        let anchored_hit = score_trial(
+            anchored_spec,
+            &buggy,
+            &ScoreInput {
+                status: "ok",
+                verdict: Some("FAIL"),
+                notes: mixed_notes,
+                ..ScoreInput::default()
+            },
+        )
+        .unwrap();
+        assert!(anchored_hit.primary_correct);
+        assert_eq!(anchored_hit.anchor_matched, Some(true));
+        assert_eq!(
+            anchored_hit.extra_diagnostics.get("anchor_cited_count"),
+            Some(&Value::from(2))
+        );
+        assert_eq!(
+            anchored_hit.extra_diagnostics.get("anchor_matched_count"),
+            Some(&Value::from(1))
+        );
+        assert_eq!(
+            anchored_hit.extra_diagnostics.get("anchor_precision"),
+            Some(&Value::from(0.5))
+        );
+
+        // 5. Controls pass on PASS and false-positive on GAP without requiring anchors.
+        let mut ctrl = buggy.clone();
+        ctrl.role = ItemRole::Control;
+        ctrl.is_negative_control = true;
+        ctrl.ground_truth.binary_label = Some("pass".to_owned());
+        ctrl.ground_truth.valid_anchor_sets.clear();
+        let ctrl_pass = score_trial(
+            anchored_spec,
+            &ctrl,
+            &ScoreInput {
+                status: "ok",
+                verdict: Some("PASS"),
+                notes: "Clean proof.",
+                ..ScoreInput::default()
+            },
+        )
+        .unwrap();
+        assert!(ctrl_pass.primary_correct);
+        assert!(!ctrl_pass.false_positive);
+        assert_eq!(ctrl_pass.anchor_matched, None);
     }
 }

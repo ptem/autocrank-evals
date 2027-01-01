@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-01-hdx-cochain-projection-inversion"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "combinatorics"
+subtype = "buried_algebraic_error"
+difficulty = "L4"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Kaufman", "Oppenheim", "Combinatorica", "Garland", "Gram-Schmidt"]
+
+[target]
+thread = "main"
+claim = "nearly-orthogonal-projection-decomposition-bound"
+
+[provenance]
+kind = "erratum"
+source_ref = "T. Kaufman & I. Oppenheim, High Order Random Walks: Beyond Spectral Gap, Combinatorica 40(2) (2020), 245-281; Erratum, Combinatorica 41(5) (2021), 749-753 (arXiv:1707.02799 v3, Theorem 5.10 projection-order inversion)"
+license_note = "paraphrased self-contained Hilbert-space reconstruction of the transposed subspace-index projection error"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:48"], ["P:48-49"], ["P:48-50"], ["S:1-2"], ["S:2"]]
+explanation = "False quantitative bound and buried projection-index inversion: in steps 48-49, taking the adjoint of P_{W^{j'}} P_{U^j} = 0 (for j' < j) produces P_{U^j} P_{W^{j'}} = 0, NOT P_{W^j} P_{U^{j'}} = 0 (the subspaces W and U are distinct, so swapping j and j' while keeping W on the left and U on the right is invalid). Counterexample: take k = 10, eps = 0.01, and 11 unit vectors w_0, ..., w_10 in R^11 with Gram matrix (1 - eps) I + eps J (W^j = span(w_j)); then ||I - sum P_{W^j}|| = k * eps = 0.10, strictly exceeding the claimed bound sqrt(55) * 0.01 / sqrt(0.9) ~ 0.0782, and on phi = w_0 in U^0 = W^0 the identity in step 50 evaluates to 0 while the true LHS is -sum_{j=1}^k P_{W^j} w_0 != 0."

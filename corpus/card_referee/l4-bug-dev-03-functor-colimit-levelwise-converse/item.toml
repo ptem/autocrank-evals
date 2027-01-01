@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-dev-03-functor-colimit-levelwise-converse"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "category_theory"
+subtype = "subtle_missing_hypothesis"
+difficulty = "L4"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Kerodon", "Lurie", "Mac Lane", "05QK", "Warning 7.1.8.16"]
+
+[target]
+thread = "main"
+claim = "global-colimit-implies-levelwise"
+
+[provenance]
+kind = "kerodon_commit"
+source_ref = "J. Lurie, Kerodon, Tag 05QK (Warning 7.1.8.16: converse of levelwise colimit detection fails when target category lacks K-indexed colimits / limits)"
+license_note = "paraphrased self-contained 1-categorical instantiation of Kerodon Warning 7.1.8.16"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:14-15"], ["P:15"], ["P:34"], ["S:1-2"]]
+explanation = "False statement for arbitrary locally small target categories C without assuming C admits products (for right Kan extension) or K-indexed colimits. Steps 14-16 silently form the power object prod_{Hom_B(b, b_0)} X and a terminal object in C even though C is not assumed to have products or a terminal object. Counterexample: B = (0 -> 1), K = {1, 2} discrete, C = 5-element poset {a1, a2, b1, b2, d} with a1, a2 < b1, b2 and b1 < d (b2 maximal, incomparable to d). In Fun(B, C), the coproduct of (a1 <= d) and (a2 <= d) exists and equals (b1 <= d), yet b1 is not a coproduct of a1 and a2 in C because a1, a2 <= b2 while b1 is not <= b2."

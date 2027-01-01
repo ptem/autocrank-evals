@@ -1,0 +1,34 @@
+schema_version = 1
+id = "l4-ctrl-05-pointwise-ergodic-maximal-limit"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "ergodic_theory"
+subtype = "valid_control"
+difficulty = "L4"
+scope = "long_proof"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Garsia", "Birkhoff", "Hopf", "Einsiedler", "Ward"]
+
+[target]
+thread = "main"
+claim = "pointwise-and-mean-ergodic-limit"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. M. Garsia, A simple proof of E. Hopf's maximal ergodic theorem, J. Math. Mech. 14(3) (1965), 381-382; M. Einsiedler & T. Ward, Ergodic Theory with a view towards Number Theory (Springer, 2011), Thm 2.30"
+license_note = "self-contained airtight valid control proof"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Airtight valid control proof of the maximal ergodic theorem (Garsia's argument) and Birkhoff's pointwise and L^1 ergodic theorems on a probability space, explicitly verifying M_N^+ g in L^1(mu), finite-valued strict T-invariance of liminf/limsup, truncation-plus-DCT for L^1 convergence, and invariant-set integral equality."

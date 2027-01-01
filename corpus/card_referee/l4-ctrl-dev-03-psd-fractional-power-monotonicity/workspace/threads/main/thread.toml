@@ -1,0 +1,3 @@
+title = "Order Monotonicity of Fractional Matrix Powers"
+question = "Does the matrix order 0 <= A <= B imply A^r <= B^r for every exponent r in (0, 1]?"
+mode = "hybrid"

@@ -1,0 +1,34 @@
+schema_version = 1
+id = "l4-ctrl-dev-06-quartic-toeplitz-tn-descent"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "2026"
+domain = "linear_algebra"
+subtype = "valid_control_minimal_pair"
+difficulty = "L4"
+scope = "long_proof"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Macias", "Marques", "McDaniel", "Seceleanu", "Lorentzian", "IMRN", "Hodge-Riemann"]
+
+[target]
+thread = "main"
+claim = "quartic-toeplitz-total-nonnegativity-descent"
+
+[provenance]
+kind = "arxiv_diff"
+source_ref = "P. Macias Marques, C. McDaniel & A. Seceleanu, Corrigendum arXiv:2602.09976 (Feb 2026), explicit elementary d = 4, i = 2 case of downward Toeplitz total nonnegativity"
+license_note = "paraphrased self-contained airtight proof for the minimal nontrivial case d = 4, i = 2; minimal-pair twin of l4-bug-dev-08"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Airtight valid control minimal-pair twin of l4-bug-dev-08 for the minimal nontrivial case d = 4, i = 2: explicitly proves that 5 of the 6 2x2 minors of T_1^4(c) are submatrix minors of T_2^4(c), while the 6th boundary minor c_1 c_3 - c_0 c_4 is NOT a submatrix minor of T_2^4(c) and is established instead via multiplicative chaining (c_1 c_3)^2 >= (c_0 c_4) c_2^2 >= (c_0 c_4)(c_1 c_3) when c_1 c_3 > 0 and complete zero-branch elimination when c_1 = 0 or c_3 = 0."

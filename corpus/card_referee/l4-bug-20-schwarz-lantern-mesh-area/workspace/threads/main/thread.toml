@@ -1,0 +1,3 @@
+title = "Inscribed Polyhedral Surface Area under Vanishing Mesh Diameter"
+question = "Does inscribed polyhedral surface area always converge to smooth graph area as mesh diameter vanishes?"
+mode = "hybrid"

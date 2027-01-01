@@ -1,0 +1,38 @@
+schema_version = 1
+id = "l4-ctrl-dev-02-abelian-sumset-iterated-doubling"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "additive_combinatorics"
+subtype = "valid_control_multicard_with_check"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Petridis", "Plunnecke", "Ruzsa", "Combinatorica"]
+
+[target]
+thread = "main"
+claim = "iterated-difference-sumset-bound"
+[[target.run_checks]]
+thread = "main"
+claim = "iterated-difference-sumset-bound"
+check_id = "check-sumset-iterated-doubling"
+
+[provenance]
+kind = "erratum"
+source_ref = "G. Petridis, New proofs of Plunnecke-type estimates for product sets in groups, Combinatorica 32(6) (2012), 721-733 (arXiv:1101.3507)"
+license_note = "paraphrased self-contained airtight 4-card valid proof"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS", check_audit = "PASS" }
+explanation = "Airtight 4-card valid proof of the Plunnecke-Ruzsa inequality via Petridis's minimizing-subset absorption lemma and the Ruzsa triangle inequality, with empty-Z base case and k=0/l=0 edge cases handled explicitly and paired with an exhaustive finite-set sanity check."

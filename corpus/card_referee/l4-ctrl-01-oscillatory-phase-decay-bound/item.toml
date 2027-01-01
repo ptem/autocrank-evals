@@ -1,0 +1,38 @@
+schema_version = 1
+id = "l4-ctrl-01-oscillatory-phase-decay-bound"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "harmonic_analysis"
+subtype = "valid_control"
+difficulty = "L4"
+scope = "long_proof"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Stein", "Corput", "van der Corput", "Harmonic Analysis"]
+
+[target]
+thread = "main"
+claim = "oscillatory-phase-decay-bound"
+[[target.run_checks]]
+thread = "main"
+claim = "oscillatory-phase-decay-bound"
+check_id = "check-oscillatory-phase-decay"
+
+[provenance]
+kind = "erratum"
+source_ref = "E. M. Stein, Harmonic Analysis: Real-Variable Methods, Orthogonality, and Oscillatory Integrals (Princeton Univ. Press, 1993), Ch. VIII Prop. 2 (van der Corput lemma with sharp base c_1 = 2 and c_k = 2^{k+1} - 2)"
+license_note = "self-contained airtight valid control proof"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Airtight valid control proof of the sharp oscillatory phase decay estimate with c_k = 2^{k+1} - 2, carefully handling same-sign total variation at k = 1 (c_1 = 2), smoothness C^{max(k,2)}, empty left/right excised subintervals, and both zero and nonzero minimizers of |phi^{(k-1)}|."

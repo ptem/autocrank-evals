@@ -1,0 +1,3 @@
+title = "Pointwise and L^1 Convergence of Ergodic Time Averages"
+question = "Do time averages of an integrable observable under a measure-preserving map converge both pointwise almost everywhere and in L^1?"
+mode = "hybrid"

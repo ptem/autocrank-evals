@@ -1,0 +1,3 @@
+title = "Constructive Edge Coloring of Simple Graphs"
+question = "Can every finite simple graph of maximum degree Delta be properly edge-colored with Delta + 1 colors via fan rotation?"
+mode = "hybrid"

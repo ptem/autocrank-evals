@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-05-char-p-integrable-log-derivations"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "subtle_missing_hypothesis"
+difficulty = "L4"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Narvaez", "Macarro", "Tirado", "Hasse", "Schmidt", "Tjurina"]
+
+[target]
+thread = "main"
+claim = "differential-ideal-integrable-derivations"
+
+[provenance]
+kind = "erratum"
+source_ref = "L. Narvaez Macarro, On the modules of m-integrable derivations in non-zero characteristic, Adv. Math. 229 (2012), 2712-2740, Prop. 2.2.1 & Lem. 2.2.2; Corrigendum, Adv. Math. 450 (2024), 109758 (doi:10.1016/j.aim.2024.109758)"
+license_note = "paraphrased self-contained multi-card reconstruction of the non-principal ideal failure in characteristic p > 0"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:19-21"], ["P:21"], ["P:19-22"], ["S:1-2"], ["S:2"]]
+explanation = "False statement and broken cancellation for non-principal ideals (minimal-pair twin of l4-ctrl-11): in steps 19-21, substituting g_i = -h sum_{q=1}^s c_{q,i} W_{r,q} into sum_i (d f_l / d x_i) g_i produces -h sum_q sum_i c_{q,i} (d f_l / d x_i) W_{r,q}, which does NOT cancel sum_q sum_i c_{q,i} (d f_q / d x_i) h W_{r,l} from step 17 when s >= 2 (the generator indices l and q mismatch). Counterexample over k = F_2, R = F_2[x_1, x_2], I = (x_1, x_2^2): J_1(I) = (1) = R so h = 1 lies in J_1(I), delta = d/dx_2 preserves I, yet for any length-2 higher derivation with D_1 = d/dx_2 we have D_2(x_2^2) = 2 x_2 D_2(x_2) + 1^2 = 1 not in I."

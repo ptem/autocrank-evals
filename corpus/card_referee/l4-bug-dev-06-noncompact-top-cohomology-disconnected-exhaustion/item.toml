@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-dev-06-noncompact-top-cohomology-disconnected-exhaustion"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "differential_topology"
+subtype = "subtle_proof_gap"
+difficulty = "L4"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Lee", "Theorem 17.32", "Theorem 17.30", "Smooth Manifolds", "de Rham"]
+
+[target]
+thread = "main"
+claim = "noncompact-orientable-top-form-exactness"
+
+[provenance]
+kind = "erratum"
+source_ref = "J. M. Lee, Introduction to Smooth Manifolds (2nd ed., Springer, 2012), Theorem 17.32 (pp. 455-456) and official UW Errata"
+license_note = "paraphrased self-contained formalization of published textbook proof gap"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["GAP", "FAIL"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:58-59"], ["P:39"]]
+explanation = "True theorem (every smooth top-degree form on a connected, orientable, noncompact smooth n-manifold without boundary is exact), but steps 39 and 58-59 reproduce Lee's 2nd-edition erratum: the exhaustion shells V_i = f^{-1}((i-2, i)) need not be connected even when M is connected, so the connected compactly-supported exactness criterion proved in steps 1-29 cannot be applied to V_i (a zero total integral on a disconnected V_i does not force the integral on each connected component to vanish, nor does every component of V_i necessarily intersect V_{i+1})."

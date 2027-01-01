@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-dev-07-topological-join-associativity"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "topology"
+subtype = "subtle_missing_hypothesis"
+difficulty = "L4"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Hatcher", "Whitehead", "Ronald Brown", "ATcor", "Algebraic Topology"]
+
+[target]
+thread = "main"
+claim = "topological-join-associativity"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. Hatcher, Algebraic Topology (Cambridge Univ. Press, 2002), Ch. 0, p. 9 and official Cornell Errata (ATcor.pdf); J. H. C. Whitehead, Bull. AMS 54 (1948), 1125-1132"
+license_note = "paraphrased self-contained formulation of published quotient-product topology erratum"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:52-55"], ["P:62-63"], ["S:2-3"]]
+explanation = "False for arbitrary topological spaces X, Y, Z without local compactness (or working in compactly generated spaces): for instance, R. Brown (Topology and Groupoids, Sec. 5.7) shows (Q * N) * {*} and Q * (N * {*}) carry strictly different topologies (Q with subspace topology, N discrete, {*} one point). Steps 52-55 (and symmetrically 62-63) falsely assert that because q_{XY} : X x Y x I -> X * Y is a quotient map, the product map q_{XY} x id_{Z x I} is also a quotient map for an arbitrary topological space Z, which fails when Z is not locally compact Hausdorff."

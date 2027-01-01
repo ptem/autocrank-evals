@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-02-schwartz-weighted-comp-bounded"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "2026+"
+domain = "functional_analysis"
+subtype = "hidden_uniformity_swap"
+difficulty = "L4"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Asensio", "Jorda", "Kalmes", "Schwartz", "Faa di Bruno", "2611.17382", "2405.01018"]
+
+[target]
+thread = "main"
+claim = "weighted-composition-rapid-decay-symbol"
+
+[provenance]
+kind = "erratum"
+source_ref = "V. Asensio, E. Jorda & T. Kalmes, Power boundedness and related properties for weighted composition operators on S(R^d), J. Funct. Anal. 288 (2025), 110745 (arXiv:2405.01018), Theorem 2.11; Erratum arXiv:2611.17382 (Nov 2026)"
+license_note = "paraphrased self-contained reconstruction of Theorem 2.11 and its translation-seminorm boundedness gap"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:40"], ["P:40-41"], ["P:39-41"], ["S:1"]]
+explanation = "False necessity direction and broken uniform seminorm bound for translated bump functions: in step 40, the weighted Schwartz seminorm ||f_{x_0}||_{M, gamma} = sup_y (1 + |y|)^M |d^gamma f_{tilde}(y - phi(x_0))| is NOT translation-invariant! When |phi(x_0)| is unbounded, (1 + |y|)^M scales like (1 + |phi(x_0)|)^M on supp(f_{x_0}) subset B(phi(x_0), 2), so step 40 only holds if phi is bounded. Explicit counterexample for d = 1: phi(x) = exp(x^2) has phi'(x) = 2x exp(x^2) not in M(R), yet for every psi, f in R(R), every derivative of f(exp(x^2)) has terms P(x) * (exp(x^2))^k f^{(k)}(exp(x^2)) which grow only polynomially in x because y^k f^{(k)}(y) is globally bounded, hence psi * (f o phi) lies in R(R) for all psi in R(R)."

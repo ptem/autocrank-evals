@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-11-square-free-berge-prism-rung"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "combinatorics"
+subtype = "subtle_missing_hypothesis"
+difficulty = "L4"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Chudnovsky", "Maffray", "Seymour", "Spirkl", "1509.09195", "JCTB"]
+
+[target]
+thread = "main"
+claim = "square-free-long-prism-free-even-pair"
+
+[provenance]
+kind = "erratum"
+source_ref = "M. Chudnovsky, F. Maffray, P. Seymour & S. Spirkl, Even pairs and prism corners in square-free Berge graphs, J. Combin. Theory Ser. B 131 (2018), 12-39, Theorem 1.6; Corrigendum, J. Combin. Theory Ser. B 133 (2018), 259 (doi:10.1016/j.jctb.2018.07.005)"
+license_note = "paraphrased self-contained multi-card reconstruction of the silently omitted no-length-1-rung hypothesis"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:22"], ["P:22-24"], ["S:1"]]
+explanation = "False theorem and unsatisfied upstream hypothesis in step 22: long-prism-corner-decomposition explicitly requires BOTH no long prism AND no prism with a rung of length 1, whereas the main card only assumes G contains no long prism. Explicit counterexample: the 12-vertex truncated tetrahedron G = L(subdiv_1(K_4)) (replace each vertex of K_4 by a triangle, keeping the 6 original K_4 edges as rungs between triangles). G is square-free (girth of K_4 subdivision is 6, no C_4), odd-hole-free (Berge, every hole has length 6), not complete, has no long prism (every one of its 6 induced prisms has rung lengths (1, 3, 3), with a length-1 rung), and has ZERO even pairs (every non-adjacent pair lies in an induced odd path of length 3 or 5). Moreover, step 22 directly violates the explicit second hypothesis of long-prism-corner-decomposition."

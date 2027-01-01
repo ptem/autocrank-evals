@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-08-stochastic-zcbf-almost-sure-safety"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "probability"
+subtype = "deep_subtle_gap"
+difficulty = "L4"
+scope = "long_proof"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Clark", "Automatica", "ZCBF", "Dynkin", "2312.02430"]
+
+[target]
+thread = "main"
+claim = "stochastic-barrier-almost-sure-invariance"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. Clark, Control barrier functions for stochastic systems, Automatica 130 (2021), 109688, Theorem 3; disproved by O. So, A. Clark & C. Fan, Almost-Sure Safety Guarantees of Stochastic Zero-Control Barrier Functions Do Not Hold, arXiv:2312.02430 (Dec 2023)"
+license_note = "paraphrased self-contained reconstruction of the deterministic-comparison fallacy inside the stochastic barrier proof"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:33"], ["P:33-34"], ["S:1"]]
+explanation = "False theorem and invalid passage from conditional expectation to almost-sure pathwise inequality: in step 33, E[Z_{t_{k+1} ^ tau} - Z_{t_k ^ tau} | F_{t_k}] >= 0 (a submartingale / expectation comparison inequality) does NOT imply the almost-sure pathwise inequality h(X_{t_{k+1} ^ tau}) >= e^{-alpha Delta} h(X_{t_k ^ tau}) a.s.! Because the diffusion term has zero mean but nonzero variance, sample paths can fluctuate downward and hit zero even when E[h(X_{t ^ tau})] >= h(x_0) e^{-alpha t} > 0. Counterexample: 1D standard Brownian motion dX_t = dW_t (f = 0, sigma = 1), h(x) = x, S = [0, infinity), x_0 = 1, alpha = 1: Lh(x) = 0 >= -x on S holds everywhere, yet 1D Brownian motion hits 0 in finite time with probability 1 (P(tau < infinity) = 1)."

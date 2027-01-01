@@ -1,0 +1,34 @@
+schema_version = 1
+id = "l4-ctrl-11-char-p-principal-log-derivations"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "valid_control_minimal_pair"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Narvaez", "Macarro", "Tirado", "Hasse", "Schmidt", "Tjurina"]
+
+[target]
+thread = "main"
+claim = "differential-ideal-integrable-derivations"
+
+[provenance]
+kind = "erratum"
+source_ref = "L. Narvaez Macarro, Corrigendum to On the modules of m-integrable derivations in non-zero characteristic, Adv. Math. 450 (2024), 109758 (principal-ideal rescue of Prop. 2.2.1)"
+license_note = "self-contained airtight minimal-pair control twin of l4-bug-05"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Airtight minimal-pair valid control twin of l4-bug-05: restricts I = (f) to a principal ideal so there is a single generator f and exact cancellation in step 21 (-sum c_i h W_r df/dx_i + sum c_i h W_r df/dx_i = 0) yields D_r(f) = (c_0 h W_r) f in (f) while preserving D_r(x_i) in h R at every order r <= m."

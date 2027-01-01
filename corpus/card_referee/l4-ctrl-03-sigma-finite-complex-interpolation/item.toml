@@ -1,0 +1,38 @@
+schema_version = 1
+id = "l4-ctrl-03-sigma-finite-complex-interpolation"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "harmonic_analysis"
+subtype = "valid_control"
+difficulty = "L4"
+scope = "multi_card"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Riesz", "Thorin", "Hadamard", "Folland", "Phragmen", "Lindelof"]
+
+[target]
+thread = "main"
+claim = "sigma-finite-complex-interpolation"
+[[target.run_checks]]
+thread = "main"
+claim = "sigma-finite-complex-interpolation"
+check_id = "check-complex-interpolation-norms"
+
+[provenance]
+kind = "erratum"
+source_ref = "G. B. Folland, Real Analysis: Modern Techniques and Their Applications (2nd ed., Wiley, 1999), Ch. 6 Thm 6.26 (Three-Lines Lemma) & Thm 6.27 (Riesz-Thorin Interpolation Theorem)"
+license_note = "self-contained airtight valid control proof across 4 cards"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Airtight valid multi-card control proof of complex interpolation on sigma-finite measure spaces, explicitly treating all infinite-exponent boundary cases (p_0 = p_1 = infinity, q_0 = q_1 = 1, q_theta = infinity), avoiding 0^z singularities by restricting sums to nonzero simple-function coefficients, and proving both the Three-Lines Lemma and sigma-finite simple-function duality from scratch."

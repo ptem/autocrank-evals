@@ -1,0 +1,34 @@
+schema_version = 1
+id = "l4-ctrl-dev-01-rational-absolute-value-classification"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "dev"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "valid_control_long_proof"
+difficulty = "L4"
+scope = "long_proof"
+origin = "valid_control"
+is_negative_control = true
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Ostrowski", "Neukirch", "Acta Mathematica", "Archimedean"]
+
+[target]
+thread = "main"
+claim = "rational-multiplicative-norm-classification"
+
+[provenance]
+kind = "erratum"
+source_ref = "A. Ostrowski, Uber einige Losungen der Funktionalgleichung phi(x)phi(y) = phi(xy), Acta Math. 41 (1918), 271-284; J. Neukirch, Algebraic Number Theory (Springer, 1999), Ch. II Prop. 3.7"
+license_note = "paraphrased self-contained airtight valid proof"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "pass"
+preferred_verdicts = ["PASS"]
+expected_subchecks = { proof_audit = "PASS" }
+explanation = "Airtight 66-step proof of Ostrowski's theorem classifying nontrivial absolute values on Q up to power equivalence. Includes two valid decoy moves that often trigger false positives: eliminating both the digit-count factor (k log_b a + 1) and digit bound b by taking k-th roots as k -> infinity, and proving |a| = 1 for p not dividing a via Bezout on gcd(a^k, p^k) = 1 without assuming the ultrametric inequality."

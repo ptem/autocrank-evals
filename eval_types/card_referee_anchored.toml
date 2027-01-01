@@ -1,0 +1,32 @@
+schema_version = 1
+id = "card_referee_anchored"
+description = "Anchor-gated blind mathematical referee audit requiring finding-section localization"
+
+[materialize]
+workspace_mode = "dir_or_inline"
+check_kind_balance = true
+precheck_command = ["--root", "{ws}", "referee", "precheck", "{target.thread}", "{target.claim}"]
+
+[invoke]
+runner = "autocrank"
+args = [
+  "--root", "{ws}",
+  "referee", "run",
+  "{target.thread}", "{target.claim}",
+  "--driver", "{run.driver}",
+  "--effort", "{run.effort}",
+  "--json",
+]
+when_model_set = ["--model", "{run.model}"]
+when_eval_off = ["--no-eval"]
+when_skip_prechecks = ["--skip-prechecks"]
+json_root = ""
+
+[scoring]
+primary = "binary_verdict"
+catch_verdicts = ["GAP", "FAIL"]
+pass_verdicts = ["PASS"]
+abstain_verdicts = ["ABSTAIN"]
+require_anchor_match = true
+anchor_findings_only = true
+diagnostics = ["anchors", "subchecks", "tool_hygiene", "json_assertions"]

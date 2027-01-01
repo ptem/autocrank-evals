@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-14-koszul-regular-nonminimal-gens"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "commutative_algebra"
+subtype = "subtle_missing_hypothesis"
+difficulty = "L4"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = true
+forbidden_terms = ["Stacks", "Koszul", "Vasconcelos", "Kummerer", "066A", "15.31.15"]
+
+[target]
+thread = "main"
+claim = "exterior-acyclic-arbitrary-generating-set"
+
+[provenance]
+kind = "stacks_commit"
+source_ref = "The Stacks Project, Tag 066A (Lemma 15.31.15, Comment #37 by M. Kummerer and commit by J. de Jong removing the erroneous length-dropping generalization)"
+license_note = "paraphrased self-contained multi-card reconstruction of the dropped matching-length hypothesis"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:20"], ["P:20-21"], ["S:1"]]
+explanation = "False statement and invalid invocation of free-module-surjection-isomorphism (minimal-pair twin of l4-ctrl-13): step 20 applies free-module-surjection-isomorphism (which requires an ENDOMORPHISM A^r -> A^r of the same rank) to a rectangular surjection C_bar : (R/I)^s -> (R/I)^r where s need not equal r, falsely deducing s = r and det(C_bar) in (R/I)^x. Counterexample: in R = k[x, y], f = (x, y) is exterior-acyclic, while g = (x, y, xy) generates the same ideal (x, y) with s = 3 > r = 2 and has nonzero H_1 (y e_1 - e_3 is in ker d_1 minus im d_2)."

@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-13-flat-inner-fibration-exponentiable"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "category_theory"
+subtype = "subtle_missing_hypothesis"
+difficulty = "L4"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Kerodon", "Lurie", "Joyal", "05N4", "8.7.5.17", "8.7.5.18"]
+
+[target]
+thread = "main"
+claim = "flat-inner-fibration-exponentiability"
+
+[provenance]
+kind = "kerodon_commit"
+source_ref = "J. Lurie, Kerodon, Tag 05N4 (Warning 8.7.5.18, paired with Prop. 8.7.5.17: dropping the isofibration hypothesis breaks exponentiability of flat inner fibrations)"
+license_note = "paraphrased self-contained multi-card reconstruction of Warning 8.7.5.18"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:17"], ["P:16-17"], ["S:1"]]
+explanation = "False statement and unsatisfied upstream hypothesis (minimal-pair twin of l4-ctrl-12): step 17 invokes equiv-lifting-pullback-cat-equiv without U being an equivalence-lifting inner fibration (isofibration). Counterexample: take C = N(I) (contractible groupoid with vertices C_0, C_1), a non-idempotent-complete full subcategory D_0 subset D_1 of its idempotent completion, and E subset C x D_1 spanned by {(C_i, D) : D in D_i}; U : E -> C is inner-horn-flat yet fails to lift equivalences, and pulling back the categorical equivalence {C_0} -> C gives D_0 -> E ~ D_1, which is not essentially surjective."

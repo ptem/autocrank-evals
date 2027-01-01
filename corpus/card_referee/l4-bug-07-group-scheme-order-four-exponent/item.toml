@@ -1,0 +1,39 @@
+schema_version = 1
+id = "l4-bug-07-group-scheme-order-four-exponent"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "2026+"
+domain = "algebraic_geometry"
+subtype = "subtle_missing_hypothesis"
+difficulty = "L4"
+scope = "multi_card"
+origin = "computational_counterexample"
+is_negative_control = false
+smoke = false
+requires_eval = true
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Deligne", "Grothendieck", "Mathlib", "Mathew", "Buzzard", "Lezeau", "Oort-Tate", "41748"]
+
+[target]
+thread = "main"
+claim = "finite-flat-hopf-order-annihilation"
+[[target.run_checks]]
+thread = "main"
+claim = "finite-flat-hopf-order-annihilation"
+check_id = "check-hopf-order-annihilation"
+
+[provenance]
+kind = "mathlib_pr"
+source_ref = "leanprover-community/mathlib4 PR #41748 (Counterexamples/GrothendieckPower.lean, 2026, A. Mathew, K. Buzzard, P. Lezeau et al.: non-commutative rank-4 finite flat group scheme of exponent 8 over Z[a,b]/(a^3, b^3, a^2 b + 2))"
+license_note = "paraphrased self-contained multi-card reconstruction with passing field/etale sanity check"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:21"], ["P:20-22"], ["P:21-22"], ["P:12"], ["S:1"]]
+explanation = "False statement for non-cocommutative Hopf algebras over non-reduced rings, and invalid nilpotent-lifting claim in step 21 (plus an unproved non-commutative Frobenius/Verschiebung claim in step 12): triviality of [n] modulo a nilpotent ideal N does NOT lift to R/N^{t+1} (a group element g = 1 mod N can have non-trivial n-th power mod N^2 when char(R/N) | n and the group scheme is non-commutative). Counterexample (mathlib4 #41748): over R = Z[a,b]/(a^3, b^3, a^2 b + 2) (char 4, non-reduced), the rank-4 free Hopf algebra A = R[U, V]/(U^2 - a b U + b^2 V, V^2 - a^2 V) with Delta(U) = U x 1 + (1 + a U)(1 + b V) x U and Delta(V) = V x (1 + a U)(1 + b V) + 1 x V has [4](U) = 2 b U V = -a^2 b^2 U V != 0 and [8] = eta o eps."

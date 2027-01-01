@@ -1,0 +1,3 @@
+title = "Worst-Case Evaluation Complexity of Quadratic Penalty Steepest Descent"
+question = "Does steepest descent on the quadratic penalty function reach an unscaled epsilon-KKT point in O(epsilon^{-2}) evaluations?"
+mode = "hybrid"

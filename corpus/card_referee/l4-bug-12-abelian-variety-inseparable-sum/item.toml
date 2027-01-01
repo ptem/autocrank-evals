@@ -1,0 +1,35 @@
+schema_version = 1
+id = "l4-bug-12-abelian-variety-inseparable-sum"
+suite = "referee-l4"
+surface = "card_referee_anchored"
+split = "holdout"
+vintage = "pre-2026"
+domain = "number_theory"
+subtype = "subtle_proof_gap"
+difficulty = "L4"
+scope = "multi_card"
+origin = "human_erratum"
+is_negative_control = false
+smoke = false
+requires_eval = false
+expected_precheck_clean = true
+has_alpha_rename_variant = false
+forbidden_terms = ["Tafazolian", "Chebyshev", "hyperelliptic", "maximal curve"]
+
+[target]
+thread = "main"
+claim = "inseparable-endomorphism-sum-separability"
+
+[provenance]
+kind = "erratum"
+source_ref = "S. Tafazolian & J. Top, On certain maximal hyperelliptic curves related to Chebyshev polynomials, J. Number Theory 203 (2019), 276-293, Proposition 2.3; Corrigendum, J. Number Theory 269 (2025), 427-428 (doi:10.1016/j.jnt.2024.10.011)"
+license_note = "paraphrased self-contained multi-card reconstruction of the erroneous assumption that a sum of inseparable abelian-variety endomorphisms is separable"
+verified_by = "human"
+verified_at = "2026-12-31"
+
+[ground_truth]
+binary_label = "catch"
+preferred_verdicts = ["FAIL", "GAP"]
+expected_subchecks = { proof_audit = "FAIL" }
+valid_anchor_sets = [["P:14-15"], ["P:15"], ["P:14"], ["P:14-16"], ["S:1"]]
+explanation = "False statement and broken tangent-space proof in steps 14-15: step 14 confuses geometric kernel cardinality |ker(psi)(F_qbar)| with the full group-scheme kernel (and a polynomial relation with constant term coprime to p does NOT prevent a common tangent kernel vector), and step 15 is a direct non-sequitur (having d(alpha)(v) = -d(beta)(v) != 0 proves v in ker(d(alpha + beta)) != 0, so d(alpha + beta) is SINGULAR, the exact opposite of invertible). Verified counterexample satisfying EVERY hypothesis simultaneously: take A = E^3 for a supersingular elliptic curve E over F_{q^2}, alpha = diag([1], [p], [1]), and beta = diag([p - 1], [1], [p]). Both alpha and beta are inseparable isogenies (det(d(alpha)) = det(d(beta)) = 0), they satisfy the Z-polynomial relation (alpha - 1)(beta - 1) = alpha*beta - alpha - beta + 1 = 0 with constant term +1 coprime to p, and their sum psi = alpha + beta = diag([p], [p + 1], [p + 1]) is an isogeny with nontrivial geometric kernel size |ker(psi)(F_qbar)| = (p + 1)^4 > 1 coprime to deg(alpha) = p^2, yet d(psi) = diag(0, 1, 1) has det(d(psi)) = 0 so alpha + beta is inseparable."
