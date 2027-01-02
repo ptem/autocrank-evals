@@ -984,10 +984,14 @@ esac
         );
     }
 
-    // 4. Package both runs into submissions/ and verify official k>=3 qualification.
+    // 4. Package both runs into submissions/<suite>/<slug> and verify official k>=3 qualification.
     let submissions_root = tmp.path().join("submissions");
-    let sub_a = submissions_root.join("2026-12-31-e2e-holdout-mock-a");
-    let sub_b = submissions_root.join("2026-12-31-e2e-holdout-mock-b");
+    let sub_a = submissions_root
+        .join("e2e-holdout")
+        .join("2026-12-31-mock-a");
+    let sub_b = submissions_root
+        .join("e2e-holdout")
+        .join("2026-12-31-mock-b");
 
     let pkg_a = Command::new(evals_bin)
         .args([
@@ -1104,8 +1108,8 @@ esac
     let lb_md = fs::read_to_string(&lb_path).unwrap();
     assert!(lb_md.contains("### `e2e-holdout@1.0` | `eval=off`"));
     // Different serving engines (`llama.cpp` vs `vllm`) must stay distinct leaderboard rows!
-    assert!(lb_md.contains("2026-12-31-e2e-holdout-mock-a"));
-    assert!(lb_md.contains("2026-12-31-e2e-holdout-mock-b"));
+    assert!(lb_md.contains("e2e-holdout/2026-12-31-mock-a"));
+    assert!(lb_md.contains("e2e-holdout/2026-12-31-mock-b"));
     assert!(lb_md.contains("Q4_K_M / 32k"));
     assert!(!lb_md.contains("No official `v0.5.5+` submissions"));
 
@@ -1370,7 +1374,7 @@ esac
     let lb_post_md = fs::read_to_string(&lb_after_edit).unwrap();
     assert!(lb_post_md.contains("ground truth or scorer updated since run"));
     assert!(lb_post_md.contains("No official `v0.5.5+` submissions"));
-    assert!(lb_post_md.contains("2026-12-31-e2e-holdout-mock-a"));
+    assert!(lb_post_md.contains("e2e-holdout/2026-12-31-mock-a"));
 
     //    7b. Retire `e2e-ctrl-01` from the suite entirely and re-lock `manifest.lock.json`:
     //        strict `verify-submission` must fail, while `leaderboard` must still succeed.
@@ -1440,7 +1444,7 @@ esac
     let lb_ret_md = fs::read_to_string(&lb_after_retire).unwrap();
     assert!(lb_ret_md.contains("item retired from current corpus"));
     assert!(lb_ret_md.contains("No official `v0.5.5+` submissions"));
-    assert!(lb_ret_md.contains("2026-12-31-e2e-holdout-mock-a"));
+    assert!(lb_ret_md.contains("e2e-holdout/2026-12-31-mock-a"));
 }
 
 #[test]

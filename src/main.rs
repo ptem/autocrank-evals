@@ -215,7 +215,7 @@ struct MatrixArgs {
 struct PackageArgs {
     /// Run directory (or nested matrix output root) under runs/ to package.
     run_dir: PathBuf,
-    /// Explicit destination submission directory (e.g. submissions/2026-12-31-falsify-l3-qwen3-alice).
+    /// Explicit destination submission directory (e.g. submissions/falsify-l3/2026-12-31-qwen3-alice).
     #[arg(long)]
     out: Option<PathBuf>,
     /// Parent directory for auto-named submissions (defaults to `submissions/` when `--out` is omitted).
@@ -266,7 +266,7 @@ struct PackageArgs {
 
 #[derive(Debug, Args)]
 struct VerifySubmissionArgs {
-    /// Path to a submission directory (e.g. submissions/2026-12-31-...).
+    /// Path to a submission directory (e.g. submissions/falsify-l3/2026-12-31-...).
     submission_dir: PathBuf,
     #[arg(long, default_value = "corpus")]
     corpus: PathBuf,

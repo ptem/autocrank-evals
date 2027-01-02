@@ -1,5 +1,5 @@
 # Require maintainer review on harness code, CI workflows, corpus, and lockfiles.
-# Community `eval/<slug>` PRs only touch a new `submissions/<YYYY-MM-DD>-<slug>/` directory.
+# Community `eval/<slug>` PRs only touch new `submissions/<suite>/<YYYY-MM-DD>-<slug>/` directories.
 /.github/ @ptem
 /src/ @ptem
 /tests/ @ptem

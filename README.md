@@ -84,7 +84,7 @@ cargo run --release -- matrix matrices/local-starter.example.toml \
 ```bash
 cargo run --release -- compare runs/baseline runs/candidate
 # Also works directly on merged community bundles:
-cargo run --release -- compare submissions/<run-a> submissions/<run-b>
+cargo run --release -- compare submissions/<suite>/<run-a> submissions/<suite>/<run-b>
 ```
 
 `compare` reports exact Wilson 95% confidence intervals, item-level paired bootstrap 95% intervals (`B = 10,000`), and exact two-sided McNemar p-values broken down by item role.

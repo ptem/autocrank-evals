@@ -4,7 +4,7 @@ You can contribute in two ways: submitting reproducible evaluation runs for clou
 
 ## Lane 1: Submit evaluation results
 
-Community results are stored in append-only directories under `submissions/<YYYY-MM-DD>-<slug>/`. Each directory holds three sanitized files: `meta.json` (run settings, `autocrank` version, serving metadata, and run-time per-slice SHA-256 hashes), `summary.json` (Wilson 95% intervals, wall-time medians and p95, token totals, tool hygiene, and per-item scores), and `results.jsonl.gz` (deduplicated canonical trial records with raw terminal dumps and host paths stripped).
+Community results are stored in append-only directories grouped by suite under `submissions/<suite>/<YYYY-MM-DD>-<slug>/` (or `submissions/multi/...` for unsplit multi-suite exploratory runs). Each directory holds three sanitized files: `meta.json` (run settings, `autocrank` version, serving metadata, and run-time per-slice SHA-256 hashes), `summary.json` (Wilson 95% intervals, wall-time medians and p95, token totals, tool hygiene, and per-item scores), and `results.jsonl.gz` (deduplicated canonical trial records with raw terminal dumps and host paths stripped).
 
 ### Official vs. exploratory tiers
 
@@ -64,27 +64,27 @@ cargo run --release -- package runs/my-local-matrix \
   --contributor your-github-handle
 ```
 
-If you ran `run` directly instead of `matrix` (where serving fields come from `matrix.toml`), attach serving metadata with `--engine`, `--quantization`, `--context-length`, `--hardware`, and `--notes`. You can also pass `--out submissions/2026-12-31-<custom-slug>` to choose the folder name directly, `--split-by-suite` to split a multi-suite run into one bundle per suite, or repeatable `--extra key=value` flags to record extra metadata under `meta.json` (`submission.extra`).
+If you ran `run` directly instead of `matrix` (where serving fields come from `matrix.toml`), attach serving metadata with `--engine`, `--quantization`, `--context-length`, `--hardware`, and `--notes`. You can also pass `--out submissions/<suite>/2026-12-31-<custom-slug>` to choose the folder name directly, `--split-by-suite` to split a multi-suite run into one bundle per suite, or repeatable `--extra key=value` flags to record extra metadata under `meta.json` (`submission.extra`).
 
 `package` deduplicates `--resume` logs, strips `stderr_tail`/`stdout_tail`/`error`, scrubs host paths, writes `results.jsonl.gz`, and runs `verify-submission` automatically. You can re-run the deterministic verifier on its own, or add `--verify-oracles` inside `nix develop` (or any Linux/macOS environment with math Python packages) to re-execute repo-tracked `oracle.py` witness checks inside the OS sandbox:
 
 ```bash
 # Deterministic CI verification:
-cargo run --release -- verify-submission submissions/2026-12-31-<slug>
+cargo run --release -- verify-submission submissions/<suite>/2026-12-31-<slug>
 # Plus local sandboxed oracle.py re-verification:
-cargo run --release -- verify-submission submissions/2026-12-31-<slug> --verify-oracles
+cargo run --release -- verify-submission submissions/<suite>/2026-12-31-<slug> --verify-oracles
 ```
 
 ### Step 3: Open a pull request on `eval/<slug>`
 
 1. Create a branch named `eval/<slug>` (for example `eval/2026-12-31-qwen3-alice`).
-2. Commit only your new `submissions/<YYYY-MM-DD>-<slug>/` directory (or directories, up to 25 per PR when submitting cells from a matrix), each containing `meta.json`, `summary.json`, and `results.jsonl.gz`.
+2. Commit only your new `submissions/<suite>/<YYYY-MM-DD>-<slug>/` directory (or directories, up to 25 per PR when submitting cells from a matrix), each containing `meta.json`, `summary.json`, and `results.jsonl.gz`.
 3. Do not edit `reports/leaderboard.md` by hand. A post-merge GitHub Actions workflow regenerates it automatically after merge so concurrent PRs do not conflict.
 4. Open a PR against `main` using the eval submission template.
 
 ### How CI verifies submissions
 
-On every submission PR, `.github/workflows/verify-submission.yml` checks that the diff strictly adds (`A`) the three allowed files under one or more brand-new `submissions/<YYYY-MM-DD>-<slug>/` directories with zero changes elsewhere. It builds `autocrank-evals` from the trusted `main` base commit (`base.sha`) so PR code never runs during verification, then runs `verify-submission` on every added directory. That checks gzip size caps (5 MiB compressed, 50 MiB uncompressed), JSON-decoded PII and secret hygiene across both values and keys, display-field Markdown safety, RFC 3339 `submitted_at` bounds, live item-metadata alignment on every trial, `witness_verification` receipts on oracle-backed catches, deterministic `score_trial` and `summarize_results` replay against `summary.json`, `autocrank_version >= 0.5.5`, and `corpus_slice_sha256` against `manifest.lock.json`, before posting the verified scorecards to the workflow Job Summary.
+On every submission PR, `.github/workflows/verify-submission.yml` checks that the diff strictly adds (`A`) the three allowed files under one or more brand-new `submissions/<suite>/<YYYY-MM-DD>-<slug>/` directories with zero changes elsewhere. It builds `autocrank-evals` from the trusted `main` base commit (`base.sha`) so PR code never runs during verification, then runs `verify-submission` on every added directory. That checks gzip size caps (5 MiB compressed, 50 MiB uncompressed), JSON-decoded PII and secret hygiene across both values and keys, display-field Markdown safety, RFC 3339 `submitted_at` bounds, live item-metadata alignment on every trial, `witness_verification` receipts on oracle-backed catches, deterministic `score_trial` and `summarize_results` replay against `summary.json`, `autocrank_version >= 0.5.5`, and `corpus_slice_sha256` against `manifest.lock.json`, before posting the verified scorecards to the workflow Job Summary.
 
 Community submissions are self-attested: CI certifies locked holdout completeness, scoring consistency, recorded witness receipts, and bundle hygiene, not remote model execution. Maintainers hosting `.github/workflows/leaderboard.yml` on GitHub need **Settings > Actions > General > Allow GitHub Actions to create and approve pull requests** enabled (and optionally a `LEADERBOARD_BOT_TOKEN` secret if branch protection requires status checks on automated leaderboard PRs).
 

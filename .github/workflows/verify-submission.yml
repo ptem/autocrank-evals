@@ -57,7 +57,7 @@ jobs:
 
           declare -A seen_dirs=()
           declare -A seen_files=()
-          slug_re='^submissions/([0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9][a-z0-9_-]{2,80})/(meta\.json|summary\.json|results\.jsonl\.gz)$'
+          slug_re='^submissions/([a-z0-9][a-z0-9_-]{1,63})/([0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9][a-z0-9_-]{2,80})/(meta\.json|summary\.json|results\.jsonl\.gz)$'
 
           for ((i = 0; i < ${#entries[@]}; i += 2)); do
             status="${entries[i]}"
@@ -67,39 +67,39 @@ jobs:
               exit 1
             fi
             if [[ ! "$path" =~ $slug_re ]]; then
-              echo "::error::Disallowed file '$path' in submission PR. Submission PRs may only add submissions/<YYYY-MM-DD>-<slug>/{meta.json,summary.json,results.jsonl.gz} and must not modify reports/leaderboard.md or harness code."
+              echo "::error::Disallowed file '$path' in submission PR. Submission PRs may only add submissions/<suite>/<YYYY-MM-DD>-<slug>/{meta.json,summary.json,results.jsonl.gz} and must not modify reports/leaderboard.md or harness code."
               exit 1
             fi
-            dir_slug="${BASH_REMATCH[1]}"
-            file_name="${BASH_REMATCH[2]}"
-            seen_dirs["$dir_slug"]=1
-            seen_files["${dir_slug}/${file_name}"]=1
+            dir_rel="${BASH_REMATCH[1]}/${BASH_REMATCH[2]}"
+            file_name="${BASH_REMATCH[3]}"
+            seen_dirs["$dir_rel"]=1
+            seen_files["${dir_rel}/${file_name}"]=1
           done
 
-          mapfile -t sorted_slugs < <(printf '%s\n' "${!seen_dirs[@]}" | sort)
-          if [ "${#sorted_slugs[@]}" -eq 0 ]; then
+          mapfile -t sorted_dirs < <(printf '%s\n' "${!seen_dirs[@]}" | sort)
+          if [ "${#sorted_dirs[@]}" -eq 0 ]; then
             echo "::error::No submission directory detected."
             exit 1
           fi
-          if [ "${#sorted_slugs[@]}" -gt 25 ]; then
-            echo "::error::Submission PR adds ${#sorted_slugs[@]} directories (maximum 25 per PR)."
+          if [ "${#sorted_dirs[@]}" -gt 25 ]; then
+            echo "::error::Submission PR adds ${#sorted_dirs[@]} directories (maximum 25 per PR)."
             exit 1
           fi
 
           submission_dirs=()
-          for slug in "${sorted_slugs[@]}"; do
+          for dir_rel in "${sorted_dirs[@]}"; do
             for req in meta.json summary.json results.jsonl.gz; do
-              if [ -z "${seen_files["${slug}/${req}"]:-}" ]; then
-                echo "::error::Submission 'submissions/$slug' is missing required file '$req'."
+              if [ -z "${seen_files["${dir_rel}/${req}"]:-}" ]; then
+                echo "::error::Submission 'submissions/$dir_rel' is missing required file '$req'."
                 exit 1
               fi
             done
 
-            if git ls-tree -d --name-only "$BASE_SHA" "submissions/$slug" | grep -q .; then
-              echo "::error::Submission directory 'submissions/$slug' already exists on base branch; submissions are append-only."
+            if git ls-tree -d --name-only "$BASE_SHA" "submissions/$dir_rel" | grep -q .; then
+              echo "::error::Submission directory 'submissions/$dir_rel' already exists on base branch; submissions are append-only."
               exit 1
             fi
-            submission_dirs+=("submissions/$slug")
+            submission_dirs+=("submissions/$dir_rel")
           done
 
           echo "submission_dirs=${submission_dirs[*]}" >> "$GITHUB_OUTPUT"
@@ -161,7 +161,9 @@ jobs:
 
             printf '%s\n' "$scorecard"
             printf '%s\n' "$scorecard" >> "$GITHUB_STEP_SUMMARY"
-            cp -R "$sub_dir" "$preview_dir/"
+            rel_sub="${sub_dir#submissions/}"
+            mkdir -p "$preview_dir/$(dirname "$rel_sub")"
+            cp -R "$sub_dir" "$preview_dir/$rel_sub"
           done
 
           # Dry-verify combined leaderboard generation across all base submissions + all PR submissions.
