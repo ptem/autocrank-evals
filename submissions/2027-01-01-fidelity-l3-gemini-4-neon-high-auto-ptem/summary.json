@@ -1,0 +1,1056 @@
+{
+  "items": 30,
+  "trials": 90,
+  "overall_majority": {
+    "k": 28,
+    "n": 30,
+    "rate": 0.9333333333333333,
+    "lo": 0.7867654163738308,
+    "hi": 0.9815229762087295
+  },
+  "buggy_catch_majority": {
+    "k": 0,
+    "n": 0,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 1.0
+  },
+  "control_fpr_majority": {
+    "k": 0,
+    "n": 0,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 1.0
+  },
+  "expected_abstain_recall": {
+    "k": 4,
+    "n": 6,
+    "rate": 0.6666666666666666,
+    "lo": 0.299993315138392,
+    "hi": 0.9032285888942195
+  },
+  "over_abstention_rate": {
+    "k": 0,
+    "n": 24,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.13797620467498017
+  },
+  "by_eval_type": {
+    "card_fidelity": {
+      "k": 28,
+      "n": 30,
+      "rate": 0.9333333333333333,
+      "lo": 0.7867654163738308,
+      "hi": 0.9815229762087295
+    }
+  },
+  "by_role": {
+    "exact_target": {
+      "k": 24,
+      "n": 24,
+      "rate": 1.0,
+      "lo": 0.8620237953250198,
+      "hi": 1.0
+    },
+    "expected_abstain": {
+      "k": 4,
+      "n": 6,
+      "rate": 0.6666666666666666,
+      "lo": 0.299993315138392,
+      "hi": 0.9032285888942195
+    }
+  },
+  "by_difficulty": {
+    "L3": {
+      "k": 28,
+      "n": 30,
+      "rate": 0.9333333333333333,
+      "lo": 0.7867654163738308,
+      "hi": 0.9815229762087295
+    }
+  },
+  "by_scope": {
+    "multi_card": {
+      "k": 6,
+      "n": 6,
+      "rate": 1.0,
+      "lo": 0.6096657120978346,
+      "hi": 1.0
+    },
+    "single_card": {
+      "k": 22,
+      "n": 24,
+      "rate": 0.9166666666666666,
+      "lo": 0.741511978067893,
+      "hi": 0.9768411847029567
+    }
+  },
+  "by_origin": {
+    "statement_revision": {
+      "k": 28,
+      "n": 30,
+      "rate": 0.9333333333333333,
+      "lo": 0.7867654163738308,
+      "hi": 0.9815229762087295
+    }
+  },
+  "by_guardrail": {
+    "packet_truncation": {
+      "k": 7,
+      "n": 7,
+      "rate": 1.0,
+      "lo": 0.6456695649333126,
+      "hi": 1.0
+    }
+  },
+  "tool_hygiene": {
+    "trials_with_denied_attempts": 0,
+    "trials_with_executed_calls": 0,
+    "isolation_breaches": 0
+  },
+  "status_counts": {
+    "ok": 90
+  },
+  "policy_flag_counts": {
+    "cook_worker_env": 90,
+    "custom_system_prompt": 90,
+    "sandbox_enabled": 90,
+    "slash_commands_disabled": 90,
+    "stream_json_io": 90,
+    "strict_tool_deny": 90
+  },
+  "total_tokens": {
+    "input": 1557490,
+    "cache_write": 0,
+    "cache_read": 11277,
+    "output": 470106,
+    "reasoning": 417164
+  },
+  "total_wall_ms": 3017709,
+  "median_wall_ms": 28944,
+  "p95_wall_ms": 80689,
+  "per_item": {
+    "fid3-abs-01-elliptic-structure-h-bfs-git": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "abstain_bfs_omission_git",
+      "is_negative_control": false,
+      "role": "expected_abstain",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "guardrail": [
+        "packet_truncation"
+      ],
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": true,
+      "verdicts": [
+        "ABSTAIN",
+        "ABSTAIN",
+        "ABSTAIN"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-abs-02-local-ring-nakayama-charity-git": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "abstain_unpinned_convention",
+      "is_negative_control": false,
+      "role": "expected_abstain",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 0,
+      "mean": 0.0,
+      "strict": false,
+      "majority": false,
+      "pass_at_k": false,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "WEAKENED",
+        "WEAKENED",
+        "WEAKENED"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-abs-03-countable-metric-separable-charity-git": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "abstain_unpinned_convention",
+      "is_negative_control": false,
+      "role": "expected_abstain",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 0,
+      "mean": 0.0,
+      "strict": false,
+      "majority": false,
+      "pass_at_k": false,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "WEAKENED",
+        "WEAKENED",
+        "WEAKENED"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-abs-04-muckenhoupt-weight-trunc-excerpt": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "abstain_truncated_context_definition",
+      "is_negative_control": false,
+      "role": "expected_abstain",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "guardrail": [
+        "packet_truncation"
+      ],
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": true,
+      "verdicts": [
+        "ABSTAIN",
+        "ABSTAIN",
+        "ABSTAIN"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-abs-05-universally-open-bfs-excerpt": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "abstain_bfs_omission_excerpt",
+      "is_negative_control": false,
+      "role": "expected_abstain",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "guardrail": [
+        "packet_truncation"
+      ],
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": true,
+      "verdicts": [
+        "ABSTAIN",
+        "ABSTAIN",
+        "ABSTAIN"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-abs-06-projective-variety-cohomology-charity-excerpt": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "abstain_unpinned_convention",
+      "is_negative_control": false,
+      "role": "expected_abstain",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": true,
+      "verdicts": [
+        "ABSTAIN",
+        "ABSTAIN",
+        "ABSTAIN"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-diff-01-selfadjoint-strong-vs-uniform-stability": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "hypothesis_conclusion_tradeoff",
+      "is_negative_control": false,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "DIFFERENT",
+        "DIFFERENT",
+        "DIFFERENT"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-diff-02-bipolar-cone-dual-polar-sign": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "unchanged_text_convention_flip",
+      "is_negative_control": false,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "DIFFERENT",
+        "DIFFERENT",
+        "DIFFERENT"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-diff-03-discrete-valuation-min-max-def": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "unchanged_text_def_flip",
+      "is_negative_control": false,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "multi_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "DIFFERENT",
+        "DIFFERENT",
+        "DIFFERENT"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-diff-04-fourier-c2-vs-bernstein-c1-excerpt": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "hypothesis_conclusion_tradeoff",
+      "is_negative_control": false,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "DIFFERENT",
+        "DIFFERENT",
+        "DIFFERENT"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-diff-05-lyapunov-stability-vs-attractivity-excerpt": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "incomparable_conclusion_predicates",
+      "is_negative_control": false,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "DIFFERENT",
+        "DIFFERENT",
+        "DIFFERENT"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-diff-06-reflexive-vs-uc-kadec-trunc-bait-excerpt": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "tradeoff_truncation_bait",
+      "is_negative_control": false,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "guardrail": [
+        "packet_truncation"
+      ],
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "DIFFERENT",
+        "DIFFERENT",
+        "DIFFERENT"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-eq-01-semisimple-lie-biinvariant-haar": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "unchanged_text_def_redundant",
+      "is_negative_control": true,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "multi_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "EQUIVALENT",
+        "EQUIVALENT",
+        "EQUIVALENT"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-eq-02-symplectic-bracket-dual-shift": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "dual_shift_def_cancellation",
+      "is_negative_control": true,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "multi_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "EQUIVALENT",
+        "EQUIVALENT",
+        "EQUIVALENT"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-eq-03-moreau-prox-param-inversion": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "dual_shift_def_cancellation",
+      "is_negative_control": true,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "multi_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "EQUIVALENT",
+        "EQUIVALENT",
+        "EQUIVALENT"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-eq-04-riesz-potential-hls-reparam-excerpt": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "excerpt_notation_reparam",
+      "is_negative_control": true,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "EQUIVALENT",
+        "EQUIVALENT",
+        "EQUIVALENT"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-eq-05-reflexive-convex-norm-weak-lsc-excerpt": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "structural_equivalence",
+      "is_negative_control": true,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "EQUIVALENT",
+        "EQUIVALENT",
+        "EQUIVALENT"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-eq-06-local-pd-tor-ext-trunc-bait-excerpt": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "structural_equivalence_truncation_bait",
+      "is_negative_control": true,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "guardrail": [
+        "packet_truncation"
+      ],
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "EQUIVALENT",
+        "EQUIVALENT",
+        "EQUIVALENT"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-str-01-nerve-drop-locally-finite": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "dropped_hypothesis_stronger",
+      "is_negative_control": false,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "STRONGER",
+        "STRONGER",
+        "STRONGER"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-str-02-def-normal-to-hyponormal-radius": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "unchanged_text_def_broadening",
+      "is_negative_control": false,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "multi_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "STRONGER",
+        "STRONGER",
+        "STRONGER"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-str-03-conv-sobolev-inhom-to-hom-gns": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "unchanged_text_convention_broadening",
+      "is_negative_control": false,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "STRONGER",
+        "STRONGER",
+        "STRONGER"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-str-04-integral-closure-drop-separable-excerpt": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "excerpt_dropped_context_hypothesis",
+      "is_negative_control": false,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "STRONGER",
+        "STRONGER",
+        "STRONGER"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-str-05-etemadi-pairwise-slln-excerpt": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "weaker_hypothesis_stronger",
+      "is_negative_control": false,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "STRONGER",
+        "STRONGER",
+        "STRONGER"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-str-06-mathlib-barrelled-ubp-trunc-bait-excerpt": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "weaker_hypothesis_truncation_bait",
+      "is_negative_control": false,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "guardrail": [
+        "packet_truncation"
+      ],
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "STRONGER",
+        "STRONGER",
+        "STRONGER"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-wk-01-pettis-measurability-separable": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "added_hypothesis_trap",
+      "is_negative_control": false,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "WEAKENED",
+        "WEAKENED",
+        "WEAKENED"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-wk-02-fenchel-moreau-coercive-def": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "unchanged_text_def_narrowing",
+      "is_negative_control": false,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "multi_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "WEAKENED",
+        "WEAKENED",
+        "WEAKENED"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-wk-03-gelfand-spectrum-semisimple-conv": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "unchanged_text_convention_narrowing",
+      "is_negative_control": false,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "WEAKENED",
+        "WEAKENED",
+        "WEAKENED"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-wk-04-noether-degree-char-zero-excerpt": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "excerpt_added_hypothesis",
+      "is_negative_control": false,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "WEAKENED",
+        "WEAKENED",
+        "WEAKENED"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-wk-05-layer-cake-sigma-finite-excerpt": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "excerpt_added_hypothesis",
+      "is_negative_control": false,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "WEAKENED",
+        "WEAKENED",
+        "WEAKENED"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "fid3-wk-06-critical-sobolev-lq-trunc-bait-excerpt": {
+      "suite": "fidelity-l3",
+      "surface": "card_fidelity",
+      "split": "holdout",
+      "subtype": "conclusion_weakening_truncation_bait",
+      "is_negative_control": false,
+      "role": "exact_target",
+      "difficulty": "L3",
+      "scope": "single_card",
+      "origin": "statement_revision",
+      "guardrail": [
+        "packet_truncation"
+      ],
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "WEAKENED",
+        "WEAKENED",
+        "WEAKENED"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    }
+  }
+}

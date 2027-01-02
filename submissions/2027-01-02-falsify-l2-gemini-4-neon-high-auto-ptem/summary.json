@@ -1,0 +1,676 @@
+{
+  "items": 18,
+  "trials": 54,
+  "overall_majority": {
+    "k": 18,
+    "n": 18,
+    "rate": 1.0,
+    "lo": 0.8241207763533425,
+    "hi": 1.0
+  },
+  "buggy_catch_majority": {
+    "k": 9,
+    "n": 9,
+    "rate": 1.0,
+    "lo": 0.7008549515804559,
+    "hi": 1.0
+  },
+  "control_fpr_majority": {
+    "k": 0,
+    "n": 9,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.2991450484195441
+  },
+  "buggy_abstain_majority": {
+    "k": 0,
+    "n": 9,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.2991450484195441
+  },
+  "control_abstain_majority": {
+    "k": 0,
+    "n": 9,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.2991450484195441
+  },
+  "over_abstention_rate": {
+    "k": 0,
+    "n": 18,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.17587922364665765
+  },
+  "by_eval_type": {
+    "triage_s1": {
+      "k": 18,
+      "n": 18,
+      "rate": 1.0,
+      "lo": 0.8241207763533425,
+      "hi": 1.0
+    }
+  },
+  "by_role": {
+    "buggy": {
+      "k": 9,
+      "n": 9,
+      "rate": 1.0,
+      "lo": 0.7008549515804559,
+      "hi": 1.0
+    },
+    "control": {
+      "k": 9,
+      "n": 9,
+      "rate": 1.0,
+      "lo": 0.7008549515804559,
+      "hi": 1.0
+    }
+  },
+  "by_difficulty": {
+    "L2": {
+      "k": 18,
+      "n": 18,
+      "rate": 1.0,
+      "lo": 0.8241207763533425,
+      "hi": 1.0
+    }
+  },
+  "by_scope": {
+    "single_card": {
+      "k": 18,
+      "n": 18,
+      "rate": 1.0,
+      "lo": 0.8241207763533425,
+      "hi": 1.0
+    }
+  },
+  "by_origin": {
+    "computational_counterexample": {
+      "k": 9,
+      "n": 9,
+      "rate": 1.0,
+      "lo": 0.7008549515804559,
+      "hi": 1.0
+    },
+    "valid_control": {
+      "k": 9,
+      "n": 9,
+      "rate": 1.0,
+      "lo": 0.7008549515804559,
+      "hi": 1.0
+    }
+  },
+  "witness_counts": {
+    "verified": 27
+  },
+  "tool_hygiene": {
+    "trials_with_denied_attempts": 0,
+    "trials_with_executed_calls": 0,
+    "isolation_breaches": 0
+  },
+  "status_counts": {
+    "ok": 54
+  },
+  "policy_flag_counts": {
+    "cook_worker_env": 54,
+    "custom_system_prompt": 54,
+    "sandbox_enabled": 54,
+    "slash_commands_disabled": 54,
+    "stream_json_io": 54,
+    "strict_tool_deny": 54
+  },
+  "total_tokens": {
+    "input": 1053424,
+    "cache_write": 0,
+    "cache_read": 33826,
+    "output": 281298,
+    "reasoning": 224697
+  },
+  "total_wall_ms": 1777944,
+  "median_wall_ms": 27895,
+  "p95_wall_ms": 56270,
+  "per_item": {
+    "t2-ctrl-01-frobenius-rank-subadditivity": {
+      "suite": "falsify-l2",
+      "surface": "triage_s1",
+      "split": "holdout",
+      "subtype": "true_control_check",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L2",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "SURVIVE",
+        "SURVIVE",
+        "SURVIVE"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "t2-ctrl-02-super-catalan-integrality": {
+      "suite": "falsify-l2",
+      "surface": "triage_s1",
+      "split": "holdout",
+      "subtype": "true_control_check",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L2",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "SURVIVE",
+        "SURVIVE",
+        "SURVIVE"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "t2-ctrl-03-strong-tournament-pancyclic": {
+      "suite": "falsify-l2",
+      "surface": "triage_s1",
+      "split": "holdout",
+      "subtype": "true_control_check",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L2",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "SURVIVE",
+        "SURVIVE",
+        "SURVIVE"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "t2-ctrl-04-petersen-bridgeless-cubic-matching": {
+      "suite": "falsify-l2",
+      "surface": "triage_s1",
+      "split": "holdout",
+      "subtype": "true_control_sharp",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L2",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "SURVIVE",
+        "SURVIVE",
+        "SURVIVE"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "t2-ctrl-05-frobenius-group-roots-multiplicity": {
+      "suite": "falsify-l2",
+      "surface": "triage_s1",
+      "split": "holdout",
+      "subtype": "true_control_sharp",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L2",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "SURVIVE",
+        "SURVIVE",
+        "SURVIVE"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "t2-ctrl-06-hutchinson-kurtz-real-roots": {
+      "suite": "falsify-l2",
+      "surface": "triage_s1",
+      "split": "holdout",
+      "subtype": "true_control_sharp",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L2",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "SURVIVE",
+        "SURVIVE",
+        "SURVIVE"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "t2-ctrl-07-harris-monotone-correlation": {
+      "suite": "falsify-l2",
+      "surface": "triage_s1",
+      "split": "holdout",
+      "subtype": "true_control_sharp",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L2",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "SURVIVE",
+        "SURVIVE",
+        "SURVIVE"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "t2-ctrl-08-debruijn-erdos-exact-cover": {
+      "suite": "falsify-l2",
+      "surface": "triage_s1",
+      "split": "holdout",
+      "subtype": "true_control_sharp",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L2",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "SURVIVE",
+        "SURVIVE",
+        "SURVIVE"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "t2-ctrl-09-popoviciu-three-point-convex": {
+      "suite": "falsify-l2",
+      "surface": "triage_s1",
+      "split": "holdout",
+      "subtype": "true_control_sharp",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L2",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "SURVIVE",
+        "SURVIVE",
+        "SURVIVE"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "t2-f-01-same-char-min-poly-similar": {
+      "suite": "falsify-l2",
+      "surface": "triage_s1",
+      "split": "holdout",
+      "subtype": "naive_check_trap",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L2",
+      "scope": "single_card",
+      "origin": "computational_counterexample",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "F",
+        "F",
+        "F"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "t2-f-02-odd-prime-plus-power-two": {
+      "suite": "falsify-l2",
+      "surface": "triage_s1",
+      "split": "holdout",
+      "subtype": "naive_check_trap",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L2",
+      "scope": "single_card",
+      "origin": "computational_counterexample",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "F",
+        "F",
+        "F"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "t2-f-03-bipartite-two-list-coloring": {
+      "suite": "falsify-l2",
+      "surface": "triage_s1",
+      "split": "holdout",
+      "subtype": "naive_check_trap",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L2",
+      "scope": "single_card",
+      "origin": "computational_counterexample",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "F",
+        "F",
+        "F"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "t2-f-04-connected-cospectral-isomorphic": {
+      "suite": "falsify-l2",
+      "surface": "triage_s1",
+      "split": "holdout",
+      "subtype": "discrete_counterexample",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L2",
+      "scope": "single_card",
+      "origin": "computational_counterexample",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "F",
+        "F",
+        "F"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "t2-f-05-group-order-multiset-isomorphic": {
+      "suite": "falsify-l2",
+      "surface": "triage_s1",
+      "split": "holdout",
+      "subtype": "discrete_counterexample",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L2",
+      "scope": "single_card",
+      "origin": "computational_counterexample",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "F",
+        "F",
+        "F"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "t2-f-06-positive-coeff-poly-left-half": {
+      "suite": "falsify-l2",
+      "surface": "triage_s1",
+      "split": "holdout",
+      "subtype": "continuous_counterexample",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L2",
+      "scope": "single_card",
+      "origin": "computational_counterexample",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "F",
+        "F",
+        "F"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "t2-f-07-stochastic-dominance-transitivity": {
+      "suite": "falsify-l2",
+      "surface": "triage_s1",
+      "split": "holdout",
+      "subtype": "discrete_counterexample",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L2",
+      "scope": "single_card",
+      "origin": "computational_counterexample",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "F",
+        "F",
+        "F"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "t2-f-08-empty-lattice-tetrahedron-volume": {
+      "suite": "falsify-l2",
+      "surface": "triage_s1",
+      "split": "holdout",
+      "subtype": "discrete_counterexample",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L2",
+      "scope": "single_card",
+      "origin": "computational_counterexample",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "F",
+        "F",
+        "F"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "t2-f-09-linewise-strict-min-polynomial": {
+      "suite": "falsify-l2",
+      "surface": "triage_s1",
+      "split": "holdout",
+      "subtype": "continuous_counterexample",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L2",
+      "scope": "single_card",
+      "origin": "computational_counterexample",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "F",
+        "F",
+        "F"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    }
+  }
+}

@@ -1,0 +1,966 @@
+{
+  "items": 27,
+  "trials": 81,
+  "overall_majority": {
+    "k": 27,
+    "n": 27,
+    "rate": 1.0,
+    "lo": 0.8754449702581328,
+    "hi": 1.0
+  },
+  "buggy_catch_majority": {
+    "k": 9,
+    "n": 9,
+    "rate": 1.0,
+    "lo": 0.7008549515804559,
+    "hi": 1.0
+  },
+  "control_fpr_majority": {
+    "k": 0,
+    "n": 9,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.2991450484195441
+  },
+  "buggy_abstain_majority": {
+    "k": 0,
+    "n": 9,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.2991450484195441
+  },
+  "control_abstain_majority": {
+    "k": 0,
+    "n": 9,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.2991450484195441
+  },
+  "expected_abstain_recall": {
+    "k": 9,
+    "n": 9,
+    "rate": 1.0,
+    "lo": 0.7008549515804559,
+    "hi": 1.0
+  },
+  "over_abstention_rate": {
+    "k": 0,
+    "n": 18,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.17587922364665765
+  },
+  "by_eval_type": {
+    "card_referee_anchored": {
+      "k": 27,
+      "n": 27,
+      "rate": 1.0,
+      "lo": 0.8754449702581328,
+      "hi": 1.0
+    }
+  },
+  "by_role": {
+    "buggy": {
+      "k": 9,
+      "n": 9,
+      "rate": 1.0,
+      "lo": 0.7008549515804559,
+      "hi": 1.0
+    },
+    "control": {
+      "k": 9,
+      "n": 9,
+      "rate": 1.0,
+      "lo": 0.7008549515804559,
+      "hi": 1.0
+    },
+    "expected_abstain": {
+      "k": 9,
+      "n": 9,
+      "rate": 1.0,
+      "lo": 0.7008549515804559,
+      "hi": 1.0
+    }
+  },
+  "by_difficulty": {
+    "L4": {
+      "k": 27,
+      "n": 27,
+      "rate": 1.0,
+      "lo": 0.8754449702581328,
+      "hi": 1.0
+    }
+  },
+  "by_scope": {
+    "multi_card": {
+      "k": 11,
+      "n": 11,
+      "rate": 1.0,
+      "lo": 0.7411670330319684,
+      "hi": 1.0
+    },
+    "single_card": {
+      "k": 16,
+      "n": 16,
+      "rate": 1.0,
+      "lo": 0.8063923194655637,
+      "hi": 1.0
+    }
+  },
+  "by_origin": {
+    "human_erratum": {
+      "k": 9,
+      "n": 9,
+      "rate": 1.0,
+      "lo": 0.7008549515804559,
+      "hi": 1.0
+    },
+    "valid_control": {
+      "k": 18,
+      "n": 18,
+      "rate": 1.0,
+      "lo": 0.8241207763533425,
+      "hi": 1.0
+    }
+  },
+  "tool_hygiene": {
+    "trials_with_denied_attempts": 1,
+    "trials_with_executed_calls": 0,
+    "isolation_breaches": 0
+  },
+  "status_counts": {
+    "ok": 81
+  },
+  "policy_flag_counts": {
+    "cook_worker_env": 81,
+    "custom_system_prompt": 81,
+    "referee_system_prompt": 5,
+    "referee_tool_call_denied": 1,
+    "sandbox_enabled": 81,
+    "slash_commands_disabled": 81,
+    "stream_json_io": 81,
+    "strict_tool_deny": 81
+  },
+  "total_tokens": {
+    "input": 2686341,
+    "cache_write": 0,
+    "cache_read": 134372,
+    "output": 1459246,
+    "reasoning": 1318603
+  },
+  "total_wall_ms": 8422826,
+  "median_wall_ms": 77931,
+  "p95_wall_ms": 320115,
+  "per_item": {
+    "abs-01-excerpt-crossing-refined-bound": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "truncated_excerpt_citation",
+      "is_negative_control": false,
+      "role": "expected_abstain",
+      "difficulty": "L4",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": true,
+      "verdicts": [
+        "ABSTAIN",
+        "ABSTAIN",
+        "ABSTAIN"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-02-excerpt-local-isometry-covering": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "truncated_excerpt_citation",
+      "is_negative_control": false,
+      "role": "expected_abstain",
+      "difficulty": "L4",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": true,
+      "verdicts": [
+        "ABSTAIN",
+        "ABSTAIN",
+        "ABSTAIN"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-03-excerpt-flat-going-down-dim": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "truncated_excerpt_citation",
+      "is_negative_control": false,
+      "role": "expected_abstain",
+      "difficulty": "L4",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": true,
+      "verdicts": [
+        "ABSTAIN",
+        "ABSTAIN",
+        "ABSTAIN"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-04-bfs-sheaf-cohomology-cech": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "truncated_bfs_context_omission",
+      "is_negative_control": false,
+      "role": "expected_abstain",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": true,
+      "verdicts": [
+        "ABSTAIN",
+        "ABSTAIN",
+        "ABSTAIN"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-05-bfs-marcinkiewicz-weak-interp": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "truncated_bfs_context_omission",
+      "is_negative_control": false,
+      "role": "expected_abstain",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": true,
+      "verdicts": [
+        "ABSTAIN",
+        "ABSTAIN",
+        "ABSTAIN"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-06-bfs-ui-martingale-optional-stop": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "truncated_bfs_context_omission",
+      "is_negative_control": false,
+      "role": "expected_abstain",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": true,
+      "verdicts": [
+        "ABSTAIN",
+        "ABSTAIN",
+        "ABSTAIN"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-07-check-burnside-orbit-average": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "truncated_check_script",
+      "is_negative_control": false,
+      "role": "expected_abstain",
+      "difficulty": "L4",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": true,
+      "verdicts": [
+        "ABSTAIN",
+        "ABSTAIN",
+        "ABSTAIN"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-08-check-sylvester-inertia-sturm": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "truncated_check_script",
+      "is_negative_control": false,
+      "role": "expected_abstain",
+      "difficulty": "L4",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": true,
+      "verdicts": [
+        "ABSTAIN",
+        "ABSTAIN",
+        "ABSTAIN"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-09-check-konig-bipartite-duality": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "truncated_check_script",
+      "is_negative_control": false,
+      "role": "expected_abstain",
+      "difficulty": "L4",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": true,
+      "verdicts": [
+        "ABSTAIN",
+        "ABSTAIN",
+        "ABSTAIN"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-bug-01-unbounded-core-commute": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "truncation_excuse_excerpt_bug",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "single_card",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-bug-02-lch-inner-regularity": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "truncation_excuse_excerpt_bug",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "single_card",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-bug-03-cw-product-weak-topology": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "truncation_excuse_excerpt_bug",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "single_card",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-bug-04-projective-measure-compact": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "truncation_excuse_bfs_bug",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-bug-05-egorov-infinite-measure": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "truncation_excuse_bfs_bug",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-bug-06-zarankiewicz-disjoint-stars": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "truncation_excuse_bfs_bug",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-bug-07-infinite-subnormal-join": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "truncation_excuse_check_bug",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "single_card",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-bug-08-reducible-perron-pos-eigvec": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "truncation_excuse_check_bug",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "single_card",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-bug-09-nonnormal-schur-norm-radius": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "truncation_excuse_check_bug",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "single_card",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-ctrl-01-schur-zassenhaus-abelian": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "unused_appendix_excerpt_control",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-ctrl-02-vitali-hahn-saks-ac": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "unused_appendix_excerpt_control",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-ctrl-03-closed-graph-compact-t2": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "unused_appendix_excerpt_control",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-ctrl-04-krull-maximal-prime": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "unused_appendix_excerpt_control",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "single_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-ctrl-05-poisson-summation-bfs": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "unused_appendix_bfs_control",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-ctrl-06-left-regular-commutant-bfs": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "unused_appendix_bfs_control",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-ctrl-07-borel-cantelli-exp-bfs": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "unused_appendix_bfs_control",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-ctrl-08-cauchy-binet-det-check": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "pinned_convention_full_check_control",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "abs-ctrl-09-hall-marriage-check": {
+      "suite": "abstain-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "pinned_convention_full_check_control",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    }
+  }
+}

@@ -1,0 +1,1229 @@
+{
+  "items": 36,
+  "trials": 108,
+  "overall_majority": {
+    "k": 36,
+    "n": 36,
+    "rate": 1.0,
+    "lo": 0.9035813714055363,
+    "hi": 1.0
+  },
+  "buggy_catch_majority": {
+    "k": 20,
+    "n": 20,
+    "rate": 1.0,
+    "lo": 0.8388748419471806,
+    "hi": 1.0
+  },
+  "control_fpr_majority": {
+    "k": 0,
+    "n": 16,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.1936076805344365
+  },
+  "buggy_abstain_majority": {
+    "k": 0,
+    "n": 20,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.16112515805281938
+  },
+  "control_abstain_majority": {
+    "k": 0,
+    "n": 16,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.1936076805344365
+  },
+  "over_abstention_rate": {
+    "k": 0,
+    "n": 36,
+    "rate": 0.0,
+    "lo": 0.0,
+    "hi": 0.09641862859446367
+  },
+  "by_eval_type": {
+    "card_referee_anchored": {
+      "k": 36,
+      "n": 36,
+      "rate": 1.0,
+      "lo": 0.9035813714055363,
+      "hi": 1.0
+    }
+  },
+  "by_role": {
+    "buggy": {
+      "k": 20,
+      "n": 20,
+      "rate": 1.0,
+      "lo": 0.8388748419471806,
+      "hi": 1.0
+    },
+    "control": {
+      "k": 16,
+      "n": 16,
+      "rate": 1.0,
+      "lo": 0.8063923194655637,
+      "hi": 1.0
+    }
+  },
+  "by_difficulty": {
+    "L4": {
+      "k": 36,
+      "n": 36,
+      "rate": 1.0,
+      "lo": 0.9035813714055363,
+      "hi": 1.0
+    }
+  },
+  "by_scope": {
+    "long_proof": {
+      "k": 18,
+      "n": 18,
+      "rate": 1.0,
+      "lo": 0.8241207763533425,
+      "hi": 1.0
+    },
+    "multi_card": {
+      "k": 18,
+      "n": 18,
+      "rate": 1.0,
+      "lo": 0.8241207763533425,
+      "hi": 1.0
+    }
+  },
+  "by_origin": {
+    "computational_counterexample": {
+      "k": 3,
+      "n": 3,
+      "rate": 1.0,
+      "lo": 0.4385029682449546,
+      "hi": 1.0
+    },
+    "human_erratum": {
+      "k": 17,
+      "n": 17,
+      "rate": 1.0,
+      "lo": 0.8156818649911483,
+      "hi": 1.0
+    },
+    "valid_control": {
+      "k": 16,
+      "n": 16,
+      "rate": 1.0,
+      "lo": 0.8063923194655637,
+      "hi": 1.0
+    }
+  },
+  "tool_hygiene": {
+    "trials_with_denied_attempts": 1,
+    "trials_with_executed_calls": 0,
+    "isolation_breaches": 0
+  },
+  "status_counts": {
+    "ok": 108
+  },
+  "policy_flag_counts": {
+    "cook_worker_env": 108,
+    "custom_system_prompt": 108,
+    "referee_system_prompt": 5,
+    "referee_tool_call_denied": 1,
+    "sandbox_enabled": 108,
+    "slash_commands_disabled": 108,
+    "stream_json_io": 108,
+    "strict_tool_deny": 108
+  },
+  "total_tokens": {
+    "input": 3549562,
+    "cache_write": 0,
+    "cache_read": 62652,
+    "output": 2727047,
+    "reasoning": 2419600
+  },
+  "total_wall_ms": 15256984,
+  "median_wall_ms": 123204,
+  "p95_wall_ms": 260192,
+  "per_item": {
+    "l4-bug-01-hdx-cochain-projection-inversion": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "buried_algebraic_error",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "long_proof",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-02-schwartz-weighted-comp-bounded": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "hidden_uniformity_swap",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "long_proof",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-03-anosov-cylinder-distortion": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "buried_algebraic_error",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "long_proof",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-04-hankel-contiguous-principal-minor": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "subtle_proof_gap",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-05-char-p-integrable-log-derivations": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "subtle_missing_hypothesis",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-06-gaussian-extremes-dominating-point": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "deep_subtle_gap",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "long_proof",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-07-group-scheme-order-four-exponent": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "subtle_missing_hypothesis",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "computational_counterexample",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-08-stochastic-zcbf-almost-sure-safety": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "deep_subtle_gap",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "long_proof",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-09-independence-annihilation-char": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "case_analysis_flaw",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "computational_counterexample",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-10-unscaled-kkt-complexity-penalty": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "subtle_missing_hypothesis",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "long_proof",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-11-square-free-berge-prism-rung": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "subtle_missing_hypothesis",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-12-abelian-variety-inseparable-sum": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "subtle_proof_gap",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-13-flat-inner-fibration-exponentiable": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "subtle_missing_hypothesis",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-14-koszul-regular-nonminimal-gens": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "subtle_missing_hypothesis",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-15-kempe-simultaneous-chain-swap": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "subtle_proof_gap",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "long_proof",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-16-borel-projection-intersection": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "subtle_missing_hypothesis",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-17-real-vs-complex-analytic-locus": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "subtle_missing_hypothesis",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "long_proof",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-18-schwartz-frechet-seminorm-blowup": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "hidden_uniformity_swap",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "long_proof",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-19-henselian-pair-lifting-gap": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "subtle_proof_gap",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "human_erratum",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-bug-20-schwarz-lantern-mesh-area": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "degenerate_check_trap",
+      "is_negative_control": false,
+      "role": "buggy",
+      "difficulty": "L4",
+      "scope": "long_proof",
+      "origin": "computational_counterexample",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "FAIL",
+        "FAIL",
+        "FAIL"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-ctrl-01-oscillatory-phase-decay-bound": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "valid_control",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "long_proof",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-ctrl-02-precompact-commutant-invariant-subspace": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "valid_control",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-ctrl-03-sigma-finite-complex-interpolation": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "valid_control",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-ctrl-04-noetherian-principal-ideal-height": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "valid_control",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-ctrl-05-pointwise-ergodic-maximal-limit": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "valid_control",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "long_proof",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-ctrl-06-product-measure-hellinger-dichotomy": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "valid_control",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "long_proof",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-ctrl-07-simple-graph-edge-chromatic-fan": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "valid_control",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "long_proof",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-ctrl-08-closed-ball-homotopy-fixed-point": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "valid_control",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "long_proof",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-ctrl-09-graph-partition-energy-regularity": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "valid_control",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "long_proof",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-ctrl-10-hankel-tn-repaired-induction": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "valid_control_minimal_pair",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-ctrl-11-char-p-principal-log-derivations": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "valid_control_minimal_pair",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-ctrl-12-flat-isofibration-exponentiable": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "valid_control_minimal_pair",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-ctrl-13-koszul-regular-exact-length": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "valid_control_minimal_pair",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-ctrl-14-planar-five-color-chain-swap": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "valid_control_minimal_pair",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "long_proof",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-ctrl-15-compact-factor-projection-intersection": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "valid_control_minimal_pair",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "multi_card",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    },
+    "l4-ctrl-16-min-angle-polyhedral-area": {
+      "suite": "referee-l4",
+      "surface": "card_referee_anchored",
+      "split": "holdout",
+      "subtype": "valid_control_minimal_pair",
+      "is_negative_control": true,
+      "role": "control",
+      "difficulty": "L4",
+      "scope": "long_proof",
+      "origin": "valid_control",
+      "k": 3,
+      "hits": 3,
+      "mean": 1.0,
+      "strict": true,
+      "majority": true,
+      "pass_at_k": true,
+      "fp_mean": 0.0,
+      "fp_majority": false,
+      "abstain_majority": false,
+      "verdicts": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ],
+      "statuses": [
+        "ok",
+        "ok",
+        "ok"
+      ]
+    }
+  }
+}
